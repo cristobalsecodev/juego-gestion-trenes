@@ -1,0 +1,670 @@
+"""Genera un modelo 3D de la locomotora Renfe serie 252 (librea Renfe actual).
+
+Uso: blender -b --python build_252.py -- <carpeta_salida> [render|bake|all] [muestras]
+  render: imágenes de presentación; bake: textura + exportación .glb; all: las dos cosas.
+Probado con Blender 4.2 LTS (Cycles en CPU; la librea es un shader OSL que se hornea a textura).
+Ejes: X a lo largo de la locomotora, Y transversal, Z vertical (Z=0 cabeza de carril).
+"""
+import bpy, bmesh, math, os, sys
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = os.path.abspath(argv[0] if argv else '.')
+MODE = argv[1] if len(argv) > 1 else 'all'
+SAMPLES = int(argv[2]) if len(argv) > 2 else 128
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.makedirs(OUT, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.unit_settings.system = 'METRIC'
+
+# ---------------------------------------------------------------- medidas
+L_BUFFERS = 20.38          # longitud entre topes
+XT = L_BUFFERS / 2         # cara de los topes
+XB = 9.55                  # frontal de la caja (parte baja)
+HALF_W = 1.50              # media anchura de caja (3,0 m)
+FLOOR = 1.30               # bajo de caja
+BOGIE_X = 5.25             # 10,5 m entre pivotes
+AXLE_HALF = 1.50           # 3,0 m de empate de bogie
+WHEEL_R = 0.625            # rueda de 1250 mm
+GAUGE = 1.668              # ancho ibérico
+RAIL_Y = GAUGE / 2 + 0.035
+
+
+def srgb(r, g, b):
+    return tuple(pow(c, 2.2) for c in (r, g, b))
+
+
+def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None, strength=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (*srgb(*rgb), 1)
+    p.inputs['Roughness'].default_value = rough
+    p.inputs['Metallic'].default_value = metal
+    if emit:
+        p.inputs['Emission Color'].default_value = (*srgb(*emit), 1)
+        p.inputs['Emission Strength'].default_value = strength
+    return m
+
+
+M_DARK = make_mat('Bastidor', (0.13, 0.13, 0.14), 0.6, 0.2)
+M_BLACK = make_mat('Negro', (0.04, 0.04, 0.04), 0.5)
+M_STEEL = make_mat('Acero', (0.38, 0.38, 0.39), 0.4, 1.0)
+M_RUST = make_mat('Rueda', (0.28, 0.22, 0.18), 0.7, 0.3)
+M_PURPLE = make_mat('Morado', (0.47, 0.11, 0.32), 0.35)
+M_TEXT = make_mat('Rotulo', (0.08, 0.08, 0.08), 0.4)
+M_INSUL = make_mat('Aislador', (0.55, 0.30, 0.20), 0.3)
+M_PANTO = make_mat('Pantografo', (0.62, 0.62, 0.64), 0.4, 0.6)
+M_HEAD = make_mat('Faro', (1, 0.95, 0.8), 0.1, 0, (1.0, 0.93, 0.75), 6.0)
+M_TAIL = make_mat('Piloto', (0.5, 0.02, 0.02), 0.2, 0, (0.6, 0.02, 0.02), 0.6)
+M_YELLOW = make_mat('Amarillo', (0.9, 0.7, 0.05), 0.5)
+
+loco_parts = []
+
+
+def finish(o, mat, name, keep=True):
+    o.name = name
+    o.data.materials.clear()
+    o.data.materials.append(mat)
+    if keep:
+        loco_parts.append(o)
+    return o
+
+
+def box(name, size, loc, mat, rot=(0, 0, 0), bevel=0.0, keep=True):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.object
+    o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    if bevel:
+        mod = o.modifiers.new('bevel', 'BEVEL')
+        mod.width = bevel
+        mod.segments = 2
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    return finish(o, mat, name, keep)
+
+
+def cyl(name, r, depth, loc, mat, rot=(0, 0, 0), verts=24, keep=True):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=loc, rotation=rot, vertices=verts)
+    o = bpy.context.object
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    return finish(o, mat, name, keep)
+
+
+def cyl_between(name, p1, p2, r, mat, verts=12, keep=True):
+    p1, p2 = Vector(p1), Vector(p2)
+    d = p2 - p1
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, location=(p1 + p2) / 2, vertices=verts)
+    o = bpy.context.object
+    o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = d.to_track_quat('Z', 'Y')
+    bpy.ops.object.transform_apply(rotation=True)
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    return finish(o, mat, name, keep)
+
+
+def text_mesh(name, body, size, loc, rot, mat, extrude=0.004, keep=True):
+    bpy.ops.object.text_add(location=loc, rotation=rot)
+    t = bpy.context.object
+    t.data.body = body
+    t.data.size = size
+    t.data.extrude = extrude
+    t.data.align_x = 'CENTER'
+    t.data.align_y = 'CENTER'
+    bpy.ops.object.convert(target='MESH')
+    o = bpy.context.object
+    return finish(o, mat, name, keep)
+
+
+def _text_object(body, size, extrude=0.0):
+    bpy.ops.object.text_add(location=(0, 0, 0))
+    t = bpy.context.object
+    t.data.body = body
+    t.data.size = size
+    t.data.extrude = extrude
+    bpy.ops.object.convert(target='MESH')
+    return bpy.context.object
+
+
+def _bounds(o):
+    xs = [v.co.x for v in o.data.vertices]
+    ys = [v.co.y for v in o.data.vertices]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def make_logo(name, body, width, mat, extrude=0.004, descender=False, yscale=0.80):
+    """Logotipo en el plano XY (mirando a +Z) centrado en el origen y con la anchura pedida."""
+    probe = _text_object(body, 1.0)
+    b = _bounds(probe)
+    bpy.data.objects.remove(probe, do_unlink=True)
+    k = width / (b[1] - b[0])
+    parts = [_text_object(body, k, extrude)]
+    if descender and 'f' in body:
+        i = body.index('f')
+        prev = _text_object(body[:i], k)
+        left = _bounds(prev)[1]
+        bpy.data.objects.remove(prev, do_unlink=True)
+        upto = _text_object(body[:i + 1], k)
+        stem = [v.co.x for v in upto.data.vertices if v.co.x > left and v.co.y < 0.03 * k]
+        bpy.data.objects.remove(upto, do_unlink=True)
+        x0, x1 = min(stem), max(stem)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, -0.06 * k, 0))
+        c = bpy.context.object
+        c.scale = (x1 - x0, 0.16 * k, 2 * extrude)
+        bpy.ops.object.transform_apply(scale=True)
+        parts.append(c)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.object
+    bx = _bounds(o)
+    cx, cy = (bx[0] + bx[1]) / 2, (bx[2] + bx[3]) / 2
+    for v in o.data.vertices:
+        v.co.x -= cx
+        v.co.y = (v.co.y - cy) * yscale  # el logotipo real es más ancho que alto
+    return finish(o, mat, name)
+
+
+# ---------------------------------------------------------------- caja
+LEAN_Z = [1.30, 1.50, 1.70, 1.95, 2.20, 2.45, 2.78, 3.05, 3.30, 3.55, 3.72, 3.85, 3.925]
+LEAN_L = [0.10, 0.02, 0.00, 0.04, 0.12, 0.25, 0.40, 0.62, 0.90, 1.35, 1.80, 2.25, 2.55]
+
+
+def lean(z):
+    """Retroceso del frontal respecto a XB según la altura (Catmull-Rom sobre la tabla)."""
+    Z, L = LEAN_Z, LEAN_L
+    if z <= Z[0]:
+        return L[0]
+    if z >= Z[-1]:
+        return L[-1]
+    i = max(k for k in range(len(Z) - 1) if Z[k] <= z)
+    t = (z - Z[i]) / (Z[i + 1] - Z[i])
+    h = Z[i + 1] - Z[i]
+
+    def slope(k):
+        a, b = max(k - 1, 0), min(k + 1, len(Z) - 1)
+        return (L[b] - L[a]) / (Z[b] - Z[a])
+    m0, m1 = slope(i) * h, slope(i + 1) * h
+    t2, t3 = t * t, t * t * t
+    return ((2 * t3 - 3 * t2 + 1) * L[i] + (t3 - 2 * t2 + t) * m0
+            + (-2 * t3 + 3 * t2) * L[i + 1] + (t3 - t2) * m1)
+
+
+def plan(y):
+    """Redondeo en planta de las esquinas del frontal."""
+    ay = abs(y)
+    r = 0.42
+    d = ay - (HALF_W - r)
+    c = 0.0 if d <= 0 else r - math.sqrt(max(0.0, r * r - d * d))
+    return c + 0.10 * (ay / HALF_W) ** 2
+
+
+def xnose(y, z):
+    return XB - lean(z) - plan(y)
+
+
+HALF_PROFILE = (
+    [(0.0, FLOOR), (0.8, FLOOR), (1.36, FLOOR), (1.44, 1.34), (1.49, 1.42), (1.50, 1.52)]
+    + [(HALF_W, z) for z in (1.65, 1.80, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0, 3.15)]
+    + [(1.49, 3.24), (1.46, 3.30), (1.40, 3.42), (1.32, 3.58), (1.24, 3.74),
+       (1.15, 3.82), (1.0, 3.87), (0.7, 3.905), (0.35, 3.92), (0.0, 3.925)]
+)
+PROFILE = HALF_PROFILE + [(-y, z) for (y, z) in reversed(HALF_PROFILE[1:-1])]
+
+
+def build_shell():
+    bm = bmesh.new()
+    x0 = XB - 2.9
+    mids = [-x0 + 2 * x0 * i / 24 for i in range(25)]
+    end_t = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.68, 0.76, 0.83, 0.89, 0.94, 0.97, 0.99, 1.0]
+    rings = []
+    # extremo -X (de nariz hacia dentro), tramo central, extremo +X
+    for t in reversed(end_t[1:]):
+        rings.append([bm.verts.new((-(x0 + t * (xnose(y, z) - x0)), y, z)) for (y, z) in PROFILE])
+    for x in mids:
+        rings.append([bm.verts.new((x, y, z)) for (y, z) in PROFILE])
+    for t in end_t[1:]:
+        rings.append([bm.verts.new((x0 + t * (xnose(y, z) - x0), y, z)) for (y, z) in PROFILE])
+    n = len(PROFILE)
+    for a, b in zip(rings[:-1], rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    # tapas frontales: anillos concéntricos proyectados sobre la superficie del frontal
+    zc = 2.6
+    K = 18
+    for sgn, outer in ((1, rings[-1]), (-1, rings[0])):
+        prev = outer
+        for k in range(1, K):
+            f = 1 - k / K
+            ring = []
+            for (y, z) in PROFILE:
+                yy, zz = f * y, zc + f * (z - zc)
+                ring.append(bm.verts.new((sgn * xnose(yy, zz), yy, zz)))
+            for i in range(n):
+                j = (i + 1) % n
+                bm.faces.new((prev[i], prev[j], ring[j], ring[i]))
+            prev = ring
+        c = bm.verts.new((sgn * xnose(0, zc), 0, zc))
+        for i in range(n):
+            bm.faces.new((prev[i], prev[(i + 1) % n], c))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('Caja')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('Caja', me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(32))
+    o.select_set(False)
+    return o
+
+
+def livery_material():
+    scene.render.engine = 'CYCLES'
+    scene.cycles.shading_system = True
+    txt = bpy.data.texts.new('livery_252.osl')
+    with open(os.path.join(HERE, 'livery_252.osl')) as fh:
+        txt.write(fh.read())
+    m = bpy.data.materials.new('Librea_252')
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sc = nt.nodes.new('ShaderNodeScript')
+    sc.mode = 'INTERNAL'
+    sc.script = txt
+    nt.links.new(tc.outputs['Object'], sc.inputs['Po'])
+    nt.links.new(tc.outputs['Normal'], sc.inputs['No'])
+    nt.links.new(sc.outputs['Col'], p.inputs['Base Color'])
+    nt.links.new(sc.outputs['Rough'], p.inputs['Roughness'])
+    p.inputs['Coat Weight'].default_value = 0.25
+    return m
+
+
+shell = build_shell()
+shell_mat = livery_material()
+shell.data.materials.append(shell_mat)
+
+# ---------------------------------------------------------------- bastidor y bajos
+box('Bastidor', (2 * (XB - 0.3), 2.86, 0.16), (0, 0, FLOOR - 0.08), M_DARK)
+box('Equipos', (5.6, 2.3, 0.62), (0, 0, FLOOR - 0.47), M_DARK, bevel=0.03)
+for sx in (-1, 1):
+    box(f'Deposito_{sx}', (1.2, 0.5, 0.45), (sx * 1.2, 1.05, FLOOR - 0.38), M_DARK, bevel=0.02)
+    box(f'Deposito2_{sx}', (1.2, 0.5, 0.45), (sx * 1.2, -1.05, FLOOR - 0.38), M_DARK, bevel=0.02)
+
+for sgn in (1, -1):
+    tag = 'A' if sgn > 0 else 'B'
+    # traviesa de testero y topes
+    box(f'Testero_{tag}', (0.32, 2.8, 0.48), (sgn * (XB - 0.12), 0, 1.04), M_DARK, bevel=0.02)
+    for sy in (1, -1):
+        cyl(f'TopeCuerpo_{tag}{sy}', 0.10, 0.42, (sgn * (XB + 0.2), sy * 0.875, 1.06), M_DARK,
+            rot=(0, math.pi / 2, 0))
+        cyl(f'TopePlato_{tag}{sy}', 0.19, 0.05, (sgn * (XT - 0.025), sy * 0.875, 1.06), M_STEEL,
+            rot=(0, math.pi / 2, 0), verts=32)
+    # gancho y mangueras
+    box(f'Gancho_{tag}', (0.5, 0.1, 0.12), (sgn * (XB + 0.25), 0, 1.0), M_DARK)
+    cyl_between(f'Manga1_{tag}', (sgn * (XB + 0.05), 0.35, 0.95), (sgn * (XB + 0.35), 0.38, 0.72), 0.035, M_BLACK)
+    cyl_between(f'Manga2_{tag}', (sgn * (XB + 0.05), -0.35, 0.95), (sgn * (XB + 0.35), -0.38, 0.72), 0.035, M_YELLOW)
+    # quitapiedras (rejilla inclinada)
+    bm = bmesh.new()
+    xa, xb = sgn * (XB - 0.05), sgn * (XB + 0.30)
+    v = [bm.verts.new(p) for p in ((xa, -1.30, 0.74), (xa, 1.30, 0.74), (xb, 1.05, 0.20), (xb, -1.05, 0.20))]
+    bm.faces.new(v)
+    me = bpy.data.meshes.new('Quitapiedras')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('Quitapiedras', me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    sol = o.modifiers.new('s', 'SOLIDIFY')
+    sol.thickness = 0.03
+    finish(o, M_DARK, f'Quitapiedras_{tag}')
+    # estribos y asideros de la puerta de cabina (puerta entre 1,82 y 2,65 m del morro)
+    for sy in (1, -1):
+        for k, zz in enumerate((0.92, 1.17)):
+            box(f'Estribo_{tag}{sy}{k}', (0.6, 0.22, 0.03), (sgn * (XB - 2.235), sy * 1.40, zz), M_DARK)
+        for xe in (XB - 2.68, XB - 1.79):
+            cyl_between(f'Asidero_{tag}{sy}{xe}', (sgn * xe, sy * 1.545, 1.45), (sgn * xe, sy * 1.545, 2.80),
+                        0.016, M_STEEL, verts=8)
+        # dos luces de gálibo en la puerta
+        for zz in (2.05, 2.25):
+            cyl(f'Galibo_{tag}{sy}{zz}', 0.04, 0.02, (sgn * (XB - 1.92), sy * 1.505, zz), M_STEEL,
+                rot=(math.pi / 2, 0, 0), verts=16)
+
+    # faros inferiores: proyector exterior, piloto rojo y rejilla interior
+    rz = math.pi / 2 if sgn > 0 else -math.pi / 2
+    for sy in (1, -1):
+        zf, yf = 1.58, sy * 0.93
+        xf = sgn * (xnose(yf, zf) + 0.012)
+        box(f'CajaFaro_{tag}{sy}', (0.05, 0.56, 0.22), (xf, yf, zf), M_BLACK, bevel=0.015)
+        cyl(f'Faro_{tag}{sy}', 0.085, 0.03, (xf + sgn * 0.026, sy * 1.08, zf), M_HEAD, rot=(0, math.pi / 2, 0))
+        cyl(f'Piloto_{tag}{sy}', 0.045, 0.03, (xf + sgn * 0.026, sy * 0.92, zf), M_TAIL, rot=(0, math.pi / 2, 0))
+        for k in range(5):
+            box(f'Raya_{tag}{sy}{k}', (0.01, 0.12, 0.018), (xf + sgn * 0.027, sy * 0.77, zf - 0.07 + k * 0.035), M_DARK)
+    # faro superior doble, apoyado en el frontal inclinado
+    zt = 3.52
+    lp = (lean(zt + 0.01) - lean(zt - 0.01)) / 0.02
+    nrm = Vector((sgn, 0, lp)).normalized()
+    ps = Vector((sgn * xnose(0, zt), 0, zt))
+    box(f'CajaFaroAlto_{tag}', (0.05, 0.44, 0.17), ps + nrm * 0.02, M_BLACK, rot=(0, -sgn * math.atan(lp), 0),
+        bevel=0.01)
+    for sy in (1, -1):
+        c = ps + nrm * 0.045 + Vector((0, sy * 0.10, 0))
+        cyl_between(f'FaroAlto_{tag}{sy}', c - nrm * 0.01, c + nrm * 0.01, 0.06, M_HEAD, verts=20)
+    # limpiaparabrisas sobre el cristal inclinado
+    for y0 in (0.42, -0.68):
+        p1 = Vector((sgn * (xnose(y0, 2.56) + 0.02), y0, 2.56))
+        p2 = Vector((sgn * (xnose(y0 - 0.28, 3.12) + 0.02), y0 - 0.28, 3.12))
+        cyl_between(f'Limpia_{tag}{y0}', p1, p2, 0.013, M_BLACK, verts=6)
+    # rótulos del frontal
+    lg = make_logo(f'LogoFrontal_{tag}', 'renfe', 0.56, M_PURPLE, extrude=0.003, descender=True)
+    lg.location = (sgn * (xnose(0, 1.58) + 0.006), 0, 1.58)
+    lg.rotation_euler = (math.pi / 2, 0, rz)
+    num_y = -0.93 * sgn  # bajo el faro izquierdo, visto de frente
+    text_mesh(f'Numero_{tag}', '252-016-1', 0.075, (sgn * (xnose(num_y, 1.43) + 0.01), num_y, 1.43),
+              (math.pi / 2, 0, rz), M_TEXT, extrude=0.002)
+
+# logo lateral grande y centrado (unos 4,4 m de ancho), en los dos costados
+for sy in (1, -1):
+    lg = make_logo(f'LogoLateral_{sy}', 'renfe', 4.4, M_PURPLE, extrude=0.004, descender=True)
+    lg.location = (0, sy * (HALF_W + 0.004), 2.42)
+    lg.rotation_euler = (math.pi / 2, 0, math.pi if sy > 0 else 0)
+    # número bajo el extremo derecho del logo (visto desde fuera), sobre los filetes
+    xr = -sy * 2.75
+    text_mesh(f'NumLat_{sy}', '252-016-1', 0.12, (xr, sy * (HALF_W + 0.003), 1.86),
+              (math.pi / 2, 0, math.pi if sy > 0 else 0), M_TEXT, extrude=0.002)
+
+# ---------------------------------------------------------------- techo
+ROOF_Z = 3.92
+for sgn in (1, -1):
+    tag = 'A' if sgn > 0 else 'B'
+    base_x = sgn * 4.95
+    # aisladores y bastidor del pantógrafo
+    for dx in (-0.45, 0.45):
+        for dy in (-0.45, 0.45):
+            cyl(f'Aisl_{tag}{dx}{dy}', 0.055, 0.14, (base_x + dx, dy, ROOF_Z + 0.06), M_INSUL, verts=12)
+    pan = []
+    pan.append(box(f'PantoBase_{tag}', (1.05, 1.05, 0.05), (base_x, 0, ROOF_Z + 0.155), M_PANTO, keep=False))
+    hinge = Vector((base_x + sgn * 0.45, 0, ROOF_Z + 0.20))
+    knee = Vector((base_x - sgn * 1.55, 0, ROOF_Z + 0.30))   # el codo apunta al centro
+    head = Vector((base_x + sgn * 0.15, 0, ROOF_Z + 0.37))   # el frotador queda hacia la cabina
+    for dy in (-0.22, 0.22):
+        pan.append(cyl_between(f'BrazoInf_{tag}{dy}', hinge + Vector((0, dy, 0)), knee + Vector((0, dy * 0.3, 0)),
+                               0.03, M_PANTO, keep=False))
+    pan.append(cyl_between(f'BrazoSup_{tag}', knee, head, 0.022, M_PANTO, keep=False))
+    pan.append(cyl_between(f'Amort_{tag}', hinge + Vector((0, 0.3, 0.02)), (hinge + knee) / 2 + Vector((0, 0.1, 0)),
+                           0.025, M_DARK, keep=False))
+    for dx in (-0.12, 0.12):
+        hx = head + Vector((dx, 0, 0.02))
+        pan.append(cyl_between(f'Mesilla_{tag}{dx}', hx + Vector((0, -0.8, 0)), hx + Vector((0, 0.8, 0)),
+                               0.02, M_DARK, verts=8, keep=False))
+        for sy in (-1, 1):
+            pan.append(cyl_between(f'Cuerno_{tag}{dx}{sy}', hx + Vector((0, sy * 0.8, 0)),
+                                   hx + Vector((0, sy * 0.98, -0.12)), 0.016, M_PANTO, verts=8, keep=False))
+    pan.append(cyl_between(f'Soporte_{tag}', head + Vector((0, -0.5, 0)), head + Vector((0, 0.5, 0)), 0.018,
+                           M_PANTO, verts=8, keep=False))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in pan:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = pan[0]
+    bpy.ops.object.join()
+    p = bpy.context.object
+    p.name = f'Pantografo_{tag}'
+    loco_parts.append(p)
+
+# fila de aisladores y barra de alta tensión a lo largo del techo
+xs = [round(-4.2 + 0.7 * i, 2) for i in range(13)]
+for x in xs:
+    cyl(f'AislBarra_{x}', 0.045, 0.16, (x, 0, ROOF_Z + 0.07), M_INSUL, verts=10)
+    for k in range(3):
+        cyl(f'Aleta_{x}_{k}', 0.07, 0.015, (x, 0, ROOF_Z + 0.03 + k * 0.045), M_INSUL, verts=12)
+cyl_between('BarraAT', (-4.6, 0, ROOF_Z + 0.16), (4.6, 0, ROOF_Z + 0.16), 0.025, M_STEEL, verts=10)
+cyl('Disyuntor', 0.09, 0.32, (0.9, 0.38, ROOF_Z + 0.14), M_INSUL, verts=16)
+box('BaseDisyuntor', (0.6, 0.5, 0.06), (0.9, 0.38, ROOF_Z - 0.01), M_DARK)
+M_HATCH = make_mat('Escotilla', (0.48, 0.49, 0.53), 0.6)
+for i, x in enumerate((-2.9, -1.45, 1.45, 2.9)):
+    box(f'Escotilla_{i}', (1.3, 1.5, 0.03), (x, 0, ROOF_Z - 0.01), M_HATCH, bevel=0.01)
+
+# ---------------------------------------------------------------- bogies y ejes
+wheelsets = []
+for sgn in (1, -1):
+    tag = 'A' if sgn > 0 else 'B'
+    bx = sgn * BOGIE_X
+    bog = []
+    for sy in (1, -1):
+        bog.append(box(f'Larguero_{tag}{sy}', (4.0, 0.22, 0.34), (bx, sy * 1.06, 0.78), M_DARK, bevel=0.04, keep=False))
+        bog.append(box(f'LargueroBajo_{tag}{sy}', (1.2, 0.2, 0.2), (bx, sy * 1.06, 0.55), M_DARK, bevel=0.03, keep=False))
+        for ax in (-AXLE_HALF, AXLE_HALF):
+            bog.append(box(f'Caja_{tag}{sy}{ax}', (0.36, 0.26, 0.34), (bx + ax, sy * 1.06, WHEEL_R), M_DARK,
+                           bevel=0.03, keep=False))
+            bog.append(cyl(f'Muelle_{tag}{sy}{ax}', 0.12, 0.30, (bx + ax, sy * 1.06, 0.98), M_RUST, verts=16, keep=False))
+        bog.append(cyl(f'Amortig_{tag}{sy}', 0.05, 0.45, (bx + 0.3, sy * 1.2, 0.9), M_YELLOW, verts=10, keep=False))
+        # zapatas de freno
+        for ax in (-AXLE_HALF, AXLE_HALF):
+            bog.append(box(f'Freno_{tag}{sy}{ax}', (0.12, 0.16, 0.3), (bx + ax - 0.66 * (1 if ax > 0 else -1),
+                                                                         sy * 0.8, 0.6), M_DARK, keep=False))
+    bog.append(box(f'Travesano_{tag}', (0.5, 2.0, 0.28), (bx, 0, 0.82), M_DARK, keep=False))
+    for ax in (-AXLE_HALF, AXLE_HALF):
+        bog.append(cyl(f'Motor_{tag}{ax}', 0.38, 1.0, (bx + ax * 0.45, 0, 0.62), M_DARK,
+                       rot=(math.pi / 2, 0, 0), keep=False))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in bog:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = bog[0]
+    bpy.ops.object.join()
+    b = bpy.context.object
+    b.name = f'Bogie_{tag}'
+    loco_parts.append(b)
+    for k, ax in enumerate((-AXLE_HALF, AXLE_HALF)):
+        ws = []
+        ws.append(cyl(f'Eje_{tag}{k}', 0.08, 2.3, (bx + ax, 0, WHEEL_R), M_STEEL, rot=(math.pi / 2, 0, 0), keep=False))
+        for sy in (1, -1):
+            ws.append(cyl(f'Rueda_{tag}{k}{sy}', WHEEL_R, 0.14, (bx + ax, sy * 0.80, WHEEL_R), M_RUST,
+                          rot=(math.pi / 2, 0, 0), verts=40, keep=False))
+            ws.append(cyl(f'Pestana_{tag}{k}{sy}', WHEEL_R + 0.03, 0.03, (bx + ax, sy * 0.725, WHEEL_R), M_RUST,
+                          rot=(math.pi / 2, 0, 0), verts=40, keep=False))
+            ws.append(cyl(f'Llanta_{tag}{k}{sy}', WHEEL_R + 0.001, 0.08, (bx + ax, sy * 0.835, WHEEL_R), M_STEEL,
+                          rot=(math.pi / 2, 0, 0), verts=40, keep=False))
+            ws.append(cyl(f'Cubo_{tag}{k}{sy}', 0.2, 0.18, (bx + ax, sy * 0.86, WHEEL_R), M_DARK,
+                          rot=(math.pi / 2, 0, 0), verts=20, keep=False))
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in ws:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = ws[0]
+        bpy.ops.object.join()
+        w = bpy.context.object
+        w.name = f'Eje_{tag}{k + 1}'
+        loco_parts.append(w)
+        wheelsets.append(w)
+
+# ---------------------------------------------------------------- unir la parte fija
+def alive(o):
+    try:
+        o.name
+        return True
+    except ReferenceError:
+        return False
+
+
+loco_parts = [o for o in loco_parts if alive(o)]
+movers = [o for o in loco_parts if o.name.startswith(('Bogie_', 'Eje_', 'Pantografo_'))]
+static = [o for o in loco_parts if o not in movers]
+bpy.ops.object.select_all(action='DESELECT')
+for o in static:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = static[0]
+bpy.ops.object.convert(target='MESH')
+bpy.ops.object.join()
+details = bpy.context.object
+details.name = 'Detalles'
+
+loco_col = bpy.data.collections.new('Renfe_252')
+scene.collection.children.link(loco_col)
+root = bpy.data.objects.new('Renfe_252', None)
+loco_col.objects.link(root)
+for o in [shell, details] + movers:
+    for c in list(o.users_collection):
+        c.objects.unlink(o)
+    loco_col.objects.link(o)
+    o.parent = root
+
+# ---------------------------------------------------------------- escenario de render
+def build_set():
+    env = bpy.data.collections.new('Escenario')
+    scene.collection.children.link(env)
+    objs = []
+    m_rail = make_mat('Carril', (0.35, 0.33, 0.31), 0.45, 0.9)
+    m_sleeper = make_mat('Traviesa', (0.52, 0.50, 0.47), 0.85)
+    m_ballast = bpy.data.materials.new('Balasto')
+    m_ballast.use_nodes = True
+    nt = m_ballast.node_tree
+    p = nt.nodes['Principled BSDF']
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 60
+    noise.inputs['Detail'].default_value = 8
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (*srgb(0.30, 0.28, 0.26), 1)
+    ramp.color_ramp.elements[1].color = (*srgb(0.62, 0.59, 0.55), 1)
+    nt.links.new(noise.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.6
+    nt.links.new(noise.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], p.inputs['Normal'])
+    p.inputs['Roughness'].default_value = 0.95
+    m_grass = make_mat('Hierba', (0.33, 0.40, 0.20), 0.9)
+
+    objs.append(box('Balasto', (160, 4.6, 0.4), (0, 0, -0.42), m_ballast, keep=False))
+    objs.append(box('Terreno', (400, 400, 0.1), (0, 0, -0.62), m_grass, keep=False))
+    for sy in (1, -1):
+        objs.append(box(f'CarrilCabeza{sy}', (160, 0.07, 0.05), (0, sy * RAIL_Y, -0.025), m_rail, keep=False))
+        objs.append(box(f'CarrilAlma{sy}', (160, 0.02, 0.10), (0, sy * RAIL_Y, -0.10), m_rail, keep=False))
+        objs.append(box(f'CarrilPatin{sy}', (160, 0.15, 0.02), (0, sy * RAIL_Y, -0.16), m_rail, keep=False))
+    sl = box('Traviesa', (0.30, 2.6, 0.2), (-80, 0, -0.27), m_sleeper, keep=False)
+    arr = sl.modifiers.new('arr', 'ARRAY')
+    arr.count = 268
+    arr.relative_offset_displace = (2.0, 0, 0)
+    objs.append(sl)
+    # catenaria sencilla: postes y cable
+    m_post = make_mat('Poste', (0.45, 0.47, 0.45), 0.6, 0.7)
+    for x in range(-60, 61, 30):
+        objs.append(box(f'Poste{x}', (0.25, 0.25, 7.5), (x, -3.6, 3.3), m_post, keep=False))
+        objs.append(cyl_between(f'Mensula{x}', (x, -3.5, 6.2), (x, 0.3, 6.2), 0.04, m_post, keep=False))
+    objs.append(cyl_between('HiloContacto', (-80, 0, 5.4), (80, 0, 5.4), 0.008, m_post, keep=False))
+    objs.append(cyl_between('Sustentador', (-80, 0, 6.2), (80, 0, 6.2), 0.008, m_post, keep=False))
+    for o in objs:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        env.objects.link(o)
+
+    world = bpy.data.worlds.new('Cielo')
+    scene.world = world
+    world.use_nodes = True
+    wn = world.node_tree
+    sky = wn.nodes.new('ShaderNodeTexSky')
+    sky.sky_type = 'NISHITA'
+    sky.sun_elevation = math.radians(28)
+    sky.sun_rotation = math.radians(215)
+    sky.air_density = 1.2
+    sky.dust_density = 2.0
+    wn.links.new(sky.outputs['Color'], wn.nodes['Background'].inputs['Color'])
+    wn.nodes['Background'].inputs['Strength'].default_value = 0.18
+    sun = bpy.data.lights.new('Sol', 'SUN')
+    sun.energy = 2.2
+    sun.angle = math.radians(1.5)
+    so = bpy.data.objects.new('Sol', sun)
+    so.rotation_euler = (math.radians(62), 0, math.radians(215 + 90))
+    env.objects.link(so)
+
+
+def look_at(cam, target):
+    d = Vector(target) - cam.location
+    cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+
+
+def render_views():
+    build_set()
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = SAMPLES
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = 900
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = -0.35
+    views = {
+        '01_tres_cuartos': ((16.5, 8.5, 2.4), (3.0, 0, 2.0), 38),
+        '02_lateral': ((0, 25, 2.3), (0, 0, 2.0), 35),
+        '03_frontal_bajo': ((-15.5, -6.2, 1.3), (-6.0, 0, 2.2), 40),
+        '04_vista_juego': ((22, 18, 17), (0, 0, 1.0), 45),
+    }
+    cam_data = bpy.data.cameras.new('Camara')
+    cam = bpy.data.objects.new('Camara', cam_data)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    for name, (loc, tgt, lens) in views.items():
+        cam.location = loc
+        cam_data.lens = lens
+        look_at(cam, tgt)
+        scene.render.filepath = os.path.join(OUT, f'renfe_252_{name}.png')
+        bpy.ops.render.render(write_still=True)
+        print('RENDERED', scene.render.filepath, flush=True)
+
+
+def bake_and_export():
+    """Hornea la librea procedimental a una textura y exporta GLB para el motor del juego."""
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 16
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = shell
+    shell.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(50), island_margin=0.004)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    img = bpy.data.images.new('Librea_252_color', 4096, 4096)
+    nt = shell_mat.node_tree
+    tex = nt.nodes.new('ShaderNodeTexImage')
+    tex.image = img
+    nt.nodes.active = tex
+    scene.render.bake.use_pass_direct = False
+    scene.render.bake.use_pass_indirect = False
+    scene.render.bake.margin = 8
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'})
+    img.filepath_raw = os.path.join(OUT, 'renfe_252_librea.png')
+    img.file_format = 'PNG'
+    img.save()
+    # material exportable: textura horneada
+    em = bpy.data.materials.new('Librea_252')
+    em.use_nodes = True
+    ep = em.node_tree.nodes['Principled BSDF']
+    et = em.node_tree.nodes.new('ShaderNodeTexImage')
+    et.image = img
+    em.node_tree.links.new(et.outputs['Color'], ep.inputs['Base Color'])
+    ep.inputs['Roughness'].default_value = 0.32
+    shell.data.materials[0] = em
+    # exportar solo la colección de la locomotora
+    layer_col = bpy.context.view_layer.layer_collection.children['Renfe_252']
+    bpy.context.view_layer.active_layer_collection = layer_col
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'renfe_252.glb'), export_format='GLB',
+                              use_active_collection=True, export_apply=True)
+    print('EXPORTED', flush=True)
+
+
+tris = sum(len(o.data.loop_triangles) if o.type == 'MESH' and (o.data.calc_loop_triangles() or True) else 0
+           for o in loco_col.objects)
+print('TRIANGULOS', tris, flush=True)
+if MODE in ('render', 'all'):
+    render_views()
+if MODE in ('bake', 'all'):
+    bake_and_export()
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f'renfe_252_{MODE}.blend'))

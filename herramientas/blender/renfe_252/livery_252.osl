@@ -1,0 +1,96 @@
+// Librea actual de Renfe para la serie 252 (coordenadas de objeto, metros).
+// Medidas tomadas de fotos laterales y frontales reales, escaladas con la longitud
+// (20,38 m entre topes) y la anchura (3,0 m) oficiales.
+color lin(float r, float g, float b) { return color(pow(r, 2.2), pow(g, 2.2), pow(b, 2.2)); }
+
+float smoothstep_(float a, float b, float x) {
+    float t = clamp((x - a) / (b - a), 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+}
+
+// Retroceso del frontal según la altura (misma tabla que build_252.py, interpolación lineal)
+float lean(float z) {
+    float Z[13] = {1.30, 1.50, 1.70, 1.95, 2.20, 2.45, 2.78, 3.05, 3.30, 3.55, 3.72, 3.85, 3.925};
+    float L[13] = {0.10, 0.02, 0.00, 0.04, 0.12, 0.25, 0.40, 0.62, 0.90, 1.35, 1.80, 2.25, 2.55};
+    if (z <= Z[0]) return L[0];
+    for (int i = 1; i < 13; i++) {
+        if (z <= Z[i]) {
+            float t = (z - Z[i - 1]) / (Z[i] - Z[i - 1]);
+            return mix(L[i - 1], L[i], t);
+        }
+    }
+    return L[12];
+}
+
+shader livery_252(
+    point Po = point(0),
+    normal No = normal(0),
+    output color Col = color(1),
+    output float Rough = 0.35)
+{
+    float XB = 9.55;
+    float x = fabs(Po[0]);
+    float y = fabs(Po[1]);
+    float z = Po[2];
+    float d = XB - x;                         // distancia al morro
+    int sideish = fabs(No[1]) > 0.35;
+    int side    = fabs(No[1]) > 0.80;
+    int cant    = fabs(No[1]) > 0.45 && No[2] > 0.25;   // faldón inclinado del techo
+    int front   = fabs(No[0]) > 0.35 && d < 3.0;
+
+    color WHITE  = lin(0.93, 0.93, 0.92);
+    color GREY   = lin(0.36, 0.37, 0.41);
+    color DARK   = lin(0.17, 0.17, 0.18);
+    color PURPLE = lin(0.47, 0.11, 0.32);
+    color LGREY  = lin(0.78, 0.78, 0.80);
+    color GLASS  = lin(0.03, 0.04, 0.06);
+
+    Col = WHITE;
+    Rough = 0.30;
+
+    // Línea de separación blanco/gris: baja en curva hacia la cabina
+    float zb = 2.22 + 0.68 * smoothstep_(0.3, 2.0, d) + 0.34 * (1.0 - exp(-max(d - 2.0, 0.0) / 1.8));
+    if (z > zb) Col = GREY;
+
+    // Canto inferior de la caja
+    if (z < 1.36 && !front) Col = LGREY;
+
+    if (side) {
+        // Filetes morados: fino arriba, ancho abajo
+        if (z > 1.68 && z < 1.74) Col = PURPLE;
+        if (z > 1.49 && z < 1.63) Col = PURPLE;
+    }
+
+    // Rejillas del faldón inclinado: 10 paneles entre d = 2,9 m de cada extremo
+    if (cant && x < XB - 2.9 && z > 3.32 && z < 3.70) {
+        float u = mod(Po[0] + (XB - 2.9), 1.33);
+        if (u > 0.06 && u < 1.27) {
+            Col = (mod(Po[0] * 18.0, 1.0) < 0.5) ? lin(0.12, 0.12, 0.13) : lin(0.30, 0.31, 0.33);
+            Rough = 0.75;
+        }
+    }
+
+    if (sideish) {
+        // Ventanilla lateral de cabina (borde delantero sigue la inclinación del frontal)
+        float xfront = XB - lean(z) - 0.62;
+        if (z > 2.62 && z < 3.12 && x > XB - 1.62 && x < xfront - 0.06) {
+            Col = GLASS; Rough = 0.05;
+            if (z < 2.645 || z > 3.095 || x < XB - 1.595 || x > xfront - 0.085) Col = DARK;
+        }
+        // Puerta de cabina
+        float d0 = XB - 2.65, d1 = XB - 1.82;
+        if (side && x > d0 && x < d1 && z > 1.40 && z < 2.92) {
+            if (x < d0 + 0.02 || x > d1 - 0.02 || z > 2.90) Col = DARK;
+        }
+    }
+
+    if (front) {
+        // Banda baja oscura bajo los faros
+        if (z < 1.37) { Col = DARK; Rough = 0.6; }
+        // Parabrisas con marco y montante central
+        if (z > 2.45 && z < 3.35 && y < 1.17) {
+            Col = DARK;
+            if (z > 2.50 && z < 3.30 && y < 1.12 && y > 0.03) { Col = GLASS; Rough = 0.12; }
+        }
+    }
+}
