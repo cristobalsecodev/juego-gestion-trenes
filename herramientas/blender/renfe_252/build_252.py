@@ -417,6 +417,8 @@ for sgn in (1, -1):
     bpy.ops.object.join()
     p = bpy.context.object
     p.name = f'Pantografo_{tag}'
+    scene.cursor.location = (base_x, 0, ROOF_Z + 0.155)
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     loco_parts.append(p)
 
 # fila de aisladores y barra de alta tensión a lo largo del techo
@@ -461,6 +463,9 @@ for sgn in (1, -1):
     bpy.ops.object.join()
     b = bpy.context.object
     b.name = f'Bogie_{tag}'
+    # origen del bogie en su pivote (centro, a la altura de los ejes) para poder girarlo en curva
+    scene.cursor.location = (bx, 0, WHEEL_R)
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     loco_parts.append(b)
     for k, ax in enumerate((-AXLE_HALF, AXLE_HALF)):
         ws = []
@@ -481,6 +486,11 @@ for sgn in (1, -1):
         bpy.ops.object.join()
         w = bpy.context.object
         w.name = f'Eje_{tag}{k + 1}'
+        scene.cursor.location = (bx + ax, 0, WHEEL_R)
+        bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+        # los ejes cuelgan del bogie: giran con él en las curvas
+        w.parent = b
+        w.matrix_parent_inverse = b.matrix_world.inverted()
         loco_parts.append(w)
         wheelsets.append(w)
 
@@ -513,7 +523,8 @@ for o in [shell, details] + movers:
     for c in list(o.users_collection):
         c.objects.unlink(o)
     loco_col.objects.link(o)
-    o.parent = root
+    if o.parent is None:
+        o.parent = root
 
 # ---------------------------------------------------------------- escenario de render
 def build_set():

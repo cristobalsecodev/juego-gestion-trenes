@@ -1,0 +1,17 @@
+{
+	"id": "renfe_252",
+	"nombre": "Renfe serie 252",
+	"tipo": "electrica",
+	"potencia_kw": 5600,
+	"esfuerzo_arranque_kn": 300,
+	"velocidad_max_kmh": 220,
+	"masa_t": 90,
+	"longitud_m": 20.38,
+	"distancia_pivotes_m": 10.5,
+	"radio_rueda_m": 0.625,
+	"modelo": "res://assets/trenes/renfe_252/renfe_252.glb",
+	"precio_compra": 4500000,
+	"alquiler_mensual": 60000,
+	"mantenimiento_km": 2.5,
+	"notas": "Potencia, masa, velocidad y medidas reales. El esfuerzo de arranque es aproximado y los precios son provisionales para el juego."
+}

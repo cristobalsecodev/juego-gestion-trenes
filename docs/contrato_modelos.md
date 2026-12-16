@@ -17,9 +17,9 @@ El objeto raíz se llama como el tren (por ejemplo `Renfe_252`). Sus hijos:
 |---|---|
 | `Caja` | Carrocería con la textura de la librea |
 | `Detalles` | Piezas fijas: bastidor, topes, faros, rótulos y equipos del techo |
-| `Bogie_A`, `Bogie_B` | Giran sobre su eje vertical para seguir las curvas (`A` es el lado +X) |
-| `Eje_A1`, `Eje_A2`, `Eje_B1`, `Eje_B2` | Giran sobre el eje Y según la velocidad |
-| `Pantografo_A`, `Pantografo_B` | Suben y bajan (solo en trenes eléctricos) |
+| `Bogie_A`, `Bogie_B` | Giran sobre su eje vertical para seguir las curvas (`A` es el lado +X). Origen en el pivote: centrado y a la altura de los ejes |
+| `Eje_A1`, `Eje_A2`, `Eje_B1`, `Eje_B2` | **Hijos de su bogie**. Giran sobre su propio eje transversal según la velocidad. Origen en el centro del eje |
+| `Pantografo_A`, `Pantografo_B` | Suben y bajan (solo en trenes eléctricos). Origen en el centro de su base |
 
 Si un tren tiene más bogies o ejes, se siguen numerando igual (`Bogie_C`, `Eje_C1`…). Un tren que no tenga alguna de estas piezas simplemente no la incluye.
 
@@ -27,6 +27,10 @@ Si un tren tiene más bogies o ejes, se siguen numerando igual (`Bogie_C`, `Eje_
 
 - Modelo base: unos **40 000 triángulos** por vehículo como máximo, con una textura de librea de 4096 × 4096.
 - Cuando haya muchos trenes en pantalla se añadirán niveles de detalle (LOD), con el sufijo `_LOD1`, `_LOD2`…
+
+## Datos técnicos
+
+Cada tren tiene además su ficha de datos en `datos/locomotoras/<id>.json` (potencia, esfuerzo de arranque, velocidad máxima, masa, distancia entre pivotes, radio de rueda, ruta del modelo y precios del juego). El campo `modelo` apunta al `.glb`.
 
 ## Ficha de referencia
 
