@@ -2,7 +2,7 @@
 
 Locomotora eléctrica Bo'Bo' construida por CAF, Meinfesa, Siemens y Krauss-Maffei. De ancho ibérico hay 60 unidades y de ancho estándar 15, estas para la línea AVE Madrid–Sevilla. Tiene una potencia de unos 5600 kW, cuatro motores de tracción y una masa de 86 a 90 t según la versión de tensión.
 
-Modelo actual: **versión 3**, con la librea Renfe actual (blanca con franja gris superior y filetes morados), unidad 252-016-1. La forma de la caja, la puerta, las ventanillas, los faros, los topes y los pantógrafos salen del alzado acotado de wefer.com (sección «Planos»). Los colores y las franjas de la librea siguen saliendo de fotos.
+Modelo actual: **versión 4**, con la librea Renfe actual (blanca con franja gris superior y filetes morados), unidad 252-016-1. La forma de la caja, la puerta, las ventanillas, los faros, los topes, los pantógrafos y los bogies salen del alzado acotado de wefer.com (sección «Planos»). Los colores y las franjas de la librea siguen saliendo de fotos.
 
 ## Medidas usadas
 
@@ -54,8 +54,15 @@ Modelo actual: **versión 3**, con la librea Renfe actual (blanca con franja gri
   - codo hacia la cabina, a X = ±7,45;
   - frotador a X = ±5,45, a 4,31 m.
 - **Faldón bajo la cabina:** baja hasta 0,87 m entre el testero y el bogie.
+- **Bogies** (bogie izquierdo, centro en x = 253,5 px; tabla `FRAME_PROFILE`):
+  - bastidor lateral de 4,4 m de largo con la cara superior a 1,03 m, por fuera de las ruedas;
+  - entre las ruedas el bastidor baja en U hasta 0,38 m; ahí van dos muelles flexicoil por lado, de 0,47 a 1,03 m y unos 0,29 m de diámetro, que sostienen la caja;
+  - sobre cada caja de grasa el bastidor queda a 0,88 m y apoya en dos muelles primarios, a ±0,25 m del eje;
+  - amortiguador vertical a 0,72 m del centro, hacia un extremo, y amortiguador horizontal de lazo a unos 0,95 m de altura, hacia el otro;
+  - freno de disco en las ruedas, con su pinza hacia el centro del bogie; motor de tracción entre los ejes;
+  - la caja baja con una traviesa hasta la cara superior de los flexicoil.
 
-**Comprobación:** `herramientas/referencias/comparar_alzado.py` renderiza el modelo a la escala del plano y lo superpone. Con la versión 3, la silueta del lateral y la del frontal coinciden con el plano en todo su contorno, salvo en los detalles finos de bogies, bajos y equipos de techo.
+**Comprobación:** `herramientas/referencias/comparar_alzado.py` renderiza el modelo a la escala del plano y lo superpone. Con la versión 3, la silueta del lateral y la del frontal coinciden con el plano en todo su contorno, salvo en los detalles finos de bogies, bajos y equipos de techo. Con la versión 4 el bastidor del bogie y los flexicoil también coinciden con el plano.
 
 **Lo que no cuadra o no se ve en el plano:**
 - **Faros bajos:** las fotos daban los faros a ±0,93 m del eje y 1,58 m de altura; el plano los pone más juntos y algo más altos. Se ha seguido el plano.
@@ -81,7 +88,8 @@ Usando la longitud y la anchura como escala. En la versión 2, el perfil del fro
 
 ## Pendiente de mejorar
 
-- **Bogies y bajos:** los bogies son muy simples. El plano muestra los muelles flexicoil, las cajas de grasa, el motor y los depósitos entre bogies, así que se puede usar para detallarlos. Los topes y el quitapiedras siguen siendo toscos.
+- **Bajos:** los depósitos y equipos entre bogies siguen siendo cajas sencillas; el plano los muestra y se pueden detallar. Los topes y el quitapiedras siguen siendo toscos.
+- **Bogies:** las bielas de tracción, las tuberías de freno y los areneros no están; en el plano se ven pero son difíciles de leer a esta escala.
 - **Equipos de techo:** la posición de la barra de alta tensión, sus aisladores y el disyuntor es aproximada. La planta del plano muestra su recorrido, con un quiebro junto a cada pantógrafo.
 - **Logo:** se usa la tipografía de Blender con la "f" alargada a mano; el logotipo real de Renfe es más fino y espaciado.
 - **Colores con sol directo:** el morado tiende a rosado en el render.

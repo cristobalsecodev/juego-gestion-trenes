@@ -1,10 +1,11 @@
 """Genera un modelo 3D de la locomotora Renfe serie 252 (librea Renfe actual).
 
-Versión 3: perfil del frontal, sección del techo, puerta, ventanillas, faros, topes y
-pantógrafos medidos en el alzado acotado de wefer.com (ver FICHA.md, sección «Planos»).
+Versión 4: perfil del frontal, sección del techo, puerta, ventanillas, faros, topes,
+pantógrafos y bogies medidos en el alzado acotado de wefer.com (ver FICHA.md, sección «Planos»).
 
 Uso: blender -b --python build_252.py -- <carpeta_salida> [render|bake|all] [muestras]
-  render: imágenes de presentación; bake: textura + exportación .glb; all: las dos cosas.
+  render: imágenes de presentación; bake: textura + exportación .glb; all: las dos cosas;
+  stats: solo cuenta los triángulos de cada grupo de piezas.
 Probado con Blender 4.2 LTS (Cycles en CPU; la librea es un shader OSL que se hornea a textura).
 Ejes: X a lo largo de la locomotora, Y transversal, Z vertical (Z=0 cabeza de carril).
 """
@@ -113,12 +114,15 @@ def cyl_between(name, p1, p2, r, mat, verts=12, keep=True):
     return finish(o, mat, name, keep)
 
 
-def text_mesh(name, body, size, loc, rot, mat, extrude=0.004, keep=True):
+def text_mesh(name, body, size, loc, rot, mat, extrude=0.0, keep=True, res=2):
+    """Texto en malla. Los números pequeños van planos y con curvas simples: con relieve y la
+    resolución por defecto costaban casi 2000 triángulos cada uno."""
     bpy.ops.object.text_add(location=loc, rotation=rot)
     t = bpy.context.object
     t.data.body = body
     t.data.size = size
     t.data.extrude = extrude
+    t.data.resolution_u = res
     t.data.align_x = 'CENTER'
     t.data.align_y = 'CENTER'
     bpy.ops.object.convert(target='MESH')
@@ -126,12 +130,13 @@ def text_mesh(name, body, size, loc, rot, mat, extrude=0.004, keep=True):
     return finish(o, mat, name, keep)
 
 
-def _text_object(body, size, extrude=0.0):
+def _text_object(body, size, extrude=0.0, res=4):
     bpy.ops.object.text_add(location=(0, 0, 0))
     t = bpy.context.object
     t.data.body = body
     t.data.size = size
     t.data.extrude = extrude
+    t.data.resolution_u = res
     bpy.ops.object.convert(target='MESH')
     return bpy.context.object
 
@@ -317,6 +322,10 @@ shell.data.materials.append(shell_mat)
 box('Bastidor', (2 * (XB - 0.3), 2.86, 0.16), (0, 0, FLOOR - 0.08), M_DARK)
 box('Equipos', (5.6, 2.3, 0.62), (0, 0, FLOOR - 0.47), M_DARK, bevel=0.03)
 for sx in (-1, 1):
+    # traviesa de pivote: baja de la caja hasta la cara superior de los flexicoil (1,03 m)
+    box(f'TraviesaPivote_{sx}', (0.9, 2.45, FLOOR - 0.16 - 1.03), (sx * BOGIE_X, 0, (FLOOR - 0.16 + 1.03) / 2),
+        M_DARK, bevel=0.02)
+for sx in (-1, 1):
     box(f'Deposito_{sx}', (1.2, 0.5, 0.45), (sx * 1.2, 1.05, FLOOR - 0.38), M_DARK, bevel=0.02)
     box(f'Deposito2_{sx}', (1.2, 0.5, 0.45), (sx * 1.2, -1.05, FLOOR - 0.38), M_DARK, bevel=0.02)
 
@@ -396,7 +405,7 @@ for sgn in (1, -1):
     lg.rotation_euler = (math.pi / 2, 0, rz)
     num_y = -0.93 * sgn  # bajo el faro izquierdo, visto de frente
     text_mesh(f'Numero_{tag}', '252-016-1', 0.075, (sgn * (xnose(num_y, 1.43) + 0.01), num_y, 1.43),
-              (math.pi / 2, 0, rz), M_TEXT, extrude=0.002)
+              (math.pi / 2, 0, rz), M_TEXT)
 
 # logo lateral grande y centrado (unos 4,4 m de ancho), en los dos costados
 for sy in (1, -1):
@@ -406,7 +415,7 @@ for sy in (1, -1):
     # número bajo el extremo derecho del logo (visto desde fuera), sobre los filetes
     xr = -sy * 2.75
     text_mesh(f'NumLat_{sy}', '252-016-1', 0.12, (xr, sy * (HALF_W + 0.003), 1.86),
-              (math.pi / 2, 0, math.pi if sy > 0 else 0), M_TEXT, extrude=0.002)
+              (math.pi / 2, 0, math.pi if sy > 0 else 0), M_TEXT)
 
 # ---------------------------------------------------------------- techo
 # Pantógrafo bajado: el frotador queda a 4,31 m (cota del plano). En el plano el codo apunta
@@ -464,24 +473,114 @@ for i, x in enumerate((-2.9, -1.45, 1.45, 2.9)):
     box(f'Escotilla_{i}', (1.3, 0.9, 0.03), (x, 0, ROOF_Z - 0.01), M_HATCH, bevel=0.01)
 
 # ---------------------------------------------------------------- bogies y ejes
+# Medido en el alzado del plano (bogie de la izquierda, centro en x = 253,5 px):
+# bastidor lateral de 4,4 m con la cara superior a 1,03 m; entre las ruedas baja en U hasta
+# 0,38 m para alojar dos muelles flexicoil por lado (de 0,47 a 1,03 m); sobre cada caja de
+# grasa el bastidor queda a 0,88 m y apoya en dos muelles primarios.
+FRAME_Y = 1.02             # eje del larguero, por fuera de las ruedas
+FRAME_PROFILE = [          # (dx desde el pivote, z), contorno del larguero visto de lado
+    (-2.20, 1.03), (-0.62, 1.03), (-0.50, 0.47), (0.50, 0.47), (0.62, 1.03), (2.20, 1.03),
+    (2.20, 0.80), (1.90, 0.80), (1.84, 0.88), (1.16, 0.88), (1.06, 0.80), (0.72, 0.42),
+    (0.58, 0.38), (-0.58, 0.38), (-0.72, 0.42), (-1.06, 0.80), (-1.16, 0.88), (-1.84, 0.88),
+    (-1.90, 0.80), (-2.20, 0.80)]
+M_SPRING = make_mat('Muelle', (0.20, 0.20, 0.21), 0.5, 0.4)
+M_DISC = make_mat('Disco', (0.30, 0.30, 0.31), 0.35, 0.8)
+
+
+def prism(name, pts_xz, y0, y1, mat, keep=True):
+    """Prisma de contorno `pts_xz` (en el plano XZ) entre y0 e y1."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x, y0, z)) for x, z in pts_xz]
+    b = [bm.verts.new((x, y1, z)) for x, z in pts_xz]
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    n = len(a)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], b[i], b[j], a[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    return finish(o, mat, name, keep)
+
+
+def coil(name, center_xy, r, wire, z0, z1, turns, seg, sides, mat, keep=True):
+    """Muelle helicoidal: tubo de radio `wire` sobre una hélice de radio `r` entre z0 y z1."""
+    cx, cy = center_xy
+    bm = bmesh.new()
+    rings = []
+    n = int(turns * seg) + 1
+    for i in range(n):
+        t = i / (n - 1)
+        ang = 2 * math.pi * turns * t
+        c = Vector((cx + r * math.cos(ang), cy + r * math.sin(ang), z0 + wire + t * (z1 - z0 - 2 * wire)))
+        radial = Vector((math.cos(ang), math.sin(ang), 0))
+        ring = []
+        for k in range(sides):
+            phi = 2 * math.pi * k / sides
+            ring.append(bm.verts.new(c + wire * (math.cos(phi) * radial + math.sin(phi) * Vector((0, 0, 1)))))
+        rings.append(ring)
+    for ra, rb in zip(rings[:-1], rings[1:]):
+        for k in range(sides):
+            m = (k + 1) % sides
+            bm.faces.new((ra[k], ra[m], rb[m], rb[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    return finish(o, mat, name, keep)
+
+
 wheelsets = []
 for sgn in (1, -1):
     tag = 'A' if sgn > 0 else 'B'
     bx = sgn * BOGIE_X
     bog = []
     for sy in (1, -1):
-        bog.append(box(f'Larguero_{tag}{sy}', (4.0, 0.22, 0.34), (bx, sy * 1.06, 0.78), M_DARK, bevel=0.04, keep=False))
-        bog.append(box(f'LargueroBajo_{tag}{sy}', (1.2, 0.2, 0.2), (bx, sy * 1.06, 0.55), M_DARK, bevel=0.03, keep=False))
+        y = sy * FRAME_Y
+        # bastidor lateral con el vientre bajado entre ruedas (asiento de los flexicoil)
+        bog.append(prism(f'Larguero_{tag}{sy}', [(bx + dx, z) for dx, z in FRAME_PROFILE],
+                         y - 0.11, y + 0.11, M_DARK, keep=False))
+        # dos muelles flexicoil por lado, del vientre del bastidor a la traviesa de la caja
+        for dx in (-0.165, 0.165):
+            bog.append(coil(f'Flexicoil_{tag}{sy}{dx}', (bx + dx, y), 0.12, 0.024, 0.47, 1.03, 5.5,
+                            10, 5, M_SPRING, keep=False))
         for ax in (-AXLE_HALF, AXLE_HALF):
-            bog.append(box(f'Caja_{tag}{sy}{ax}', (0.36, 0.26, 0.34), (bx + ax, sy * 1.06, WHEEL_R), M_DARK,
+            inward = -1 if ax > 0 else 1          # hacia el centro del bogie
+            # caja de grasa con tapa y sus dos muelles primarios
+            bog.append(box(f'CajaGrasa_{tag}{sy}{ax}', (0.30, 0.22, 0.30), (bx + ax, y, WHEEL_R), M_DARK,
                            bevel=0.03, keep=False))
-            bog.append(cyl(f'Muelle_{tag}{sy}{ax}', 0.12, 0.30, (bx + ax, sy * 1.06, 0.98), M_RUST, verts=16, keep=False))
-        bog.append(cyl(f'Amortig_{tag}{sy}', 0.05, 0.45, (bx + 0.3, sy * 1.2, 0.9), M_YELLOW, verts=10, keep=False))
-        # zapatas de freno
-        for ax in (-AXLE_HALF, AXLE_HALF):
-            bog.append(box(f'Freno_{tag}{sy}{ax}', (0.12, 0.16, 0.3), (bx + ax - 0.66 * (1 if ax > 0 else -1),
-                                                                         sy * 0.8, 0.6), M_DARK, keep=False))
-    bog.append(box(f'Travesano_{tag}', (0.5, 2.0, 0.28), (bx, 0, 0.82), M_DARK, keep=False))
+            bog.append(cyl(f'TapaGrasa_{tag}{sy}{ax}', 0.10, 0.06, (bx + ax, sy * (FRAME_Y + 0.13), WHEEL_R),
+                           M_STEEL, rot=(math.pi / 2, 0, 0), verts=12, keep=False))
+            for dx in (-0.25, 0.25):
+                bog.append(box(f'Ala_{tag}{sy}{ax}{dx}', (0.16, 0.20, 0.04), (bx + ax + dx, y, 0.56), M_DARK,
+                               keep=False))
+                bog.append(coil(f'Primario_{tag}{sy}{ax}{dx}', (bx + ax + dx, y), 0.075, 0.018, 0.58, 0.88, 3.5,
+                                8, 4, M_SPRING, keep=False))
+            # pinza del freno de disco, hacia el centro del bogie
+            bog.append(box(f'Pinza_{tag}{sy}{ax}', (0.14, 0.12, 0.22), (bx + ax + inward * 0.40, sy * 0.89, 0.86),
+                           M_BLACK, bevel=0.02, keep=False))
+            # quitapiedras de rueda en los extremos del bogie
+            if (ax > 0) == (sgn > 0):
+                bog.append(box(f'Limpiavia_{tag}{sy}', (0.04, 0.22, 0.42), (bx + ax - inward * 0.72, sy * 0.80, 0.33),
+                               M_DARK, keep=False))
+        # amortiguador vertical secundario y amortiguador de lazo (horizontal)
+        bog.append(cyl_between(f'AmortV_{tag}{sy}', (bx - 0.72, sy * (FRAME_Y + 0.16), 0.50),
+                               (bx - 0.72, sy * (FRAME_Y + 0.16), 1.12), 0.05, M_YELLOW, verts=10, keep=False))
+        bog.append(cyl_between(f'AmortL_{tag}{sy}', (bx + 0.60, sy * (FRAME_Y + 0.17), 0.95),
+                               (bx + 1.20, sy * (FRAME_Y + 0.17), 0.95), 0.055, M_YELLOW, verts=10, keep=False))
+    # traviesa central (une los vientres de los largueros) y testeros del bogie
+    bog.append(box(f'Travesano_{tag}', (0.9, 2 * FRAME_Y, 0.20), (bx, 0, 0.46), M_DARK, keep=False))
+    for dx in (-2.12, 2.12):
+        bog.append(box(f'TesteroBogie_{tag}{dx}', (0.12, 2 * FRAME_Y + 0.2, 0.16), (bx + dx, 0, 0.88), M_DARK,
+                       keep=False))
     for ax in (-AXLE_HALF, AXLE_HALF):
         bog.append(cyl(f'Motor_{tag}{ax}', 0.38, 1.0, (bx + ax * 0.45, 0, 0.62), M_DARK,
                        rot=(math.pi / 2, 0, 0), keep=False))
@@ -508,6 +607,8 @@ for sgn in (1, -1):
                           rot=(math.pi / 2, 0, 0), verts=40, keep=False))
             ws.append(cyl(f'Cubo_{tag}{k}{sy}', 0.2, 0.18, (bx + ax, sy * 0.86, WHEEL_R), M_DARK,
                           rot=(math.pi / 2, 0, 0), verts=20, keep=False))
+            ws.append(cyl(f'Disco_{tag}{k}{sy}', 0.46, 0.03, (bx + ax, sy * 0.885, WHEEL_R), M_DISC,
+                          rot=(math.pi / 2, 0, 0), verts=28, keep=False))
         bpy.ops.object.select_all(action='DESELECT')
         for o in ws:
             o.select_set(True)
@@ -533,6 +634,21 @@ def alive(o):
 
 
 loco_parts = [o for o in loco_parts if alive(o)]
+if MODE == 'stats':
+    # triángulos por grupo de piezas (prefijo del nombre), sin generar nada
+    import collections
+    cuenta = collections.Counter()
+    for o in loco_parts + [shell]:
+        if o.type == 'MESH':
+            dg = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            me = dg.to_mesh()
+            me.calc_loop_triangles()
+            cuenta[o.name.rstrip('0123456789.-_AB').split('_')[0]] += len(me.loop_triangles)
+            dg.to_mesh_clear()
+    for k, v in cuenta.most_common():
+        print(f'STATS {k:20s} {v:7d}')
+    print('STATS TOTAL', sum(cuenta.values()))
+    sys.exit(0)
 movers = [o for o in loco_parts if o.name.startswith(('Bogie_', 'Eje_', 'Pantografo_'))]
 static = [o for o in loco_parts if o not in movers]
 bpy.ops.object.select_all(action='DESELECT')

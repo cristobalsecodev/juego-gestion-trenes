@@ -70,7 +70,7 @@ godot --headless --path . --export-release "Windows" builds/windows/GestionTrene
 
 | Tren | Estado | Ficha |
 |---|---|---|
-| Renfe serie 252 (librea Renfe actual) | Modelo v3, ajustado al plano | [ficha](herramientas/blender/renfe_252/FICHA.md) |
+| Renfe serie 252 (librea Renfe actual) | Modelo v4, ajustado al plano (con bogies detallados) | [ficha](herramientas/blender/renfe_252/FICHA.md) |
 
 ## Regenerar un modelo
 
