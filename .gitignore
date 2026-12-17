@@ -8,6 +8,9 @@ builds/
 *.blend
 salida/
 
+# Planos y fotos de terceros descargados como referencia (no se suben)
+herramientas/blender/*/referencias/
+
 # Sistema
 .DS_Store
 Thumbs.db

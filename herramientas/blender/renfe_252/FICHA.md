@@ -43,6 +43,6 @@ Usando la longitud y la anchura como escala:
 - **Bajos:** en la real la caja tapa más los bogies. Los topes y el quitapiedras son demasiado grandes y toscos, y los bogies son muy simples (falta el muelle flexicoil bien definido).
 - **Logo:** se usa la tipografía de Blender con la "f" alargada a mano; el logotipo real de Renfe es más fino y espaciado.
 - **Colores con sol directo:** el morado tiende a rosado en el render.
-- **Plano oficial:** el alzado de wefer.com (`imatges/renfe/252-07.gif`) no se pudo descargar. Con él se podría afinar el perfil del frontal.
+- **Plano:** el alzado de wefer.com (`imatges/renfe/252-07.gif`, lateral, frontal y planta) ya no está en la web, que se renovó en 2020, pero el Internet Archive guarda una copia: `http://web.archive.org/web/20230410104314/https://www.wefer.com/imatges/renfe/252-07.gif`. Desde el entorno en la nube no se llega al archivo: hay que descargarla en un navegador y dejarla en `referencias/`. Con ella se podría afinar el perfil del frontal (skill `planos-trenes`).
 - **Variantes de librea:** Altaria (blanco y azul), AVE (blanco y gris) y las originales.
 - **Niveles de detalle (LOD)** para cuando haya muchos trenes en pantalla.

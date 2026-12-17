@@ -28,6 +28,8 @@ scripts/camara/, interfaz/      cámara de juego y paneles
 datos/locomotoras/              ficha técnica de cada locomotora (.json)
 assets/trenes/<tren>/           modelo .glb y su textura
 herramientas/blender/<tren>/    script que genera el modelo y su ficha de referencia
+herramientas/referencias/       saca medidas a escala de los alzados en PDF de los fabricantes
+.claude/skills/planos-trenes/   cómo buscar planos y medidas de un tren antes de modelarlo
 docs/                           documentación del proyecto
 ```
 

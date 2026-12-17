@@ -37,6 +37,9 @@ Cada tren tiene además su ficha de datos en `datos/locomotoras/<id>.json` (pote
 Cada tren tiene un `FICHA.md` junto a su script con:
 
 - medidas oficiales y sus fuentes;
+- planos o alzados usados, con qué medida se escalaron y cómo se comprobó la escala;
 - fotos de referencia (enlaces, no copias);
 - qué se ha medido en las fotos y cómo;
 - lo que falta por mejorar.
+
+Cómo buscar esos planos y pasarlos a metros: skill [`planos-trenes`](../.claude/skills/planos-trenes/SKILL.md).
