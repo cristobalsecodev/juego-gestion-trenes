@@ -28,7 +28,7 @@ scripts/camara/, interfaz/      cámara de juego y paneles
 datos/locomotoras/              ficha técnica de cada locomotora (.json)
 assets/trenes/<tren>/           modelo .glb y su textura
 herramientas/blender/<tren>/    script que genera el modelo y su ficha de referencia
-herramientas/referencias/       saca medidas a escala de los alzados en PDF de los fabricantes
+herramientas/referencias/       medir alzados en PDF y superponer el modelo a un plano
 .claude/skills/planos-trenes/   cómo buscar planos y medidas de un tren antes de modelarlo
 docs/                           documentación del proyecto
 ```
@@ -70,7 +70,7 @@ godot --headless --path . --export-release "Windows" builds/windows/GestionTrene
 
 | Tren | Estado | Ficha |
 |---|---|---|
-| Renfe serie 252 (librea Renfe actual) | Modelo base v2 | [ficha](herramientas/blender/renfe_252/FICHA.md) |
+| Renfe serie 252 (librea Renfe actual) | Modelo v3, ajustado al plano | [ficha](herramientas/blender/renfe_252/FICHA.md) |
 
 ## Regenerar un modelo
 

@@ -2,32 +2,73 @@
 
 Locomotora eléctrica Bo'Bo' construida por CAF, Meinfesa, Siemens y Krauss-Maffei. De ancho ibérico hay 60 unidades y de ancho estándar 15, estas para la línea AVE Madrid–Sevilla. Tiene una potencia de unos 5600 kW, cuatro motores de tracción y una masa de 86 a 90 t según la versión de tensión.
 
-Modelo actual: **versión 2**, con la librea Renfe actual (blanca con franja gris superior y filetes morados), unidad 252-016-1.
+Modelo actual: **versión 3**, con la librea Renfe actual (blanca con franja gris superior y filetes morados), unidad 252-016-1. La forma de la caja, la puerta, las ventanillas, los faros, los topes y los pantógrafos salen del alzado acotado de wefer.com (sección «Planos»). Los colores y las franjas de la librea siguen saliendo de fotos.
 
 ## Medidas usadas
 
 | Medida | Valor | Fuente |
 |---|---|---|
-| Longitud entre topes | 20,38 m | Wikipedia (es y en) |
-| Anchura | 3,00 m | Wikipedia (es y en) |
-| Altura | 4,31 m (no se indica si con el pantógrafo bajado) | Wikipedia (es) |
-| Distancia entre pivotes de bogie | 10,50 m | Wikipedia (en) |
-| Empate de bogie | 3,00 m | Wikipedia (en) |
-| Diámetro de rueda | 1,25 m (supuesto, sin fuente) | — |
+| Longitud entre topes | 20,38 m | Wikipedia (es y en) y cota del plano |
+| Anchura | 3,00 m | Wikipedia (es y en) y cota del plano |
+| Altura | 4,31 m con el pantógrafo bajado | Wikipedia (es) y cota del plano |
+| Distancia entre pivotes de bogie | 10,50 m | Wikipedia (en) y cota del plano |
+| Empate de bogie | 3,00 m | Wikipedia (en) y cota del plano |
+| Bajo de caja (centro) | 1,34 m | Cota del plano |
+| Altura de topes | 1,06 m | Cota del plano |
+| Distancia entre centros de topes | 1,85 m | Cota del plano (se lee «1850» en la cadena de cotas del frontal) |
+| Bajo del quitapiedras | 0,165 m | Cota del plano |
+| Diámetro de rueda | 1,25 m (supuesto; en el plano mide lo mismo) | — |
 | Ancho de vía | 1668 mm (ibérico) | Wikipedia |
+
+## Planos
+
+**Alzado lateral, frontal (media vista) y planta** de wefer.com, `imatges/renfe/252-07.gif`. Se tomó de la copia del Internet Archive del 10 de abril de 2023: `http://web.archive.org/web/20230410104314/https://www.wefer.com/imatges/renfe/252-07.gif`. Es una imagen de 1100 × 464 px con cotas en mm. La copia local está en `referencias/` y no se sube al repositorio.
+
+**Escala:** 0,021475 m/px, sacada de los 20 380 mm entre topes (949 px). Se comprobó con otras dos cotas: los 10 500 mm entre pivotes miden 488 px (21,5 mm/px) y los 3000 mm de empate miden 141 px (21,3 mm/px). La diferencia es menor del 1 %, así que la precisión es de unos ±2 cm.
+
+**Referencias en la imagen:**
+- la cabeza de carril está en y = 225,5 px, tanto en el lateral como en el frontal;
+- el centro del vehículo está en x = 495,5 px;
+- el eje del frontal está en x = 1076 px.
+
+**Medidas sacadas del plano** (X desde el centro del vehículo, Z desde la cabeza de carril):
+
+- **Perfil del frontal** en el eje (tablas `LEAN_Z` / `LEAN_L`):
+  - el punto más adelantado está a 2,0 m de altura, a 0,41 m de la cara de los topes (X = 9,78);
+  - por debajo de ese punto el frontal retrocede un poco, hasta 0,11 m en el bastidor;
+  - el parabrisas es una rampa recta de unos 27° hasta la esquina del techo, a 3,88 m de altura y 1,48 m de los topes;
+  - el techo de la cabina sube hasta la cumbrera unos 2,9 m por detrás del punto más adelantado.
+- **Sección de la caja** (alzado frontal):
+  - el costado es vertical hasta 3,12 m;
+  - el faldón inclinado de las rejillas va de 3,27 m (a 1,46 m del eje) a 3,80 m (a 1,14 m del eje);
+  - el techo es curvo y llega a la cumbrera a 4,10 m.
+- **Rejillas:** 10 paneles de 1,22 m cada 1,30 m, entre X = ±6,50 y entre 3,27 y 3,80 m de altura.
+- **Puerta de cabina:** X 7,05–7,72, Z 1,58–3,20. Tiene dos luces redondas a 1,84 y 2,27 m y asideros a los dos lados, entre 1,30 y 2,74 m.
+- **Ventanilla lateral:** X 7,96–8,64, Z 2,61–3,22. Delante hay otra pequeña, junto al parabrisas: X 8,71 hasta el frontal, Z 2,74–3,15.
+- **Frontal:**
+  - parabrisas entre 2,62 y 3,30 m;
+  - caja de faros bajos entre 0,39 y 1,05 m del eje y entre 1,56 y 1,80 m de altura, con el faro redondo por fuera y el piloto y la rejilla por dentro;
+  - faro alto a unos 3,6 m, por encima del parabrisas.
+- **Pantógrafos** (bajados):
+  - base a X = ±5,70;
+  - codo hacia la cabina, a X = ±7,45;
+  - frotador a X = ±5,45, a 4,31 m.
+- **Faldón bajo la cabina:** baja hasta 0,87 m entre el testero y el bogie.
+
+**Comprobación:** `herramientas/referencias/comparar_alzado.py` renderiza el modelo a la escala del plano y lo superpone. Con la versión 3, la silueta del lateral y la del frontal coinciden con el plano en todo su contorno, salvo en los detalles finos de bogies, bajos y equipos de techo.
+
+**Lo que no cuadra o no se ve en el plano:**
+- **Faros bajos:** las fotos daban los faros a ±0,93 m del eje y 1,58 m de altura; el plano los pone más juntos y algo más altos. Se ha seguido el plano.
+- **Librea:** el dibujo es de la época original, sin la librea actual. Los logotipos y las franjas siguen saliendo de las fotos.
+- **Cota «1155»:** se lee en el lateral, junto a la cabina, pero no está claro a qué pieza se refiere.
 
 ## Medido en fotos
 
-Usando la longitud y la anchura como escala:
+Usando la longitud y la anchura como escala. En la versión 2, el perfil del frontal, los faros, la puerta, las ventanillas y los pantógrafos también salían de fotos; ahora salen del plano.
 
-- **Perfil del frontal:** el morro es casi vertical hasta los faros y luego se inclina cada vez más. El techo de la cabina empieza unos 2,5 m por detrás del morro (tabla `LEAN_Z` / `LEAN_L` del script).
-- **Faros bajos** a 1,58 m de altura y ±0,93 m del eje. **Parabrisas** entre 2,45 y 3,35 m de altura. **Faro alto** doble a 3,52 m.
 - **Separación blanco/gris:** baja a 2,22 m en el morro y sube en curva hasta 3,24 m en el centro.
 - **Filetes morados:** uno fino a 1,68–1,74 m y otro ancho a 1,49–1,63 m.
-- **Rejillas:** 10 paneles en el faldón inclinado del techo, entre 2,9 m de cada extremo.
-- **Puerta de cabina** entre 1,82 y 2,65 m del morro. **Ventanilla lateral** entre 2,62 y 3,12 m de altura.
 - **Logo "renfe"** centrado en el costado, de unos 4,4 m de ancho.
-- **Pantógrafos** a unos 4,6 m de cada morro.
 - **Colores** muestreados en la foto lateral: morado ≈ sRGB (0,47; 0,11; 0,32) y gris ≈ (0,36; 0,37; 0,41).
 
 ## Fotos de referencia (Wikimedia Commons)
@@ -40,9 +81,9 @@ Usando la longitud y la anchura como escala:
 
 ## Pendiente de mejorar
 
-- **Bajos:** en la real la caja tapa más los bogies. Los topes y el quitapiedras son demasiado grandes y toscos, y los bogies son muy simples (falta el muelle flexicoil bien definido).
+- **Bogies y bajos:** los bogies son muy simples. El plano muestra los muelles flexicoil, las cajas de grasa, el motor y los depósitos entre bogies, así que se puede usar para detallarlos. Los topes y el quitapiedras siguen siendo toscos.
+- **Equipos de techo:** la posición de la barra de alta tensión, sus aisladores y el disyuntor es aproximada. La planta del plano muestra su recorrido, con un quiebro junto a cada pantógrafo.
 - **Logo:** se usa la tipografía de Blender con la "f" alargada a mano; el logotipo real de Renfe es más fino y espaciado.
 - **Colores con sol directo:** el morado tiende a rosado en el render.
-- **Plano:** el alzado de wefer.com (`imatges/renfe/252-07.gif`, lateral, frontal y planta) ya no está en la web, que se renovó en 2020, pero el Internet Archive guarda una copia: `http://web.archive.org/web/20230410104314/https://www.wefer.com/imatges/renfe/252-07.gif`. Desde el entorno en la nube no se llega al archivo: hay que descargarla en un navegador y dejarla en `referencias/`. Con ella se podría afinar el perfil del frontal (skill `planos-trenes`).
 - **Variantes de librea:** Altaria (blanco y azul), AVE (blanco y gris) y las originales.
 - **Niveles de detalle (LOD)** para cuando haya muchos trenes en pantalla.

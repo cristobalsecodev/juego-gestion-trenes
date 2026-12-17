@@ -60,15 +60,28 @@ Cada `perfil` guarda tres ficheros:
 
 Si el alzado es una imagen (GIF, JPG o un PDF escaneado), mide sobre la imagen con la misma lógica: escala = medida conocida ÷ píxeles, y compruébala con una segunda medida.
 
-## 5. Lleva las medidas al script de Blender
+- Muchos alzados traen cotas en mm. Úsalas: escala con la mayor (la longitud entre topes) y comprueba con las demás (pivotes, empate, alturas).
+- Para leer coordenadas, amplía zonas de la imagen con una rejilla de píxeles cada 10 px. Apunta tres referencias en píxeles: la cabeza de carril, el centro del vehículo y el eje del frontal.
+- Una imagen de unos 1000 px da ±2 cm. Mide las líneas que se ven claras y no fuerces detalles que no se distinguen.
+
+## 5. Lleva las medidas al script de Blender y compara con el plano
 
 - Convierte los perfiles en tablas del script, como `LEAN_Z` y `LEAN_L` del frontal de la 252: de 10 a 20 puntos bien elegidos, no el CSV entero.
 - Pasa las posiciones al sistema del contrato: +X hacia la cabina A, origen a media distancia entre pivotes y Z = 0 en la cabeza de carril. El CSV trae `x_centrado_m`, medido desde el centro de la vista. Si los topes son simétricos, coincide con el origen del contrato. Usa `--invertir` si la cabina A está a la izquierda del dibujo.
-- Los detalles (puertas, ventanillas, rejillas, faros) se miden en la rejilla y se anotan en metros en la ficha.
+- Los detalles (puertas, ventanillas, rejillas, faros) se miden en la rejilla y se anotan en metros en la ficha. Si la librea es un shader, que tome las medidas del script, para no tener dos copias.
+- **Superpón el modelo al plano** antes y después de cada cambio. `herramientas/referencias/comparar_alzado.py` renderiza el `.glb` en ortográfica, exactamente a la escala del plano, y pinta su silueta en rojo bajo las líneas del dibujo. Funciona con Blender 4.2 y Cycles en CPU, sin tarjeta gráfica:
+
+```bash
+blender -b --python herramientas/referencias/comparar_alzado.py -- modelo.glb plano.png comparacion.png \
+    --vista lateral --escala <m/px> --origen <px del centro>,<px de la cabeza de carril> --zoom 4 \
+    --recorte x0,y0,x1,y1
+```
+
+  Si el rojo asoma fuera de las líneas, al modelo le sobra; si una línea queda fuera del rojo, le falta. Repite con `--vista frontal` (origen en el eje de la vía) y `--vista planta`.
 
 ## 6. Anota y guarda
 
-- Guarda los PDF y las imágenes descargadas, y lo que genera `alzado_pdf.py`, en `herramientas/blender/<tren>/referencias/`. Esa carpeta está en `.gitignore`: **no se suben copias** de dibujos o fotos con derechos de autor. Las medidas sacadas de ellos sí van en la ficha y en el script.
+- Guarda los PDF y las imágenes descargadas, lo que genera `alzado_pdf.py` y las comparaciones en `herramientas/blender/<tren>/referencias/`. Esa carpeta está en `.gitignore`: **no se suben copias** de dibujos o fotos con derechos de autor. Las medidas sacadas de ellos sí van en la ficha y en el script.
 - En `FICHA.md`, añade una sección «Planos» con el enlace al documento, la página y la vista, la medida con la que se escaló, las comprobaciones hechas y lo que no cuadró. Añade también las medidas a la tabla y los enlaces nuevos a «Fotos de referencia».
 - Si encuentras una fuente nueva o una que ha dejado de funcionar, actualiza [fuentes.md](fuentes.md).
 

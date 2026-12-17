@@ -1,5 +1,8 @@
 """Genera un modelo 3D de la locomotora Renfe serie 252 (librea Renfe actual).
 
+Versión 3: perfil del frontal, sección del techo, puerta, ventanillas, faros, topes y
+pantógrafos medidos en el alzado acotado de wefer.com (ver FICHA.md, sección «Planos»).
+
 Uso: blender -b --python build_252.py -- <carpeta_salida> [render|bake|all] [muestras]
   render: imágenes de presentación; bake: textura + exportación .glb; all: las dos cosas.
 Probado con Blender 4.2 LTS (Cycles en CPU; la librea es un shader OSL que se hornea a textura).
@@ -20,16 +23,21 @@ scene = bpy.context.scene
 scene.unit_settings.system = 'METRIC'
 
 # ---------------------------------------------------------------- medidas
-L_BUFFERS = 20.38          # longitud entre topes
+L_BUFFERS = 20.38          # longitud entre topes (plano)
 XT = L_BUFFERS / 2         # cara de los topes
-XB = 9.55                  # frontal de la caja (parte baja)
-HALF_W = 1.50              # media anchura de caja (3,0 m)
-FLOOR = 1.30               # bajo de caja
-BOGIE_X = 5.25             # 10,5 m entre pivotes
-AXLE_HALF = 1.50           # 3,0 m de empate de bogie
-WHEEL_R = 0.625            # rueda de 1250 mm
+XB = 9.78                  # punto más adelantado del frontal, a 2,0 m de altura (plano)
+HALF_W = 1.50              # media anchura de caja (3,0 m, plano)
+FLOOR = 1.34               # bajo de caja en el centro (cota 1340 del plano)
+BOGIE_X = 5.25             # 10,5 m entre pivotes (plano)
+AXLE_HALF = 1.50           # 3,0 m de empate de bogie (plano)
+WHEEL_R = 0.625            # rueda de 1250 mm (supuesto; en el plano mide unos 1,25 m)
 GAUGE = 1.668              # ancho ibérico
 RAIL_Y = GAUGE / 2 + 0.035
+BUFFER_Y = 0.925           # 1850 mm entre centros de topes (plano)
+BUFFER_Z = 1.06            # altura de topes (cota 1060 del plano)
+PILOT_Z = 0.165            # bajo del quitapiedras (cota 165 del plano)
+ROOF_Z = 4.10              # cumbrera del techo (plano)
+DOOR_X0, DOOR_X1 = 7.05, 7.72   # puerta de cabina (plano)
 
 
 def srgb(r, g, b):
@@ -171,8 +179,11 @@ def make_logo(name, body, width, mat, extrude=0.004, descender=False, yscale=0.8
 
 
 # ---------------------------------------------------------------- caja
-LEAN_Z = [1.30, 1.50, 1.70, 1.95, 2.20, 2.45, 2.78, 3.05, 3.30, 3.55, 3.72, 3.85, 3.925]
-LEAN_L = [0.10, 0.02, 0.00, 0.04, 0.12, 0.25, 0.40, 0.62, 0.90, 1.35, 1.80, 2.25, 2.55]
+# Perfil del frontal en el eje (alzado lateral del plano): retroceso respecto a XB por altura.
+# Casi vertical hasta 2,0 m, parabrisas recto inclinado unos 27°, esquina del techo a 3,88 m
+# y el techo de la cabina sube hasta la cumbrera unos 2,9 m más atrás.
+LEAN_Z = [1.34, 1.62, 1.84, 2.01, 2.31, 2.80, 3.30, 3.77, 3.84, 3.90, 3.96, 4.02, 4.07, ROOF_Z]
+LEAN_L = [0.11, 0.06, 0.04, 0.00, 0.11, 0.36, 0.62, 0.86, 0.93, 1.07, 1.40, 1.85, 2.40, 2.90]
 
 
 def lean(z):
@@ -198,28 +209,31 @@ def lean(z):
 def plan(y):
     """Redondeo en planta de las esquinas del frontal."""
     ay = abs(y)
-    r = 0.42
+    r = 0.34
     d = ay - (HALF_W - r)
     c = 0.0 if d <= 0 else r - math.sqrt(max(0.0, r * r - d * d))
-    return c + 0.10 * (ay / HALF_W) ** 2
+    return c + 0.08 * (ay / HALF_W) ** 2
 
 
 def xnose(y, z):
     return XB - lean(z) - plan(y)
 
 
+# Media sección de la caja (alzado frontal del plano): costado vertical hasta 3,12 m,
+# faldón inclinado de las rejillas entre 3,27 y 3,80 m y techo curvo hasta la cumbrera.
 HALF_PROFILE = (
-    [(0.0, FLOOR), (0.8, FLOOR), (1.36, FLOOR), (1.44, 1.34), (1.49, 1.42), (1.50, 1.52)]
-    + [(HALF_W, z) for z in (1.65, 1.80, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0, 3.15)]
-    + [(1.49, 3.24), (1.46, 3.30), (1.40, 3.42), (1.32, 3.58), (1.24, 3.74),
-       (1.15, 3.82), (1.0, 3.87), (0.7, 3.905), (0.35, 3.92), (0.0, 3.925)]
+    [(0.0, FLOOR), (0.8, FLOOR), (1.36, FLOOR), (1.44, FLOOR + 0.04), (1.49, FLOOR + 0.12),
+     (1.50, FLOOR + 0.22)]
+    + [(HALF_W, z) for z in (1.70, 1.85, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0, 3.12)]
+    + [(1.49, 3.20), (1.46, 3.27), (1.38, 3.40), (1.30, 3.53), (1.22, 3.67), (1.14, 3.80),
+       (1.02, 3.91), (0.88, 3.98), (0.70, 4.04), (0.45, 4.08), (0.20, 4.095), (0.0, ROOF_Z)]
 )
 PROFILE = HALF_PROFILE + [(-y, z) for (y, z) in reversed(HALF_PROFILE[1:-1])]
 
 
 def build_shell():
     bm = bmesh.new()
-    x0 = XB - 2.9
+    x0 = XB - 3.5
     mids = [-x0 + 2 * x0 * i / 24 for i in range(25)]
     end_t = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.68, 0.76, 0.83, 0.89, 0.94, 0.97, 0.99, 1.0]
     rings = []
@@ -271,7 +285,14 @@ def livery_material():
     scene.cycles.shading_system = True
     txt = bpy.data.texts.new('livery_252.osl')
     with open(os.path.join(HERE, 'livery_252.osl')) as fh:
-        txt.write(fh.read())
+        src = fh.read()
+    # el shader usa las mismas medidas que la geometría
+    src = (src.replace('@N@', str(len(LEAN_Z)))
+              .replace('@LEAN_Z@', ', '.join(f'{v:.3f}' for v in LEAN_Z))
+              .replace('@LEAN_L@', ', '.join(f'{v:.3f}' for v in LEAN_L))
+              .replace('@XB@', f'{XB:.3f}').replace('@FLOOR@', f'{FLOOR:.3f}')
+              .replace('@DOOR_X0@', f'{DOOR_X0:.3f}').replace('@DOOR_X1@', f'{DOOR_X1:.3f}'))
+    txt.write(src)
     m = bpy.data.materials.new('Librea_252')
     m.use_nodes = True
     nt = m.node_tree
@@ -302,20 +323,24 @@ for sx in (-1, 1):
 for sgn in (1, -1):
     tag = 'A' if sgn > 0 else 'B'
     # traviesa de testero y topes
-    box(f'Testero_{tag}', (0.32, 2.8, 0.48), (sgn * (XB - 0.12), 0, 1.04), M_DARK, bevel=0.02)
+    xh = XB - lean(FLOOR)          # frontal de la caja a la altura del bastidor
+    # faldón bajo la cabina, entre el testero y el bogie (plano: baja hasta 0,87 m)
+    box(f'Faldon_{tag}', (1.45, 2.9, FLOOR - 0.87), (sgn * 8.45, 0, (FLOOR + 0.87) / 2), M_DARK, bevel=0.03)
+    box(f'Testero_{tag}', (0.32, 2.8, 0.48), (sgn * (xh - 0.16), 0, 1.04), M_DARK, bevel=0.02)
     for sy in (1, -1):
-        cyl(f'TopeCuerpo_{tag}{sy}', 0.10, 0.42, (sgn * (XB + 0.2), sy * 0.875, 1.06), M_DARK,
+        cyl(f'TopeCuerpo_{tag}{sy}', 0.10, XT - xh, (sgn * (xh + XT) / 2, sy * BUFFER_Y, BUFFER_Z), M_DARK,
             rot=(0, math.pi / 2, 0))
-        cyl(f'TopePlato_{tag}{sy}', 0.19, 0.05, (sgn * (XT - 0.025), sy * 0.875, 1.06), M_STEEL,
+        cyl(f'TopePlato_{tag}{sy}', 0.19, 0.05, (sgn * (XT - 0.025), sy * BUFFER_Y, BUFFER_Z), M_STEEL,
             rot=(0, math.pi / 2, 0), verts=32)
     # gancho y mangueras
-    box(f'Gancho_{tag}', (0.5, 0.1, 0.12), (sgn * (XB + 0.25), 0, 1.0), M_DARK)
-    cyl_between(f'Manga1_{tag}', (sgn * (XB + 0.05), 0.35, 0.95), (sgn * (XB + 0.35), 0.38, 0.72), 0.035, M_BLACK)
-    cyl_between(f'Manga2_{tag}', (sgn * (XB + 0.05), -0.35, 0.95), (sgn * (XB + 0.35), -0.38, 0.72), 0.035, M_YELLOW)
+    box(f'Gancho_{tag}', (XT - xh - 0.06, 0.1, 0.12), (sgn * (xh + XT - 0.06) / 2, 0, 1.0), M_DARK)  # tras los topes
+    cyl_between(f'Manga1_{tag}', (sgn * (xh + 0.05), 0.35, 0.95), (sgn * (xh + 0.30), 0.38, 0.72), 0.035, M_BLACK)
+    cyl_between(f'Manga2_{tag}', (sgn * (xh + 0.05), -0.35, 0.95), (sgn * (xh + 0.30), -0.38, 0.72), 0.035, M_YELLOW)
     # quitapiedras (rejilla inclinada)
     bm = bmesh.new()
-    xa, xb = sgn * (XB - 0.05), sgn * (XB + 0.30)
-    v = [bm.verts.new(p) for p in ((xa, -1.30, 0.74), (xa, 1.30, 0.74), (xb, 1.05, 0.20), (xb, -1.05, 0.20))]
+    xa, xb = sgn * (xh - 0.05), sgn * (xh + 0.30)
+    v = [bm.verts.new(p) for p in ((xa, -1.30, 0.74), (xa, 1.30, 0.74), (xb, 1.05, PILOT_Z),
+                                   (xb, -1.05, PILOT_Z))]
     bm.faces.new(v)
     me = bpy.data.meshes.new('Quitapiedras')
     bm.to_mesh(me)
@@ -326,30 +351,32 @@ for sgn in (1, -1):
     sol = o.modifiers.new('s', 'SOLIDIFY')
     sol.thickness = 0.03
     finish(o, M_DARK, f'Quitapiedras_{tag}')
-    # estribos y asideros de la puerta de cabina (puerta entre 1,82 y 2,65 m del morro)
+    # estribos y asideros de la puerta de cabina (plano: puerta entre X = 7,05 y 7,72 m)
+    xd = (DOOR_X0 + DOOR_X1) / 2
     for sy in (1, -1):
-        for k, zz in enumerate((0.92, 1.17)):
-            box(f'Estribo_{tag}{sy}{k}', (0.6, 0.22, 0.03), (sgn * (XB - 2.235), sy * 1.40, zz), M_DARK)
-        for xe in (XB - 2.68, XB - 1.79):
-            cyl_between(f'Asidero_{tag}{sy}{xe}', (sgn * xe, sy * 1.545, 1.45), (sgn * xe, sy * 1.545, 2.80),
+        for k, zz in enumerate((0.95, 1.22)):
+            box(f'Estribo_{tag}{sy}{k}', (0.6, 0.22, 0.03), (sgn * xd, sy * 1.40, zz), M_DARK)
+        for xe in (DOOR_X0 - 0.10, DOOR_X1 + 0.09):
+            cyl_between(f'Asidero_{tag}{sy}{xe}', (sgn * xe, sy * 1.545, 1.30), (sgn * xe, sy * 1.545, 2.74),
                         0.016, M_STEEL, verts=8)
-        # dos luces de gálibo en la puerta
-        for zz in (2.05, 2.25):
-            cyl(f'Galibo_{tag}{sy}{zz}', 0.04, 0.02, (sgn * (XB - 1.92), sy * 1.505, zz), M_STEEL,
+        # dos luces redondas en la puerta
+        for zz in (1.84, 2.27):
+            cyl(f'Galibo_{tag}{sy}{zz}', 0.045, 0.02, (sgn * (DOOR_X1 - 0.13), sy * 1.505, zz), M_STEEL,
                 rot=(math.pi / 2, 0, 0), verts=16)
 
     # faros inferiores: proyector exterior, piloto rojo y rejilla interior
     rz = math.pi / 2 if sgn > 0 else -math.pi / 2
+    # plano (alzado frontal): caja de faros entre 0,39 y 1,05 m del eje y entre 1,56 y 1,80 m de altura
     for sy in (1, -1):
-        zf, yf = 1.58, sy * 0.93
+        zf, yf = 1.68, sy * 0.72
         xf = sgn * (xnose(yf, zf) + 0.012)
-        box(f'CajaFaro_{tag}{sy}', (0.05, 0.56, 0.22), (xf, yf, zf), M_BLACK, bevel=0.015)
-        cyl(f'Faro_{tag}{sy}', 0.085, 0.03, (xf + sgn * 0.026, sy * 1.08, zf), M_HEAD, rot=(0, math.pi / 2, 0))
-        cyl(f'Piloto_{tag}{sy}', 0.045, 0.03, (xf + sgn * 0.026, sy * 0.92, zf), M_TAIL, rot=(0, math.pi / 2, 0))
+        box(f'CajaFaro_{tag}{sy}', (0.05, 0.66, 0.24), (xf, yf, zf), M_BLACK, bevel=0.015)
+        cyl(f'Faro_{tag}{sy}', 0.09, 0.03, (xf + sgn * 0.026, sy * 0.88, zf), M_HEAD, rot=(0, math.pi / 2, 0))
+        cyl(f'Piloto_{tag}{sy}', 0.045, 0.03, (xf + sgn * 0.026, sy * 0.68, zf), M_TAIL, rot=(0, math.pi / 2, 0))
         for k in range(5):
-            box(f'Raya_{tag}{sy}{k}', (0.01, 0.12, 0.018), (xf + sgn * 0.027, sy * 0.77, zf - 0.07 + k * 0.035), M_DARK)
-    # faro superior doble, apoyado en el frontal inclinado
-    zt = 3.52
+            box(f'Raya_{tag}{sy}{k}', (0.01, 0.16, 0.018), (xf + sgn * 0.027, sy * 0.49, zf - 0.07 + k * 0.035), M_DARK)
+    # faro superior doble, apoyado en el frontal inclinado por encima del parabrisas
+    zt = 3.62
     lp = (lean(zt + 0.01) - lean(zt - 0.01)) / 0.02
     nrm = Vector((sgn, 0, lp)).normalized()
     ps = Vector((sgn * xnose(0, zt), 0, zt))
@@ -360,12 +387,12 @@ for sgn in (1, -1):
         cyl_between(f'FaroAlto_{tag}{sy}', c - nrm * 0.01, c + nrm * 0.01, 0.06, M_HEAD, verts=20)
     # limpiaparabrisas sobre el cristal inclinado
     for y0 in (0.42, -0.68):
-        p1 = Vector((sgn * (xnose(y0, 2.56) + 0.02), y0, 2.56))
-        p2 = Vector((sgn * (xnose(y0 - 0.28, 3.12) + 0.02), y0 - 0.28, 3.12))
+        p1 = Vector((sgn * (xnose(y0, 2.68) + 0.02), y0, 2.68))
+        p2 = Vector((sgn * (xnose(y0 - 0.28, 3.20) + 0.02), y0 - 0.28, 3.20))
         cyl_between(f'Limpia_{tag}{y0}', p1, p2, 0.013, M_BLACK, verts=6)
     # rótulos del frontal
     lg = make_logo(f'LogoFrontal_{tag}', 'renfe', 0.56, M_PURPLE, extrude=0.003, descender=True)
-    lg.location = (sgn * (xnose(0, 1.58) + 0.006), 0, 1.58)
+    lg.location = (sgn * (xnose(0, 1.66) + 0.006), 0, 1.66)
     lg.rotation_euler = (math.pi / 2, 0, rz)
     num_y = -0.93 * sgn  # bajo el faro izquierdo, visto de frente
     text_mesh(f'Numero_{tag}', '252-016-1', 0.075, (sgn * (xnose(num_y, 1.43) + 0.01), num_y, 1.43),
@@ -382,19 +409,21 @@ for sy in (1, -1):
               (math.pi / 2, 0, math.pi if sy > 0 else 0), M_TEXT, extrude=0.002)
 
 # ---------------------------------------------------------------- techo
-ROOF_Z = 3.92
+# Pantógrafo bajado: el frotador queda a 4,31 m (cota del plano). En el plano el codo apunta
+# hacia la cabina (a unos 2,7 m de los topes) y el frotador queda sobre la base.
+PANTO_Z = 4.17             # cara superior de la base del pantógrafo, sobre sus aisladores
 for sgn in (1, -1):
     tag = 'A' if sgn > 0 else 'B'
-    base_x = sgn * 4.95
+    base_x = sgn * 5.70
     # aisladores y bastidor del pantógrafo
-    for dx in (-0.45, 0.45):
-        for dy in (-0.45, 0.45):
-            cyl(f'Aisl_{tag}{dx}{dy}', 0.055, 0.14, (base_x + dx, dy, ROOF_Z + 0.06), M_INSUL, verts=12)
+    for dx in (-0.40, 0.40):
+        for dy in (-0.40, 0.40):
+            cyl(f'Aisl_{tag}{dx}{dy}', 0.05, 0.10, (base_x + dx, dy, ROOF_Z + 0.02), M_INSUL, verts=12)
     pan = []
-    pan.append(box(f'PantoBase_{tag}', (1.05, 1.05, 0.05), (base_x, 0, ROOF_Z + 0.155), M_PANTO, keep=False))
-    hinge = Vector((base_x + sgn * 0.45, 0, ROOF_Z + 0.20))
-    knee = Vector((base_x - sgn * 1.55, 0, ROOF_Z + 0.30))   # el codo apunta al centro
-    head = Vector((base_x + sgn * 0.15, 0, ROOF_Z + 0.37))   # el frotador queda hacia la cabina
+    pan.append(box(f'PantoBase_{tag}', (0.95, 0.95, 0.04), (base_x, 0, PANTO_Z - 0.02), M_PANTO, keep=False))
+    hinge = Vector((base_x + sgn * 0.25, 0, PANTO_Z + 0.03))
+    knee = Vector((sgn * 7.45, 0, PANTO_Z + 0.06))           # el codo apunta a la cabina
+    head = Vector((sgn * 5.45, 0, PANTO_Z + 0.10))
     for dy in (-0.22, 0.22):
         pan.append(cyl_between(f'BrazoInf_{tag}{dy}', hinge + Vector((0, dy, 0)), knee + Vector((0, dy * 0.3, 0)),
                                0.03, M_PANTO, keep=False))
@@ -417,22 +446,22 @@ for sgn in (1, -1):
     bpy.ops.object.join()
     p = bpy.context.object
     p.name = f'Pantografo_{tag}'
-    scene.cursor.location = (base_x, 0, ROOF_Z + 0.155)
+    scene.cursor.location = (base_x, 0, PANTO_Z - 0.02)
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     loco_parts.append(p)
 
 # fila de aisladores y barra de alta tensión a lo largo del techo
-xs = [round(-4.2 + 0.7 * i, 2) for i in range(13)]
+xs = [round(-4.8 + 0.8 * i, 2) for i in range(13)]
 for x in xs:
-    cyl(f'AislBarra_{x}', 0.045, 0.16, (x, 0, ROOF_Z + 0.07), M_INSUL, verts=10)
-    for k in range(3):
-        cyl(f'Aleta_{x}_{k}', 0.07, 0.015, (x, 0, ROOF_Z + 0.03 + k * 0.045), M_INSUL, verts=12)
-cyl_between('BarraAT', (-4.6, 0, ROOF_Z + 0.16), (4.6, 0, ROOF_Z + 0.16), 0.025, M_STEEL, verts=10)
-cyl('Disyuntor', 0.09, 0.32, (0.9, 0.38, ROOF_Z + 0.14), M_INSUL, verts=16)
-box('BaseDisyuntor', (0.6, 0.5, 0.06), (0.9, 0.38, ROOF_Z - 0.01), M_DARK)
+    cyl(f'AislBarra_{x}', 0.04, 0.10, (x, 0, ROOF_Z + 0.04), M_INSUL, verts=10)
+    for k in range(2):
+        cyl(f'Aleta_{x}_{k}', 0.065, 0.015, (x, 0, ROOF_Z + 0.03 + k * 0.04), M_INSUL, verts=12)
+cyl_between('BarraAT', (-5.3, 0, ROOF_Z + 0.10), (5.3, 0, ROOF_Z + 0.10), 0.022, M_STEEL, verts=10)
+cyl('Disyuntor', 0.09, 0.26, (0.9, 0.36, ROOF_Z + 0.10), M_INSUL, verts=16)
+box('BaseDisyuntor', (0.6, 0.4, 0.06), (0.9, 0.36, ROOF_Z - 0.02), M_DARK)
 M_HATCH = make_mat('Escotilla', (0.48, 0.49, 0.53), 0.6)
 for i, x in enumerate((-2.9, -1.45, 1.45, 2.9)):
-    box(f'Escotilla_{i}', (1.3, 1.5, 0.03), (x, 0, ROOF_Z - 0.01), M_HATCH, bevel=0.01)
+    box(f'Escotilla_{i}', (1.3, 0.9, 0.03), (x, 0, ROOF_Z - 0.01), M_HATCH, bevel=0.01)
 
 # ---------------------------------------------------------------- bogies y ejes
 wheelsets = []

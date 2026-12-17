@@ -20,6 +20,7 @@ Para buscar más fichas, prueba «<fabricante> <modelo> <cliente> data sheet pdf
 - **wefer.com** (Marçal Guardiola, desde 1997). Tenía alzados lateral, frontal y de planta de series de Renfe en `www.wefer.com/imatges/renfe/<serie>-NN.gif`. Por ejemplo, el de la 252 es `252-07.gif`, y Wikipedia en inglés lo cita como «top, side and front elevations». La web se renovó en 2020 y esas imágenes ya no están: hoy solo hay fotos y texto. El Internet Archive guarda una copia de `252-07.gif` del 10 de abril de 2023:
   `http://web.archive.org/web/20230410104314/https://www.wefer.com/imatges/renfe/252-07.gif`
   **Desde el entorno en la nube no se llega a web.archive.org**, así que hay que pedir al usuario que la descargue desde su navegador. Para ver qué otras series hay archivadas, busca `wefer.com/imatges/renfe/` en el Internet Archive. La web tiene copyright del autor: úsalas solo como referencia.
+  Comprobado con la 252: es un GIF de 1100 × 464 px con el lateral, la planta y medio frontal, con cotas en mm (longitud, pivotes, empate, altura, bajo de caja, topes). La escala cuadra con las cotas oficiales con menos de un 1 % de diferencia. La ficha de la 252 explica cómo se midió.
 - **Referencias de Wikipedia:** revisa las notas del artículo de cada serie, que a veces enlazan alzados.
 
 ## Archivos históricos (trenes antiguos)
