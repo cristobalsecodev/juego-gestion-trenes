@@ -23,6 +23,12 @@ Para buscar más fichas, prueba «<fabricante> <modelo> <cliente> data sheet pdf
   Comprobado con la 252: es un GIF de 1100 × 464 px con el lateral, la planta y medio frontal, con cotas en mm (longitud, pivotes, empate, altura, bajo de caja, topes). La escala cuadra con las cotas oficiales con menos de un 1 % de diferencia. La ficha de la 252 explica cómo se midió.
 - **Referencias de Wikipedia:** revisa las notas del artículo de cada serie, que a veces enlazan alzados.
 
+## Revistas y presentaciones técnicas
+
+- **Vía Libre** (revista de la Fundación de los Ferrocarriles Españoles). Sus artículos de material motor están en PDF abierto en `www.vialibre-ffe.com/pdf/<id>_<titulo>.pdf`. Traen alzados acotados escaneados, una tabla de características y, a veces, vistas laterales en color de cada librea. Ejemplo: [«Locomotora 252», enero de 2005](https://www.vialibre-ffe.com/pdf/5934_Locomotora_252.pdf). En la página 92 tiene un alzado lateral y un **frontal completo acotado**, y en la 93 las características (rueda nueva y gastada, masas, enganche, freno). Busca «vialibre-ffe.com pdf <serie>». Tiene copyright: úsalo solo como referencia.
+- **Presentaciones técnicas de ingenieros ferroviarios.** Por ejemplo, la del Grup Ferroviari de Enginyers Industrials de Catalunya (`www.eic.cat/gfe/docs/<n>.pdf`). La [de la serie 252](https://www.eic.cat/gfe/docs/21807.pdf), de Renfe, tiene en color la planta del techo, el bogie en alzado y planta con la leyenda de piezas, la disposición de equipos bajo la caja y un esquema del frontal con cada conexión. Con PyMuPDF se extraen las imágenes a su resolución original. Tiene copyright: úsala solo como referencia.
+- **Hojas de despiece de fabricantes de modelismo** (Arnold, Electrotren): sirven para entender la forma de las piezas, pero no tienen escala fiable.
+
 ## Archivos históricos (trenes antiguos)
 
 - **Archivo Histórico Ferroviario** de la Fundación de los Ferrocarriles Españoles (catálogo en `archivo.docutren.com`). Tiene planos de fábrica, por ejemplo de [MACOSA para la serie 274](https://archivo.docutren.com/index.php/planos-de-macosa-para-la-construccion-de-locomotoras-electricas-de-la-serie-274-de-renfe-ex-7400-norte-2), [documentación técnica de la M-4000](https://archivo.docutren.com/index.php/documentacion-tecnica-sobre-las-locomotoras-de-las-serie-m-4000-de-renfe) y planos de locomotoras de vapor de La Maquinista. Solo el catálogo está en línea: los planos se piden al archivo. Rechaza el acceso automático, así que solo se abre desde un navegador.
@@ -30,7 +36,7 @@ Para buscar más fichas, prueba «<fabricante> <modelo> <cliente> data sheet pdf
 
 ## Fotos de referencia
 
-- **Wikimedia Commons:** las categorías por serie (p. ej. `Category:Renfe_Class_252`) traen fotos laterales, frontales y de techo con licencia libre. La API exige una cabecera `User-Agent` y limita las peticiones (responde 429 si se hacen muchas seguidas). Sus categorías de dibujos (`Category:Drawings_and_diagrams_of_locomotives`) son casi todo vapor antiguo.
+- **Wikimedia Commons:** las categorías por serie (p. ej. `Category:Renfe_Class_252`) traen fotos laterales, frontales y de techo con licencia libre. La API exige una cabecera `User-Agent` y limita las peticiones (responde 429 si se hacen muchas seguidas). Desde la nube bloquea a menudo tanto la API como `upload.wikimedia.org`: deja unos 30 s entre peticiones y cuenta con bajar pocas fotos. Sus categorías de dibujos (`Category:Drawings_and_diagrams_of_locomotives`) son casi todo vapor antiguo.
 - **RailPictures.net, Trainpix, trenvista.net:** buenas fotos para mirar y medir, pero con derechos de autor. Enlázalas, no las copies.
 
 ## Datos técnicos

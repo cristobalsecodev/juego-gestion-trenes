@@ -67,8 +67,8 @@ shader livery_252(
     if (cant && x < 6.50 && z > 3.30 && z < 3.77) {
         float u = mod(Po[0] + 6.50, 1.30);
         if (u > 0.04 && u < 1.26) {
-            Col = (mod(Po[0] * 18.0, 1.0) < 0.5) ? lin(0.12, 0.12, 0.13) : lin(0.30, 0.31, 0.33);
-            Rough = 0.75;
+            Col = lin(0.05, 0.05, 0.055);       // fondo oscuro: las lamas van en geometría
+            Rough = 0.8;
         }
     }
 

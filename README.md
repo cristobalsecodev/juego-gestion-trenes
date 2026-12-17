@@ -70,7 +70,7 @@ godot --headless --path . --export-release "Windows" builds/windows/GestionTrene
 
 | Tren | Estado | Ficha |
 |---|---|---|
-| Renfe serie 252 (librea Renfe actual) | Modelo v5, ajustado al plano (con bogies y techo detallados) | [ficha](herramientas/blender/renfe_252/FICHA.md) |
+| Renfe serie 252 (librea Renfe actual) | Modelo v6 de alto detalle (unos 200 000 triángulos), ajustado a los planos, con [GIF en marcha](assets/trenes/renfe_252/renders/renfe_252_movimiento.gif) | [ficha](herramientas/blender/renfe_252/FICHA.md) |
 
 ## Regenerar un modelo
 

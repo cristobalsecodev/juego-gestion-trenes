@@ -26,8 +26,9 @@ Sigue este orden y para en cuanto tengas un buen alzado:
 1. **Ficha de referencia del fabricante en PDF.** Es lo mejor: muchas traen el alzado lateral y el frontal **en vectorial**, a la misma escala. Busca «<fabricante> <modelo o cliente> data sheet / reference sheet / Datenblatt pdf» y el enlace «Download data sheet» de la página de referencias del fabricante. Stadler lo hace de forma sistemática (ver [fuentes.md](fuentes.md)).
 2. **Las referencias de los artículos de Wikipedia** del tren. A veces citan alzados, como el de la 252 en wefer.com.
 3. **Los alzados antiguos de wefer.com.** Se quitaron al renovar la web en 2020, pero siguen en el Internet Archive. Este entorno en la nube no llega a `web.archive.org`. Pide al usuario que descargue la imagen desde su navegador y la deje en la carpeta de referencias del tren (paso 6).
-4. **Trenes históricos:** los planos de fábrica del Archivo Histórico Ferroviario (FFE). Solo el catálogo está en línea y los planos se piden al archivo.
-5. **Si no hay ningún dibujo:** fotos casi perpendiculares (lateral, frontal y techo) de Wikimedia Commons, escaladas con las medidas oficiales. Es lo que se hizo con la 252.
+4. **Artículos de Vía Libre y presentaciones técnicas en PDF** (ver [fuentes.md](fuentes.md)). Traen alzados acotados escaneados y, a veces, el bogie, el techo y los bajos con la leyenda de cada pieza. Sirven sobre todo para el frontal completo, los bogies y los equipos, que los alzados pequeños no dejan leer. En la 252, por ejemplo, aclararon que el freno es de zapatas y no de disco.
+5. **Trenes históricos:** los planos de fábrica del Archivo Histórico Ferroviario (FFE). Solo el catálogo está en línea y los planos se piden al archivo.
+6. **Si no hay ningún dibujo:** fotos casi perpendiculares (lateral, frontal y techo) de Wikimedia Commons, escaladas con las medidas oficiales. Es lo que se hizo con la 252.
 
 ## 4. Pasa el dibujo a metros
 
