@@ -2,7 +2,7 @@
 
 Locomotora eléctrica Bo'Bo' construida por CAF, Meinfesa, Siemens y Krauss-Maffei. De ancho ibérico hay 60 unidades y de ancho estándar 15, estas para la línea AVE Madrid–Sevilla. Tiene una potencia de unos 5600 kW, cuatro motores de tracción y una masa de 86 a 90 t según la versión de tensión.
 
-Modelo actual: **versión 4**, con la librea Renfe actual (blanca con franja gris superior y filetes morados), unidad 252-016-1. La forma de la caja, la puerta, las ventanillas, los faros, los topes, los pantógrafos y los bogies salen del alzado acotado de wefer.com (sección «Planos»). Los colores y las franjas de la librea siguen saliendo de fotos.
+Modelo actual: **versión 5**, con la librea Renfe actual (blanca con franja gris superior y filetes morados), unidad 252-016-1. La forma de la caja, la puerta, las ventanillas, los faros, los topes, los pantógrafos, los bogies y los equipos de techo salen del alzado acotado de wefer.com (sección «Planos»). Los colores y las franjas de la librea siguen saliendo de fotos.
 
 ## Medidas usadas
 
@@ -49,10 +49,20 @@ Modelo actual: **versión 4**, con la librea Renfe actual (blanca con franja gri
   - parabrisas entre 2,62 y 3,30 m;
   - caja de faros bajos entre 0,39 y 1,05 m del eje y entre 1,56 y 1,80 m de altura, con el faro redondo por fuera y el piloto y la rejilla por dentro;
   - faro alto a unos 3,6 m, por encima del parabrisas.
+- **Techo entre cabinas:** está rebajado. Entre los faldones de las rejillas hay un foso casi plano a 3,82 m (alzado: la base de los aisladores; planta: las líneas a Y = ±1,1 m). Termina en una pared a unos 45° que arranca en X = ±7,03 y llega al techo de la cabina hacia ±7,28 (en la planta, el arco que cruza el techo junto a cada cabina). Solo el techo de las cabinas llega a la cumbrera. En el modelo el foso se vacía de la caja con una resta booleana.
 - **Pantógrafos** (bajados):
-  - base a X = ±5,70;
-  - codo hacia la cabina, a X = ±7,45;
-  - frotador a X = ±5,45, a 4,31 m.
+  - base a X = ±5,65, sobre cuatro aisladores a ±5,24 y ±6,07 que van de 3,82 a 4,00 m;
+  - codo hacia la cabina, a X = ±7,50 y unos 4,19 m;
+  - frotador a X = ±5,25, a 4,31 m, con los cuernos a Y = ±1,0 m;
+  - cada pantógrafo va sobre una chapa desmontable de X = ±4,0 a ±6,55 y unos 2 m de ancho.
+- **Equipos de techo** (planta, Y positiva hacia arriba en el dibujo):
+  - barra de alta tensión a 4,07 m, por el eje entre X = −2,62 y 2,50; en cada extremo hace un quiebro en S hacia un lado distinto (Y = −0,36 hacia B, Y = +0,60 hacia A) y llega al pantógrafo;
+  - aisladores de la barra en X = −3,60, −2,39, −1,42, −0,40, 0,31, 1,33, 2,35 y 3,54 (unos 0,22 m de alto);
+  - disyuntor principal en X = 1,87, Y = −0,34: base redonda de 0,54 m y columna hasta 4,16 m;
+  - junto al pantógrafo B (X −4,9 a −4,3): seccionador con un disco de 0,27 m, pararrayos y una caja pequeña;
+  - junto al pantógrafo A (X 4,1 a 4,9): caja del seccionador, el aislador final de la barra, pararrayos y aisladores pequeños;
+  - dos rejillas de ventilación de 1,0 × 0,64 m en X = −3,32 (Y = +0,71) y X = 3,30 (Y = −0,52);
+  - una junta transversal del techo en el centro.
 - **Faldón bajo la cabina:** baja hasta 0,87 m entre el testero y el bogie.
 - **Bogies** (bogie izquierdo, centro en x = 253,5 px; tabla `FRAME_PROFILE`):
   - bastidor lateral de 4,4 m de largo con la cara superior a 1,03 m, por fuera de las ruedas;
@@ -62,12 +72,14 @@ Modelo actual: **versión 4**, con la librea Renfe actual (blanca con franja gri
   - freno de disco en las ruedas, con su pinza hacia el centro del bogie; motor de tracción entre los ejes;
   - la caja baja con una traviesa hasta la cara superior de los flexicoil.
 
-**Comprobación:** `herramientas/referencias/comparar_alzado.py` renderiza el modelo a la escala del plano y lo superpone. Con la versión 3, la silueta del lateral y la del frontal coinciden con el plano en todo su contorno, salvo en los detalles finos de bogies, bajos y equipos de techo. Con la versión 4 el bastidor del bogie y los flexicoil también coinciden con el plano.
+**Comprobación:** `herramientas/referencias/comparar_alzado.py` renderiza el modelo a la escala del plano y lo superpone. Con la versión 3, la silueta del lateral y la del frontal coinciden con el plano en todo su contorno, salvo en los detalles finos de bogies, bajos y equipos de techo. Con la versión 4 el bastidor del bogie y los flexicoil también coinciden con el plano, y con la versión 5 el foso del techo y la altura de los equipos.
 
 **Lo que no cuadra o no se ve en el plano:**
 - **Faros bajos:** las fotos daban los faros a ±0,93 m del eje y 1,58 m de altura; el plano los pone más juntos y algo más altos. Se ha seguido el plano.
 - **Librea:** el dibujo es de la época original, sin la librea actual. Los logotipos y las franjas siguen saliendo de las fotos.
 - **Cota «1155»:** se lee en el lateral, junto a la cabina, pero no está claro a qué pieza se refiere.
+- **Disyuntor:** en la planta está en X = +1,87, pero en el alzado hay una pieza alta, que parece el disyuntor, en X = −1,83, a la misma distancia del centro por el otro lado. Se ha seguido la planta, que es la que da su forma.
+- **Equipos junto a los pantógrafos:** a esta escala no se distingue bien qué es cada aparato; los nombres (seccionador, pararrayos) son supuestos y las piezas son formas sencillas con la posición y el tamaño del plano.
 
 ## Medido en fotos
 
@@ -90,7 +102,7 @@ Usando la longitud y la anchura como escala. En la versión 2, el perfil del fro
 
 - **Bajos:** los depósitos y equipos entre bogies siguen siendo cajas sencillas; el plano los muestra y se pueden detallar. Los topes y el quitapiedras siguen siendo toscos.
 - **Bogies:** las bielas de tracción, las tuberías de freno y los areneros no están; en el plano se ven pero son difíciles de leer a esta escala.
-- **Equipos de techo:** la posición de la barra de alta tensión, sus aisladores y el disyuntor es aproximada. La planta del plano muestra su recorrido, con un quiebro junto a cada pantógrafo.
+- **Equipos de techo:** son formas sencillas; faltan los cables finos entre aparatos y los detalles de cada pieza.
 - **Logo:** se usa la tipografía de Blender con la "f" alargada a mano; el logotipo real de Renfe es más fino y espaciado.
 - **Colores con sol directo:** el morado tiende a rosado en el render.
 - **Variantes de librea:** Altaria (blanco y azul), AVE (blanco y gris) y las originales.

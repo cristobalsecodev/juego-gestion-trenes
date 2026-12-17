@@ -1,7 +1,8 @@
 """Genera un modelo 3D de la locomotora Renfe serie 252 (librea Renfe actual).
 
-Versión 4: perfil del frontal, sección del techo, puerta, ventanillas, faros, topes,
-pantógrafos y bogies medidos en el alzado acotado de wefer.com (ver FICHA.md, sección «Planos»).
+Versión 5: perfil del frontal, sección y foso del techo, puerta, ventanillas, faros, topes,
+pantógrafos, equipos de techo y bogies medidos en el alzado y la planta acotados de wefer.com
+(ver FICHA.md, sección «Planos»).
 
 Uso: blender -b --python build_252.py -- <carpeta_salida> [render|bake|all] [muestras]
   render: imágenes de presentación; bake: textura + exportación .glb; all: las dos cosas;
@@ -65,6 +66,7 @@ M_RUST = make_mat('Rueda', (0.28, 0.22, 0.18), 0.7, 0.3)
 M_PURPLE = make_mat('Morado', (0.47, 0.11, 0.32), 0.35)
 M_TEXT = make_mat('Rotulo', (0.08, 0.08, 0.08), 0.4)
 M_INSUL = make_mat('Aislador', (0.55, 0.30, 0.20), 0.3)
+M_HATCH = make_mat('Escotilla', (0.48, 0.49, 0.53), 0.6)
 M_PANTO = make_mat('Pantografo', (0.62, 0.62, 0.64), 0.4, 0.6)
 M_HEAD = make_mat('Faro', (1, 0.95, 0.8), 0.1, 0, (1.0, 0.93, 0.75), 6.0)
 M_TAIL = make_mat('Piloto', (0.5, 0.02, 0.02), 0.2, 0, (0.6, 0.02, 0.02), 0.6)
@@ -235,6 +237,41 @@ HALF_PROFILE = (
 )
 PROFILE = HALF_PROFILE + [(-y, z) for (y, z) in reversed(HALF_PROFILE[1:-1])]
 
+# Entre las cabinas el techo está rebajado (alzado y planta del plano): entre los faldones de
+# las rejillas queda un foso casi plano a 3,82 m donde van los pantógrafos y la alta tensión.
+# Termina en una pared a 45° desde X = ±7,03; detrás, el techo de la cabina sigue el perfil
+# completo hasta la cumbrera.
+WELL_X = 7.03              # fin del foso del techo (pie de la pared)
+WELL_Z = 3.82              # suelo del foso
+WELL_Y = 1.14              # borde del foso: arranque del faldón de las rejillas
+
+
+def cut_roof_well(o):
+    """Vacía el foso del techo con un prisma de paredes a 45° (resta booleana exacta)."""
+    bm = bmesh.new()
+    h = 1.0
+    pts = [(-WELL_X, WELL_Z), (WELL_X, WELL_Z), (WELL_X + h, WELL_Z + h), (-WELL_X - h, WELL_Z + h)]
+    a = [bm.verts.new((x, -WELL_Y, z)) for x, z in pts]
+    b = [bm.verts.new((x, WELL_Y, z)) for x, z in pts]
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((a[i], b[i], b[j], a[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('CorteFoso')
+    bm.to_mesh(me)
+    bm.free()
+    cut = bpy.data.objects.new('CorteFoso', me)
+    bpy.context.collection.objects.link(cut)
+    mod = o.modifiers.new('foso', 'BOOLEAN')
+    mod.operation = 'DIFFERENCE'
+    mod.solver = 'EXACT'
+    mod.object = cut
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier='foso')
+    bpy.data.objects.remove(cut, do_unlink=True)
+
 
 def build_shell():
     bm = bmesh.new()
@@ -278,6 +315,7 @@ def build_shell():
     bm.free()
     o = bpy.data.objects.new('Caja', me)
     bpy.context.collection.objects.link(o)
+    cut_roof_well(o)
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(32))
@@ -418,26 +456,43 @@ for sy in (1, -1):
               (math.pi / 2, 0, math.pi if sy > 0 else 0), M_TEXT)
 
 # ---------------------------------------------------------------- techo
-# Pantógrafo bajado: el frotador queda a 4,31 m (cota del plano). En el plano el codo apunta
-# hacia la cabina (a unos 2,7 m de los topes) y el frotador queda sobre la base.
-PANTO_Z = 4.17             # cara superior de la base del pantógrafo, sobre sus aisladores
+# Medido en el alzado y en la planta del plano (X desde el centro, Y hacia arriba en la planta).
+# Todo apoya en el suelo del foso (WELL_Z). Pantógrafo bajado: el frotador queda a 4,31 m.
+PANTO_Z = 4.04             # cara superior del bastidor del pantógrafo, sobre sus aisladores
+BUS_Z = 4.07               # barra de alta tensión
+
+
+def insulator(name, x, y, z0, z1, r=0.045, sheds=2, shed_r=0.095, cap=True):
+    """Aislador de techo: núcleo, faldas y casquillo metálico arriba."""
+    cyl(f'{name}_n', r, z1 - z0, (x, y, (z0 + z1) / 2), M_INSUL, verts=8)
+    for k in range(sheds):
+        zk = z0 + (z1 - z0) * (k + 1) / (sheds + 1)
+        cyl(f'{name}_f{k}', shed_r, 0.018, (x, y, zk), M_INSUL, verts=10)
+    if cap:
+        cyl(f'{name}_c', r * 1.35, 0.025, (x, y, z1 - 0.0125), M_STEEL, verts=8)
+
+
 for sgn in (1, -1):
     tag = 'A' if sgn > 0 else 'B'
-    base_x = sgn * 5.70
-    # aisladores y bastidor del pantógrafo
-    for dx in (-0.40, 0.40):
+    base_x = sgn * 5.65                                       # aisladores a ±5,24 y ±6,07
+    # chapa desmontable del techo bajo el pantógrafo y sus equipos (planta: X 4,0–6,55)
+    box(f'PanelPanto_{tag}', (2.56, 2.0, 0.03), (sgn * 5.28, 0.08, WELL_Z + 0.0), M_HATCH, bevel=0.01)
+    for dx in (-0.415, 0.415):
         for dy in (-0.40, 0.40):
-            cyl(f'Aisl_{tag}{dx}{dy}', 0.05, 0.10, (base_x + dx, dy, ROOF_Z + 0.02), M_INSUL, verts=12)
+            insulator(f'Aisl_{tag}{dx}{dy}', base_x + dx, dy, WELL_Z + 0.015, PANTO_Z - 0.04, r=0.05, sheds=2,
+                      shed_r=0.10)
     pan = []
     pan.append(box(f'PantoBase_{tag}', (0.95, 0.95, 0.04), (base_x, 0, PANTO_Z - 0.02), M_PANTO, keep=False))
-    hinge = Vector((base_x + sgn * 0.25, 0, PANTO_Z + 0.03))
-    knee = Vector((sgn * 7.45, 0, PANTO_Z + 0.06))           # el codo apunta a la cabina
-    head = Vector((sgn * 5.45, 0, PANTO_Z + 0.10))
+    pan.append(box(f'PantoMuelles_{tag}', (0.30, 0.55, 0.10), (base_x + sgn * 0.30, 0, PANTO_Z + 0.03), M_DARK,
+                   bevel=0.01, keep=False))
+    hinge = Vector((base_x + sgn * 0.30, 0, PANTO_Z + 0.07))
+    knee = Vector((sgn * 7.50, 0, PANTO_Z + 0.15))           # el codo apunta a la cabina
+    head = Vector((sgn * 5.25, 0, PANTO_Z + 0.23))
     for dy in (-0.22, 0.22):
         pan.append(cyl_between(f'BrazoInf_{tag}{dy}', hinge + Vector((0, dy, 0)), knee + Vector((0, dy * 0.3, 0)),
                                0.03, M_PANTO, keep=False))
     pan.append(cyl_between(f'BrazoSup_{tag}', knee, head, 0.022, M_PANTO, keep=False))
-    pan.append(cyl_between(f'Amort_{tag}', hinge + Vector((0, 0.3, 0.02)), (hinge + knee) / 2 + Vector((0, 0.1, 0)),
+    pan.append(cyl_between(f'Amort_{tag}', hinge + Vector((0, 0.3, -0.03)), (hinge + knee) / 2 + Vector((0, 0.1, 0)),
                            0.025, M_DARK, keep=False))
     for dx in (-0.12, 0.12):
         hx = head + Vector((dx, 0, 0.02))
@@ -459,18 +514,47 @@ for sgn in (1, -1):
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     loco_parts.append(p)
 
-# fila de aisladores y barra de alta tensión a lo largo del techo
-xs = [round(-4.8 + 0.8 * i, 2) for i in range(13)]
-for x in xs:
-    cyl(f'AislBarra_{x}', 0.04, 0.10, (x, 0, ROOF_Z + 0.04), M_INSUL, verts=10)
-    for k in range(2):
-        cyl(f'Aleta_{x}_{k}', 0.065, 0.015, (x, 0, ROOF_Z + 0.03 + k * 0.04), M_INSUL, verts=12)
-cyl_between('BarraAT', (-5.3, 0, ROOF_Z + 0.10), (5.3, 0, ROOF_Z + 0.10), 0.022, M_STEEL, verts=10)
-cyl('Disyuntor', 0.09, 0.26, (0.9, 0.36, ROOF_Z + 0.10), M_INSUL, verts=16)
-box('BaseDisyuntor', (0.6, 0.4, 0.06), (0.9, 0.36, ROOF_Z - 0.02), M_DARK)
-M_HATCH = make_mat('Escotilla', (0.48, 0.49, 0.53), 0.6)
-for i, x in enumerate((-2.9, -1.45, 1.45, 2.9)):
-    box(f'Escotilla_{i}', (1.3, 0.9, 0.03), (x, 0, ROOF_Z - 0.01), M_HATCH, bevel=0.01)
+# Equipos junto al pantógrafo B (planta: X −4,9 a −4,3): seccionador con su disco, pararrayos y
+# una caja pequeña. Junto al pantógrafo A (X 4,1 a 4,9): caja del seccionador y aisladores.
+box('BaseEquiposB', (0.55, 0.85, 0.06), (-4.60, 0.02, WELL_Z + 0.03), M_DARK, bevel=0.01)
+insulator('AislSecB', -4.62, 0.55, WELL_Z + 0.06, 3.98, sheds=1)
+cyl('DiscoSecB', 0.135, 0.035, (-4.62, 0.55, 4.08), M_STEEL, rot=(math.pi / 2, 0, 0), verts=20)
+insulator('PararrayosB', -4.40, -0.34, WELL_Z + 0.06, 4.08, r=0.055, sheds=4, shed_r=0.10)
+box('CajaTecho', (0.26, 0.26, 0.12), (-4.30, 0.87, WELL_Z + 0.06), M_DARK, bevel=0.01)
+box('SeccionadorA', (0.43, 0.95, 0.12), (4.62, 0.15, WELL_Z + 0.075), M_DARK, bevel=0.015)
+box('TapaSeccionadorA', (0.22, 0.34, 0.05), (4.64, 0.25, WELL_Z + 0.16), M_BLACK, bevel=0.01)
+insulator('AislFinA', 4.18, 0.70, WELL_Z + 0.015, BUS_Z - 0.03, sheds=2)
+for k, yy in enumerate((0.39, 0.23)):
+    insulator(f'AislPeqA{k}', 4.29, yy, WELL_Z + 0.015, 3.97, r=0.035, sheds=1, shed_r=0.07)
+insulator('PararrayosA', 4.59, -0.50, WELL_Z + 0.015, 4.05, r=0.055, sheds=3, shed_r=0.10)
+insulator('AislPeqA2', 4.21, -0.28, WELL_Z + 0.015, 3.95, r=0.035, sheds=1, shed_r=0.07)
+
+# Barra de alta tensión: de un pantógrafo a otro por el eje, con dos quiebros en S (planta)
+BUS = [(-5.25, -0.40), (-4.40, -0.34), (-3.60, -0.36), (-3.30, -0.36), (-3.05, -0.25), (-2.85, -0.08),
+       (-2.62, 0.0), (2.50, 0.0), (2.75, 0.10), (3.00, 0.30), (3.25, 0.47), (3.54, 0.60), (4.18, 0.70),
+       (5.25, 0.40)]
+for i, ((xa, ya), (xb_, yb)) in enumerate(zip(BUS[:-1], BUS[1:])):
+    za = PANTO_Z if i == 0 else BUS_Z
+    zb_ = PANTO_Z if i == len(BUS) - 2 else BUS_Z
+    cyl_between(f'BarraAT_{i}', (xa, ya, za), (xb_, yb, zb_), 0.02, M_STEEL, verts=8)
+for k, (x, y) in enumerate([(-3.60, -0.36), (-2.39, 0.0), (-1.42, 0.0), (-0.40, 0.0), (0.31, 0.0), (1.33, 0.0),
+                            (2.35, 0.0), (3.54, 0.60)]):
+    insulator(f'AislBarra_{k}', x, y, WELL_Z + 0.0, BUS_Z - 0.03, sheds=2)
+
+# Disyuntor principal (planta: círculos de 0,54 m en X 1,87, colgado de la barra)
+cyl('BaseDisyuntor', 0.27, 0.03, (1.87, -0.34, WELL_Z + 0.01), M_DARK, verts=24)
+insulator('Disyuntor', 1.87, -0.34, WELL_Z + 0.02, 3.99, r=0.08, sheds=2, shed_r=0.13, cap=False)
+cyl('CamaraDisyuntor', 0.11, 0.17, (1.87, -0.34, 4.075), M_STEEL, verts=16)
+cyl_between('BarraDisyuntor', (1.87, 0.0, BUS_Z), (1.87, -0.34, BUS_Z), 0.02, M_STEEL, verts=8)
+
+# Rejillas de ventilación del techo (planta: dos cuadros oscuros a un lado y otro del eje)
+for name, (xc, yc) in (('RejTechoB', (-3.32, 0.71)), ('RejTechoA', (3.30, -0.52))):
+    box(name, (1.0, 0.64, 0.05), (xc, yc, WELL_Z + 0.015), M_BLACK, bevel=0.01)
+    for k in range(7):
+        box(f'{name}_l{k}', (0.03, 0.60, 0.02), (xc - 0.42 + k * 0.14, yc, WELL_Z + 0.05), M_DARK)
+# junta transversal del techo en el centro
+box('JuntaTecho', (0.05, 2.1, 0.03), (-0.03, 0.05, WELL_Z - 0.005), M_DARK)
+
 
 # ---------------------------------------------------------------- bogies y ejes
 # Medido en el alzado del plano (bogie de la izquierda, centro en x = 253,5 px):
@@ -551,7 +635,7 @@ for sgn in (1, -1):
         # dos muelles flexicoil por lado, del vientre del bastidor a la traviesa de la caja
         for dx in (-0.165, 0.165):
             bog.append(coil(f'Flexicoil_{tag}{sy}{dx}', (bx + dx, y), 0.12, 0.024, 0.47, 1.03, 5.5,
-                            10, 5, M_SPRING, keep=False))
+                            10, 4, M_SPRING, keep=False))
         for ax in (-AXLE_HALF, AXLE_HALF):
             inward = -1 if ax > 0 else 1          # hacia el centro del bogie
             # caja de grasa con tapa y sus dos muelles primarios
