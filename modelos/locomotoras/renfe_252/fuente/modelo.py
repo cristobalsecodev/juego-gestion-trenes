@@ -3,7 +3,7 @@ Uso: python texturas.py && python modelo.py && python finalizar.py && python ver
 import bpy, bmesh, os, sys, math, time, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(AQUI,'salida'); sys.path.insert(0,AQUI)
 from geometria import *; import texturas as tex
-from texturas import uv_side,uv_front,uv_roof,uv_rect,sw,GR,AD
+from texturas import uv_side,uv_front,uv_roof,uv_rect,sw,GR,AD,CIF
 from mathutils.bvhtree import BVHTree
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sin,cos,pi = math.sin,math.cos,math.pi
@@ -27,7 +27,7 @@ def shell():
     ring2 = [((.9,-yc),(sin(a),cos(a))) for a in ang][::-1]    # esquina +X de cabina 2
     side = ring1 + ring2
     full = side + [rot(q) for q in side]; n = len(full); h = n//2
-    zs = [1.033,1.2,1.35,1.5,1.62,1.8,1.94,1.972,1.988,2.004,2.05,2.198,2.45,2.75,3.0,3.14,3.18,3.205,3.22,3.235,3.26,3.31,3.365,3.42,3.47,3.52,3.565,3.605,3.64,3.67,3.70,3.725,3.745,3.76]
+    zs = [1.033,1.5,1.94,1.972,1.988,2.004,2.05,2.198,2.45,2.75,3.0,3.14,3.18,3.205,3.22,3.235,3.26,3.31,3.365,3.42,3.47,3.52,3.565,3.605,3.64,3.67,3.70,3.725,3.745,3.76]
     O = np.array([q[0] for q in full]); D = np.array([q[1] for q in full]); vs = []; fs = []
     for z in zs:
         t = bis(lambda t: f(O[:,0]+t*D[:,0], O[:,1]+t*D[:,1], z), np.zeros(n), np.full(n,2.6))
@@ -211,11 +211,12 @@ def cab(P,G):
         strip_side(P,s,SW,-.012,.016,.008,'marco'); patch(G,offpoly(SW,-.01),lambda y,z:ps(y,z,-.010,s),'$cristal',3,flip=s<0)
         mp=roundpoly([(-8.905,2.718),(-8.66,2.718),(-8.565,3.119),(-8.905,3.119)],.02,2)
         strip_side(P,s,mp,-.02,.0,.016,'gris'); patch(P,offpoly(mp,-.02),lambda y,z:ps(y,z,.016,s),'gris',2,flip=s<0); strip_side(P,s,mp,.002,.010,.003,'marco')
+        q=[(-8.655,2.955),(-8.607,2.955),(-8.571,3.105),(-8.655,3.105)]; patch(P,q,lambda y,z:ps(y,z,.019,s),'marco',1,flip=s<0)
     # --- limpiaparabrisas
     for s in (1,-1):
         a=pf(.76*s,2.475,.03); b=pf(.985*s,2.93,.055); P.cyl(pf(.76*s,2.475,-.01),pf(.76*s,2.475,.05),.028,10,'marco',bev=.006)
         P.tube([a,b],.011,6,'marco'); P.tube([pf(.79*s,2.475,.03),pf(1.0*s,2.90,.05)],.006,5,'marco')
-        q=[pf((1.03-.02*k)*s,2.62+.125*k,.024) for k in range(5)]; P.tube(q,.013,5,'goma'); P.tube([v+V((0,-.014,.01)) for v in q],.006,5,'negro'); P.box(b-V((.03,.02,.03)),b+V((.03,.02,.03)),'marco',.006)
+        q=[pf((1.03-.02*k)*s,2.62+.125*k,.024) for k in range(5)]; P.tube(q,.013,5,'goma'); P.tube([v+V((0,-.014,.01)) for v in q],.006,5,'negro'); P.box(b-V((.024,.018,.035)),b+V((.024,.018,.035)),'acero',.006); P.tube([a.lerp(b,.10)+V((0,-.004,.014)),a.lerp(b,.52)+V((0,-.004,.014))],.017,6,'marco'); P.cyl(a+V((0,-.03,0)),a+V((0,-.012,0)),.014,6,'acero')
         # asideros horizontales
         z=2.405; P.tube([pf(.70*s,z,-.01),pf(.70*s,z-.02,.075),pf(1.04*s,z-.02,.075),pf(1.04*s,z,-.01)],.012,7,'gris',bend=.04,seg=3)
         # asideros blancos de esquina
@@ -225,8 +226,9 @@ def cab(P,G):
         P.tube(h,.014,7,'blanco',bend=.04,seg=3)
     # --- bocinas
     P.box(pf(-.34,2.30,-.01)-V((.13,0,.035)),pf(-.34,2.30,.035)+V((.13,0,.035)),'marco',.006)
-    for x,r in ((-.425,.055),(-.25,.048)):
-        o=pf(x,2.31,.0); P.lathe(o,(0,-1,.05),[(.02,0),(.026,.05),(.03,.10),(r,.15),(r,.165),(r*.78,.162),(.012,.11)],14,'negro',False)
+    for x,r,L in ((-.43,.052,.13),(-.235,.066,.19)):
+        o=pf(x,2.31,.0); P.lathe(o,(0,-1,.05),[(.02,0),(.034,.04),(.036,L-.06),(r,L-.02),(r,L),(r*.80,L-.003),(r*.62,L-.04)],14,'negro',False); d=V((0,-1,.05)).normalized(); P.cyl(o+d*(L-.05),o+d*(L-.036),r*.68,12,'rojo'); P.cyl(o+d*(L-.038),o+d*(L-.024),r*.20,8,'acero')
+        P.box(o+V((-.045,-.055,-.048)),o+V((.045,-.02,-.02)),'negro',.004)
     # --- faros
     for s in (1,-1):
         y=pf(.79*s,1.69).y; nrm=V((-.09*s*-1,-1,-.02)).normalized(); bx=LB(s)
@@ -251,9 +253,11 @@ def cab(P,G):
     # --- pasamanos de puerta, umbral, cerraduras, izado
     for s in (1,-1):
         for y in (-7.839,-6.967):
-            x=ps(y,2.0).x*s; P.cyl((x+.052*s,y,1.241),(x+.052*s,y,2.702),.019,8,'blanco',bev=.005)
-            for zz in (1.30,1.97,2.64): P.box((x-.01*s,y-.015,zz-.03),(x+.05*s,y+.015,zz+.03),'blanco',.004)
-        x=ps(-7.42,1.5).x*s; P.box((x-.01*s,-7.74,1.522),(x+.012*s,-7.10,1.562),'alu',.004); P.box((x-.3*s,-7.68,1.150),(x+.004*s,-7.126,1.168),'alu',.003)
+            x=ps(y,2.0).x*s
+            for o in (-.030,.030):                             # dos perfiles paralelos, partidos a la altura del umbral
+                for z0,z1 in ((1.241,1.508),(1.532,2.702)): P.cyl((x+.046*s,y+o,z0),(x+.046*s,y+o,z1),.0215,8,'blanco')
+            for zz in (1.27,1.48,1.56,2.10,2.67): P.box((x-.012*s,y-.034,zz-.016),(x+.042*s,y+.034,zz+.016),'alu',0)
+        x=ps(-7.42,1.5).x*s; P.box((x-.01*s,-7.70,1.497),(x+.010*s,-7.145,1.572),'grisclaro',.004); P.box((x-.01*s,-7.70,1.555),(x+.030*s,-7.145,1.574),'alu',.004); xn=ps(-7.27,1.70,.0025).x*s; e=V((0,.030*s,0)); c_=V((xn,-7.27,1.70)); h_=V((0,0,.043)); P.add([c_-e-h_,c_+e-h_,c_+e+h_,c_-e+h_],[(0,1,2,3)],'#num',[[uv_rect(CIF['1' if P.M[0][0]>0 else '2'],a,b) for a,b in ((0,0),(1,0),(1,1),(0,1))]]); P.box((x-.3*s,-7.68,1.150),(x+.004*s,-7.126,1.168),'alu',.003)
         for zz in (2.247,1.792):
             x=ps(-7.6,zz).x*s; P.lathe((x-.045*s,-7.6,zz),(s,0,0),[(.05,0),(.05,.02),(.035,.03)],14,'acero'); P.box((x-.03*s,-7.70,zz-.014),(x-.012*s,-7.585,zz+.014),'negro',.004)
             P.lathe((x,-7.6,zz),(s,0,0),[(.134,-.004),(.134,.004),(.148,.004),(.150,-.004)],20,'gris' if zz>2.9 else 'blanco',False)
@@ -272,7 +276,7 @@ def cab(P,G):
         q=[(s*a,b) for a,b in BP][::s]; q=roundpoly(q,.025,2); cx=1.03*s; rg=[]
         for ins,y in ((.0,-10.12),(0,-10.15),(.02,-10.168),(.14,-10.186),(.30,-10.19)):
             rg.append([V((x+(cx-x)*ins/.36*.9,y,z+(1.065-z)*ins/.36*.9)) for x,z in q])
-        P.loft(rg,'negro',flip=False if s<0 else False); P.cyl((cx,-10.186,1.075),(cx,-10.196,1.075),.028,10,'cable')
+        P.loft(rg,'negro',flip=False if s<0 else False); P.lathe((cx,-10.1885,1.070),(0,-1,0),[(.062,-.004),(.056,.0025),(.030,.004)],14,'bastidor',False); P.cyl((cx,-10.186,1.070),(cx,-10.1935,1.070),.028,10,'cable')
         P.box((.80*s,-10.00,.915),(1.33*s,-9.58,1.235),'bastidor',.012); P.cyl((1.03*s,-10.13,1.065),(1.03*s,-9.98,1.065),.13,18,'acero')
         # plataforma antideslizante
         a,b,c,d=(s*.70,-10.09),(s*1.385,-10.09),(s*1.385,-9.24),(s*.70,-9.24); T=[V((x,y,1.292)) for x,y in ((a,b,c,d) if s>0 else (b,a,d,c))]
@@ -310,7 +314,7 @@ def cab(P,G):
         for y in (-9.1,-8.7,-8.25,-7.85): P.bolt((X(y,.0),y,.70),(s,0,0),.014,'gris')
         # estribos de acceso
         for y in (-7.62,-7.16): P.box((1.36*s,y-.012,.44),(1.40*s,y+.012,1.04),'bastidor',.004)
-        for z in (.45,.76): P.box((1.20*s,-7.63,z),(1.43*s,-7.15,z+.025),'piso',.004); P.box((1.41*s,-7.63,z-.02),(1.43*s,-7.15,z+.035),'acero',.003)
+        for z in (.45,.76): P.box((1.20*s,-7.63,z),(1.43*s,-7.15,z+.025),'piso',.004); P.box((1.41*s,-7.63,z-.02),(1.43*s,-7.15,z+.035),'acero',.003); xa,xb=sorted((1.20*s,1.41*s)); P.add([V((xa,-7.63,z+.0265)),V((xb,-7.63,z+.0265)),V((xb,-7.15,z+.0265)),V((xa,-7.15,z+.0265))],[(0,1,2,3)],'#ad',[[uv_rect(AD,u,v) for u,v in ((0,0),(.3,0),(.3,.7),(0,.7))]])
     # --- techo: tapa de pantografo, aisladores, seccionador
     def ins(x,y,h,r=.085,n=5,z0=3.79,c='aislador',seg=12):
         P.cyl((x,y,z0-.01),(x,y,z0+.03),r*.95,seg,'bastidor'); pr=[(r*.55,.03)]
@@ -331,14 +335,28 @@ def cab(P,G):
     for s in (1,-1):
         for y in np.arange(-6.7,-.1,1.3): P.box((s*1.02,y-.05,3.785),(s*1.06,y+.05,3.83),'gris',.006); 
         P.box((s*1.09,-6.55,3.775),(s*1.115,0,3.80),'gris',0)
-        # bisagras de rejillas
-    # antena y base en la joroba
-    P.lathe((0,-7.62,float(bis(lambda z:f(0,-7.62,z),3,5))-.01),(0,-.17,1),[(.20,0),(.19,.03),(.06,.045),(.05,.09),(0,.10)],16,'gris')
+        P.tube([(s*1.075,-6.62,3.806),(s*1.075,0,3.806)],.013,6,'cable')
+        for y in np.arange(-6.05,-.1,1.3): P.box((s*1.055,y-.025,3.785),(s*1.098,y+.025,3.826),'marco',0)
+    # armario de mando del pantografo, con su tubo y sus latiguillos
+    P.box((-.86,-6.72,3.785),(-.60,-6.44,4.13),'grisclaro',.012); P.box((-.872,-6.70,3.83),(-.858,-6.46,4.10),'alu',.004); P.cyl((-.50,-6.66,3.79),(-.50,-6.66,4.06),.028,8,'grisclaro',bev=.008)
+    for y,z in ((-6.67,3.86),(-6.49,3.86),(-6.67,4.07),(-6.49,4.07)): P.bolt((-.872,y,z),(-1,0,0),.010,'acero')
+    P.tube([(-.66,-6.45,3.90),(-.62,-6.28,3.92),(-.50,-6.10,3.82),(-.36,-6.02,3.86),(-.30,-5.94,4.0)],.012,6,'crema',bend=.12); P.tube([(-.60,-6.60,4.0),(-.40,-6.55,4.02),(-.24,-6.30,3.90),(-.20,-6.05,3.98)],.012,6,'cable',bend=.10)
+    # zocalo atornillado de la antena, en la joroba
+    zj=lambda x,y: float(bis(lambda z:f(x,y,z),3,5)); q=roundpoly([(-.25,-7.86),(.25,-7.86),(.25,-7.42),(-.25,-7.42)],.05,2)
+    P.loft([[V((x*k,-7.64+(y+7.64)*k,zj(x*k,-7.64+(y+7.64)*k)+h)) for x,y in q] for k,h in ((1,-.01),(1,.018),(.84,.062),(.80,.068))],'gris')
+    for x in (-.225,.225):
+        for y in (-7.84,-7.64,-7.44): P.bolt((x,y,zj(x,y)+.018),(0,-.17,1),.011,'acero')
+    zz=zj(0,-7.64)+.06; P.lathe((0,-7.64,zz),(0,-.17,1),[(.075,0),(.07,.02),(.045,.05),(0,.06)],12,'negro')
     P.box((.55,-7.35,3.95),(.72,-7.24,4.075),'gris',.012)
     # lamas de la rejilla doble (+X)
     n=V((.821,0,.571)); t=V((-.571,0,.821)); y0=GY[6]+.045; y1=y0+2*1.2964-.09; c0=V((1.293,0,3.5)); c0-=n*((c0.x-1.492)*.821+(c0.z-3.22)*.571)
-    for k in range(10):
-        o=c0+t*(-.235+.052*k)-n*.03; R=Matrix.Rotation(-math.atan2(.571,.821)-.85,3,'Y'); P.box(V((o.x-.004,y0,o.z-.030)),V((o.x+.004,y1,o.z+.030)),'grisclaro',0,R=R)
+    for k in range(12):
+        o=c0+t*(-.236+.0429*k)-n*.03; R=Matrix.Rotation(-math.atan2(.571,.821)-.85,3,'Y'); P.box(V((o.x-.004,y0,o.z-.026)),V((o.x+.004,y1,o.z+.026)),'grisclaro',0,R=R)
+    for j in range(1,12):                                      # tabiques entre lamas
+        if j==6: continue
+        c=c0-n*.034; c.y=y0+(y1-y0)*j/12; P.box(c+V((-.018,-.004,-.258)),c+V((.018,.004,.258)),'grisclaro',0,R=SG)
+    for y in (GY[0]-.0,GY[2],GY[4],GY[6],GY[8],GY[9]+1.2964):     # pestillos entre rejillas
+        c=c0+t*.06; c.y=y; P.box(c+V((-.01,-.034,-.032)),c+V((.030,.034,.032)),'marco',.005,R=SG); c=c0-t*.0+n*.0; c.y=y; P.box(c+V((-.01,-.014,-.07)),c+V((.016,.014,.07)),'marco',0,R=SG)
     P.box(V((c0.x-.02,(y0+y1)/2-.02,c0.z-.262))-n*.035,V((c0.x+.0,(y0+y1)/2+.02,c0.z+.262))-n*.035,'gris',0,R=SG)
     # marcos de rejilla
     for i,y in enumerate(GY):
@@ -351,7 +369,10 @@ def cab(P,G):
     for x in (.35,.62,.89): P.box((x-.11,-8.875,2.34),(x+.11,-8.835,2.50),'marco',.01); P.box((x-.095,-8.838,2.355),(x+.095,-8.829,2.485),'pantalla',0)
     for x in (.62,-.6): P.box((x-.24,-8.45,2.15),(x+.24,-8.02,2.27),'asiento',.04); P.box((x-.24,-8.10,2.25),(x+.24,-7.98,2.88),'asiento',.04); P.box((x-.13,-8.09,2.88),(x+.13,-8.0,3.05),'asiento',.03); P.cyl((x,-8.25,1.93),(x,-8.25,2.16),.05,8,'negro')
     P.box((-.4,-7.93,1.94),(.3,-7.905,3.30),'mesa',.01)
-    for s in (1,-1): P.box((.06*s,-9.06,3.17),(1.02*s,-9.045,3.335),'cortina',0,R=Matrix.Rotation(-.45,3,'X'))
+    fy=lambda x,z: pf(x,z).y+.055
+    for x0,x1,z0 in ((-1.03,-.05,3.10),(.05,1.03,2.98)):
+        xs=[x0,(x0+x1)/2,x1]; A=[V((x,fy(x,z0),z0)) for x in xs]; B=[V((min(max(x,-.95),.95),fy(x,3.31),3.31)) for x in xs]; e=V((0,.012,0)); P.loft([A+[v+e for v in A[::-1]],B+[v+e for v in B[::-1]]],'cortina'); P.tube([v+V((0,-.004,0)) for v in A],.010,5,'alu')
+    for x in (-.115,.10): c=V((x,fy(x,2.60)+.04,2.60)); P.box(c-V((.034,.03,.05)),c+V((.034,.03,.05)),'alu',.006); P.cyl(c+V((0,-.03,.012)),c+V((0,-.045,.012)),.018,8,'cable')
 
 def center(P):
     P.box((-1.38,-9.1,.98),(1.38,9.1,1.034),'negro',0)
@@ -366,6 +387,10 @@ def center(P):
     for s in (1,-1):                      # orejetas de izado bogie-caja y cajas bajo bastidor
         for y in (-4.63,-5.87,4.63,5.87):
             P.prism([(y-.05,1.035),(y+.05,1.035),(y+.03,.74),(y-.03,.74)],'x',1.425*s,1.445*s,'faldon'); P.cyl((1.42*s,y,.78),(1.452*s,y,.78),.022,8,'acero')
+            if (abs(y)<5)==(y*s>0):                            # tirante: horquilla, tensor y argolla; en el otro, solo el gancho
+                for o in (-.022,.022): P.box((1.405*s,y+o-.006,.60),(1.440*s,y+o+.006,.80),'hierro',0)
+                P.cyl((1.422*s,y,.655),(1.422*s,y,.455),.026,8,'hierro',bev=.006); P.box((1.400*s,y-.036,.60),(1.444*s,y+.036,.645),'bastidor',.006); P.box((1.408*s,y-.026,.40),(1.436*s,y+.026,.47),'hierro',.006); P.tube([(1.422*s,y-.028,.43),(1.422*s,y-.034,.365),(1.422*s,y,.335),(1.422*s,y+.034,.365),(1.422*s,y+.028,.43)],.011,5,'acero',bend=.02,seg=2)
+            else: P.prism([(y-.032,.745),(y+.032,.745),(y+.028,.69),(y-.005,.655),(y-.045,.665),(y-.045,.690),(y-.012,.695)],'x',1.424*s,1.446*s,'faldon')
         for y in (-2.86,2.86): P.box((1.0*s,y-.16,.52),(1.40*s,y+.16,.98),'negro',.02); P.cyl((1.40*s,y,.74),(1.43*s,y,.74),.05,12,'bastidor')
         P.tube([(1.30*s,-2.62,.90),(1.36*s,-3.0,.86),(1.30*s,-3.25,.70)],.02,6,'goma',bend=.1); P.tube([(1.30*s,2.62,.90),(1.36*s,3.0,.86),(1.30*s,3.25,.70)],.02,6,'goma',bend=.1)
     for y in (-2.62,2.62): P.box((-1.25,y-.05,.45),(1.25,y+.05,1.0),'negro',.02)
@@ -379,9 +404,9 @@ def bogie(P):          # origen en (0,0,.625); avance -Y
         # larguero: se construye por tramos convexos
         for y0,y1,z0,z1 in ((-2.05,-1.02,.86,.985),(1.02,2.05,.86,.985),(-.78,.78,.36,.50)): P.box((X0,y0,z0),(X1,y1,z1),'bastidor',.012)
         for k in (1,-1): P.prism([(k*.70,.36),(k*.70,.50),(k*1.02,.985),(k*1.12,.985),(k*1.12,.86)],'x',X0,X1,'bastidor')
-        P.box((1.0*s,-.36,.47),(1.40*s,.36,.505),'bastidor',.008)
+        P.box((1.0*s,-.36,.47),(1.40*s,.36,.505),'bastidor',.008); P.prism([(-.035,.505),(.035,.505),(.010,.60),(-.010,.60)],'x',1.30*s,1.385*s,'hierro'); [P.prism([(o*.36,.505),(o*.30,.505),(o*.36,.66)],'x',1.24*s,1.255*s,'bastidor') for o in (1,-1)]; [P.bolt((1.40*s,o,.4875),(s,0,0),.012,'acero') for o in (-.30,-.10,.10,.30)]
         for y in (-.165,.165):                      # muelles secundarios gemelos
-            P.coil((1.235*s,y,.505),(1.235*s,y,1.02),.118,.0265,6.2,'muelle',seg=12,n=6); P.cyl((1.235*s,y,.505),(1.235*s,y,.98),.07,10,'cable')
+            P.coil((1.235*s,y,.505),(1.235*s,y,1.02),.118,.0265,6.2,'muelle',seg=11,n=5); P.cyl((1.235*s,y,.505),(1.235*s,y,.98),.07,10,'cable')
             P.cyl((1.235*s,y,.50),(1.235*s,y,.525),.145,16,'bastidor'); P.cyl((1.235*s,y,1.0),(1.235*s,y,1.03),.145,16,'bastidor')
         # amortiguador vertical y antilazo
         P.cyl((1.33*s,-.50,.42),(1.33*s,-.50,.78),.045,10,'bastidor',bev=.008); P.cyl((1.33*s,-.50,.78),(1.33*s,-.50,1.0),.028,8,'acero'); P.box((1.18*s,-.55,.40),(1.36*s,-.45,.45),'bastidor',.008)
@@ -393,7 +418,7 @@ def bogie(P):          # origen en (0,0,.625); avance -Y
             for k in (1,-1):
                 q=[(y+k*.06,Z-.15),(y+k*.13,Z-.06),(y+k*.40,.40),(y+k*.40,.325),(y+k*.27,.325)]
                 P.prism(q,'x',1.07*s,1.17*s,'bastidor'); P.cyl((1.03*s,y+k*.36,.355),(1.21*s,y+k*.36,.355),.045,12,'bastidor',bev=.008)
-                P.coil((1.13*s,y+k*.335,.405),(1.13*s,y+k*.335,.865),.082,.019,6.5,'muelle',seg=10,n=5); P.cyl((1.13*s,y+k*.335,.40),(1.13*s,y+k*.335,.86),.045,8,'cable')
+                P.coil((1.13*s,y+k*.335,.405),(1.13*s,y+k*.335,.865),.082,.019,6.5,'muelle',seg=8,n=4); P.cyl((1.13*s,y+k*.335,.40),(1.13*s,y+k*.335,.86),.045,8,'cable')
                 P.cyl((1.13*s,y+k*.335,.39),(1.13*s,y+k*.335,.41),.105,12,'bastidor')
             i=-1 if y<0 else 1                          # biela de guiado hacia el centro
             P.cyl((1.21*s,y-i*.36,.355),(1.27*s,y-i*.36,.355),.03,8,'acero'); P.tube([(1.245*s,y-i*.36,.355),(1.245*s,y-i*.80,.42)],.028,8,'bastidor'); P.lathe((1.21*s,y-i*.80,.42),(s,0,0),[(.05,0),(.05,.07)],12,'bastidor')
@@ -405,7 +430,7 @@ def bogie(P):          # origen en (0,0,.625); avance -Y
             P.cyl((.90*s,y-i*.80,.80),(.90*s,y-i*.62,.80),.10,12,'negro',bev=.01)
             # arenero y tubo
         P.box((1.02*s,-2.12,.62),(1.22*s,-1.96,.98),'bastidor',.015); P.box((1.02*s,1.96,.62),(1.22*s,2.12,.98),'bastidor',.015)
-        for k in (1,-1): P.tube([(1.0*s,k*2.08,.66),(.95*s,k*2.10,.40),(.86*s,k*2.02,.14)],.018,6,'acero',bend=.1); P.tube([(1.28*s,k*.95,.95),(1.34*s,k*1.02,.70),(1.36*s,k*1.18,.42),(1.33*s,k*1.42,.40),(1.27*s,k*1.5,.60)],.013,6,'cable',bend=.12)
+        for k in (1,-1): P.tube([(1.0*s,k*2.08,.66),(.95*s,k*2.10,.40),(.86*s,k*2.02,.14)],.018,6,'acero',bend=.1); P.tube([(1.28*s,k*.93,.98),(1.36*s,k*.93,.74),(1.385*s,k*1.02,.42),(1.36*s,k*1.30,.33),(1.30*s,k*1.46,.44),(1.25*s,k*1.5,.60)],.020,7,'goma',bend=.16); P.cyl((1.245*s,k*1.5,.575),(1.262*s,k*1.5,.625),.028,8,'acero')
         P.tube([(1.25*s,-1.98,.95),(1.262*s,-.95,.93),(1.262*s,-.62,.55),(1.262*s,.62,.55),(1.262*s,.95,.93),(1.25*s,1.98,.95)],.011,5,'barra',bend=.08,seg=2)
         P.box((1.238*s,-1.75,.88),(1.246*s,-1.45,.96),'alu',0)
     P.box((-1.06,-.32,.40),(1.06,.32,.72),'bastidor',.03)
@@ -416,10 +441,10 @@ def bogie(P):          # origen en (0,0,.625); avance -Y
 def wheelset(P):
     for s in (1,-1):
         p=[(.10,.76),(.10,.92),(.17,.92),(.20,.885),(.44,.872),(.535,.90),(.60,.905),(.6225,.90),(.625,.834),(.6285,.80),(.638,.782),(.6535,.772),(.6535,.757),(.640,.747),(.54,.747),(.50,.765),(.22,.79),(.17,.76)]
-        N=36
+        N=34
         for a,b,c in ((0,6,'rueda'),(6,11,'pulido'),(11,18,'rueda')):
             q=(p+[p[0]])[a:b+1]; q=[(r,h*s) for r,h in q]; P.lathe((0,0,0),(1,0,0),q if s<0 else q[::-1],N,c,False)
-        for k in range(8): a=k*pi/4; P.cyl((s*.874,.33*cos(a),.33*sin(a)),(s*.880,.33*cos(a),.33*sin(a)),.035,10,'cable')
+        for k in range(8): a=k*pi/4; P.cyl((s*.874,.33*cos(a),.33*sin(a)),(s*.880,.33*cos(a),.33*sin(a)),.035,7,'cable')
         P.cyl((s*.90,0,0),(s*1.03,0,0),.085,14,'acero')
     P.cyl((-.78,0,0),(.78,0,0),.095,16,'polvo')
 
