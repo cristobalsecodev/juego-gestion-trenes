@@ -1,0 +1,26 @@
+partdown 2
+part "Eje con ruedas" {
+  material "1018 steel"
+  mass 2600000 g
+  made by forge then machine
+  or made by cast then machine
+  color "#8d8882"
+  // Diametro de rueda nueva segun la ficha de Via Libre
+  param diametro: length = 1250 in 1170..1250 "Diametro de rueda"
+  param via: length = 1668 in 1435..1668 "Ancho de via"
+  let r = diametro / 2
+  let v = via / 2
+  // Perfil de media rueda: pestana, llanta, velo y cubo
+  sketch s_rueda on xy {
+    rueda = polygon([[v - 39, 95], [v - 45, 210], [v - 10, 240], [v - 10, r - 110], [v - 39, r - 90], [v - 39, r + 18], [v - 27, r + 30], [v - 15, r + 26], [v - 4, r], [v + 100, r - 4], [v + 100, r - 90], [v + 30, r - 110], [v + 30, 240], [v + 95, 210], [v + 95, 95]])
+  }
+  rueda_d = revolve(s_rueda, axis: x)
+  rueda_i = mirror(rueda_d, across: yz)
+  sketch s_eje on yz { eje = circle(d: 200) }
+  eje = extrude(s_eje, 2 * v + 210, both: true)
+  // Taladros del velo: hacen visible el giro
+  sketch s_tal on yz { taladros = repeat(circle(d: 90), at: ring(center: [0, 0], d: 700, count: 6)) }
+  taladros = cut(s_tal)
+  frame centro = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame origen = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
