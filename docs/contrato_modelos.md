@@ -55,9 +55,18 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
 | `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad |
 | `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma o un vagón cerrado es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas) |
+| `Mallas` | En el portaautomóviles, solo en LOD0: la tela metálica. Tiene su propio material, con recorte por transparencia, y su textura se repite |
 | `Tapa` | Solo en vagones cerrados que se cargan por arriba. Origen en la bisagra, paralela al eje largo del vagón. Se abre girando sobre ese eje; el ángulo está en el README del vagón |
 
 Si a un tren le falta alguna pieza, simplemente no la incluye.
+
+### Vagones de dos mitades
+
+El portaautomóviles MA5 es un vagón de dos ejes duplicado: dos mitades iguales, unidas para siempre. El modelo es **una mitad** y se coloca dos veces, la segunda girada 180°. Así cada una sigue la vía por su cuenta en las curvas.
+
+- `mitades`, en la ficha, dice dónde va el centro de cada una con la vía recta. En las curvas se unen por sus puntos `Enganche_2`, que quedan en el mismo sitio.
+- El extremo libre es el 1. `enganche_1_m` y `enganche_2_m` son las distancias desde el origen de la mitad.
+- La tara, la carga y la longitud de la ficha son del vagón entero; `distancia_ejes_m` y `pisos`, de cada mitad. El presupuesto de triángulos cuenta las dos.
 
 ## Caras hacia fuera
 
@@ -79,6 +88,8 @@ Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, c
 - La altura 0 es la superficie donde se apoya, y el origen está en el centro de la carga.
 - Para colocarla, se hace hija del nodo `Carga` del vagón y se desplaza a lo largo (eje Z del GLB).
 - Un vehículo tiene dos piezas: `Vehiculo` y `Calzos`, las cuñas de las ruedas, que se pueden ocultar si no va sobre un vagón. LOD2 no lleva calzos.
+- Un turismo tiene además `Pintura`, la chapa. **El color se cambia en su material**, `M_Pintura`: es el color base (`baseColorFactor`), que multiplica a una textura gris con las juntas. Cada coche necesita su copia del material o un `MaterialPropertyBlock`.
+- En un portaautomóviles, `pisos` da el tramo donde caben coches (`desde_m` y `hasta_m`), la altura de cada piso sobre `Carga` y, si la hay, la altura libre. Los coches se colocan por su longitud, con al menos `separacion_coches_m` entre ellos.
 - La mercancía en palés tiene `Mercancia` y `Palets`; LOD2 no lleva `Palets`.
 
 ## Datos técnicos

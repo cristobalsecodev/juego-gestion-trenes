@@ -1,0 +1,11 @@
+{
+	"id": "berlina_90",
+	"nombre": "Berlina de los noventa",
+	"mercancia": "automoviles",
+	"masa_t": 1.05,
+	"longitud_m": 4.321,
+	"anchura_m": 1.662,
+	"altura_m": 1.424,
+	"modelo": "modelos/cargas/turismos/Berlina_90",
+	"notas": "Medidas y masa del Seat Toledo I, que se hacía en Martorell. El modelo no lleva marcas. La anchura es sin retrovisores."
+}

@@ -1,0 +1,11 @@
+{
+	"id": "utilitario_90",
+	"nombre": "Utilitario de los noventa",
+	"mercancia": "automoviles",
+	"masa_t": 0.85,
+	"longitud_m": 3.709,
+	"anchura_m": 1.616,
+	"altura_m": 1.395,
+	"modelo": "modelos/cargas/turismos/Utilitario_90",
+	"notas": "Medidas y masa del Renault Clio I, que se hacía en Valladolid. El modelo no lleva marcas. La anchura es sin retrovisores."
+}

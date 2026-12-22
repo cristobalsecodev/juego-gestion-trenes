@@ -1,0 +1,11 @@
+{
+	"id": "compacto_actual",
+	"nombre": "Utilitario actual",
+	"mercancia": "automoviles",
+	"masa_t": 1.05,
+	"longitud_m": 4.059,
+	"anchura_m": 1.78,
+	"altura_m": 1.444,
+	"modelo": "modelos/cargas/turismos/Compacto_actual",
+	"notas": "Medidas y masa del Seat Ibiza V, de 2017, que se hace en Martorell. El modelo no lleva marcas. La anchura es sin retrovisores."
+}
