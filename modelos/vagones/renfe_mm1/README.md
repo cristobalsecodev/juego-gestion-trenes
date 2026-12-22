@@ -31,7 +31,7 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md): `Caja`, `Deta
 | Tres Jeeps | 10,6 m |
 | Un carro de combate (AMX-30E, M-47 o M-41) | 8,2 a 9,4 m con el cañón |
 
-Dos Pegasos no caben. El M-47 sobresale unos 15 cm por cada lado. Con todas esas cargas, el conjunto respeta el tope de triángulos de un vagón.
+Dos Pegasos no caben. El M-47 sobresale unos 15 cm por cada lado. El Leopardo 2E pesa demasiado para este vagón: va en la [PMM](../renfe_pmm/README.md). Con todas esas cargas, el conjunto respeta el tope de triángulos de un vagón.
 
 ## Medidas
 

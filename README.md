@@ -44,10 +44,11 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
 | [Vagón abierto XX, para madera](modelos/vagones/renfe_xx/README.md) | Terminado |
 | [Plataforma MM1](modelos/vagones/renfe_mm1/README.md) | Terminado |
+| [Plataforma PMM, para carros pesados](modelos/vagones/renfe_pmm/README.md) | Terminado |
 
 ## Cargas
 
 | Carga | Estado |
 |---|---|
 | [Vehículos militares](modelos/cargas/militares/README.md): tres camiones Pegaso y un Jeep | Terminado |
-| [Carros de combate](modelos/cargas/carros/README.md): AMX-30E, M-47 y M-41 | Terminado |
+| [Carros de combate](modelos/cargas/carros/README.md): AMX-30E, M-47, M-41, Leopardo 2E y Pizarro | Terminado |
