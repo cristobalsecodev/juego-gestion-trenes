@@ -41,7 +41,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
-| Vagón de grano | Pendiente |
+| [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
 | Vagón de madera | Pendiente |
 | [Plataforma MM1](modelos/vagones/renfe_mm1/README.md) | Terminado |
 
