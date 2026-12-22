@@ -23,14 +23,15 @@ Texturas de LOD0: color y normales de 4096 × 2048 px, rugosidad y metal de 2048
 
 Sigue el [contrato de modelos](../../../docs/contrato_modelos.md): `Caja`, `Detalles`, `Bogie_1` y `Bogie_2`, y `Eje_1` a `Eje_6`. La animación `Ruedas_avance` da una vuelta y se repite en bucle.
 
-**`Carga`** es un nodo vacío en el centro del piso. De él se cuelgan los [vehículos militares](../../cargas/militares/README.md), que son modelos aparte. En los 12,25 m del piso caben:
+**`Carga`** es un nodo vacío en el centro del piso. De él se cuelgan los [vehículos militares](../../cargas/militares/README.md) y los [carros de combate](../../cargas/carros/README.md), que son modelos aparte. En los 12,25 m del piso caben:
 
 | Carga | Largo, con 35 cm entre vehículos |
 |---|---|
 | Un Pegaso (lona, aljibe o grúa) y un Jeep | 10,0 a 10,6 m |
 | Tres Jeeps | 10,6 m |
+| Un carro de combate (AMX-30E, M-47 o M-41) | 8,2 a 9,4 m con el cañón |
 
-Dos Pegasos no caben. Con todas esas cargas, el conjunto respeta el tope de triángulos de un vagón.
+Dos Pegasos no caben. El M-47 sobresale unos 15 cm por cada lado. Con todas esas cargas, el conjunto respeta el tope de triángulos de un vagón.
 
 ## Medidas
 

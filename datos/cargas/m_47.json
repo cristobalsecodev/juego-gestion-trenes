@@ -1,0 +1,11 @@
+{
+	"id": "m_47",
+	"nombre": "Carro de combate M-47",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 46.17,
+	"longitud_m": 8.48,
+	"anchura_m": 3.51,
+	"altura_m": 3.0,
+	"modelo": "modelos/cargas/carros/M_47",
+	"notas": "Masa en combate, de la ficha del Ejército. Sobresale unos 15 cm por cada lado del piso de la MM1. Altura sin la ametralladora de techo."
+}

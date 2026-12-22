@@ -50,4 +50,4 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | Carga | Estado |
 |---|---|
 | [Vehículos militares](modelos/cargas/militares/README.md): tres camiones Pegaso y un Jeep | Terminado |
-| Tanque | Pendiente |
+| [Carros de combate](modelos/cargas/carros/README.md): AMX-30E, M-47 y M-41 | Terminado |
