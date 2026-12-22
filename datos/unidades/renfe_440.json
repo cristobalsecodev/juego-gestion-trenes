@@ -1,0 +1,56 @@
+{
+	"id": "renfe_440",
+	"nombre": "Renfe serie 440",
+	"tipo": "unidad_electrica",
+	"servicio": ["cercanias", "regional"],
+	"potencia_kw": 1160,
+	"esfuerzo_arranque_kn": 90,
+	"velocidad_max_kmh": 140,
+	"unidades_acoplables_max": 3,
+	"coches": {
+		"M": {
+			"nombre": "Coche motor con cabina",
+			"motor": true,
+			"cabina": true,
+			"masa_t": 60,
+			"plazas": 68,
+			"longitud_m": 26.747,
+			"distancia_pivotes_m": 18.85,
+			"radio_rueda_m": 0.5,
+			"enganche_1_m": 13.412,
+			"enganche_2_m": 13.335,
+			"modelo": "modelos/unidades/renfe_440/Renfe_440_M"
+		},
+		"Ri": {
+			"nombre": "Remolque intermedio",
+			"motor": false,
+			"cabina": false,
+			"masa_t": 40.4,
+			"plazas": 100,
+			"longitud_m": 26.67,
+			"distancia_pivotes_m": 18.85,
+			"radio_rueda_m": 0.47,
+			"enganche_1_m": 13.335,
+			"enganche_2_m": 13.335,
+			"modelo": "modelos/unidades/renfe_440/Renfe_440_Ri"
+		},
+		"Rc": {
+			"nombre": "Remolque con cabina",
+			"motor": false,
+			"cabina": true,
+			"masa_t": 50,
+			"plazas": 92,
+			"longitud_m": 26.747,
+			"distancia_pivotes_m": 18.85,
+			"radio_rueda_m": 0.47,
+			"enganche_1_m": 13.412,
+			"enganche_2_m": 13.335,
+			"modelo": "modelos/unidades/renfe_440/Renfe_440_Rc"
+		}
+	},
+	"composiciones": [
+		{"nombre": "Tres coches", "coches": [{"coche": "M", "girado": false}, {"coche": "Ri", "girado": false}, {"coche": "Rc", "girado": true}]},
+		{"nombre": "Dos coches", "coches": [{"coche": "M", "girado": false}, {"coche": "Rc", "girado": true}]}
+	],
+	"notas": "Datos de la ficha de Vía Libre de abril de 2005. enganche_1_m y enganche_2_m son la distancia del origen de cada coche a su plano de enganche; el reparto entre los dos extremos está deducido. La serie acopla hasta 9 coches."
+}

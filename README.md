@@ -23,6 +23,7 @@ Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast)
 ```
 modelos/locomotoras/<tren>/   modelo .glb en tres niveles de detalle, renders y scripts
 modelos/vagones/<vagon>/      lo mismo, para vagones
+modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 datos/                        ficha técnica de cada vehículo y de cada carga (.json)
 docs/                         contrato que cumplen todos los modelos
@@ -35,6 +36,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 |---|---|
 | [Renfe serie 252](modelos/locomotoras/renfe_252/README.md) | Terminado. Referencia de calidad |
 | [Renfe serie 269](modelos/locomotoras/renfe_269/README.md) | Terminado |
+| [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | Vagón de grano | Pendiente |
 | Vagón de madera | Pendiente |
