@@ -3,15 +3,15 @@
 	"nombre": "Renfe serie 269",
 	"tipo": "electrica",
 	"potencia_kw": 3100,
-	"esfuerzo_arranque_kn": 260,
+	"esfuerzo_arranque_kn": 324,
 	"velocidad_max_kmh": 140,
 	"masa_t": 88,
 	"longitud_m": 17.27,
-	"distancia_pivotes_m": 10.5,
+	"distancia_pivotes_m": 10.4,
 	"radio_rueda_m": 0.625,
 	"modelo": "modelos/locomotoras/renfe_269/Renfe_269",
 	"precio_compra": 1800000,
 	"alquiler_mensual": 25000,
 	"mantenimiento_km": 2.8,
-	"notas": "Subserie 269.0. Potencia, masa, velocidad y longitud reales. La real tiene dos marchas: 80 km/h para mercancías y 140 km/h para viajeros. La distancia entre pivotes está medida en fotos. El esfuerzo de arranque es una estimación sin fuente y los precios son provisionales para el juego."
+	"notas": "Subserie 269.0. Datos técnicos de la ficha de Renfe de 1984. La real tiene dos marchas: 80 km/h para mercancías y 140 km/h para viajeros. El esfuerzo de arranque es el de la marcha de mercancías; en la de viajeros es menor. Los precios son provisionales para el juego."
 }

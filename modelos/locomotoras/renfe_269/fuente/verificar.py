@@ -1,7 +1,7 @@
 """Reimporta los GLB y comprueba medidas, piezas, pantografos y animaciones. Falla si algo no cuadra."""
 import bpy, os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))+'/salida'
-MAX = (120000, 40000, 9000); TOPES, ALTO, PIV, EMP, RR = 17.27, 3.68, 10.5, 2.3, .625
+MAX = (120000, 40000, 9000); TOPES, ALTO, ANCHO, PIV, EMP, RR = 17.27, 3.68, 3.126, 10.4, 2.28, .625      # ficha de Renfe, 1984
 for k in (0, 1, 2):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{OUT}/Renfe_269_LOD{k}.glb'); bpy.context.view_layer.update()
     O = bpy.data.objects; q = f'_LOD{k}' if k else ''; n = 0; cota = {}
@@ -12,7 +12,7 @@ for k in (0, 1, 2):
     pistas = {t.name.split('.')[0] for o in O if o.animation_data for t in o.animation_data.nla_tracks}
     print(f'LOD{k}: {n} triangulos, {dim(tot, 1):.3f} m entre topes, caja {dim(cj, 0):.2f} x {dim(cj, 1):.2f} m y techo a {cj[2][1]:.2f} m, pestana {tot[2][0]:.3f}, mesillas {[round(cota[f"Panto_{i}_mesilla{q}"][2][1], 2) for i in (1, 2)]}, texturas {[tuple(i.size) for i in bpy.data.images if i.size[0]]}, pistas {sorted(pistas)}, {os.path.getsize(f"{OUT}/Renfe_269_LOD{k}.glb")/1e6:.1f} MB')
     assert n <= MAX[k], 'demasiados triangulos'
-    assert abs(dim(tot, 1)-TOPES) < .01 and abs(cj[2][1]-ALTO) < .01 and dim(cj, 0) <= 3.126 and abs(tot[2][0]+.0285) < (.01, .01, .02)[k], 'medidas'      # en LOD2 la rueda es un poligono de pocos lados
+    assert abs(dim(tot, 1)-TOPES) < .01 and abs(cj[2][1]-ALTO) < .01 and abs(dim(cj, 0)-ANCHO) < .001 and abs(dim(cj, 1)-16.10) < .001 and abs(tot[2][0]+.0285) < (.01, .01, .02)[k], 'medidas'      # en LOD2 la rueda es un poligono de pocos lados
     b = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((b[1]-b[0]).length-PIV) < .001 and b[0].y < b[1].y, 'pivotes'
     for i in range(1, 5): e = O[f'Eje_{i}{q}']; assert e.parent.name == f'Bogie_{(i+1)//2}{q}' and abs(e.matrix_world.translation.z-RR) < .001 and abs(abs(e.location.y)-EMP/2) < .001, 'ejes'
     for i in (1, 2): assert O[f'Pantografo_{i}{q}'].parent.name == 'Renfe_269'+q, 'pantografos'
