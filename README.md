@@ -39,6 +39,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Euro 4000, serie 335](modelos/locomotoras/euro_4000/README.md) | Terminado. Primera diésel |
 | [Renfe serie 333](modelos/locomotoras/renfe_333/README.md) | Terminado. Diésel, en su estado original |
 | [Renfe serie 251](modelos/locomotoras/renfe_251/README.md) | Terminado. Eléctrica de tres bogies para trenes pesados |
+| [Renfe serie 253](modelos/locomotoras/renfe_253/README.md) | Terminado. Eléctrica actual de mercancías |
 | [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |

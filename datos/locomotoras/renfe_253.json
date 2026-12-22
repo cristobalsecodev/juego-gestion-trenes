@@ -1,0 +1,17 @@
+{
+	"id": "renfe_253",
+	"nombre": "Renfe serie 253",
+	"tipo": "electrica",
+	"potencia_kw": 5400,
+	"esfuerzo_arranque_kn": 300,
+	"velocidad_max_kmh": 140,
+	"masa_t": 87,
+	"longitud_m": 18.9,
+	"distancia_pivotes_m": 10.44,
+	"radio_rueda_m": 0.625,
+	"modelo": "modelos/locomotoras/renfe_253/Renfe_253",
+	"precio_compra": 3500000,
+	"alquiler_mensual": 46000,
+	"mantenimiento_km": 2.2,
+	"notas": "Potencia, esfuerzo, velocidad, masa y longitud, de Renfe. La distancia entre pivotes es la que lleva rotulada la locomotora; la web de Renfe da 10,39. Los precios son provisionales para el juego."
+}
