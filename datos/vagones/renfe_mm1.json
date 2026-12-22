@@ -1,0 +1,18 @@
+{
+	"id": "renfe_mm1",
+	"nombre": "Plataforma para cargas pesadas MM1 (Sammps)",
+	"tipo": "plataforma",
+	"mercancias": ["vehiculos_militares"],
+	"tara_t": 33.5,
+	"carga_max_t": 60.0,
+	"velocidad_max_kmh": 100,
+	"velocidad_max_60t_kmh": 80,
+	"longitud_m": 13.7,
+	"distancia_pivotes_m": 7.8,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 1.375,
+	"largo_util_m": 12.25,
+	"ancho_util_m": 3.2,
+	"modelo": "modelos/vagones/renfe_mm1/Renfe_MM1",
+	"notas": "Datos de las fichas de Renfe. Con más de 55 t la velocidad baja a 80 km/h. El radio de rueda está medido en el plano, aproximado."
+}

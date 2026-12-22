@@ -1,0 +1,11 @@
+{
+	"id": "pegaso_3046_grua",
+	"nombre": "Pegaso 3046 grúa",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 12.0,
+	"longitud_m": 6.97,
+	"anchura_m": 2.98,
+	"altura_m": 2.83,
+	"modelo": "modelos/cargas/militares/Pegaso_3046_Grua",
+	"notas": "Largo medido en el modelo, con ganchos. Masa supuesta, sin fuente."
+}
