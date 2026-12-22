@@ -7,13 +7,18 @@ import comun as co; from mathutils import Vector as V, Matrix
 tex = co.cargar('texturas_militar', AQUI+'/texturas.py'); P3 = co.P3; sin, cos, pi = math.sin, math.cos, math.pi; G, B, L = '@rojo', '@sucio', '@int'     # verde, bajos, lona
 
 def rotulo(P, k, a, b, c, d, out): P.chapa(a, b, c, d, 1, 1, '#uv', out, [(*tex.uv_rect(tex.ROT[k], u, v), 0) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))])
+def tapa(P, o, s, prof, n, col, e):
+    """disco de rueda: superficie abierta, asi que se orienta a mano. e = 1 si mira hacia el lado s, -1 si mira al contrario"""
+    i = len(P.f); P.lathe(o, (s, 0, 0), prof, n, col, False); f = P.M.to_3x3() @ V((s*e, 0, 0))
+    for j in range(i, len(P.f)):
+        a, b, c = (V(P.v[k]) for k in P.f[j][:3]); P.ab.add(P.pr[j]); P.f[j] = P.f[j] if (b-a).cross(c-b).dot(f) > 0 else P.f[j][::-1]
 def rueda(P, x, y, r, w, llanta, tacos, s):
     """rueda con el eje en X, vista desde el lado s"""
     a = x-s*w/2; k = r-llanta
     if P.lv == 2:
-        n = 30 if r > .5 else 22; P.lathe((a, y, r), (s, 0, 0), [(llanta, .06*w), (r, .1*w), (r, .9*w), (llanta, .94*w)], n, 'goma', False); P.lathe((a, y, r), (s, 0, 0), [(llanta, .94*w), (0, .8*w)], n, G, False); P.lathe((a, y, r), (s, 0, 0), [(0, .1*w), (llanta, .06*w)], n, B, False); return
+        n = 30 if r > .5 else 22; P.lathe((a, y, r), (s, 0, 0), [(llanta, .06*w), (r, .1*w), (r, .9*w), (llanta, .94*w)], n, 'goma', False); tapa(P, (a, y, r), s, [(llanta, .94*w), (0, .8*w)], n, G, 1); tapa(P, (a, y, r), s, [(0, .1*w), (llanta, .06*w)], n, B, -1); return
     P.lathe((a, y, r), (s, 0, 0), [(llanta, .03*w), (r-.25*k, 0), (r-.04, .12*w), (r-.012, .25*w), (r-.012, .75*w), (r-.04, .88*w), (r-.25*k, w), (llanta, .97*w)], 26 if r > .5 else 20, 'goma', False)
-    P.lathe((a, y, r), (s, 0, 0), [(llanta+.004, .95*w), (llanta-.02, .90*w), (llanta*.80, .70*w), (llanta*.48, .74*w), (llanta*.44, .98*w), (llanta*.30, 1.06*w), (0, 1.07*w)], 18, G, False); P.lathe((a, y, r), (s, 0, 0), [(0, .1*w), (llanta, .1*w)], 14, B, False)
+    tapa(P, (a, y, r), s, [(llanta+.004, .95*w), (llanta-.02, .90*w), (llanta*.80, .70*w), (llanta*.48, .74*w), (llanta*.44, .98*w), (llanta*.30, 1.06*w), (0, 1.07*w)], 18, G, 1); tapa(P, (a, y, r), s, [(0, .1*w), (llanta, .1*w)], 14, B, -1)
     if P.lv == 0:
         for i in range(tacos):                                    # tacos alternos
             t = 2*pi*i/tacos; e = 1 if i % 2 else -1; R = Matrix.Rotation(t, 3, 'X'); c = V((x+e*w*.205, y, r))+R @ V((0, 0, r-.011)); h = V((w*.20, r*pi/tacos*.80, .011)); P.box(c-h, c+h, 'goma', 0, R=R)
@@ -180,7 +185,7 @@ def jeep(P):
     for i in range((9, 5, 0)[lv]): x = -.20+(.05 if d1 else .10)*i; P.box((x-.013, -1.456, .66), (x+.013, -1.446, .97), 'negro', 0)
     # luna abatible, volante, lona
     f = lambda x, t, o=0: V((x, -.50+.17*t-o, 1.07+.53*t))
-    P.chapa(f(-.66, .10), f(.66, .10), f(.66, .93), f(-.66, .93), 1, 1, 'vidrio', (0, -1, .3)); P.chapa(f(-.66, .10), f(.66, .10), f(.66, .93), f(-.66, .93), 1, 1, 'vidrio', (0, 1, -.3))
+    P.chapa(f(-.66, .10), f(.66, .10), f(.66, .93), f(-.66, .93), 1, 1, 'vidrio', (0, -1, .3)); d = V((0, .006, 0)); P.chapa(*[V(f(x, z))+d for x, z in ((-.66, .10), (.66, .10), (.66, .93), (-.66, .93))], 1, 1, 'vidrio', (0, 1, -.3))
     for a, b in ((f(-.70, 0), f(-.70, 1)), (f(.70, 0), f(.70, 1)), (f(-.72, .05), f(.72, .05)), (f(-.72, .97), f(.72, .97)), (f(0, .05), f(0, .97))): P.viga(a, b, .055, .03, (0, -1, .3), G, .004)
     if d2: P.tube([V((-.34, -.20, .98))+V((.19*cos(a), .06*sin(a), .17*sin(a))) for a in np.linspace(0, 2*pi, (15, 9, 5)[lv])], .012, 6, 'negro')
     if d2: P.cyl((-.34, -.52, .84), (-.34, -.20, .98), .018, 6, 'negro')

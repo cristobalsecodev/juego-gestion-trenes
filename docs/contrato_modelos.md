@@ -59,6 +59,10 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 
 Si a un tren le falta alguna pieza, simplemente no la incluye.
 
+## Caras hacia fuera
+
+El material se dibuja por un solo lado: una cara del revés deja un hueco en el juego, y en los renders de Blender no se nota. Antes de entregar un modelo se pasa `python modelos/comprobar_caras.py <GLB…>`, que falla si más del 1 % de lo que se ve desde fuera está del revés.
+
 ## Presupuesto de triángulos
 
 | | LOD0 | LOD1 | LOD2 |

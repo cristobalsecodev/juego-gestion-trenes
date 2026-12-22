@@ -43,19 +43,22 @@ def cadena(P, C):
         xc = s*C['xc']
         for i in range(n):
             a = V((0, *E[i])); b = V((0, *E[(i+1) % n])); t = b-a; L = t.length; t.normalize(); o = V((0, t.z, -t.y)); X = V((1, 0, 0)); g = lambda x, u, v: X*(xc+x)+a+t*(u*L)+o*v      # u a lo largo, v hacia fuera
-            def q(vs, fs, m): P.ab.add(P.npr); P.add([g(*p) for p in vs], fs, m)
+            def q(vs, fs, m):                                                    # bloque convexo: cada cara mira hacia fuera de su centro
+                w_ = [g(*p) for p in vs]; m0 = sum(w_, V())/len(w_); fuera = lambda f: (w_[f[1]]-w_[f[0]]).cross(w_[f[2]]-w_[f[1]]).dot(w_[f[0]]-m0) > 0
+                P.ab.add(P.npr); P.add(w_, [f if fuera(f) else f[::-1] for f in fs], m)
             def tapa(x0, x1, u0, u1, v0, v1, m, k=0, bis=.0, sin=-1):           # bloque sin cara interior (sin = otra cara que no se ve); k = esviaje a lo largo de la cadena
                 c = [(x0, u0, v0), (x1, u0+k, v0), (x1, u1+k, v0), (x0, u1, v0), (x0+bis, u0+bis*3, v1), (x1-bis, u0+k+bis*3, v1), (x1-bis, u1+k-bis*3, v1), (x0+bis, u1-bis*3, v1)]; q(c, [f for j, f in enumerate(((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))) if j != sin], m)
             if lv == 2: q([(-w, 0, 0), (w, 0, 0), (w, 1, 0), (-w, 1, 0), (-w, 0, e2), (w, 0, e2), (w, 1, e2), (-w, 1, e2)], [(3, 2, 1, 0), (4, 5, 6, 7), (1, 2, 6, 5), (3, 0, 4, 7)], 'zapata' if i % 2 else A); continue
-            q([(-w, .05, 0), (w, .05, 0), (w, .95, 0), (-w, .95, 0), (-w, .05, e1), (w, .05, e1), (w, .95, e1), (-w, .95, e1)], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5) if s > 0 else (3, 0, 4, 7)][:4 if lv or C['tipo'] == 'us' else 5], A)
+            junta = lv or C is M47 or C is AMX; j0, j1 = (0, 1) if junta else (.05, .95); u0, v0 = (-.14, e1-.004) if junta else (j0, e1)      # eslabones pegados, sin caras en la junta: a media distancia, y en los dos que van justos de triangulos
+            q([(-w, j0, 0), (w, j0, 0), (w, j1, 0), (-w, j1, 0), (-w, u0, v0), (w, u0, v0), (w, j1, e1), (-w, j1, e1)], [(3, 2, 1, 0), (4, 5, 6, 7), (1, 2, 6, 5), (3, 0, 4, 7)]+([] if junta else [(0, 1, 5, 4), (2, 3, 7, 6)]), A)
             if lv: tapa(-w*.8, w*.8, .2, .8, e1, e2, 'zapata') if i % 2 == 0 else None; continue
             if C['tipo'] == 'amx':
                 tapa(-w*.74, w*.74, .22, .80, e1, e2, 'zapata', 0, .012); tapa(-w, -w*.80, .30, .70, e1, e2-.008, A, 0, 0, 2); tapa(w*.80, w, .30, .70, e1, e2-.008, A, 0, 0, 4)
             elif C['tipo'] == 'leo':                                    # dos zapatas rectas de goma por eslabon
-                tapa(-w*.92, -.035, .16, .84, e1, e2, 'zapata', 0, 0, 2); tapa(.035, w*.92, .16, .84, e1, e2, 'zapata', 0, 0, 4)
+                tapa(-w*.92, -.035, .16, .84, e1, e2, 'zapata'); tapa(.035, w*.92, .16, .84, e1, e2, 'zapata')
                 tapa(*((w-.006, w+.020) if s > 0 else (-w-.020, -w+.006)), .74, 1.26, -.010, e1+.012, A, 0, 0, 4 if s > 0 else 2)
             else:
-                k = .34; tapa(-w*.90, -.012, .08, .52, e1, e2, 'zapata', k, 0, 2); tapa(.012, w*.90, .08+k, .52+k, e1, e2, 'zapata', -k, 0, 4)
+                k = .34; h = 0 if junta else .012; tapa(-w*.90, -h, .08, .52, e1, e2, 'zapata', k, 0, 2 if junta else -1); tapa(h, w*.90, .08+k, .52+k, e1, e2, 'zapata', -k, 0, 4 if junta else -1)
                 tapa(*((w-.006, w+.022) if s > 0 else (-w-.022, -w+.006)), .72, 1.28, -.012, e1+.016, A, 0, 0, 4 if s > 0 else 2)          # conectores: solo los de fuera
             q([(-.022, .25, 0), (.022, .25, 0), (.022, .75, 0), (-.022, .75, 0), (0, .38, -.085), (0, .62, -.085)], [(0, 1, 4), (1, 2, 5, 4), (2, 3, 5), (3, 0, 4, 5)][::1], A)
 def rueda(P, C, y, z, r, k='US', doble=True, w=None, fondo=.07):
@@ -63,10 +66,11 @@ def rueda(P, C, y, z, r, k='US', doble=True, w=None, fondo=.07):
     lv = P.lv; w = w or C['wr']; xc = C['xc']; g = .045
     for s in (1, -1):
         xo = xc+g+w; n = (18, 12, 9)[lv]; m = 'goma'; ri = r-(.055 if r > .25 else .03); o = lambda x: (s*x, y, z)
-        if lv == 2: P.lathe(o(xc-w), (s, 0, 0), [(r, 0), (r, 2*w+g)], round(n/.34), m, False); disco(P, o(xo), s, [(r, 0), (0, 0)], round(n/.34), k); continue
-        ll = [(ri, 0), (r, .008), (r, w-.008), (ri, w)]; P.lathe(o(xc+g), (s, 0, 0), ll[1:], n if lv == 0 else 20, m, False)
-        if doble: P.lathe(o(xc-g-w), (s, 0, 0), ll[1:] if lv == 0 else ll[2:], n if lv == 0 else 20, m, False); disco(P, o(xc-g-.02), s, [(ri, 0), (0, 0)], n if lv == 0 else 20, k)
-        disco(P, o(xo), s, [(ri, -.006), (ri*.92, -.02), (ri*.62, -fondo), (ri*.30, -fondo+.02), (ri*.26, .02), (0, .03)] if lv == 0 else [(ri, -.006), (ri*.62, -fondo), (0, .02)], n if lv == 0 else 20, k)
+        if lv == 2: P.lathe(o(xc-w), (s, 0, 0), [(r, 0), (r, 2*w+g)], round(n/.34), m, False); disco(P, o(xo), s, [(r, 0), (0, 0)], round(n/.34), k); disco(P, o(xc-w), -s, [(r, 0), (0, 0)], round(n/.34), k); continue
+        ll = [(ri, 0), (r, .008), (r, w-.008), (ri, w)]; P.lathe(o(xc+g), (s, 0, 0), ([(0, 0), (r, 0)] if doble and lv == 0 else [])+ll[(2 if doble and lv == 0 else 1):], n if lv == 0 else 20, m, False)
+        if doble: P.lathe(o(xc-g-w), (s, 0, 0), [(r, 0), (r, w), (0, w)][:3-lv], n if lv == 0 else 20, m, False)          # la gemela de dentro: goma lisa por el hueco y disco por la espalda
+        disco(P, o(xc-g-w if doble else xc+g), -s, [(r, 0), (0, 0)], n if lv == 0 else 20, k)
+        disco(P, o(xo), s, [(ri, -.006)]+([] if C is M47 else [(ri*.92, -.02)])+[(ri*.62, -fondo), (ri*.30, -fondo+.02), (ri*.26, .02), (0, .03)] if lv == 0 else [(ri, -.006), (ri*.62, -fondo), (0, .02)], n if lv == 0 else 20, k)
 def pinon(P, C, y, z, r, dientes, k='PIN'):
     lv = P.lv; xc = C['xc']; w = C['wc']/2-.03
     for s in (1, -1):
@@ -79,8 +83,8 @@ def pinon(P, C, y, z, r, dientes, k='PIN'):
 def rodillo(P, C, y, z, r):
     for s in (1, -1):
         if P.lv == 2: continue
-        x = C['xc']; P.lathe((s*(x+.04), y, z), (s, 0, 0), [(r-.02, 0), (r, .004), (r, .10), (r-.03, .104)], 12, 'goma', False); disco(P, (s*(x+.142), y, z), s, [(r-.02, 0), (0, .02)], 12, 'US')
-        if P.lv == 0: P.lathe((s*(x-.14), y, z), (s, 0, 0), [(r-.02, 0), (r, .004), (r, .10), (r-.03, .104)], 12, 'goma', False)
+        x = C['xc']; P.lathe((s*(x+.04), y, z), (s, 0, 0), [(0, 0), (r, 0), (r, .10), (r-.03, .104)], 12, 'goma', False); disco(P, (s*(x+.142), y, z), s, [(r-.02, 0), (0, .02)], 12, 'US')
+        if P.lv == 0: P.lathe((s*(x-.14), y, z), (s, 0, 0), [(r, 0), (r, .10), (0, .10)], 12, 'goma', False); disco(P, (s*(x-.14), y, z), -s, [(r, 0), (0, 0)], 12, 'US')
         P.cyl((s*C['xh'], y, z), (s*(x+.05), y, z), .045, 8, B)
 def calzos(P, C):
     """cunas de madera que siguen la cadena por delante y por detras, y un madero que las traba por fuera"""
@@ -105,9 +109,13 @@ class Torre:
             for i in range(nu+1):
                 u, v = i/nu, j/nv; h = s.bvh.ray_cast(V((3*l, a+(b-a)*u, za+(zb-za)*v)), V((-l, 0, 0))); vs.append(h[0]+h[1]*math.copysign(d, h[1].x*l)); uv.append((u, v))
         W = nu+1; fs = [(j*W+i, j*W+i+1, (j+1)*W+i+1, (j+1)*W+i) for j in range(nv) for i in range(nu)]; P.ab.add(P.npr); P.add(vs, fs, '#uv', [[tex.uv_rect(tex.ROT[k][1], *uv[i]) for i in f] for f in fs])
+def boca(P, o, r):
+    """corona y anima del canon: superficie abierta, orientada a mano hacia -Y"""
+    i = len(P.f); P.lathe(o, (0, -1, 0), [(r, 0), (r*.62, .001), (r*.60, -.10), (0, -.10)], 18, 'negro', False); a, b, c = (V(P.v[k]) for k in P.f[i][:3]); P.ab.add(P.pr[i])
+    if ((b-a).cross(c-b)).dot(P.M.to_3x3() @ V((0, -1, 0))) < 0: P.f[i:] = [f[::-1] for f in P.f[i:]]
 def tubo(P, y, z, tramos, col=G):
     """canon horizontal hacia -Y: tramos = [(distancia a la torre, radio)]; acaba con el anima negra"""
-    P.lathe((0, y, z), (0, -1, 0), [(r, d) for d, r in tramos], 18, col, False); d, r = tramos[-1]; P.lathe((0, y-d, z), (0, -1, 0), [(r, 0), (r*.62, .001), (r*.60, -.10), (0, -.10)], 18, 'negro', False) if P.lv == 0 else P.cyl((0, y-d+.02, z), (0, y-d+.001, z), r*.98, 14, 'negro')
+    P.lathe((0, y, z), (0, -1, 0), [(r, d) for d, r in tramos], 18, col, False); d, r = tramos[-1]; boca(P, (0, y-d, z), r) if P.lv == 0 else P.cyl((0, y-d+.02, z), (0, y-d+.001, z), r*.98, 14, 'negro')
 def asa(P, a, b, h, out, r=.010, col=G):
     if P.lv == 0: a = V(a); b = V(b); o = V(out)*h; P.tube([a, a+o*.75, a.lerp(b, .22)+o, a.lerp(b, .78)+o, b+o*.75, b], r, 4, col)
 def cable(P, pts, r=.016, col='cable'):
@@ -231,7 +239,7 @@ def m47(P):
     if d2: bajos_us(P, C, (-2.058, -1.273, -.528, .21, .962, 1.695), ((-2.15, -1), (-1.45, -1), (.80, -1), (1.55, -1)))
     # casco fundido
     n = (12, 8, 4)[lv]; se = lambda y, w, z0, z1, b, f=.55: [(-w*.78, y, z0), (w*.78, y, z0), (w, y, z0+.10), (w, y, z1-b*1.6), (w*(.70+f*.3), y, z1-b*.5), (w*f, y, z1), (-w*f, y, z1), (-w*(.70+f*.3), y, z1-b*.5), (-w, y, z1-b*1.6), (-w, y, z0+.10)]
-    P.loft([se(-3.03, .90, 1.00, 1.13, .03), se(-2.95, 1.00, .86, 1.23, .05), se(-2.60, 1.04, .64, 1.42, .07), se(-2.25, 1.04, .50, 1.58, .08), se(-1.95, 1.04, .48, 1.68, .08), se(-1.60, 1.04, .48, 1.70, .06), se(.80, 1.04, .48, 1.70, .03, .75), se(1.0, 1.04, .48, 1.70, .02, .93), se(2.25, 1.04, .50, 1.70, .02, .93), se(2.68, .97, .60, 1.69, .03, .93), se(2.97, .76, .82, 1.60, .05, .85)], G)
+    P.loft([se(-3.03, .90, .97, 1.13, .03), se(-2.95, 1.00, .86, 1.23, .05), se(-2.60, 1.04, .64, 1.42, .07), se(-2.25, 1.04, .50, 1.58, .08), se(-1.95, 1.04, .48, 1.68, .08), se(-1.60, 1.04, .48, 1.70, .06), se(.80, 1.04, .48, 1.70, .03, .75), se(1.0, 1.04, .48, 1.70, .02, .93), se(2.25, 1.04, .50, 1.70, .02, .93), se(2.68, .97, .60, 1.69, .03, .93), se(2.97, .76, .82, 1.60, .05, .85)], G)
     P.cyl((0, -.42, 1.68), (0, -.42, 1.76), 1.03, 30, G)
     for s in (1, -1):
         b = lambda x: s*x; zg = C['zg']
@@ -463,7 +471,7 @@ def pizarro(P):
     if d2: P.box((-1.0, -1.46, 1.74), (-.10, -1.0, 1.815), G, .012); tapas(P, -.55, -1.22, 1.818, .40, .18, (3, 1)); P.cyl((.62, -1.10, 1.78), (.62, -1.10, 1.86), .30, 18, G, bev=.012 if d1 else 0); [P.box((x-.085, -1.50, 1.74), (x+.085, -1.40, 1.83), G, .01) or P.box((x-.07, -1.507, 1.765), (x+.07, -1.498, 1.815), 'vidrio', 0) for x in (.38, .62, .86)]
     if d2:                                                          # soporte del canon para marcha
         for x in (-.52, -.14): P.viga((x, -2.94, 1.36), (-.33+(x+.33)*.35, -2.86, 2.06), .05, .03, (0, 1, 0), G, .004)
-        P.lathe((-.33, -2.89, 2.11), (0, 1, 0), [(.055, 0), (.055, .06), (.04, .06), (.04, 0)], 12, G, False)
+        P.lathe((-.33, -2.89, 2.11), (0, 1, 0), [(.04, 0), (.055, 0), (.055, .06), (.04, .06), (.04, 0)], 12, G, False)
     rotulo(P, 'PPZ', (-.62, -3.372, 1.04), (-.28, -3.372, 1.04), (-.28, -3.372, 1.11), (-.62, -3.372, 1.11), (0, -1, 0)); P.box((-.64, -3.37, 1.03), (-.26, -3.32, 1.12), G, .004)
     P.box((-.20, -3.366, 1.0), (.60, -3.31, 1.12), G, .01) if d2 else None
     # costado izquierdo: puerta y panel de herramientas; derecho: rejilla del radiador, panel y cajon acanalado

@@ -26,11 +26,11 @@ Cada carro tiene sus tres niveles: `<Carro>_LOD0.glb`, `_LOD1.glb` y `_LOD2.glb`
 
 | Carro | LOD0 | LOD1 | LOD2 | Largo × ancho × alto | Masa | Vagón |
 |---|---|---|---|---|---|---|
-| `AMX_30E` | 24 352 | 8 492 | 1 896 | 9,37 × 3,10 × 2,84 m | 34 t | MM1 |
-| `M_47` | 24 332 | 8 654 | 2 190 | 8,48 × 3,51 × 3,00 m | 46,2 t | MM1 |
-| `M_41` | 20 540 | 7 232 | 1 818 | 8,21 × 3,21 × 2,78 m | 23,5 t | MM1 |
-| `Leopard_2E` | 22 852 | 7 644 | 2 160 | 9,91 × 3,75 × 3,00 m | 63 t | PMM |
-| `Pizarro` | 21 600 | 7 526 | 1 846 | 7,12 × 3,28 × 2,78 m | 30,8 t | PMM |
+| `AMX_30E` | 24 332 | 8 492 | 2 004 | 9,37 × 3,10 × 2,84 m | 34 t | MM1 |
+| `M_47` | 24 260 | 8 678 | 2 334 | 8,48 × 3,51 × 3,00 m | 46,2 t | MM1 |
+| `M_41` | 22 100 | 7 232 | 1 926 | 8,21 × 3,21 × 2,78 m | 23,5 t | MM1 |
+| `Leopard_2E` | 24 376 | 7 668 | 2 304 | 9,91 × 3,75 × 3,00 m | 63 t | PMM |
+| `Pizarro` | 23 100 | 7 564 | 1 990 | 7,12 × 3,28 × 2,78 m | 30,8 t | PMM |
 
 Los números de cada nivel son triángulos y el largo cuenta el cañón tal como viaja. Todos comparten el mismo dibujo de texturas, de 2048 px en LOD0. `fuente/Carros_combate.blend` los trae todos.
 
@@ -43,9 +43,9 @@ Siguen el apartado «Cargas sueltas» del [contrato de modelos](../../../docs/co
 - **El Leopardo sobresale unos 40 cm por cada lado de la PMM**: en la realidad es un transporte excepcional. El cañón pasa por encima del testero sin llegar a los topes.
 - **La torre y las cadenas no se mueven**, porque están pensados para viajar cargados.
 
-Con cualquiera de ellos, su vagón respeta el tope de triángulos. En la MM1 es por poco: con el AMX-30E suma 69 940 de 70 000 en LOD0. En la PMM sobra sitio: 61 732 con el Leopardo.
+Con cualquiera de ellos, su vagón respeta el tope de triángulos. En la MM1 es por poco: con el AMX-30E suma 69 920 de 70 000 en LOD0. En la PMM sobra sitio: 63 256 con el Leopardo.
 
-El Leopardo **no puede ir en la MM1**, porque pesa 3 t más de lo que admite. El Pizarro sí cabría en ella: por peso, por tamaño y por triángulos (67 188 en LOD0).
+El Leopardo **no puede ir en la MM1**, porque pesa 3 t más de lo que admite. El Pizarro sí cabría en ella: por peso, por tamaño y por triángulos (68 688 en LOD0).
 
 ## Medidas
 
