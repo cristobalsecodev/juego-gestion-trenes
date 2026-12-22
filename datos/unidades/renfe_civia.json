@@ -1,0 +1,137 @@
+{
+	"id": "renfe_civia",
+	"nombre": "Renfe Civia (series 462 a 465)",
+	"tipo": "unidad_electrica",
+	"articulada": true,
+	"servicio": ["cercanias"],
+	"potencia_kw": 2200,
+	"velocidad_max_kmh": 120,
+	"unidades_acoplables_max": 3,
+	"coches": {
+		"A1": {
+			"nombre": "Coche extremo delantero",
+			"motor": true,
+			"cabina": true,
+			"masa_t": 40,
+			"plazas": 62,
+			"longitud_m": 22.4,
+			"distancia_pivotes_m": 17.35,
+			"radio_rueda_m": 0.445,
+			"enganche_1_m": 13.725,
+			"enganche_2_m": 8.675,
+			"bogies": [1, 2],
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A1"
+		},
+		"A2": {
+			"nombre": "Coche extremo trasero",
+			"motor": false,
+			"cabina": true,
+			"masa_t": 40,
+			"plazas": 62,
+			"longitud_m": 22.4,
+			"distancia_pivotes_m": 17.35,
+			"radio_rueda_m": 0.445,
+			"enganche_1_m": 13.725,
+			"enganche_2_m": 8.675,
+			"bogies": [1],
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A2"
+		},
+		"A3": {
+			"nombre": "Intermedio de piso bajo, con pantógrafos",
+			"motor": true,
+			"cabina": false,
+			"masa_t": 25.8,
+			"plazas": 45,
+			"longitud_m": 17.75,
+			"distancia_pivotes_m": 17.75,
+			"radio_rueda_m": 0.445,
+			"enganche_1_m": 8.875,
+			"enganche_2_m": 8.875,
+			"bogies": [2],
+			"piso_bajo": true,
+			"pantografos": true,
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A3"
+		},
+		"A4": {
+			"nombre": "Intermedio normal",
+			"motor": true,
+			"cabina": false,
+			"masa_t": 25.7,
+			"plazas": 54,
+			"longitud_m": 17.75,
+			"distancia_pivotes_m": 17.75,
+			"radio_rueda_m": 0.445,
+			"enganche_1_m": 8.875,
+			"enganche_2_m": 8.875,
+			"bogies": [2],
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A4"
+		},
+		"A5": {
+			"nombre": "Intermedio normal",
+			"motor": true,
+			"cabina": false,
+			"masa_t": 25.8,
+			"plazas": 54,
+			"longitud_m": 17.75,
+			"distancia_pivotes_m": 17.75,
+			"radio_rueda_m": 0.445,
+			"enganche_1_m": 8.875,
+			"enganche_2_m": 8.875,
+			"bogies": [2],
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A5"
+		}
+	},
+	"composiciones": [
+		{
+			"nombre": "465, cinco coches",
+			"longitud_m": 98.05,
+			"masa_t": 157.3,
+			"potencia_kw": 2200,
+			"plazas_totales": 997,
+			"coches": [
+				{"coche": "A1", "girado": false},
+				{"coche": "A4", "girado": false},
+				{"coche": "A3", "girado": false},
+				{"coche": "A5", "girado": false},
+				{"coche": "A2", "girado": true}
+			]
+		},
+		{
+			"nombre": "464, cuatro coches",
+			"longitud_m": 80.3,
+			"masa_t": 131.5,
+			"potencia_kw": 2100,
+			"plazas_totales": 832,
+			"coches": [
+				{"coche": "A1", "girado": false},
+				{"coche": "A4", "girado": false},
+				{"coche": "A3", "girado": false},
+				{"coche": "A2", "girado": true}
+			]
+		},
+		{
+			"nombre": "463, tres coches",
+			"longitud_m": 62.55,
+			"masa_t": 105.8,
+			"potencia_kw": 1400,
+			"plazas_totales": 607,
+			"coches": [
+				{"coche": "A1", "girado": false},
+				{"coche": "A3", "girado": false},
+				{"coche": "A2", "girado": true}
+			]
+		},
+		{
+			"nombre": "462, dos coches",
+			"longitud_m": 44.8,
+			"masa_t": 80,
+			"potencia_kw": 1270,
+			"plazas_totales": 462,
+			"coches": [
+				{"coche": "A1", "girado": false},
+				{"coche": "A2", "girado": true}
+			]
+		}
+	],
+	"notas": "Datos del Anuario del Ferrocarril 2010 de Vía Libre. Es un tren articulado: entre dos coches hay un solo bogie, que pertenece al coche de delante. 'bogies' dice cuáles trae cada modelo; si falta el 1 o el 2, el coche se apoya en ese extremo en el bogie de su vecino, en el punto de enganche. 'plazas' son asientos y 'plazas_totales' incluye viajeros de pie. Masa y asientos de cada coche salen de restar las series entre sí. El largo publicado de la 463 es 65,55 m, pero los coches intermedios miden 17,75 m y suman 62,55 m. potencia_kw es la de la 465; cada composición trae la suya. No se ha encontrado el esfuerzo de arranque."
+}

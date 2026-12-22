@@ -28,10 +28,19 @@ Cada coche es un modelo suelto, igual que un vagón. Así gira en las curvas por
 
 En una unidad de tren:
 
-- Los archivos se llaman `<Unidad>_<Coche>_LOD0.glb`. Los coches se nombran como en Renfe: `M` (motor), `Ri` (remolque intermedio) y `Rc` (remolque con cabina).
+- Los archivos se llaman `<Unidad>_<Coche>_LOD0.glb`. Los coches se nombran como en Renfe: `M` (motor), `Ri` (remolque intermedio) y `Rc` (remolque con cabina). En la Civia, `A1` a `A5`.
 - Todo coche con cabina la lleva **delante** (extremo 1). El de cola se coloca **girado 180°**.
 - La ficha dice qué coches hay y en qué orden van (`composiciones`, con `girado` en cada coche).
 - Los coches se unen haciendo coincidir sus puntos `Enganche_1` y `Enganche_2`. No basta con la longitud, porque el extremo de la cabina es más largo que el otro.
+
+### Trenes articulados
+
+En un tren articulado, como la Civia, dos coches seguidos se apoyan en un mismo bogie. La ficha lo indica con `articulada`. Cambia esto:
+
+- El bogie compartido **pertenece al coche de delante**, como su `Bogie_2`. El de detrás no lo trae, así que ningún bogie sale repetido.
+- `bogies`, en la ficha de cada coche, dice cuáles trae su modelo. Si falta uno, el coche se apoya en ese extremo en el bogie de su vecino.
+- En las articulaciones, el pivote del bogie y el punto de enganche están en el mismo sitio. `distancia_pivotes_m` cuenta también el pivote que está en el vecino, y el origen sigue en el centro de los dos.
+- En una curva, cada coche une sus dos pivotes y cada bogie sigue la tangente de la vía.
 
 ## Piezas
 
@@ -44,7 +53,7 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Eje_1`, `Eje_2`… | Hijos de su bogie, numerados desde el extremo 1. Giran según la velocidad. Origen en el centro del eje |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
-| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | Solo en coches de viajeros. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2 |
+| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | Solo en coches de viajeros. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación |
 | `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas) |
 
 Si a un tren le falta alguna pieza, simplemente no la incluye.
