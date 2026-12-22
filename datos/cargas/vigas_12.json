@@ -1,0 +1,11 @@
+{
+	"id": "vigas_12",
+	"nombre": "Vigas de 12 m",
+	"mercancia": "acero",
+	"masa_t": 34.0,
+	"longitud_m": 12.1,
+	"anchura_m": 2.5,
+	"altura_m": 1.06,
+	"modelo": "modelos/cargas/acero/Vigas_12",
+	"notas": "24 vigas HEB 300 (117 kg/m), en tres tongadas. Masa calculada con el peso por metro del perfil, sin la madera."
+}

@@ -1,0 +1,11 @@
+{
+	"id": "tubos_12",
+	"nombre": "Tubos de 12 m",
+	"mercancia": "acero",
+	"masa_t": 16.7,
+	"longitud_m": 12.0,
+	"anchura_m": 2.6,
+	"altura_m": 1.03,
+	"modelo": "modelos/cargas/acero/Tubos_12",
+	"notas": "Nueve tubos de 508 mm de diámetro y 12,7 mm de pared. Masa calculada con esas medidas."
+}

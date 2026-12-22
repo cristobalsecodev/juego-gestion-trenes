@@ -47,6 +47,8 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Plataforma MM1](modelos/vagones/renfe_mm1/README.md) | Terminado |
 | [Plataforma PMM, para carros pesados](modelos/vagones/renfe_pmm/README.md) | Terminado |
 | [Portacontenedores MMC3](modelos/vagones/renfe_mmc3/README.md) | Terminado |
+| [Plataforma de teleros MM2](modelos/vagones/renfe_mm2/README.md) | Terminado |
+| [Portabobinas MMB](modelos/vagones/renfe_mmb/README.md) | Terminado |
 
 ## Cargas
 
@@ -55,3 +57,4 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Vehículos militares](modelos/cargas/militares/README.md): tres camiones Pegaso y un Jeep | Terminado |
 | [Carros de combate](modelos/cargas/carros/README.md): AMX-30E, M-47, M-41, Leopardo 2E y Pizarro | Terminado |
 | [Contenedores](modelos/cargas/contenedores/README.md): tres de 20 pies y dos de 40 | Terminado |
+| [Mercancía de acero](modelos/cargas/acero/README.md): carriles, vigas, tubos y bobinas | Terminado |

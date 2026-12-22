@@ -1,0 +1,18 @@
+{
+	"id": "renfe_mm2",
+	"nombre": "Plataforma polivalente MM2 (Rs)",
+	"tipo": "plataforma",
+	"mercancias": ["acero"],
+	"tara_t": 24.5,
+	"carga_max_t": 55.5,
+	"velocidad_max_kmh": 120,
+	"longitud_m": 19.9,
+	"distancia_pivotes_m": 14.86,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 1.28,
+	"largo_util_m": 18.5,
+	"ancho_util_m": 2.74,
+	"altura_teleros_m": 1.19,
+	"modelo": "modelos/vagones/renfe_mm2/Renfe_MM2",
+	"notas": "Datos de la ficha de Renfe Mercancías para los vagones 32 71. La altura de los teleros es sobre el piso. El radio de rueda es supuesto."
+}

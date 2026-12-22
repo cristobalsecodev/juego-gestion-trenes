@@ -1,0 +1,11 @@
+{
+	"id": "bobina_15",
+	"nombre": "Bobina de chapa de 15 t",
+	"mercancia": "bobinas",
+	"masa_t": 15.0,
+	"longitud_m": 1.7,
+	"anchura_m": 1.05,
+	"altura_m": 1.7,
+	"modelo": "modelos/cargas/acero/Bobina_15",
+	"notas": "Diámetro de 1,70 m, el que admite la ficha de la MMB en las cunas 2 y 4. Masa calculada con el volumen de la bobina."
+}

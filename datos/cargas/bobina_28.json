@@ -1,0 +1,11 @@
+{
+	"id": "bobina_28",
+	"nombre": "Bobina de chapa de 28 t",
+	"mercancia": "bobinas",
+	"masa_t": 28.2,
+	"longitud_m": 2.25,
+	"anchura_m": 1.02,
+	"altura_m": 2.25,
+	"modelo": "modelos/cargas/acero/Bobina_28",
+	"notas": "Diámetro de 2,25 m, el que admite la ficha de la MMB en las cunas 1 y 5. Masa calculada con el volumen de la bobina."
+}
