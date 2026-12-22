@@ -1,7 +1,20 @@
-# Godot
-.godot/
-export/
-builds/
+# Unity (carpetas que genera el editor)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.slnx
+*.user
+.vs/
+
+# Python
+__pycache__/
 
 # Blender
 *.blend1
