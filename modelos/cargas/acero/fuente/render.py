@@ -1,7 +1,7 @@
 """Render de comprobacion. Uso: python render.py [piezas] [bobinas] [tren]"""
 import json, os, sys, bpy
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQUI, '../../../vagones/renfe_mm1/fuente')); import comun as co
-r = co.cargar('r252', co.RAIZ+'/locomotoras/renfe_252/fuente/render.py'); VISTAS = {'piezas': ((3.0, -17.5, 5.4), (-1.0, -2.5, .2), 40), 'bobinas': ((7.6, -5.4, 2.3), (3.7, 0, .95), 34), 'tren': ((16.5, -28, 6.8), (1.6, -.5, 1.8), 42)}
+r = co.cargar('r252', co.RAIZ+'/locomotoras/renfe_252/fuente/render.py'); VISTAS = {'piezas': ((7.0, -20.5, 7.4), (3.0, -1.6, .2), 38), 'bobinas': ((7.6, -5.4, 2.3), (3.7, 0, .95), 34), 'tren': ((16.5, -28, 6.8), (1.6, -.5, 1.8), 42)}
 def trae(ruta, padre=None, y=0, z=0):
     a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=ruta); o = next(o for o in bpy.data.objects if o not in a and o.parent is None and not o.name.startswith('Ico')); o.parent = padre; o.location = (0, y, z); return o
 def tren():

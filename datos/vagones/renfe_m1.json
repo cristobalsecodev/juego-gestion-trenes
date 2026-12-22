@@ -1,0 +1,18 @@
+{
+	"id": "renfe_m1",
+	"nombre": "Plataforma de dos ejes M1 (Ks)",
+	"tipo": "plataforma",
+	"mercancias": ["acero"],
+	"tara_t": 13.0,
+	"carga_max_t": 27.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 13.86,
+	"distancia_ejes_m": 8.0,
+	"radio_rueda_m": 0.5,
+	"altura_piso_m": 1.23,
+	"largo_util_m": 12.5,
+	"ancho_util_m": 2.77,
+	"altura_teleros_m": 1.18,
+	"modelo": "modelos/vagones/renfe_m1/Renfe_M1",
+	"notas": "Datos de la ficha de Renfe Mercancías para los vagones 22 71. No tiene bogies: distancia_ejes_m es la distancia entre los dos ejes. El radio de rueda es supuesto."
+}

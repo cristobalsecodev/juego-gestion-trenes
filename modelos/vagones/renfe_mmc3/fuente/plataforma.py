@@ -121,26 +121,32 @@ def malla(P, n, mat, tex, angulo=32):
     for i, c in enumerate(P.c):
         if c == '@lado' and i not in P.uvq: q = [P.v[j] for j in P.f[i]]; m = sum((V(v) for v in q), V())/len(q); sd = 1 if m.x > 0 else -1; P.uvq[i] = [tex.uv_lado(v[1], v[2], sd, int(sd*m.y > 0)) for v in q]
     co.tt4.tex = tex; return co.tt4.objeto(P, n, {'tt4': mat}, angulo)
-def montar(nombre, lv, mat, tex, pivotes, partes, carga, enganche_y=None):
-    """partes: {pieza: funcion(P)}. carga: altura del nodo vacio Carga"""
+def montar(nombre, lv, mat, tex, pivotes, partes, carga, radio=None):
+    """partes: {pieza: funcion(P)}. carga: altura del nodo vacio Carga. Con radio, el vagon es de dos ejes: pivotes es la distancia entre ellos y no hay bogies"""
     sc = bpy.context.scene; antes = set(bpy.data.objects); root = co.nodo(nombre); root.empty_display_size = 2; YB = pivotes/2
     for n, f in partes.items():
         P = P3(lv); f(P)
         if P.f: malla(P, n, mat, tex).parent = root
     co.nodo('Carga', root, (0, 0, carga)).empty_display_size = .5
+    if radio:
+        P = P3(lv); P.M = Matrix.Diagonal((1, radio/RR, radio/RR, 1)); co.tt4.eje(P); ejes = [malla(P, 'Eje_1', mat, tex)]; ejes.append(bpy.data.objects.new('Eje_2', ejes[0].data)); sc.collection.objects.link(ejes[1])
+        for e, y in zip(ejes, (-YB, YB)): e.parent = root; e.location = (0, y, radio)
+        return acabar(lv, antes, ejes)
     P = P3(lv); P.M = Matrix.Translation((0, 0, -RR)); bogie(P); b1 = malla(P, 'Bogie_1', mat, tex); b2 = bpy.data.objects.new('Bogie_2', b1.data); sc.collection.objects.link(b2); b1.location = (0, -YB, RR); b2.location = (0, YB, RR); b2.rotation_euler = (0, 0, pi)
     P = P3(lv); co.tt4.eje(P); e0 = malla(P, 'Eje_1', mat, tex); ejes = [e0]
     for i in (2, 3, 4): e = bpy.data.objects.new(f'Eje_{i}', e0.data); sc.collection.objects.link(e); ejes.append(e)
     for b in (b1, b2): b.parent = root
     for e, b, y in zip(ejes, (b1, b1, b2, b2), (-EMPATE/2, EMPATE/2, EMPATE/2, -EMPATE/2)): e.parent = b; e.location = (0, y, 0)
-    objs = [o for o in bpy.data.objects if o not in antes]; co.tt4.oclusion(objs, None)
+    return acabar(lv, antes, ejes)
+def acabar(lv, antes, ejes):
+    sc = bpy.context.scene; objs = [o for o in bpy.data.objects if o not in antes]; co.tt4.oclusion(objs, None)
     if lv == 0:
         sc.render.fps = 30; sc.frame_end = 31
         for i, e in enumerate(ejes): animar(e, 'Ruedas_avance', [(t, (1 if i < 2 else -1)*2*pi*(t-1)/30) for t in range(1, 32, 5)], 0)
     return co.nivel(objs, f'LOD{lv}', lv)
-def generar(nombre, sigla, sal, tex, pivotes, partes, carga):
+def generar(nombre, sigla, sal, tex, pivotes, partes, carga, radio=None):
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mat = co.material(sal, sigla)
-    for lv in (0, 1, 2): c = montar(nombre, lv, mat, tex, pivotes, partes, carga); co.mitad() if lv else None; co.exportar(c, f'{sal}/{nombre}_LOD{lv}.glb', lv == 0)
+    for lv in (0, 1, 2): c = montar(nombre, lv, mat, tex, pivotes, partes, carga, radio); co.mitad() if lv else None; co.exportar(c, f'{sal}/{nombre}_LOD{lv}.glb', lv == 0)
     co.guardar_blend(f'{sal}/{nombre}.blend', ('LOD1', 'LOD2')); print('s', round(time.time()-t0, 1))
 
 # ================= COMPROBACION =================
@@ -156,8 +162,9 @@ def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalle
         print(f'LOD{k}: {n} triangulos ({malas} sin area), {d[0]:.2f} x {d[1]:.2f} x {hi[2]:.2f} m, pestana {lo[2]:.3f}, texturas {[tuple(i.size) for i in bpy.data.images if i.size[0]]}, pistas {pistas}, {os.path.getsize(f"{sal}/{nombre}_LOD{k}.glb")/1e6:.1f} MB')
         assert n <= maximos[k] and abs(d[1]-f['longitud_m']) < .01 and abs(lo[1]+hi[1]) < .01 and -.04 < lo[2] < 0, 'triangulos, largo o altura de rueda'
         assert abs(d[0]-ancho) < .03 and abs(hi[2]-alto) < .03, f'ancho o alto: {d[0]:.3f} {hi[2]:.3f}'
-        r = O[nombre+q]; assert r.parent is None and {o.name for o in O if o.parent == r} == {a+q for a in (*piezas, 'Carga', 'Bogie_1', 'Bogie_2')} and O['Carga'+q].type == 'EMPTY' and abs(O['Carga'+q].matrix_world.translation.z-f[apoyo]) < .001, 'piezas o nodo de la carga'
-        v = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((v[1]-v[0]).length-f['distancia_pivotes_m']) < .001 and v[0].y < 0, 'pivotes'
-        ej = [O[f'Eje_{i}{q}'] for i in range(1, 5)]; ys = [e.matrix_world.translation.y for e in ej]; assert [e.parent.name for e in ej] == [f'Bogie_{i}{q}' for i in (1, 1, 2, 2)] and ys == sorted(ys) and all(abs(e.matrix_world.translation.z-f['radio_rueda_m']) < .001 for e in ej), 'ejes'
+        dos = 'distancia_pivotes_m' not in f; ne = 2 if dos else 4
+        r = O[nombre+q]; assert r.parent is None and {o.name for o in O if o.parent == r} == {a+q for a in (*piezas, 'Carga', *(('Eje_1', 'Eje_2') if dos else ('Bogie_1', 'Bogie_2')))} and O['Carga'+q].type == 'EMPTY' and abs(O['Carga'+q].matrix_world.translation.z-f[apoyo]) < .001, 'piezas o nodo de la carga'
+        v = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)] if not dos else [O[f'Eje_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((v[1]-v[0]).length-f['distancia_ejes_m' if dos else 'distancia_pivotes_m']) < .001 and v[0].y < 0, 'pivotes'
+        ej = [O[f'Eje_{i}{q}'] for i in range(1, ne+1)]; ys = [e.matrix_world.translation.y for e in ej]; assert (dos or [e.parent.name for e in ej] == [f'Bogie_{i}{q}' for i in (1, 1, 2, 2)]) and ys == sorted(ys) and all(abs(e.matrix_world.translation.z-f['radio_rueda_m']) < .001 for e in ej), 'ejes'
         assert pistas == ({'Ruedas_avance'} if k == 0 else set()), 'animaciones'
     return T

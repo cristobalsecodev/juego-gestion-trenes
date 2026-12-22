@@ -73,7 +73,39 @@ def bobina(R, an, r=.38):
                 for s in (1, -1):
                     u = V((0, cos(t), sin(t))); w = V((0, -sin(t), cos(t)))*.016; o = V((s*(h+.006), 0, R)); q = [o+u*(r-.002)-w, o+u*(R+.002)-w, o+u*(R+.002)+w, o+u*(r-.002)+w]; q = q if s > 0 else q[::-1]; P.uvq[len(P.f)] = [tex.pal('fleje')]*4; P.ab.add(P.npr); P.add(q, [(0, 1, 2, 3)], '@x')
     return f
-MODELOS = {'Carriles_18': carriles, 'Vigas_12': vigas, 'Tubos_12': tubos, 'Bobina_15': bobina(.85, 1.05), 'Bobina_28': bobina(1.125, 1.02)}
+def palanquilla(P, W):
+    """16 palanquillas de 130 mm y 12 m, en dos tongadas de ocho"""
+    rn = np.random.default_rng(9); z, h, c = .08, .065, .012
+    for k in range(2):
+        for y in (-4.8, -1.6, 1.6, 4.8) if P.lv < 2 else (): tabla(W, -.90, .90, y, z-(.08 if k == 0 else .04), z)
+        for i in range(8):
+            p = [(h, c), (h, 2*h-c), (h-c, 2*h), (c-h, 2*h), (-h, 2*h-c), (-h, c), (c-h, 0), (h-c, 0)] if P.lv == 0 else [(h, 0), (h, 2*h), (-h, 2*h), (-h, 0)]; d = rn.uniform(-.06, .06); barra(P, p, -6+max(d, 0), 6+min(d, 0), 'OXI', (i-3.5)*.225+rn.uniform(-.02, .02), z, rn.uniform(0, 1.6))
+        z += .17
+def alambron(P, W):
+    """16 rollos de alambron de 1,5 t, tumbados en dos filas con el eje a lo largo del vagon"""
+    rn = np.random.default_rng(11); n, m = ((26, 9), (12, 2), (12, 1))[P.lv]; R, r, L = .60, .40, 1.36; z0 = .10
+    for s in (-1, 1):
+        for i in range(8):
+            y, gi = (i-3.5)*1.46+rn.uniform(-.03, .03), rn.uniform(0, 6); pr = [(R-.02, -L/2+.05)]+[(R-(0 if P.lv == 2 else rn.uniform(0, .022)), -L/2+.05+(L-.1)*k/m) for k in range(1, m)]+[(R-.02, L/2-.05), (R-.09, L/2), (r+.06, L/2), (r, L/2-.05), (r, -L/2+.05), (r+.06, -L/2), (R-.09, -L/2)]; pr = [(R, -L/2), (R, L/2), (r, L/2), (r, -L/2)] if P.lv == 2 else pr; K = len(pr); q = [0]
+            for a, b in zip(pr, pr[1:]+pr[:1]): q.append(q[-1]+((a[0]-b[0])**2+(a[1]-b[1])**2)**.5)
+            vs = []; F = []; on = rn.normal(0, .007 if P.lv == 0 else 0, (n, K))
+            for j in range(n):
+                t = 2*pi*j/n; ap = 1-.05*max(0, -sin(t))**4                       # aplastado donde apoya
+                vs += [(s*.625+(a+on[j, k])*cos(t), y+b+on[j, k]*.8, z0+R*.955+(a+on[j, k])*sin(t)*ap) for k, (a, b) in enumerate(pr)]
+            for j in range(n):
+                for k in range(K):
+                    l, j2 = (k+1) % K, (j+1) % n; F.append((j*K+k, j2*K+k, j2*K+l, j*K+l)); a0, a1 = 4*j/n, 4*(j+1)/n; P.uvq[len(P.f)+len(F)-1] = [tex.rollo(a, gi+v/1.5) for a, v in ((a0, q[k]), (a1, q[k]), (a1, q[k+1]), (a0, q[k+1]))]
+            F = [f[::-1] for f in F]
+            for k in range(len(F)): P.uvq[len(P.f)+k] = P.uvq[len(P.f)+k][::-1]
+            P.ab.add(P.npr); P.add(vs, F, '@x')
+            if P.lv < 2:                                                         # cuatro flejes por rollo
+                for g in range(4):
+                    t = gi+pi/2*g+.4; u, w_ = V((cos(t), 0, sin(t))), V((-sin(t), 0, cos(t)))*.014; o = V((s*.625, y, z0+R*.955)); C = [(R+.004, .05-L/2), (R+.004, L/2-.05), (R-.09, L/2+.006), (r+.06, L/2+.006), (r-.006, L/2-.05), (r-.006, .05-L/2), (r+.06, -L/2-.006), (R-.09, -L/2-.006)]
+                    for (a, b), (c, d) in list(zip(C, C[1:]+C[:1]))[:8 if P.lv == 0 else 3]:
+                        f = [o+u*a+V((0, b, 0))-w_, o+u*c+V((0, d, 0))-w_, o+u*c+V((0, d, 0))+w_, o+u*a+V((0, b, 0))+w_]; fu = u*((a+c)/2-(R+r)/2)+V((0, (b+d)/2, 0)); f = f if (f[1]-f[0]).cross(f[2]-f[1]).dot(fu) > 0 else f[::-1]; P.uvq[len(P.f)] = [tex.pal('fleje')]*4; P.ab.add(P.npr); P.add(f, [(0, 1, 2, 3)], '@x')
+        for x in (s*.36, s*.89):                                                 # dos rastreles a lo largo hacen de cuna
+            if P.lv < 2: b = len(W.f); W.box((x-.05, -5.85, 0), (x+.05, 5.85, .10), '@x', 0); [W.uvq.__setitem__(i, [tex.zona('MAD', (W.v[j][1]+5.85)/11.7, .1+W.v[j][0]-x+W.v[j][2]) for j in W.f[i]]) for i in range(b, len(W.f))]
+MODELOS = {'Carriles_18': carriles, 'Vigas_12': vigas, 'Tubos_12': tubos, 'Bobina_15': bobina(.85, 1.05), 'Bobina_28': bobina(1.125, 1.02), 'Palanquilla_12': palanquilla, 'Alambron_24': alambron}
 class T: ROJO = SUCIO = INT = (0, 10); LM = 10; sw = staticmethod(lambda c: (0, 0))
 def main():
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mat = co.material(SAL, 'Acero'); ocultas = []
@@ -91,6 +123,6 @@ def main():
                     if max((o.data.vertices[a].co-o.data.vertices[b].co).length for a in p.vertices for b in p.vertices) > 2: m = sum(c[k].color[0] for k in p.loop_indices)/len(p.loop_indices); [setattr(c[k], 'color', (m, m, m, 1)) for k in p.loop_indices]
             col = co.nivel(objs, f'{n}_LOD{lv}', lv); co.exportar(col, f'{SAL}/{n}_LOD{lv}.glb'); ocultas.append(col.name) if lv else None
             for o in objs: o.name = f'{n}__{o.name}' if o is not root else o.name
-            root.location.x = (-6.5, -3, 0, 2.8, 4.6)[i]
+            root.location.x = (-6.5, -3, 0, 2.8, 4.6, 7.0, 10.0)[i]
     co.guardar_blend(SAL+'/Acero.blend', ocultas); print('s', round(time.time()-t0, 1))
 if __name__ == '__main__': main()
