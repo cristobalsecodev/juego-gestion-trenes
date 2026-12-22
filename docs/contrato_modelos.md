@@ -17,6 +17,22 @@ Todos los trenes siguen estas reglas. Así el juego puede cambiar un modelo por 
 
 La altura 0 es la **cabeza del carril**. El origen está en el centro del vehículo, a media distancia entre los pivotes de bogie.
 
+## Trenes de viajeros: un modelo por coche
+
+Cada coche es un modelo suelto, igual que un vagón. Así gira en las curvas por sus propios bogies y se pueden formar trenes de distinta longitud. Hay dos casos:
+
+| Caso | Ejemplo | Cómo se organiza |
+|---|---|---|
+| **Locomotora y coches** | Una 269 con coches de viajeros | La locomotora en `modelos/locomotoras/` y cada coche en `modelos/coches/`. El jugador los combina libremente |
+| **Unidad de tren** (autopropulsada) | La 440 y casi todo el material de cercanías | No tiene locomotora: el motor va en uno de sus coches. Todos en `modelos/unidades/<unidad>/`, con una sola ficha. El juego la compra, la vende y la mueve entera |
+
+En una unidad de tren:
+
+- Los archivos se llaman `<Unidad>_<Coche>_LOD0.glb`. Los coches se nombran como en Renfe: `M` (motor), `Ri` (remolque intermedio) y `Rc` (remolque con cabina).
+- Todo coche con cabina la lleva **delante** (extremo 1). El de cola se coloca **girado 180°**.
+- La ficha dice qué coches hay y en qué orden van (`composiciones`, con `girado` en cada coche).
+- Los coches se unen haciendo coincidir sus puntos `Enganche_1` y `Enganche_2`. No basta con la longitud, porque el extremo de la cabina es más largo que el otro.
+
 ## Piezas
 
 El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y LOD2 cada nombre lleva el sufijo `_LOD1` o `_LOD2`.
@@ -27,6 +43,8 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes |
 | `Eje_1` … `Eje_4` | Hijos de su bogie. Giran según la velocidad. Origen en el centro del eje |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
+| `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
+| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | Solo en coches de viajeros. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2 |
 | `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla |
 
 Si a un tren le falta alguna pieza, simplemente no la incluye.
@@ -35,11 +53,11 @@ Si a un tren le falta alguna pieza, simplemente no la incluye.
 
 | | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
-| Locomotora | 120 000 | 40 000 | 9 000 |
-| Vagón | 70 000 | 22 000 | 6 000 |
+| Locomotora o coche motor | 120 000 | 40 000 | 9 000 |
+| Vagón o coche sin motor | 70 000 | 22 000 | 6 000 |
 
-Los vagones llevan menos porque un tren enseña muchos a la vez.
+Los vagones y los coches llevan menos porque un tren enseña muchos a la vez.
 
 ## Datos técnicos
 
-Cada vehículo tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`.
+Cada vehículo tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). En las unidades de tren, la ficha es una sola y trae los datos de cada coche. El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`.
