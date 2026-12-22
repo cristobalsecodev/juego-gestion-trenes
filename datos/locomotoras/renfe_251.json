@@ -1,0 +1,17 @@
+{
+	"id": "renfe_251",
+	"nombre": "Renfe serie 251",
+	"tipo": "electrica",
+	"potencia_kw": 4650,
+	"esfuerzo_arranque_kn": 453,
+	"velocidad_max_kmh": 140,
+	"masa_t": 138,
+	"longitud_m": 20.7,
+	"distancia_pivotes_m": 12.5,
+	"radio_rueda_m": 0.625,
+	"modelo": "modelos/locomotoras/renfe_251/Renfe_251",
+	"precio_compra": 2600000,
+	"alquiler_mensual": 36000,
+	"mantenimiento_km": 3.5,
+	"notas": "Lleva tres bogies: distancia_pivotes_m es la que hay entre el primero y el tercero, y el segundo va en el centro. La real tiene dos marchas: 100 km/h para mercancías y 160 km/h para viajeros, limitada después a 140. El esfuerzo de arranque sale de una sola fuente no oficial y corresponde a la marcha de mercancías; en la de viajeros es menor. Los precios son provisionales para el juego."
+}
