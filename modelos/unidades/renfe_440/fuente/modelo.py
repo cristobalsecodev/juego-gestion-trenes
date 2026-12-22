@@ -18,7 +18,8 @@ VM_A, VM_H, HOJA = 1.170, 1.008, .75                                    # marco 
 YB = PIV/2; EI = LARGO['Ri']/2; EC = LARGO['M']-EI                      # del centro al plano de enganche: extremo interior y cabina
 # ---- medidas sobre el dibujo y las fotos (ver README)
 L0, VP, RF = EC-.28, .06, .12                                           # punta del testero, quilla en planta y redondeo de sus bordes
-ZB, ZPL, Z1, R1 = .70, .98, 3.24, .26                                   # bajo del faldon, pliegue, arranque del techo y radio de su esquina
+ZB, Z1, R1 = .70, 3.24, .26                                             # bajo del faldon, arranque del techo y radio de su esquina
+ZQ, BQ, IA, IB = 1.87, .11, .09, .19                                    # quiebro del testero, sobre las luces: altura, media banda redondeada e inclinacion por encima y por debajo
 YP, ZU, ZD = 5.16, .80, 3.13                                            # centro de las puertas, umbral y dintel
 ZV0, ZV1 = 2.03, 2.03+VM_H; ZS, ZC = 1.03, 3.20                         # ventanas, suelo y cielo raso
 CT, CB, CZ = 1.75, 2.20, 1.12                                           # hueco del faldon sobre cada bogie
@@ -27,12 +28,15 @@ XI, XH = W-.095, W-.034                                                 # forro 
 CAB = lambda t: t != 'Ri'
 
 # ================= CAJA =================
-lean = lambda z: .07*max(0, z-ZPL)+.22*max(0, ZPL-z)
+def lean(z):
+    """lo que retrocede el testero a cada altura: sobresale en ZQ y vuelve atras hacia el techo y hacia el enganche"""
+    d = z-ZQ; return IA*d if d >= BQ else -IB*d if d <= -BQ else -IB*d+(IA+IB)*(d+BQ)**2/(4*BQ)
+incl = lambda z: max(-IB, min(IA, -IB+(IA+IB)*(z-ZQ+BQ)/(2*BQ)))          # su pendiente, que es la z de la normal
 YF = lambda x, z: -(L0-VP*abs(x)-lean(z))                               # testero de cabina
 R2 = ((W-R1)**2+(Z1-ALTO)**2-R1**2)/(2*(ALTO-Z1-R1)); A1 = math.atan2(Z1-ALTO+R2, W-R1)      # arco del techo, tangente a la esquina
-def contorno(lv):
+def contorno(lv, cab):
     """medio perfil, de abajo al eje: (x, z, nx, nz, desarrollo desde el eje)"""
-    na, nc = ((6, 8), (3, 5), (2, 2))[lv]; P = [(W, z, 1, 0) for z in (ZB, ZPL, Z1)]
+    na, nc = ((6, 8), (3, 5), (2, 2))[lv]; P = [(W, z, 1, 0) for z in (ZB, *([ZQ+BQ*k for k in ((-1, -1/3, 1/3, 1), (-1, 1), (0,))[lv]] if cab else []), Z1)]
     P += [(W-R1+R1*cos(a), Z1+R1*sin(a), cos(a), sin(a)) for a in [A1*k/na for k in range(1, na+1)]]
     P += [(R2*cos(a), ALTO-R2+R2*sin(a), cos(a), sin(a)) for a in [A1+(pi/2-A1)*k/nc for k in range(1, nc+1)]]
     P[-1] = (0, ALTO, 0, 1); d = 0; Q = []
@@ -51,21 +55,21 @@ def hueco(v, lv, z0=ZV0, z1=ZV1): n = (4, 2, 1)[lv]; return rr((v[0]-v[1]/2, z0)
 puerta = lambda y: [(y-HOJA, ZU), (y+HOJA, ZU), (y+HOJA, ZD), (y-HOJA, ZD)]
 tira = lambda y, s: 1 if y >= tex.YC else (0 if s > 0 else 2)
 PARA = ((.40, 2.03), (1.29, 3.01))                                      # ventana frontal; la puerta central va rehundida entre |x| = .31
-BOCA = [(.31, 1.24), (.38, 1.24), (.44, 1.20), (.47, 1.12)]             # contorno del hueco del enganche, hasta el pliegue
+BOCA = [(.31, 1.24), (.38, 1.24), (.44, 1.20), (.47, 1.12)]             # contorno del hueco del enganche
 
 def caja(t, lv):
-    C = Casco(); K = contorno(lv); nr = (4, 2, 1)[lv]; mitad = len(K)
+    C = Casco(); K = contorno(lv, CAB(t)); nr = (4, 2, 1)[lv]; mitad = len(K); iz = [q[1] for q in K].index(Z1)
     def anillo(q, e, ph):                                               # e: -1 extremo 1, +1 extremo 2; ph 0 = costado, 90 = testero
         x, z, nx, nz, _ = q; cab = e < 0 and CAB(t); r = RF if cab else .05; xi, zi = x-nx*r, z-(nz*r if z > Z1 else 0); y = YF(xi, zi) if cab else e*(EI-FU)
-        a = 1-cos(ph); return V((x-nx*r*a, y-e*r*(1-sin(ph)), z-(nz*r*a if z > Z1 else 0))), V((nx*cos(ph), e*sin(ph), nz*cos(ph)))
+        a = 1-cos(ph); return V((x-nx*r*a, y-e*r*(1-sin(ph)), z-(nz*r*a if z > Z1 else 0))), V((nx*cos(ph)+(VP*sin(ph) if cab else 0), e*sin(ph), nz*cos(ph)+(incl(zi)*sin(ph) if cab else 0)))
     f0 = [anillo(q, -1, 0)[0].y for q in K]; f1 = [anillo(q, 1, 0)[0].y for q in K]; ex = .10 if CAB(t) else 0
     for s in (1, -1):
         esp = lambda p: V((s*p[0], p[1], p[2])); H = [hueco(v, lv) for v in ventanas(t, s)] if lv < 2 else []; H += [puerta(e*YP) for e in (1, -1)] if lv < 2 else []
-        for td, ext in ((0, [(f0[0], ZB), (-YB-CB, ZB), (-YB-CT, CZ), (-YB+CT, CZ), (-YB+CB, ZB), (-3.95, ZB), (-3.6, 1.0), (tex.YC, 1.0), (tex.YC, Z1), (f0[2], Z1), (f0[1], ZPL)]),
-                        (1, [(tex.YC, 1.0), (3.6, 1.0), (3.95, ZB), (YB-CB, ZB), (YB-CT, CZ), (YB+CT, CZ), (YB+CB, ZB), (f1[0], ZB), (f1[2], Z1), (tex.YC, Z1)])):
+        for td, ext in ((0, [(f0[0], ZB), (-YB-CB, ZB), (-YB-CT, CZ), (-YB+CT, CZ), (-YB+CB, ZB), (-3.95, ZB), (-3.6, 1.0), (tex.YC, 1.0), (tex.YC, Z1)]+[(f0[i], K[i][1]) for i in range(iz, 0, -1)]),
+                        (1, [(tex.YC, 1.0), (3.6, 1.0), (3.95, ZB), (YB-CB, ZB), (YB-CT, CZ), (YB+CT, CZ), (YB+CB, ZB), (f1[0], ZB), (f1[iz], Z1), (tex.YC, Z1)])):
             r = td if td else (0 if s > 0 else 2); C.panel(ext, [h for h in H if (sum(p[0] for p in h)/len(h) > tex.YC) == (td == 1)], lambda y, z: (s*W, y, z), (s, 0, 0), lambda y, z: tex.uv_lado(y, z, r))
         # ---- techo, partido en el centro porque la textura es simetrica
-        for a, b, i in zip(K[2:], K[3:], range(2, mitad)):
+        for a, b, i in zip(K[iz:], K[iz+1:], range(iz, mitad)):
             na, nb = (esp((a[2], 0, a[3])), esp((b[2], 0, b[3])))
             for y0a, y0b, y1a, y1b in ((f0[i]+ex, f0[i+1]+ex, 0, 0), (0, 0, f1[i], f1[i+1])):
                 C.cara([esp((a[0], y0a, a[1])), esp((a[0], y1a, a[1])), esp((b[0], y1b, b[1])), esp((b[0], y0b, b[1]))], [na, na, nb, nb], [tex.uv_techo(y0a, a[4]), tex.uv_techo(y1a, a[4]), tex.uv_techo(y1b, b[4]), tex.uv_techo(y0b, b[4])])
@@ -76,21 +80,23 @@ def caja(t, lv):
             for i in range(mitad-1):
                 for j in range(nr):
                     q = [anillo(K[i], e, pi/2*j/nr), anillo(K[i+1], e, pi/2*j/nr), anillo(K[i+1], e, pi/2*(j+1)/nr), anillo(K[i], e, pi/2*(j+1)/nr)]; P = [esp(p) for p, _ in q]
-                    if cab and (i >= 2 or j >= nr/2): u = [tex.uv_frente(p.x, max(p.z, 3.26) if i >= 2 else p.z) for p in P]
-                    elif i >= 2: u = [tex.uv_techo(p.y, k[4]) for p, k in zip(P, (K[i], K[i+1], K[i+1], K[i]))]
+                    if cab and (i >= iz or j >= nr/2): u = [tex.uv_frente(p.x, max(p.z, 3.26) if i >= iz else p.z) for p in P]
+                    elif i >= iz: u = [tex.uv_techo(p.y, k[4]) for p, k in zip(P, (K[i], K[i+1], K[i+1], K[i]))]
                     else: u = [tex.uv_lado(p.y, p.z, tira(p.y, s)) for p in P]
                     C.cara(P, [esp(n) for _, n in q], u)
             pf = [anillo(q, e, pi/2)[0] for q in K]; borde = [(p.x, p.z) for p in pf]
             if not cab: C.panel([(0, ZB)]+borde, [], lambda x, z: (s*x, e*(EI-FU), z), (0, e, 0), lambda x, z: tex.sw('azul')); continue
             mf = lambda x, z: (s*x, YF(x, z), z); uf = lambda x, z: tex.uv_frente(s*x, z)
-            if lv < 2: C.panel([(.31, 3.16)]+BOCA+[(.47, ZPL)]+borde[1:]+[(0, 3.16)], [rr(*PARA, .09, (4, 2)[lv])], mf, (s*VP, -1, .07), uf); C.panel([(.47, ZPL), (.47, .585), borde[0], borde[1]], [], mf, (s*VP, -1, -.22), uf)
-            else: C.panel([(0, ZPL)]+borde[1:], [], mf, (s*VP, -1, .07), uf); C.panel([(0, .56), borde[0], borde[1], (0, ZPL)], [], mf, (s*VP, -1, -.22), uf)
+            x0 = .31 if lv < 2 else 0; zq = [q[1] for q in K[1:iz]]; na, nb = (s*VP, -1, IA), (s*VP, -1, -IB)      # sobre el quiebro, el quiebro y debajo
+            C.panel([(x0, 3.16), (x0, zq[-1])]+borde[iz-1:]+([(0, 3.16)] if x0 else []), [rr(*PARA, .09, (4, 2)[lv])] if lv < 2 else [], mf, na, uf)
+            for i in range(1, iz-1): q = [(x0, zq[i-1]), borde[i], borde[i+1], (x0, zq[i])]; C.cara([V(mf(*p)) for p in q], [V((s*VP, -1, incl(p[1]))) for p in q], [uf(*p) for p in q])
+            C.panel([(x0, zq[0])]+(BOCA+[(.47, .585)] if lv < 2 else [(0, .56)])+[borde[0], borde[1]], [], mf, nb, uf)
         # ---- tapas del paso entre coches: del mismo perfil, algo metidas y pintadas como la caja
         for e in ((1,) if CAB(t) else (1, -1)):
             ins = lambda q, d=.06: esp((q[0]-q[2]*d, 0, q[1]-(q[3]*d if q[1] > Z1 else 0))); ya, yb = e*(EI-FU-.02), e*(EI-.10)
             for i in range(mitad-1):
                 a, b = ins(K[i]), ins(K[i+1]); n = [esp((q[2], 0, q[3])) for q in (K[i], K[i+1])]; P = [V((a.x, ya, a.z)), V((a.x, yb, a.z)), V((b.x, yb, b.z)), V((b.x, ya, b.z))]
-                C.cara(P, [n[0], n[0], n[1], n[1]], [tex.uv_lado(p.y, p.z, tira(p.y, s)) for p in P] if i < 2 else [tex.sw('gris')]*4)
+                C.cara(P, [n[0], n[0], n[1], n[1]], [tex.uv_lado(p.y, p.z, tira(p.y, s)) for p in P] if i < iz else [tex.sw('gris')]*4)
             C.panel([(0, ZB)]+[(abs(ins(q).x), ins(q).z) for q in K], [], lambda x, z: (s*x, yb, z), (0, e, 0), lambda x, z: tex.sw('negro'))
     me = bpy.data.meshes.new('Caja'); me.from_pydata([tuple(v) for v in C.v], [], C.f); u = me.uv_layers.new(name='UVMap')
     for i, q in enumerate(C.uv): u.data[i].uv = q
@@ -169,7 +175,7 @@ def cabina(P, G, t):
             for x, z in ((.52, 1.69), (1.245, 3.315)): P.box(FS(x-.075, z-.035, -.03), FS(x+.075, z+.035, .025), 'amarillo', .006); P.box(FS(x-.03, z-.03, .02), FS(x+.03, z+.03, .055), 'piloto', .006)
         # ---- topes de choque: un tronco de piramide azul con la cara de goma
         r = lambda x0, x1, z0, z1, o: [V((s*x, YF(.9, 1.2)-o, z)) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))][::s]
-        P.loft([r(.74, 1.24, 1.0, 1.44, -.03), r(.81, 1.17, 1.06, 1.40, .17)], 'azul'); P.loft([r(.79, 1.19, 1.045, 1.415, .165), r(.79, 1.19, 1.045, 1.415, .215), r(.81, 1.17, 1.065, 1.395, .228)], 'goma')
+        P.loft([r(.74, 1.24, 1.0, 1.44, -.08), r(.81, 1.17, 1.06, 1.40, .22)], 'azul'); P.loft([r(.79, 1.19, 1.045, 1.415, .215), r(.79, 1.19, 1.045, 1.415, .265), r(.81, 1.17, 1.065, 1.395, .278)], 'goma')
         # ---- bocinas y mangas
         if d2:
             c = V((s*1.24, YF(1.2, .85)-.07, 0)); P.lathe(c+V((0, 0, .72)), (0, 0, 1), [(.075, 0), (.045, .06), (.026, .14), (.026, .30), (.0, .31)], 14, 'azul'); P.box(c+V((-.02, -.01, .94)), c+V((.02, .09, .98)), 'azul', .003)
@@ -182,21 +188,21 @@ def cabina(P, G, t):
     # ---- puerta central rehundida, con su trampilla
     q = rr((-.205, 2.02), (.205, 2.93), .10 if d2 else 0, (4, 2, 1)[lv]); yd = YF(0, 2.4)+.12; D = lambda x, z, o=0.: V((x, yd-o, z)); ud = lambda x, z: tex.uv_frente(x, min(z, 3.15))
     if d2:
-        for s in (1, -1): lamina(P, [F(s*.31, 1.24), F(s*.31, 3.16), V((s*.31, yd, 3.16)), V((s*.31, yd, 1.24))], '#uv', (-s, 0, 0), [tex.uv_frente(s*.31, z) for z in (1.24, 3.15, 3.15, 1.24)])
+        for s in (1, -1): zs = (1.24, *[q[1] for q in contorno(lv, True)[1:-1] if q[1] < Z1], 3.15); lamina(P, [F(s*.31, z) for z in zs]+[V((s*.31, yd, 3.15)), V((s*.31, yd, 1.24))], '#uv', (-s, 0, 0), [tex.uv_frente(s*.31, z) for z in (*zs, 3.15, 1.24)])
         lamina(P, [F(-.31, 3.16), F(.31, 3.16), V((.31, yd, 3.16)), V((-.31, yd, 3.16))], 'azul', (0, 0, -1)); panel(P, [(-.31, 1.24), (.31, 1.24), (.31, 3.16), (-.31, 3.16)], [q], D, None, N, ud)
         marco(P, q, D, -.02, .012, -.03, .008, 'goma'); lamina(G, [D(a, b, -.012) for a, b in q], '$cristal', N); P.tube([D(-.27, 1.66, .012), D(-.27, 3.06, .012), D(.27, 3.06, .012), D(.27, 1.66, .012)], .012, 6, 'alu', bend=.08)
         P.box(D(-.29, 1.26, -.01), D(.29, 1.60, .055), 'azul', .008); P.box(D(-.30, 1.60, -.01), D(.30, 1.635, .085), 'amarillo', .005)
         for x in (-.19, .19): P.box(D(x-.02, 1.20, .03), D(x+.02, 1.44, .085), 'azul', .005)
         P.box(D(.17, 1.78, -.01), D(.27, 1.80, .04), 'alu', .004)
-    else: lamina(P, [F(a, b, .022) for a, b in q], 'vidrio', N); [lamina(P, [F(x-.01, 1.24, .004), F(x+.01, 1.24, .004), F(x+.01, 3.16, .004), F(x-.01, 3.16, .004)], 'negro', N) for x in (-.31, .31)]
+    else: lamina(P, [F(a, b, .022) for a, b in q], 'vidrio', N); [lamina(P, [F(x-.01, a, .006), F(x+.01, a, .006), F(x+.01, b, .006), F(x-.01, b, .006)], 'negro', N) for x in (-.31, .31) for a, b in ((1.24, ZQ), (ZQ, 3.16))]
     D_ = D if d2 else lambda x, z, o=0.: F(x, z, o+.016); rotulo(P, 'renfe_f', D_(0, 3.105, .006), (1, 0, 0), (0, 0, 1), N); rotulo(P, 'caf', D_(0, 1.90, .008), (1, 0, 0), (0, 0, 1), N) if d2 else None
-    c = F(.80, 1.505, .005); rotulo(P, 'num_'+t, c, (1, VP, 0), (0, .07, 1), N)
+    c = F(.80, 1.505, .005); rotulo(P, 'num_'+t, c, (1, VP, 0), (0, -IB, 1), N)
     # ---- hueco del enganche y cabeza Scharfenberg
     y0 = YF(0, 1.0)
     if d2:
-        for s in (1, -1): lamina(P, [(s*.47, y0+.02, .56), (s*.47, y0+.02, 1.24), (s*.47, y0+.75, 1.24), (s*.47, y0+.75, .56)], 'negro', (-s, 0, 0))
-        lamina(P, [(-.47, y0, 1.245), (.47, y0, 1.245), (.47, y0+.75, 1.245), (-.47, y0+.75, 1.245)], 'negro', (0, 0, -1)); lamina(P, [(-.47, y0+.75, .5), (.47, y0+.75, .5), (.47, y0+.75, 1.25), (-.47, y0+.75, 1.25)], 'negro', N)
-    else: lamina(P, [F(x, z, .034) for x, z in ((-.47, ZPL), (.47, ZPL), (.47, 1.22), (-.47, 1.22))], 'negro', N); lamina(P, [F(x, z, .034) for x, z in ((-.47, .58), (.47, .58), (.47, ZPL), (-.47, ZPL))], 'negro', N)
+        for s in (1, -1): lamina(P, [F(s*.47, .585, -.005), F(s*.47, 1.24, -.005), (s*.47, y0+.75, 1.24), (s*.47, y0+.75, .56)], 'negro', (-s, 0, 0))
+        lamina(P, [F(-.47, 1.245, -.005), F(.47, 1.245, -.005), (.47, y0+.75, 1.245), (-.47, y0+.75, 1.245)], 'negro', (0, 0, -1)); lamina(P, [(-.47, y0+.75, .5), (.47, y0+.75, .5), (.47, y0+.75, 1.25), (-.47, y0+.75, 1.25)], 'negro', N)
+    else: lamina(P, [F(x, z, .034) for x, z in ((-.47, .58), (.47, .58), (.47, 1.22), (-.47, 1.22))], 'negro', N)
     y = -EC; P.cyl((0, y+.12, ZE), (0, y+.95, ZE), .075, 12, 'hierro'); P.box((-.25, y, ZE-.17), (.25, y+.11, ZE+.13), 'cebado', .02); P.box((-.17, y+.08, ZE-.13), (.17, y+.30, ZE+.11), 'hierro', .03)
     for x in (-.115, .115):                                             # cono y embudo
         P.lathe((x, y-.001, ZE-.02), (0, 1, 0), [(.098, 0), (.098, .003), (.078, .003), (.078, .0)], 18, 'acero', False); P.cyl((x, y-.002, ZE-.02), (x, y+.02, ZE-.02), .080, 16, 'negro')
@@ -238,7 +244,7 @@ def interior(P, t):
 # ================= BAJOS =================
 def bajos(P, t):
     lv = P.lv; d1, d2 = lv == 0, lv < 2; B = 'bastidor'
-    y0 = -12.9 if CAB(t) else -(EI-FU)
+    y0 = -12.70 if CAB(t) else -(EI-FU)
     for a, b, z in ((y0, -YB-CT-.2, .80), (-YB-CT-.2, -YB+CT+.2, CZ+.02), (-YB+CT+.2, -3.7, .80), (-3.7, 3.7, 1.0), (3.7, YB-CT-.2, .80), (YB-CT-.2, YB+CT+.2, CZ+.02), (YB+CT+.2, EI-FU, .80)): lamina(P, [(-W+.01, a, z), (W-.01, a, z), (W-.01, b, z), (-W+.01, b, z)], 'negro', (0, 0, -1))
     for s in (1, -1): P.box((s*.95, -7.0, .78), (s*1.07, 7.0, 1.0), B, .01)
     def armario(a, b, z, c='cofre', x=1.34, lamas=True):

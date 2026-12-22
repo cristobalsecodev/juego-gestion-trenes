@@ -18,6 +18,8 @@ for t, c in FICHA['coches'].items():
         assert n <= MAX[t][k], 'demasiados triangulos'
         assert abs(tot[1][0]+c['enganche_1_m']) < .01 and abs(tot[1][1]-c['enganche_2_m']) < .01 and abs(c['enganche_1_m']+c['enganche_2_m']-c['longitud_m']) < 1e-6, 'longitud'
         assert abs(cj[0][1]-cj[0][0]-ANCHO) < .001 and abs(cj[2][1]-ALTO) < .002 and abs(tot[2][0]+.0285) < (.01, .01, .02)[k], 'medidas'      # en LOD2 la rueda es un poligono de pocos lados
+        if t != 'Ri':                                                   # el testero sobresale sobre las luces y vuelve atras hacia el techo y hacia el enganche
+            pt = [o.matrix_world @ v.co for o in [O['Caja'+q]] for v in o.data.vertices]; sal = lambda z0, z1: -min(p.y for p in pt if z0 <= p.z <= z1); pico, sube, baja = sal(1.7, 2.0), sal(3.1, 3.3), sal(.5, .75); assert .08 < pico-sube < .16 and .16 < pico-baja < .28, 'quiebro del testero'
         b = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((b[1]-b[0]).length-c['distancia_pivotes_m']) < .001 and b[0].y < b[1].y and abs(b[0].y+b[1].y) < .001, 'pivotes'
         for i in range(1, 5): e = O[f'Eje_{i}{q}']; assert e.parent.name == f'Bogie_{(i+1)//2}{q}' and abs(e.matrix_world.translation.z-c['radio_rueda_m']) < .001 and abs(abs(e.location.y)-EMP[t]/2) < .001, 'ejes'
         for i, s in ((1, -1), (2, 1)): e = O[f'Enganche_{i}{q}'].matrix_world.translation; assert abs(e.y-s*c[f'enganche_{i}_m']) < .001 and abs(e.z-ZE) < .001, 'enganches'

@@ -65,7 +65,7 @@ def main():
     # ---- testero
     x = (np.arange(FW)+.5)/K-1.5; z = FZ1-(np.arange(FH)+.5)/K; X_, Zf = np.meshgrid(x.astype(np.float32), z.astype(np.float32))
     am = np.maximum(aa(Zf-3.18), np.minimum(aa(Zf-ZF), aa(ZG-Zf))); c = mix(np.broadcast_to(A, X_.shape+(3,)), Y, am); st = ruido(FH, FW, 3, 60, 41); m = ruido(FH, FW, 45, 45, 42)
-    d = np.clip(.03+.015*m+.010*st+.16*np.clip((1.25-Zf)/.6, 0, 1)*(1+.4*m), 0, .5); c = mix(c, SU, d); H = np.zeros((FH, FW), np.float32); cv2.line(H, (0, int((FZ1-.98)*K)), (FW, int((FZ1-.98)*K)), -1.2, 3)
+    d = np.clip(.03+.015*m+.010*st+.16*np.clip((1.25-Zf)/.6, 0, 1)*(1+.4*m), 0, .5); c = mix(c, SU, d); H = np.zeros((FH, FW), np.float32); cv2.line(H, (0, int((FZ1-.84)*K)), (FW, int((FZ1-.84)*K)), -1.2, 3)
     sl = (slice(FY, FY+FH), slice(0, FW)); col[sl] = c*(1-.35*np.clip(-H, 0, 1))[..., None]; rough[sl] = .36+.03*m+.3*d; hgt[sl] = H
     # ---- techo: gris, con polvo pardo hacia el eje y juntas de las chapas
     h, w = int(RS*KR), N-RX; y = (np.arange(w)+.5)/KR; s = (np.arange(h)+.5)/KR; Y_, S_ = np.meshgrid(y, s); m = ruido(h, w, 60, 25, 51); f = ruido(h, w, 4, 4, 52); st = ruido(h, w, 4, 60, 53)

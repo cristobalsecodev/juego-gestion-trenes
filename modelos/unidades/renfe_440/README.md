@@ -4,6 +4,8 @@ Unidad eléctrica de cercanías y regionales, construida por CAF y Macosa entre 
 
 ![Vista de tres cuartos](renders/tres_cuartos.jpg)
 
+![Perfil del frente](renders/perfil.jpg)
+
 ![La unidad completa](renders/unidad.jpg)
 
 Más vistas en [`renders/`](renders).
@@ -24,9 +26,9 @@ Circuló de dos formas: **M + Ri + Rc** (80,16 m) y **M + Rc** (53,49 m). En las
 
 | Archivo | M | Ri | Rc | Para qué |
 |---|---|---|---|---|
-| `Renfe_440_<coche>_LOD0.glb` | 67 304 | 50 284 | 55 680 | Primeros planos. Trae las animaciones |
-| `Renfe_440_<coche>_LOD1.glb` | 24 628 | 16 884 | 19 392 | Uso general |
-| `Renfe_440_<coche>_LOD2.glb` | 5 192 | 3 556 | 4 084 | Vista lejana |
+| `Renfe_440_<coche>_LOD0.glb` | 67 450 | 50 234 | 55 826 | Primeros planos. Trae las animaciones |
+| `Renfe_440_<coche>_LOD1.glb` | 24 662 | 16 850 | 19 426 | Uso general |
+| `Renfe_440_<coche>_LOD2.glb` | 5 196 | 3 530 | 4 088 | Vista lejana |
 
 Las cifras son triángulos. `fuente/Renfe_440.blend` tiene los tres coches formados en tren, en todos los niveles.
 
@@ -54,6 +56,7 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md). Además lleva
 | Eje del enganche Scharfenberg | 1,05 m | Ficha |
 | Marco de las ventanas y paso de las puertas | 1170 × 1008 y 1500 mm | Ficha |
 | Voladizo de cada extremo | 3,99 m con cabina y 3,91 m sin ella | Deducido de las longitudes, suponiendo simétrico el Ri |
+| Quiebro del frente | A 1,87 m, encima de las luces. Retrocede unos 5° hacia el techo y 11° hacia abajo | Medido sobre la foto de la 440-215, tomando las ventanas como escala |
 | Posición de ventanas, puertas y equipos | — | Medida sobre el dibujo de la ficha y contrastada con fotos |
 
 La ficha es [«Unidades eléctricas 440 y 470»](https://vialibre-ffe.com/pdf/6795_UNidades.pdf), de la revista *Vía Libre* (abril de 2005). El dibujo que trae es pequeño y no respeta la posición de los bogies, así que mandan los números escritos.
@@ -67,7 +70,7 @@ Con Python y los paquetes `bpy`, `numpy`, `scipy`, `opencv-python` y `Pillow` (p
 ```bash
 cd fuente
 python texturas.py && python modelo.py && python verificar.py
-python render.py tres_cuartos unidad motor techo morro
+python render.py tres_cuartos unidad motor techo morro perfil
 ```
 
 Todo sale en `fuente/salida/`. El constructor de mallas, los pantógrafos y las luces de los renders se comparten con la 269, la TT4 y la 252.
