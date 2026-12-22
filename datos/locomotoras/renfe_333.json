@@ -1,0 +1,17 @@
+{
+	"id": "renfe_333",
+	"nombre": "Renfe 333",
+	"tipo": "diesel",
+	"potencia_kw": 2460,
+	"esfuerzo_arranque_kn": 330,
+	"velocidad_max_kmh": 146,
+	"masa_t": 120,
+	"longitud_m": 20.7,
+	"distancia_pivotes_m": 12.4,
+	"radio_rueda_m": 0.508,
+	"modelo": "modelos/locomotoras/renfe_333/Renfe_333",
+	"precio_compra": 1400000,
+	"alquiler_mensual": 20000,
+	"mantenimiento_km": 3.4,
+	"notas": "Serie original, sin reformar. Potencia, velocidad y masa de Wikipedia en español; la edición en inglés da 2500 kW. Esfuerzo de arranque de Wikipedia en inglés. La potencia es la del motor diésel, no la que llega a las ruedas. Los precios son provisionales para el juego."
+}
