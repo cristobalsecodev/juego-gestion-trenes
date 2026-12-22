@@ -1,6 +1,6 @@
 """Niveles de detalle, exportacion GLB y .blend final. Uso: python finalizar.py [carpeta_salida]"""
 import bpy,bmesh,sys,os,math
-AQUI=os.path.dirname(os.path.abspath(__file__)); SAL=AQUI+'/salida/'; sys.path.insert(0,AQUI); from geometria import grad,V
+AQUI=os.path.dirname(os.path.abspath(__file__)); SAL=AQUI+'/salida/'; sys.path.insert(0,AQUI); from geometria import grad,V; import lod2
 OUT=sys.argv[1].rstrip('/')+'/' if len(sys.argv)>1 else SAL
 bpy.ops.wm.open_mainfile(filepath=SAL+'base.blend'); sc=bpy.context.scene
 c0=bpy.data.collections.new('LOD0'); sc.collection.children.link(c0)
@@ -52,13 +52,9 @@ def rest():
             for t in o.animation_data.nla_tracks: t.mute=True; t.is_solo=False
         o.rotation_euler,o.location=REST[o.name][0],REST[o.name][1]
     bpy.context.view_layer.update()
-c1=lod(1,.34,.10); c2=lod(2,.10,.30)
-def export(col,name,anim):
-    for o in bpy.data.objects: o.select_set(False)
-    for o in col.objects: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=OUT+name,export_format='GLB',use_selection=True,export_yup=True,export_apply=False,export_image_format='JPEG',export_jpeg_quality=92,export_animations=anim,export_animation_mode='NLA_TRACKS',export_tangents=False,export_attributes=False,export_extras=False)
+c1=lod(1,.34,.10); c2=lod(2,.10,.30); lod2.rehacer(c2)   # Detalles y bogies no aguantan esa reduccion: en LOD2 se hacen a proposito
 for k,c in enumerate((c0,c1,c2)):
-    print(f'LOD{k}',tris(c),'triangulos'); rest(); export(c,f'Renfe_252_LOD{k}.glb',k==0); rest()
+    print(f'LOD{k}',tris(c),'triangulos'); rest(); lod2.exportar(c,OUT+f'Renfe_252_LOD{k}.glb',k==0); rest()
 vl=bpy.context.view_layer.layer_collection
 for n in ('LOD1','LOD2'): vl.children[n].hide_viewport=True; bpy.data.collections[n].hide_render=True
 for o in bpy.data.objects: o.select_set(False)

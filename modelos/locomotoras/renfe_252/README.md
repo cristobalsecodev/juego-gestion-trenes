@@ -10,7 +10,7 @@ Modelo hecho desde cero en Blender mediante scripts, a escala real y en metros.
 |---|---|---|
 | `Renfe_252_LOD0.glb` | 117 206 | Primeros planos. Trae las animaciones |
 | `Renfe_252_LOD1.glb` | 39 712 | Uso general |
-| `Renfe_252_LOD2.glb` | 8 742 | Vista lejana |
+| `Renfe_252_LOD2.glb` | 8 954 | Vista lejana. `Detalles` y los bogies están hechos aparte, con formas simples |
 | `fuente/Renfe_252.blend` | — | Los tres niveles, en colecciones, con las texturas dentro |
 
 Texturas: color y normales de 4096 px, y rugosidad/metal de 2048 px.
@@ -21,6 +21,8 @@ Texturas: color y normales de 4096 px, y rugosidad/metal de 2048 px.
 - `Bogie_1` y `Bogie_2` pivotan en su centro. `Eje_1` a `Eje_4` son hijos de su bogie.
 - Cada pantógrafo se articula: `brazo_inferior` → `brazo_superior` → `mesilla`.
 - Animaciones de LOD0: `Ruedas_avance` (una vuelta, en bucle), `Pantografo_1_subir` y `Pantografo_2_subir`.
+
+![Vista lejana, LOD2](renders/lod2.jpg)
 
 ## Medidas
 
@@ -51,7 +53,13 @@ python texturas.py && python modelo.py && python finalizar.py && python verifica
 python render.py v064 lado techo bogie
 ```
 
-Todo sale en `fuente/salida/`. `capas_solidas.py` y `ensamblaje_3dbuilds.py` preparan además la versión por piezas para 3D Builds (necesitan `manifold3d`).
+Para rehacer solo la vista lejana (el GLB y su colección del `.blend`), sin tocar LOD0 ni LOD1:
+
+```bash
+python lod2.py
+```
+
+La cadena completa lo deja todo en `fuente/salida/`. `capas_solidas.py` y `ensamblaje_3dbuilds.py` preparan además la versión por piezas para 3D Builds (necesitan `manifold3d`).
 
 ## Pendiente
 
