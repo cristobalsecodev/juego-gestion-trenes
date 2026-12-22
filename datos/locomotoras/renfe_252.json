@@ -9,7 +9,7 @@
 	"longitud_m": 20.38,
 	"distancia_pivotes_m": 10.5,
 	"radio_rueda_m": 0.625,
-	"modelo": "res://assets/trenes/renfe_252/renfe_252.glb",
+	"modelo": "modelos/locomotoras/renfe_252/Renfe_252",
 	"precio_compra": 4500000,
 	"alquiler_mensual": 60000,
 	"mantenimiento_km": 2.5,

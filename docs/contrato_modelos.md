@@ -1,42 +1,45 @@
 # Contrato de los modelos 3D
 
-Todos los trenes deben seguir estas reglas. Así el juego puede cargar cualquier versión de un modelo (la base generada por script, una mejorada o una encargada a un artista) sin cambiar su código.
+Todos los trenes siguen estas reglas. Así el juego puede cambiar un modelo por otro mejor sin tocar su código. La referencia de calidad es la [Renfe 252](../modelos/locomotoras/renfe_252/README.md).
 
-## Formato y orientación
+## Formato
 
-- Formato **glTF binario (`.glb`)**, con las texturas incrustadas.
+- **glTF binario (`.glb`)** con las texturas dentro. Unity lo importa con el paquete oficial **glTFast** (`com.unity.cloud.gltfast`).
+- Un archivo por nivel de detalle: `<Tren>_LOD0.glb` (primer plano), `_LOD1` (uso general) y `_LOD2` (vista lejana).
 - Unidades en **metros**, a escala real.
-- **+X** apunta hacia la cabina A (la "delantera"), **Y** es el eje transversal y **Z** el vertical.
-- **Z = 0** es la cabeza del carril. El origen está en el centro del vehículo, a media distancia entre los dos pivotes de bogie.
 
-## Jerarquía y nombres de piezas
+## Orientación
 
-El objeto raíz se llama como el tren (por ejemplo `Renfe_252`). Sus hijos:
+| | En Blender | En el GLB |
+|---|---|---|
+| Vertical | +Z | +Y |
+| Delante (extremo 1) | -Y | +Z |
+
+La altura 0 es la **cabeza del carril**. El origen está en el centro del vehículo, a media distancia entre los pivotes de bogie.
+
+## Piezas
+
+El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y LOD2 cada nombre lleva el sufijo `_LOD1` o `_LOD2`.
 
 | Pieza | Para qué la usa el juego |
 |---|---|
-| `Caja` | Carrocería con la textura de la librea |
-| `Detalles` | Piezas fijas: bastidor, topes, faros, rótulos y equipos del techo |
-| `Bogie_A`, `Bogie_B` | Giran sobre su eje vertical para seguir las curvas (`A` es el lado +X). Origen en el pivote: centrado y a la altura de los ejes |
-| `Eje_A1`, `Eje_A2`, `Eje_B1`, `Eje_B2` | **Hijos de su bogie**. Giran sobre su propio eje transversal según la velocidad. Origen en el centro del eje |
-| `Pantografo_A`, `Pantografo_B` | Suben y bajan (solo en trenes eléctricos). Origen en el centro de su base |
+| `Caja`, `Detalles` | Partes fijas |
+| `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes |
+| `Eje_1` … `Eje_4` | Hijos de su bogie. Giran según la velocidad. Origen en el centro del eje |
+| `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
+| `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla |
 
-Si un tren tiene más bogies o ejes, se siguen numerando igual (`Bogie_C`, `Eje_C1`…). Un tren que no tenga alguna de estas piezas simplemente no la incluye.
+Si a un tren le falta alguna pieza, simplemente no la incluye.
 
-## Presupuesto
+## Presupuesto de triángulos
 
-- Modelo base: unos **40 000 triángulos** por vehículo como máximo, con una textura de librea de 4096 × 4096.
-- Cuando haya muchos trenes en pantalla se añadirán niveles de detalle (LOD), con el sufijo `_LOD1`, `_LOD2`…
+| | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Locomotora | 120 000 | 40 000 | 9 000 |
+| Vagón | 70 000 | 22 000 | 6 000 |
+
+Los vagones llevan menos porque un tren enseña muchos a la vez.
 
 ## Datos técnicos
 
-Cada tren tiene además su ficha de datos en `datos/locomotoras/<id>.json` (potencia, esfuerzo de arranque, velocidad máxima, masa, distancia entre pivotes, radio de rueda, ruta del modelo y precios del juego). El campo `modelo` apunta al `.glb`.
-
-## Ficha de referencia
-
-Cada tren tiene un `FICHA.md` junto a su script con:
-
-- medidas oficiales y sus fuentes;
-- fotos de referencia (enlaces, no copias);
-- qué se ha medido en las fotos y cómo;
-- lo que falta por mejorar.
+Cada vehículo tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`.
