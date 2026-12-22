@@ -1,0 +1,15 @@
+{
+	"id": "renfe_tt4",
+	"nombre": "Tolva de carbón TT4 (Faoos)",
+	"tipo": "tolva",
+	"mercancias": ["carbon"],
+	"tara_t": 27.0,
+	"carga_max_t": 53.0,
+	"volumen_m3": 70.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 18.0,
+	"distancia_pivotes_m": 12.96,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/vagones/renfe_tt4/Renfe_TT4",
+	"notas": "Masa, carga, volumen, velocidad, longitud y pivotes de la ficha de Renfe Mercancías. El radio de rueda es supuesto."
+}
