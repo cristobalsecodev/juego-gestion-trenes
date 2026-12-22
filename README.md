@@ -42,7 +42,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
-| Vagón de madera | Pendiente |
+| [Vagón abierto XX, para madera](modelos/vagones/renfe_xx/README.md) | Terminado |
 | [Plataforma MM1](modelos/vagones/renfe_mm1/README.md) | Terminado |
 
 ## Cargas
