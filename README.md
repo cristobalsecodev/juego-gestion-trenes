@@ -54,6 +54,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Abierto de dos ejes X8, para madera](modelos/vagones/renfe_x8/README.md) | Terminado |
 | [Cerrado de paredes deslizantes JJ2](modelos/vagones/renfe_jj2/README.md) | Terminado |
 | [Portaautomóviles MA5](modelos/vagones/renfe_ma5/README.md) | Terminado |
+| [Cerrado de madera J-300.000](modelos/vagones/renfe_j300000/README.md) | Terminado |
 
 ## Cargas
 

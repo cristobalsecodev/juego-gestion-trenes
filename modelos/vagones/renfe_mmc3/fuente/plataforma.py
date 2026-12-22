@@ -16,7 +16,7 @@ class Atlas:
     """4096 px: cada costado en dos tiras (mitad izquierda y mitad derecha, segun se mira), pintura principal, bajos, piso y paleta.
     entero: el costado cabe en una sola tira de 9,6 m. relieve(r, z): estampado de la chapa, para las normales. frente: (semiancho, z0, z1, rotulos) del testero, en su propia zona (uv_frente).
     largo: metros de cada tira. iguales: los dos costados comparten textura. lado: [(z, tonos)], pintura del costado por encima de cada altura. zonas: {nombre: (alto, tonos)}, otras pinturas (uv_zona(tex.Z[nombre], ...))"""
-    N = 4096; LM = 9.6; K = N/LM; PC = 60
+    N = 4096; LM = 9.6; K = N/LM; PC = 60; relieve_frente = None                 # relieve_frente: como relieve, para el testero
     def __init__(s, z0, z1, piso=420, entero=False, relieve=None, frente=None, largo=9.6, iguales=False, lado=None, zonas=None, altos=(420, 360)):
         s.LM, s.K, s.ig, s.lado = largo, s.N/largo, iguales, lado; s.Z0, s.Z1 = z0, z1; s.HS = int((z1-z0)*s.K); s.ent, s.relieve, s.frente = entero, relieve, frente; y = (2 if entero else 4)//(2 if iguales else 1)*(s.HS+8); a, b = altos; s.ROJO = (y, a); s.SUCIO = (y+a+8, b); s.INT = (y+a+b+16, piso); y += a+b+24+piso; s.Z = {}; s.zonas = zonas or {}
         for k, (h, _) in s.zonas.items(): s.Z[k] = (y, h); y += h+8
@@ -60,6 +60,7 @@ class Atlas:
         if s.frente:                                                   # testero con sus rotulos: f(T), con x hacia la derecha de quien mira
             A, z0, z1, f = s.frente; x0, y0, w, h = s.FR; c, r, R, st, m = co.pintura(h, w, TO, OX, 620, .5); n = ruido(h, w, 30, 30, 630); c = mix(c, CB, np.clip(mugre+.03+.10*n+.06*st, 0, .6)); g = sm(1.7, 2.05, ruido(h, w, 6, 9, 640)*.8+ruido(h, w, 90, 50, 641)*.6)*dano; c = mix(c, OX2, g*.85); im = Image.fromarray(np.uint8(np.clip(c, 0, 255))); d = ImageDraw.Draw(im); k = h/(z1-z0)
             def T(x, zz, t, alto, fl=(212, 210, 200), tp='Bold'): d.text(((x+A)/(2*A)*w, (z1-zz)*k), t, font=ImageFont.truetype(FT+tp+'.ttf', int(alto*k*1.38)), fill=fl)
+            if s.relieve_frente: R = R+s.relieve_frente(((np.arange(w)+.5)/w*2*A-A)[None], (z1-(np.arange(h)+.5)/k)[:, None])*k/K
             f(T); q = (slice(y0, y0+h), slice(x0, x0+w)); col[q], rough[q], hgt[q] = np.asarray(im, np.float32), r+.15*g, R-.6*g
         os.makedirs(sal, exist_ok=True); co.guardar(sal, nombre, col, rough, metal, hgt)
 
@@ -178,6 +179,12 @@ def generar(nombre, sigla, sal, tex, pivotes, partes, carga, radio=None, pistas=
     co.guardar_blend(f'{sal}/{nombre}.blend', ('LOD1', 'LOD2')); print('s', round(time.time()-t0, 1))
 
 # ================= COMPROBACION =================
+def posar(o, pista, t):
+    """coloca un objeto importado en el fotograma t de una de sus animaciones; con pista None, lo devuelve a su sitio. Asigna la accion: activar la pista de NLA a veces no recalcula la escena"""
+    d = o.animation_data; tr = next(k for k in d.nla_tracks if k.name.startswith(pista)) if pista else None; d.action = tr and tr.strips[0].action
+    if tr: d.action_slot = tr.strips[0].action_slot
+    else: o.location = (0, 0, 0)
+    o.update_tag(); bpy.context.scene.frame_set(t); bpy.context.view_layer.update()
 def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalles'), apoyo='altura_piso_m', suelta=True, extra=set()):
     """reimporta los GLB y los compara con la ficha de datos. suelta: Carga es un nodo vacio; si no, es una malla que no cuenta para las medidas. piezas puede ser funcion(nivel); extra: otras animaciones de LOD0. Devuelve los triangulos de cada nivel"""
     import json; f = json.load(open(f'{co.RAIZ}/../datos/vagones/{ficha}.json')); T = []

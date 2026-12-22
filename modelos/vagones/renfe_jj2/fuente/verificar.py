@@ -10,8 +10,8 @@ for o in O:
         for t in o.animation_data.nla_tracks: t.mute = True
 fijo = {n: caja(n) for n in P}; assert fijo['Puertas_izq_1'][:, 0].min() > 0 > fijo['Puertas_der_1'][:, 0].max() and fijo['Puertas_izq_1'][:, 1].max() < 0 < fijo['Puertas_izq_2'][:, 1].min(), 'lados de las puertas'
 for p in P:                                              # abierta, se ve el fondo de la caja y no toca a su vecina
-    s, e = (1 if 'izq' in p else -1), (-1 if p[-1] == '1' else 1); tr = next(t for t in O[p].animation_data.nla_tracks if t.name.startswith(p)); tr.mute = False; tr.is_solo = True; sc.frame_set(91); bpy.context.view_layer.update(); a = caja(p); d = (a-fijo[p]).mean(0); v = fijo[p[:-1]+('2' if p[-1] == '1' else '1')]
+    s, e = (1 if 'izq' in p else -1), (-1 if p[-1] == '1' else 1); pl.posar(O[p], p, 91); a = caja(p); d = (a-fijo[p]).mean(0); v = fijo[p[:-1]+('2' if p[-1] == '1' else '1')]
     assert abs(d[0]-s*m.SALE) < .002 and abs(d[1]+e*m.CORRE) < .002 and (np.abs(a[:, 0]).min() > np.abs(v[:, 0]).max()+.01), f'recorrido {p}: {d}'
     libre = [y for y in np.arange(.10, 9.98, .02) if rayo((s*5, e*y, 2.2), (-s, 0, 0))[1] != p and abs(rayo((s*5, e*y, 2.2), (-s, 0, 0))[0].x) < 1.45 and rayo((s*5, e*y, 2.2), (-s, 0, 0))[0].x*s < 0]; print(p, 'hueco', round(libre[-1]-libre[0]+.02, 2)); assert libre[-1]-libre[0]+.04 >= f['ancho_puerta_m'], 'hueco de la puerta'
-    zs = [z for z in np.arange(1.0, 3.7, .02) if rayo((s*5, e*5, z), (-s, 0, 0))[0].x*s < 0]; assert zs[-1]-zs[0] > f['alto_puerta_m'], 'alto del hueco'; tr.is_solo = False; tr.mute = True; O[p].location = (0, 0, 0); sc.frame_set(1); bpy.context.view_layer.update()
+    zs = [z for z in np.arange(1.0, 3.7, .02) if rayo((s*5, e*5, z), (-s, 0, 0))[0].x*s < 0]; assert zs[-1]-zs[0] > f['alto_puerta_m'], 'alto del hueco'; pl.posar(O[p], None, 1)
 print('CORRECTO')
