@@ -1,0 +1,17 @@
+{
+	"id": "euro_4000",
+	"nombre": "Euro 4000 (serie 335)",
+	"tipo": "diesel",
+	"potencia_kw": 3178,
+	"esfuerzo_arranque_kn": 400,
+	"velocidad_max_kmh": 120,
+	"masa_t": 123,
+	"longitud_m": 23.02,
+	"distancia_pivotes_m": 14.0,
+	"radio_rueda_m": 0.5335,
+	"modelo": "modelos/locomotoras/euro_4000/Euro_4000",
+	"precio_compra": 3500000,
+	"alquiler_mensual": 48000,
+	"mantenimiento_km": 3.6,
+	"notas": "Versión de mercancías. Potencia, esfuerzo, velocidad y masa de Wikipedia en inglés; la edición en español da 2954 kW y 125 t. La potencia es la del motor diésel, no la que llega a las ruedas. Depósito de 7000 l. Los precios son provisionales para el juego."
+}

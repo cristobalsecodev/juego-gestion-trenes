@@ -36,6 +36,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 |---|---|
 | [Renfe serie 252](modelos/locomotoras/renfe_252/README.md) | Terminado. Referencia de calidad |
 | [Renfe serie 269](modelos/locomotoras/renfe_269/README.md) | Terminado |
+| [Euro 4000, serie 335](modelos/locomotoras/euro_4000/README.md) | Terminado. Primera diésel |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | Vagón de grano | Pendiente |
