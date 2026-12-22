@@ -1,0 +1,15 @@
+{
+	"id": "renfe_tt5",
+	"nombre": "Tolva de cereales TT5 (Tagpp)",
+	"tipo": "tolva",
+	"mercancias": ["grano", "abono"],
+	"tara_t": 24.0,
+	"carga_max_t": 56.0,
+	"volumen_m3": 75.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 14.16,
+	"distancia_pivotes_m": 8.87,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/vagones/renfe_tt5/Renfe_TT5",
+	"notas": "Masa, carga, volumen, velocidad, longitud y pivotes de la ficha de Renfe Mercancías. El radio de rueda es supuesto. El modelo trae grano; el abono necesitaría otro material."
+}
