@@ -1,0 +1,17 @@
+{
+	"id": "renfe_mmc3",
+	"nombre": "Plataforma portacontenedores MMC3 (Sgss)",
+	"tipo": "portacontenedores",
+	"mercancias": ["contenedores"],
+	"tara_t": 19.8,
+	"carga_max_t": 60.2,
+	"velocidad_max_kmh": 120,
+	"longitud_m": 19.9,
+	"distancia_pivotes_m": 14.6,
+	"radio_rueda_m": 0.46,
+	"altura_apoyo_m": 1.21,
+	"largo_util_m": 18.29,
+	"capacidad_teu": 3,
+	"modelo": "modelos/vagones/renfe_mmc3/Renfe_MMC3",
+	"notas": "Datos de la ficha de Renfe Mercancías. Con tres contenedores de 20 pies, los de los extremos no pueden pasar de 12 t y el central de 36 t; con uno de 40 y otro de 20, 40 y 20 t. El radio de rueda es supuesto."
+}
