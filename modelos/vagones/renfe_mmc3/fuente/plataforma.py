@@ -1,4 +1,4 @@
-"""Lo que comparten las plataformas de bogies de Renfe (MMC3, MM2, MMB): atlas de textura, topes, enganche, freno, montaje y exportacion.
+"""Lo que comparten las plataformas y los vagones de dos ejes de Renfe (MMC3, MM2, MMB, M1, X7, X8): atlas de textura, topes, enganche, freno, montaje y exportacion.
 La pintura y la exportacion vienen de la MM1; el bogie Y-21 y las ruedas, de la TT4."""
 import bpy, os, sys, math, time, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQUI, '../../renfe_mm1/fuente'))
@@ -13,14 +13,19 @@ def digito(n):                                                     # digito de c
     return str(-t % 10)
 
 class Atlas:
-    """4096 px: cada costado en dos tiras (mitad izquierda y mitad derecha, segun se mira), pintura principal, bajos, piso y paleta"""
+    """4096 px: cada costado en dos tiras (mitad izquierda y mitad derecha, segun se mira), pintura principal, bajos, piso y paleta.
+    entero: el costado cabe en una sola tira de 9,6 m. relieve(r, z): estampado de la chapa, para las normales. frente: (semiancho, z0, z1, rotulos) del testero, en su propia zona (uv_frente)"""
     N = 4096; LM = 9.6; K = N/LM; PC = 60
-    def __init__(s, z0, z1, piso=420):
-        s.Z0, s.Z1 = z0, z1; s.HS = int((z1-z0)*s.K); y = 4*(s.HS+8); s.ROJO = (y, 420); s.SUCIO = (y+428, 360); s.INT = (y+796, piso); s.PY = y+804+piso; s.names = list(PAL); s.H = 2048 if s.PY+s.PC <= 2048 else 4096; assert s.PY+s.PC <= s.H, 'el atlas se sale'
+    def __init__(s, z0, z1, piso=420, entero=False, relieve=None, frente=None):
+        s.Z0, s.Z1 = z0, z1; s.HS = int((z1-z0)*s.K); s.ent, s.relieve, s.frente = entero, relieve, frente; y = (2 if entero else 4)*(s.HS+8); s.ROJO = (y, 420); s.SUCIO = (y+428, 360); s.INT = (y+796, piso); s.PY = y+804+piso; s.names = list(PAL); s.H = 2048 if s.PY+s.PC <= 2048 else 4096; assert s.PY+s.PC <= s.H, 'el atlas se sale'
+        if frente: y = s.PY+s.PC+8; h = int(min((frente[2]-frente[1])*s.K, s.H-y-4)); s.FR = (4, y, int(2*frente[0]*h/(frente[2]-frente[1])), h); assert h > 500, 'no queda sitio para el testero'
     def sw(s, n): return ((s.names.index(n)*s.PC+s.PC/2)/s.N, 1-(s.PY+s.PC/2)/s.H)
-    def fila(s, sd, der): return ((0 if sd > 0 else 2)+der)*(s.HS+8)
+    def uv_frente(s, x, z, e): A, z0, z1, _ = s.frente; X, Y, w, h = s.FR; return ((X+2+(-e*x+A)/(2*A)*(w-4))/s.N, 1-(Y+2+(z1-z)/(z1-z0)*(h-4))/s.H)
+    def fila(s, sd, der): return (0 if sd > 0 else 1)*(s.HS+8) if s.ent else ((0 if sd > 0 else 2)+der)*(s.HS+8)
     def uv_lado(s, y, z, sd, der=None):
-        r = sd*y; der = r > 0 if der is None else der; return (np.clip((r+(0 if der else s.LM))*s.K, 1, s.N-1)/s.N, 1-(s.fila(sd, der)+np.clip((s.Z1-z)*s.K, 1, s.HS-1))/s.H)
+        r = sd*y; der = r > 0 if der is None else der
+        if s.ent: return (np.clip((r+s.LM/2)*s.K, 1, s.N-1)/s.N, 1-(s.fila(sd, 0)+np.clip((s.Z1-z)*s.K, 1, s.HS-1))/s.H)
+        return (np.clip((r+(0 if der else s.LM))*s.K, 1, s.N-1)/s.N, 1-(s.fila(sd, der)+np.clip((s.Z1-z)*s.K, 1, s.HS-1))/s.H)
     def uv_zona(s, Z, u, v):                                       # metros, con repeticion en espejo
         def esp(t, L): t = abs(t) % (2*L); return min(t, 2*L-t)
         return (np.clip(esp(u, s.LM)*s.K, 2, s.N-2)/s.N, 1-(Z[0]+2+np.clip(esp(v, (Z[1]-6)/s.K)*s.K, 0, Z[1]-6))/s.H)
@@ -31,19 +36,24 @@ class Atlas:
         def zona(h, t, seed, mu, k):
             c, r, R, st, m = co.pintura(h, N, t, OX, seed, k); n = ruido(h, N, 30, 30, seed+9); c = mix(c, CB, np.clip(mu+.10*n+.06*st, 0, .7)); g = sm(1.7, 2.05, ruido(h, N, 6, 9, seed+11)*.8+ruido(h, N, 90, 50, seed+12)*.6)*k; return mix(c, OX2, g*.85), r+.15*g, R-.6*g, n, st
         for sd in (1, -1):
-            for der in (0, 1):
+            for der in (0,) if s.ent else (0, 1):
                 h = s.HS+8; o = s.fila(sd, der); c, r, R, n, st = zona(h, TO, 100+40*(sd > 0)+13*der, mugre, dano); z = (s.Z1-(np.arange(h)+.5)/K)[:, None]; c = mix(c, CB, np.clip(.25*sm(.8, .5, z)*(1+.4*n), 0, .5))
-                im = Image.fromarray(np.uint8(np.clip(c, 0, 255))); d = ImageDraw.Draw(im); X = lambda q: (q+(0 if der else s.LM))*K; Q = lambda q: (s.Z1-q)*K
+                im = Image.fromarray(np.uint8(np.clip(c, 0, 255))); d = ImageDraw.Draw(im); X = lambda q: (q+(s.LM/2 if s.ent else 0 if der else s.LM))*K; Q = lambda q: (s.Z1-q)*K
                 def T(x, zz, t, alto, f=(212, 210, 200), tp='Bold', est=1.):
-                    if (x > 0) != bool(der): return
+                    if not s.ent and (x > 0) != bool(der): return
                     F = ImageFont.truetype(FT+tp+'.ttf', max(6, int(alto*K*1.38))); w = int(F.getlength(t))+6; m = Image.new('L', (w, int(F.size*1.35))); ImageDraw.Draw(m).text((1, -F.getbbox('H')[1]), t, font=F, fill=255); d.bitmap((int(X(x)), int(Q(zz))), m.resize((max(1, int(w*est)), m.size[1]), Image.LANCZOS), fill=f)
                 def Rc(a, b, z0, z1, f=(212, 210, 200), g=3, lleno=None):
-                    if (a > 0) == bool(der): d.rectangle((X(a), Q(z1), X(b), Q(z0)), outline=f, width=g, fill=lleno)
+                    if s.ent or (a > 0) == bool(der): d.rectangle((X(a), Q(z1), X(b), Q(z0)), outline=f, width=g, fill=lleno)
+                if s.relieve: R = R+s.relieve(((np.arange(N)+.5)/K-(s.LM/2 if s.ent else 0 if der else s.LM))[None], z)
                 rotulos(T, Rc, sd); t = np.asarray(im, np.float32); ch = np.abs(t-np.clip(c, 0, 255)).sum(2) > 10; c = mix(c, t, np.clip(.86-.10*n-.08*st, .45, 1)*ch); q = slice(o, o+h); col[q], rough[q], hgt[q] = c, r, R
         for (y, h), t, seed, mu, k in ((s.ROJO, TO, 200, mugre+.03, dano), (s.SUCIO, BA, 300, .42, .8)):
             c, r, R, n, st = zona(h, t, seed, mu, k); q = slice(y, y+h); col[q], rough[q], hgt[q] = c, r+(.1 if seed > 250 else 0), R+(.12*ruido(h, N, 2.2, 2.2, seed+20) if seed > 250 else 0)
         y, h = s.INT; q = slice(y, y+h); col[q], rough[q], hgt[q] = piso(h) if piso else zona(h, TO, 500, .3, 1.)[:3]
         for i, k in enumerate(s.names): hx, r_, m_ = PAL[k]; q = (slice(s.PY, s.PY+s.PC), slice(i*s.PC, (i+1)*s.PC)); col[q] = rgb(hx); rough[q] = r_; metal[q] = m_
+        if s.frente:                                                   # testero con sus rotulos: f(T), con x hacia la derecha de quien mira
+            A, z0, z1, f = s.frente; x0, y0, w, h = s.FR; c, r, R, st, m = co.pintura(h, w, TO, OX, 620, .5); n = ruido(h, w, 30, 30, 630); c = mix(c, CB, np.clip(mugre+.03+.10*n+.06*st, 0, .6)); g = sm(1.7, 2.05, ruido(h, w, 6, 9, 640)*.8+ruido(h, w, 90, 50, 641)*.6)*dano; c = mix(c, OX2, g*.85); im = Image.fromarray(np.uint8(np.clip(c, 0, 255))); d = ImageDraw.Draw(im); k = h/(z1-z0)
+            def T(x, zz, t, alto, fl=(212, 210, 200), tp='Bold'): d.text(((x+A)/(2*A)*w, (z1-zz)*k), t, font=ImageFont.truetype(FT+tp+'.ttf', int(alto*k*1.38)), fill=fl)
+            f(T); q = (slice(y0, y0+h), slice(x0, x0+w)); col[q], rough[q], hgt[q] = np.asarray(im, np.float32), r+.15*g, R-.6*g
         os.makedirs(sal, exist_ok=True); co.guardar(sal, nombre, col, rough, metal, hgt)
 
 def tablones(h, N=4096, K=4096/9.6, ancho=.17):
@@ -122,24 +132,27 @@ def malla(P, n, mat, tex, angulo=32):
         if c == '@lado' and i not in P.uvq: q = [P.v[j] for j in P.f[i]]; m = sum((V(v) for v in q), V())/len(q); sd = 1 if m.x > 0 else -1; P.uvq[i] = [tex.uv_lado(v[1], v[2], sd, int(sd*m.y > 0)) for v in q]
     co.tt4.tex = tex; return co.tt4.objeto(P, n, {'tt4': mat}, angulo)
 def montar(nombre, lv, mat, tex, pivotes, partes, carga, radio=None):
-    """partes: {pieza: funcion(P)}. carga: altura del nodo vacio Carga. Con radio, el vagon es de dos ejes: pivotes es la distancia entre ellos y no hay bogies"""
+    """partes: {pieza: funcion(P)}. carga: altura del nodo vacio Carga, o funcion(lv) que devuelve su malla. Con radio, el vagon es de dos ejes: pivotes es la distancia entre ellos y no hay bogies"""
     sc = bpy.context.scene; antes = set(bpy.data.objects); root = co.nodo(nombre); root.empty_display_size = 2; YB = pivotes/2
     for n, f in partes.items():
         P = P3(lv); f(P)
         if P.f: malla(P, n, mat, tex).parent = root
-    co.nodo('Carga', root, (0, 0, carga)).empty_display_size = .5
+    ca = carga(lv) if callable(carga) else None
+    if ca: ca.parent = root; A = P3(2); partes['Caja'](A); ca = (ca, lambda: malla(A, 'aux', mat, tex))
+    else: co.nodo('Carga', root, (0, 0, carga)).empty_display_size = .5
     if radio:
         P = P3(lv); P.M = Matrix.Diagonal((1, radio/RR, radio/RR, 1)); co.tt4.eje(P); ejes = [malla(P, 'Eje_1', mat, tex)]; ejes.append(bpy.data.objects.new('Eje_2', ejes[0].data)); sc.collection.objects.link(ejes[1])
         for e, y in zip(ejes, (-YB, YB)): e.parent = root; e.location = (0, y, radio)
-        return acabar(lv, antes, ejes)
+        return acabar(lv, antes, ejes, ca)
     P = P3(lv); P.M = Matrix.Translation((0, 0, -RR)); bogie(P); b1 = malla(P, 'Bogie_1', mat, tex); b2 = bpy.data.objects.new('Bogie_2', b1.data); sc.collection.objects.link(b2); b1.location = (0, -YB, RR); b2.location = (0, YB, RR); b2.rotation_euler = (0, 0, pi)
     P = P3(lv); co.tt4.eje(P); e0 = malla(P, 'Eje_1', mat, tex); ejes = [e0]
     for i in (2, 3, 4): e = bpy.data.objects.new(f'Eje_{i}', e0.data); sc.collection.objects.link(e); ejes.append(e)
     for b in (b1, b2): b.parent = root
     for e, b, y in zip(ejes, (b1, b1, b2, b2), (-EMPATE/2, EMPATE/2, EMPATE/2, -EMPATE/2)): e.parent = b; e.location = (0, y, 0)
     return acabar(lv, antes, ejes)
-def acabar(lv, antes, ejes):
-    sc = bpy.context.scene; objs = [o for o in bpy.data.objects if o not in antes]; co.tt4.oclusion(objs, None)
+def acabar(lv, antes, ejes, ca=None):
+    sc = bpy.context.scene; objs = [o for o in bpy.data.objects if o not in antes]; co.tt4.oclusion(objs, ca and ca[0])          # el vagon, como si fuera vacio
+    if ca: aux = ca[1](); co.tt4.oclusion([aux, ca[0]], None); bpy.data.objects.remove(aux)          # y la carga, dentro de una caja sencilla
     if lv == 0:
         sc.render.fps = 30; sc.frame_end = 31
         for i, e in enumerate(ejes): animar(e, 'Ruedas_avance', [(t, (1 if i < 2 else -1)*2*pi*(t-1)/30) for t in range(1, 32, 5)], 0)
@@ -150,20 +163,20 @@ def generar(nombre, sigla, sal, tex, pivotes, partes, carga, radio=None):
     co.guardar_blend(f'{sal}/{nombre}.blend', ('LOD1', 'LOD2')); print('s', round(time.time()-t0, 1))
 
 # ================= COMPROBACION =================
-def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalles'), apoyo='altura_piso_m'):
-    """reimporta los GLB y los compara con la ficha de datos. Devuelve los triangulos de cada nivel"""
+def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalles'), apoyo='altura_piso_m', suelta=True):
+    """reimporta los GLB y los compara con la ficha de datos. suelta: Carga es un nodo vacio; si no, es una malla que no cuenta para las medidas. Devuelve los triangulos de cada nivel"""
     import json; f = json.load(open(f'{co.RAIZ}/../datos/vagones/{ficha}.json')); T = []
     for k in (0, 1, 2):
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{sal}/{nombre}_LOD{k}.glb'); bpy.context.view_layer.update(); O = bpy.data.objects; q = f'_LOD{k}' if k else ''; n = malas = 0; ps = []
         for o in O:
             if o.type != 'MESH' or o.name.startswith('Ico'): continue
-            o.data.calc_loop_triangles(); n += len(o.data.loop_triangles); malas += sum(t.area < 1e-10 for t in o.data.loop_triangles); ps.append(np.array([o.matrix_world @ v.co for v in o.data.vertices])); u = np.array([l.uv[:] for l in o.data.uv_layers[0].data]); assert u.min() > -.001 and u.max() < 1.001, 'UV fuera de la textura'
+            o.data.calc_loop_triangles(); n += len(o.data.loop_triangles); malas += sum(t.area < 1e-10 for t in o.data.loop_triangles); ps += [np.array([o.matrix_world @ v.co for v in o.data.vertices])] if o.name != 'Carga'+q else []; u = np.array([l.uv[:] for l in o.data.uv_layers[0].data]); assert u.min() > -.001 and u.max() < 1.001, 'UV fuera de la textura'
         p = np.vstack(ps); lo, hi = p.min(0), p.max(0); d = hi-lo; pistas = {t.name.split('.')[0] for o in O if o.animation_data for t in o.animation_data.nla_tracks}; T.append(n)
         print(f'LOD{k}: {n} triangulos ({malas} sin area), {d[0]:.2f} x {d[1]:.2f} x {hi[2]:.2f} m, pestana {lo[2]:.3f}, texturas {[tuple(i.size) for i in bpy.data.images if i.size[0]]}, pistas {pistas}, {os.path.getsize(f"{sal}/{nombre}_LOD{k}.glb")/1e6:.1f} MB')
         assert n <= maximos[k] and abs(d[1]-f['longitud_m']) < .01 and abs(lo[1]+hi[1]) < .01 and -.04 < lo[2] < 0, 'triangulos, largo o altura de rueda'
         assert abs(d[0]-ancho) < .03 and abs(hi[2]-alto) < .03, f'ancho o alto: {d[0]:.3f} {hi[2]:.3f}'
         dos = 'distancia_pivotes_m' not in f; ne = 2 if dos else 4
-        r = O[nombre+q]; assert r.parent is None and {o.name for o in O if o.parent == r} == {a+q for a in (*piezas, 'Carga', *(('Eje_1', 'Eje_2') if dos else ('Bogie_1', 'Bogie_2')))} and O['Carga'+q].type == 'EMPTY' and abs(O['Carga'+q].matrix_world.translation.z-f[apoyo]) < .001, 'piezas o nodo de la carga'
+        r = O[nombre+q]; assert r.parent is None and {o.name for o in O if o.parent == r} == {a+q for a in (*piezas, 'Carga', *(('Eje_1', 'Eje_2') if dos else ('Bogie_1', 'Bogie_2')))} and O['Carga'+q].type == ('EMPTY' if suelta else 'MESH') and (not suelta or abs(O['Carga'+q].matrix_world.translation.z-f[apoyo]) < .001), 'piezas o nodo de la carga'
         v = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)] if not dos else [O[f'Eje_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((v[1]-v[0]).length-f['distancia_ejes_m' if dos else 'distancia_pivotes_m']) < .001 and v[0].y < 0, 'pivotes'
         ej = [O[f'Eje_{i}{q}'] for i in range(1, ne+1)]; ys = [e.matrix_world.translation.y for e in ej]; assert (dos or [e.parent.name for e in ej] == [f'Bogie_{i}{q}' for i in (1, 1, 2, 2)]) and ys == sorted(ys) and all(abs(e.matrix_world.translation.z-f['radio_rueda_m']) < .001 for e in ej), 'ejes'
         assert pistas == ({'Ruedas_avance'} if k == 0 else set()), 'animaciones'

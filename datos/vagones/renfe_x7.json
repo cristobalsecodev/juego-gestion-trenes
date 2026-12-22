@@ -1,0 +1,18 @@
+{
+	"id": "renfe_x7",
+	"nombre": "Vagón abierto de dos ejes X7 (Ekklos)",
+	"tipo": "abierto",
+	"mercancias": ["madera"],
+	"tara_t": 11.8,
+	"carga_max_t": 28.2,
+	"volumen_m3": 51.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 9.95,
+	"distancia_ejes_m": 6.0,
+	"radio_rueda_m": 0.5,
+	"altura_piso_m": 1.23,
+	"largo_util_m": 8.75,
+	"ancho_util_m": 2.94,
+	"modelo": "modelos/vagones/renfe_x7/Renfe_X7",
+	"notas": "Datos de la ficha de Renfe Mercancías. Solo tráfico nacional. No tiene bogies: distancia_ejes_m es la distancia entre los dos ejes. El radio de rueda es supuesto. El modelo trae troncos."
+}

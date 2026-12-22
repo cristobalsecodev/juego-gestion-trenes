@@ -78,7 +78,10 @@ def main(c_):
     c = mix(c, CB, np.clip(.12+.10*n+.08*st, 0, .45)); c, r, H = golpes(c, r, H, gh, gw, 640, 1., 1.6); H += (4.5*ruido(gh, gw, 70, 80, 650)+1.1*ruido(gh, gw, 22, 24, 651))*sm(1.3, 1.6, Zz)*sm(3.1, 2.9, Zz)
     for zz in (1.88, 2.50): cv2.line(H, (0, int((FZ1-zz)*K)), (gw, int((FZ1-zz)*K)), 1., 2)
     q = (slice(gy, gy+gh), slice(gx, gx+gw)); col[q] = c; rough[q] = r; hgt[q] = H
-    c_.guardar(SAL, 'XX', col, rough, metal, hgt)
+    c_.guardar(SAL, 'XX', col, rough, metal, hgt); madera(c_, SAL)
+def madera(c_, SAL):
+    """textura de los troncos; la usan tambien el X7 y el X8"""
+    ruido, mix, sm, rgb = c_.ruido, c_.mix, c_.sm, c_.rgb
     # ---- troncos de eucalipto descortezados, con restos de corteza
     C = np.zeros((1024, 2048, 3), np.float32)+rgb('#1d1610'); Hh = np.zeros((1024, 2048), np.float32); T3 = (('#c6a273', '#dcc298', '#a57c52'), ('#b8946a', '#cfb48c', '#93704c'), ('#cbae85', '#e0cca8', '#ab8a63'))
     for k, t in enumerate(T3):

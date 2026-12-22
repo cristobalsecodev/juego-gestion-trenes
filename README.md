@@ -50,6 +50,8 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Plataforma de teleros MM2](modelos/vagones/renfe_mm2/README.md) | Terminado |
 | [Portabobinas MMB](modelos/vagones/renfe_mmb/README.md) | Terminado |
 | [Plataforma de dos ejes M1](modelos/vagones/renfe_m1/README.md) | Terminado |
+| [Abierto de dos ejes X7, para madera](modelos/vagones/renfe_x7/README.md) | Terminado |
+| [Abierto de dos ejes X8, para madera](modelos/vagones/renfe_x8/README.md) | Terminado |
 
 ## Cargas
 
