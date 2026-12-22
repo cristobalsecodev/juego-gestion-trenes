@@ -52,6 +52,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Plataforma de dos ejes M1](modelos/vagones/renfe_m1/README.md) | Terminado |
 | [Abierto de dos ejes X7, para madera](modelos/vagones/renfe_x7/README.md) | Terminado |
 | [Abierto de dos ejes X8, para madera](modelos/vagones/renfe_x8/README.md) | Terminado |
+| [Cerrado de paredes deslizantes JJ2](modelos/vagones/renfe_jj2/README.md) | Terminado |
 
 ## Cargas
 
@@ -61,3 +62,4 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Carros de combate](modelos/cargas/carros/README.md): AMX-30E, M-47, M-41, Leopardo 2E y Pizarro | Terminado |
 | [Contenedores](modelos/cargas/contenedores/README.md): tres de 20 pies y dos de 40 | Terminado |
 | [Mercancía de acero](modelos/cargas/acero/README.md): carriles, vigas, tubos, palanquilla, alambrón y bobinas | Terminado |
+| [Mercancía en palés](modelos/cargas/palets/README.md): cajas y sacos | Terminado |

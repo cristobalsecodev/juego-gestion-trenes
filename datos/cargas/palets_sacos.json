@@ -1,0 +1,11 @@
+{
+	"id": "palets_sacos",
+	"nombre": "Ocho palés de sacos de abono",
+	"mercancia": "paletizada",
+	"masa_t": 8.0,
+	"longitud_m": 3.22,
+	"anchura_m": 2.4,
+	"altura_m": 1.18,
+	"modelo": "modelos/cargas/palets/Palets_sacos",
+	"notas": "Europalés de 1,2 x 0,8 m con 40 sacos de 25 kg cada uno. La masa no cuenta el palé."
+}
