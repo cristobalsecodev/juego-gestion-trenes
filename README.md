@@ -33,6 +33,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | Vehículo | Estado |
 |---|---|
 | [Renfe serie 252](modelos/locomotoras/renfe_252/README.md) | Terminado. Referencia de calidad |
+| [Renfe serie 269](modelos/locomotoras/renfe_269/README.md) | Terminado |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | Vagón de grano | Pendiente |
 | Vagón de madera | Pendiente |
