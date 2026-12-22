@@ -1,0 +1,11 @@
+{
+	"id": "pegaso_3046_aljibe",
+	"nombre": "Pegaso 3046 aljibe (vacío)",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 8.0,
+	"longitud_m": 6.41,
+	"anchura_m": 2.98,
+	"altura_m": 2.8,
+	"modelo": "modelos/cargas/militares/Pegaso_3046_Aljibe",
+	"notas": "Largo medido en el modelo, con ganchos. Masa supuesta, sin fuente."
+}

@@ -1,0 +1,11 @@
+{
+	"id": "jeep",
+	"nombre": "Jeep",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 1.1,
+	"longitud_m": 3.29,
+	"anchura_m": 1.62,
+	"altura_m": 1.71,
+	"modelo": "modelos/cargas/militares/Jeep",
+	"notas": "Largo medido en el modelo, con ganchos. Masa supuesta, sin fuente."
+}

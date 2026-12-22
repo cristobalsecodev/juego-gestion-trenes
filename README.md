@@ -23,7 +23,8 @@ Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast)
 ```
 modelos/locomotoras/<tren>/   modelo .glb en tres niveles de detalle, renders y scripts
 modelos/vagones/<vagon>/      lo mismo, para vagones
-datos/                        ficha técnica de cada vehículo (.json)
+modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
+datos/                        ficha técnica de cada vehículo y de cada carga (.json)
 docs/                         contrato que cumplen todos los modelos
 assets/, herramientas/        primera versión de la 252, sustituida por la de modelos/
 ```
@@ -37,4 +38,11 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | Vagón de grano | Pendiente |
 | Vagón de madera | Pendiente |
-| Plataforma militar con tanque | Pendiente |
+| [Plataforma MM1](modelos/vagones/renfe_mm1/README.md) | Terminado |
+
+## Cargas
+
+| Carga | Estado |
+|---|---|
+| [Vehículos militares](modelos/cargas/militares/README.md): tres camiones Pegaso y un Jeep | Terminado |
+| Tanque | Pendiente |
