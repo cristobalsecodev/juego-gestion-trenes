@@ -1,0 +1,14 @@
+{
+  "id": "pino_silvestre_a",
+  "nombre": "Pino silvestre",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal",
+    "meseta"
+  ],
+  "altura_m": 19.85,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Pino_Silvestre_A"
+}

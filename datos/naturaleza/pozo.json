@@ -1,0 +1,14 @@
+{
+  "id": "pozo",
+  "nombre": "Pozo de piedra",
+  "tipo": "campo",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "desierto"
+  ],
+  "altura_m": 2.81,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Pozo"
+}

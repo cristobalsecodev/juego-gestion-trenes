@@ -1,0 +1,17 @@
+{
+  "id": "poste_telefono",
+  "nombre": "Poste de teléfono",
+  "tipo": "linea",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo",
+    "desierto",
+    "boreal"
+  ],
+  "altura_m": 7.78,
+  "niveles": 3,
+  "notas": "Va cada 40 o 50 m junto a la vía. Los nodos Hilo_1 a Hilo_8 dicen dónde van los hilos.",
+  "modelo": "modelos/naturaleza/rural/Poste_Telefono"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "roca_esquisto_losa",
+  "nombre": "Losa de esquisto",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "desierto",
+    "alpino"
+  ],
+  "altura_m": 1.0,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Esquisto_Losa"
+}

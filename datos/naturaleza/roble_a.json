@@ -1,0 +1,12 @@
+{
+  "id": "roble_a",
+  "nombre": "Roble",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 16.01,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Roble_A"
+}

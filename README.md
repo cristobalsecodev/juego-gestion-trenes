@@ -29,7 +29,8 @@ modelos/coches/<coche>/       lo mismo, para coches de viajeros que lleva una lo
 modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
-datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, mercancías y playas de vías (.json)
+modelos/naturaleza/<grupo>/   árboles, plantas, rocas, montañas y casas de campo, por climas
+datos/                        ficha técnica de cada vehículo, carga y objeto del escenario y de la naturaleza, mercancías y playas de vías (.json)
 logica/                       reglas del juego en C#, con sus pruebas
 prototipo/                    «Formar trenes» jugable en el navegador, para probar ideas
 docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
@@ -110,3 +111,15 @@ Lo ferroviario que no es un tren. Reglas, medidas y cómo encajan las piezas: [c
 | [Catenaria](modelos/escenario/catenaria/README.md): postes, pórticos y cables | Terminado |
 | [Depósito](modelos/escenario/deposito/README.md): cochera, puente giratorio, surtidor, aguada, fuel, agua y carbonera | Terminado |
 | [Estación e infraestructura](modelos/escenario/estacion/README.md): andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles | Terminado |
+
+## Naturaleza
+
+Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, Alpes, meseta, costa mediterránea, desierto de Tabernas y Siberia. Hay [paisajes de muestra](modelos/naturaleza/README.md) de cada uno. Reglas: [contrato](docs/contrato_modelos.md#naturaleza).
+
+| Grupo | Estado |
+|---|---|
+| [Árboles](modelos/naturaleza/arboles/README.md): 49, de hoja ancha, coníferas, palmeras y nevados, con cuatro niveles de detalle | Terminado |
+| [Plantas](modelos/naturaleza/plantas/README.md): matas, hierbas, flores y cultivos | Terminado |
+| [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
+| [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, muros, vallas y tendidos | Terminado |
+| [Suelos](modelos/naturaleza/README.md#suelos): 17 texturas para el terreno | Terminado |

@@ -1,0 +1,14 @@
+{
+  "id": "taray",
+  "nombre": "Taray",
+  "tipo": "arbol",
+  "climas": [
+    "desierto",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 5.36,
+  "niveles": 4,
+  "notas": "En las ramblas.",
+  "modelo": "modelos/naturaleza/arboles/Taray"
+}

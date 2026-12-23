@@ -1,0 +1,13 @@
+{
+  "id": "montana_alpina_b",
+  "nombre": "Montaña alpina",
+  "tipo": "fondo",
+  "climas": [
+    "alpino"
+  ],
+  "altura_m": 1042.0,
+  "niveles": 3,
+  "lado_m": 3000,
+  "notas": "Para el horizonte: se ve bien a partir de unos cientos de metros.",
+  "modelo": "modelos/naturaleza/rocas/Montana_Alpina_B"
+}

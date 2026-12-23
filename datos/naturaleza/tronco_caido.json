@@ -1,0 +1,14 @@
+{
+  "id": "tronco_caido",
+  "nombre": "Tronco caído con musgo",
+  "tipo": "madera",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "boreal"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.18,
+  "modelo": "modelos/naturaleza/arboles/Tronco_Caido"
+}

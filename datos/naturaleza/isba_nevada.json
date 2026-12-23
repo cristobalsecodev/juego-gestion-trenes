@@ -1,0 +1,12 @@
+{
+  "id": "isba_nevada",
+  "nombre": "Isba siberiana nevada",
+  "tipo": "casa",
+  "climas": [
+    "boreal"
+  ],
+  "altura_m": 7.16,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Isba_Nevada"
+}

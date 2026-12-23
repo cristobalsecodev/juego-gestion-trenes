@@ -1,0 +1,13 @@
+{
+  "id": "carambanos",
+  "nombre": "Carámbanos, 3 m",
+  "tipo": "nieve",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 0.9,
+  "niveles": 3,
+  "notas": "Cuelgan de la altura 0: se ponen en un alero o en la boca de un túnel.",
+  "modelo": "modelos/naturaleza/rocas/Carambanos"
+}

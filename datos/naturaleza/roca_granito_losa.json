@@ -1,0 +1,15 @@
+{
+  "id": "roca_granito_losa",
+  "nombre": "Losa de granito",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "altura_m": 1.07,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Granito_Losa"
+}

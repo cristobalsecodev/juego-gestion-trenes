@@ -1,0 +1,15 @@
+{
+  "id": "molino_manchego",
+  "nombre": "Molino de viento manchego",
+  "tipo": "casa",
+  "climas": [
+    "meseta"
+  ],
+  "altura_m": 14.78,
+  "niveles": 3,
+  "animaciones": {
+    "Aspas_girar": 12.0
+  },
+  "notas": "La pieza Aspas gira con la animación Aspas_girar (12 s por vuelta).",
+  "modelo": "modelos/naturaleza/rural/Molino_Manchego"
+}

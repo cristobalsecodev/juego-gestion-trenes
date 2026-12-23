@@ -1,0 +1,12 @@
+{
+  "id": "chozo",
+  "nombre": "Chozo de piedra",
+  "tipo": "casa",
+  "climas": [
+    "meseta"
+  ],
+  "altura_m": 3.95,
+  "niveles": 3,
+  "notas": "Refugio de pastores y viñadores; en Tomelloso se llama bombo.",
+  "modelo": "modelos/naturaleza/rural/Chozo"
+}

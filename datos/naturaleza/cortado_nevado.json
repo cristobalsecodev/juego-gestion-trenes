@@ -1,0 +1,14 @@
+{
+  "id": "cortado_nevado",
+  "nombre": "Cortado nevado",
+  "tipo": "cortado",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 11.31,
+  "niveles": 3,
+  "ancho_m": 18.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Cortado_Nevado"
+}

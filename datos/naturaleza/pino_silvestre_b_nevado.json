@@ -1,0 +1,13 @@
+{
+  "id": "pino_silvestre_b_nevado",
+  "nombre": "Pino silvestre, nevado",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 14.3,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Pino_Silvestre_B_Nevado"
+}

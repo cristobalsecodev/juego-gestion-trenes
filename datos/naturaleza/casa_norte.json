@@ -1,0 +1,12 @@
+{
+  "id": "casa_norte",
+  "nombre": "Casa de aldea del norte",
+  "tipo": "casa",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 8.92,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Casa_Norte"
+}

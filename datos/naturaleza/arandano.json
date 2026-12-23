@@ -1,0 +1,14 @@
+{
+  "id": "arandano",
+  "nombre": "Arándano",
+  "tipo": "planta",
+  "climas": [
+    "alpino",
+    "atlantico",
+    "boreal"
+  ],
+  "altura_m": 0.47,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Arandano"
+}

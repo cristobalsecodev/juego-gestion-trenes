@@ -1,0 +1,14 @@
+{
+  "id": "paca_redonda",
+  "nombre": "Paca redonda",
+  "tipo": "campo",
+  "climas": [
+    "meseta",
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 1.47,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Paca_Redonda"
+}

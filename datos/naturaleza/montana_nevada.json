@@ -1,0 +1,14 @@
+{
+  "id": "montana_nevada",
+  "nombre": "Montaña nevada",
+  "tipo": "fondo",
+  "climas": [
+    "boreal",
+    "alpino"
+  ],
+  "altura_m": 833.0,
+  "niveles": 3,
+  "lado_m": 3200,
+  "notas": "Para el horizonte: se ve bien a partir de unos cientos de metros.",
+  "modelo": "modelos/naturaleza/rocas/Montana_Nevada"
+}

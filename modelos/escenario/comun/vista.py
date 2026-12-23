@@ -18,7 +18,7 @@ class Vista:
         r = ruta if '_LOD' in ruta else ruta+'_LOD0'; r = os.path.join(RAIZ if r.startswith('modelos/') else ESC, r+'.glb')
         if r not in s.cache:
             a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=r); n = [o for o in bpy.data.objects if o not in a]
-            s._alza(n)
+            s._alza(n); s._hojas(n)
             s.cache[r] = [o for o in n if o.name.split('.')[0] not in ('Icosphere',)]; [o.hide_set(True) for o in n]
             for o in n: o.hide_render = True
         m = {}; s.n += 1
@@ -48,14 +48,20 @@ class Vista:
         for o in n:
             if o.animation_data: o.animation_data_clear()
         for o, m in G if A else (): o.matrix_basis = m
+    def _hojas(s, n):
+        """las hojas dejan pasar parte de la luz"""
+        for m in {k.material for o in n if o.type == 'MESH' for k in o.material_slots if k.material and k.material.name.split('.')[0] in ('M_Hojas', 'M_Lejanos')}:
+            N, L = m.node_tree.nodes, m.node_tree.links
+            if 'paso' in N: continue
+            b = next(x for x in N if x.type == 'BSDF_PRINCIPLED'); sal = next(x for x in N if x.type == 'OUTPUT_MATERIAL'); c = b.inputs['Base Color'].links[0].from_socket; a = b.inputs['Alpha'].links[0].from_socket; L.remove(b.inputs['Alpha'].links[0]); b.inputs['Alpha'].default_value = 1; t = N.new('ShaderNodeBsdfTranslucent'); L.new(c, t.inputs[0]); x = N.new('ShaderNodeMixShader'); x.name = 'paso'; x.inputs[0].default_value = .5; L.new(b.outputs[0], x.inputs[1]); L.new(t.outputs[0], x.inputs[2]); tr = N.new('ShaderNodeBsdfTransparent'); y = N.new('ShaderNodeMixShader'); L.new(a, y.inputs[0]); L.new(tr.outputs[0], y.inputs[1]); L.new(x.outputs[0], y.inputs[2]); L.new(y.outputs[0], sal.inputs[0])
     def luz(s, e=3.4, alt=50, az=38):
         w = bpy.data.worlds.new('w'); s.sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (.60, .72, .88, 1); b.inputs[1].default_value = .75; l = bpy.data.lights.new('sol', 'SUN'); l.energy = e; l.angle = .02; l.color = (1, .95, .87); o = bpy.data.objects.new('sol', l); s.sc.collection.objects.link(o); o.rotation_euler = (math.radians(alt), 0, math.radians(az))
     def foto(s, sal, de, a, lente=35, tam=(1500, 850), muestras=14, orto=None):
         sc = s.sc
         if not sc.world: s.luz()
-        c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); p, q = GIRO @ V(de), GIRO @ V(a); o.location = p; o.rotation_euler = (q-p).to_track_quat('-Z', 'Y').to_euler(); c.clip_end = 2000; c.lens = lente
+        c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); p, q = GIRO @ V(de), GIRO @ V(a); o.location = p; o.rotation_euler = (q-p).to_track_quat('-Z', 'Y').to_euler(); c.clip_end = max(20000, 4*(q-p).length); c.lens = lente
         if orto: c.type = 'ORTHO'; c.ortho_scale = orto
-        sc.camera = o; r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = muestras; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.resolution_x, r.resolution_y = tam; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 85; r.filepath = sal; os.makedirs(os.path.dirname(sal), exist_ok=True); bpy.ops.render.render(write_still=True); print('foto', sal, flush=True)
+        sc.camera = o; r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = muestras; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.cycles.transparent_max_bounces = 40; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.resolution_x, r.resolution_y = tam; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 85; r.filepath = sal; os.makedirs(os.path.dirname(sal), exist_ok=True); bpy.ops.render.render(write_still=True); print('foto', sal, flush=True)
 
 class Playa(Vista):
     """monta vias encadenando piezas por sus conexiones. Un punto de via es (x, y, rumbo en grados)"""

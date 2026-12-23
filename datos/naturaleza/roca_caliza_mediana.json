@@ -1,0 +1,15 @@
+{
+  "id": "roca_caliza_mediana",
+  "nombre": "Roca mediana de caliza",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 1.39,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Caliza_Mediana"
+}

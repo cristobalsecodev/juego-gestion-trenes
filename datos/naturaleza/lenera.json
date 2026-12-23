@@ -1,0 +1,13 @@
+{
+  "id": "lenera",
+  "nombre": "Leñera",
+  "tipo": "campo",
+  "climas": [
+    "boreal",
+    "alpino"
+  ],
+  "altura_m": 2.66,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Lenera"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "castano",
+  "nombre": "Castaño",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 17.0,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Castano"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "coscoja",
+  "nombre": "Coscoja",
+  "tipo": "planta",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 1.2,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Coscoja"
+}

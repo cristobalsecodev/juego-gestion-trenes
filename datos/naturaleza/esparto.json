@@ -1,0 +1,14 @@
+{
+  "id": "esparto",
+  "nombre": "Esparto",
+  "tipo": "planta",
+  "climas": [
+    "desierto",
+    "mediterraneo",
+    "meseta"
+  ],
+  "altura_m": 0.9,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Esparto"
+}

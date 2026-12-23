@@ -1,0 +1,13 @@
+{
+  "id": "roca_nevada_grande",
+  "nombre": "Roca grande, nevada",
+  "tipo": "roca",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 4.15,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Nevada_Grande"
+}

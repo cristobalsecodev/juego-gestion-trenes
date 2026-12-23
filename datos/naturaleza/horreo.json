@@ -1,0 +1,12 @@
+{
+  "id": "horreo",
+  "nombre": "Hórreo asturiano",
+  "tipo": "casa",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 7.28,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Horreo"
+}

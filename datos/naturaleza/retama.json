@@ -1,0 +1,14 @@
+{
+  "id": "retama",
+  "nombre": "Retama en flor",
+  "tipo": "planta",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "desierto"
+  ],
+  "altura_m": 1.6,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Retama"
+}

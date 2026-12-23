@@ -1,0 +1,16 @@
+{
+  "id": "muro_piedra",
+  "nombre": "Muro de piedra seca, 3 m",
+  "tipo": "cerca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 1.4,
+  "niveles": 3,
+  "largo_m": 3.0,
+  "notas": "Se repite cada 3 m, hacia el fondo.",
+  "modelo": "modelos/naturaleza/rural/Muro_Piedra"
+}

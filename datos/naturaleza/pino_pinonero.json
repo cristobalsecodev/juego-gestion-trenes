@@ -1,0 +1,13 @@
+{
+  "id": "pino_pinonero",
+  "nombre": "Pino piñonero",
+  "tipo": "arbol",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 12.97,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Pino_Pinonero"
+}

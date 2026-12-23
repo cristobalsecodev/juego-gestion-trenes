@@ -1,0 +1,12 @@
+{
+  "id": "azufaifo",
+  "nombre": "Azufaifo",
+  "tipo": "planta",
+  "climas": [
+    "desierto"
+  ],
+  "altura_m": 1.36,
+  "niveles": 3,
+  "notas": "Matorral espinoso típico de Almería.",
+  "modelo": "modelos/naturaleza/plantas/Azufaifo"
+}

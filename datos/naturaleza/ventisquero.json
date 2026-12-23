@@ -1,0 +1,13 @@
+{
+  "id": "ventisquero",
+  "nombre": "Ventisquero",
+  "tipo": "nieve",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 1.14,
+  "niveles": 3,
+  "notas": "Nieve amontonada por el viento, que sopla hacia +Z.",
+  "modelo": "modelos/naturaleza/rocas/Ventisquero"
+}

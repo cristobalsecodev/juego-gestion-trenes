@@ -1,0 +1,13 @@
+{
+  "id": "palo_nieve",
+  "nombre": "Palo para marcar la nieve",
+  "tipo": "campo",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 2.4,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Palo_Nieve"
+}

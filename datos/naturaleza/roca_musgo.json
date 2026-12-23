@@ -1,0 +1,14 @@
+{
+  "id": "roca_musgo",
+  "nombre": "Roca con musgo",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 2.03,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Musgo"
+}

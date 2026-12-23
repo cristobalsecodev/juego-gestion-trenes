@@ -118,7 +118,7 @@ class Malla:
         """prof: [(radio, distancia a lo largo de d)]. En piezas gordas el dibujo rodea; en las finas va a lo largo"""
         o, d = V(o), V(d).normalized(); x = d.orthogonal().normalized() if abs(d.z) < .999 else V((1, 0, 0)); y = d.cross(x); n = s.lados(n); A = [2*pi*(i+.5)/n+gira for i in range(n)]; R = max(r for r, _ in prof)
         if R < .2 or tira in LISOS: return s.piel([[o+d*t+(x*cos(a)+y*sin(a))*r for a in A] for r, t in prof], tira, c, tapas)
-        s.n += 1; g = s.n; ang = [2*pi*i/n for i in range(n+1)]; H = alto(tira); L = 0; vu = max(1, round(2*pi*R*TIRAS[tira][3]/4096))*4096/TIRAS[tira][3] if 2*pi*R > 6 else 2*pi*R
+        s.n += 1; g = s.n; ang = [2*pi*i/n for i in range(n+1)]; H = alto(tira); L = 0; vu = max(1, round(2*pi*R*TIRAS[tira][3]/TIRAS[tira][4]))*TIRAS[tira][4]/TIRAS[tira][3] if 2*pi*R > 6 else 2*pi*R
         for (r0, t0), (r1, t1) in zip(prof, prof[1:]):
             l = math.hypot(r1-r0, t1-t0); m = max(1, math.ceil(l/H-1e-6)) if s.lv < 2 else max(1, round(l/H/3)); e = l/m
             if l < 1e-6: continue
@@ -301,10 +301,11 @@ def montar(nombre, fn, lv):
     if lv == 0: sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
     return list(O.values())
 
+RUTA = lambda n: f'{hojas.TEX}/{n}.jpg'                          # donde esta cada textura; los modelos de naturaleza anaden las suyas
 def _enlazar(ruta):
     """saca del GLB las imagenes de prueba y pone en su lugar la ruta de las texturas compartidas"""
-    b = open(ruta, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+n]); bn = b[28+n:]; fuera = set(); rel = os.path.relpath(hojas.TEX, os.path.dirname(ruta)).replace(os.sep, '/')
-    for i in j.get('images', []): fuera.add(i.pop('bufferView')); i.pop('mimeType', None); i['uri'] = f'{rel}/{i["name"]}.jpg'
+    b = open(ruta, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+n]); bn = b[28+n:]; fuera = set(); 
+    for i in j.get('images', []): fuera.add(i.pop('bufferView')); i.pop('mimeType', None); i['uri'] = os.path.relpath(RUTA(i['name']), os.path.dirname(ruta)).replace(os.sep, '/')
     nuevo, mapa, sal = [], {}, b''
     for k, v in enumerate(j['bufferViews']):
         if k in fuera: continue

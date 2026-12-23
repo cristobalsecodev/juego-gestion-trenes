@@ -1,0 +1,13 @@
+{
+  "id": "matorral_nevado",
+  "nombre": "Matorral nevado",
+  "tipo": "planta",
+  "climas": [
+    "boreal",
+    "alpino"
+  ],
+  "altura_m": 0.84,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Matorral_Nevado"
+}

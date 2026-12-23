@@ -1,0 +1,13 @@
+{
+  "id": "hielo_placas",
+  "nombre": "Placas de hielo",
+  "tipo": "nieve",
+  "climas": [
+    "boreal",
+    "alpino"
+  ],
+  "altura_m": 0.6,
+  "niveles": 3,
+  "notas": "Para la orilla de un río helado.",
+  "modelo": "modelos/naturaleza/rocas/Hielo_Placas"
+}

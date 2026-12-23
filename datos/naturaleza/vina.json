@@ -1,0 +1,14 @@
+{
+  "id": "vina",
+  "nombre": "Viña, 6 m de hilera",
+  "tipo": "cultivo",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 1.01,
+  "niveles": 3,
+  "lado_m": 6.0,
+  "notas": "Se repite a lo largo. Las hileras van a unos 2,5 m.",
+  "modelo": "modelos/naturaleza/plantas/Vina"
+}

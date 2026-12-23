@@ -1,0 +1,13 @@
+{
+  "id": "abedul_nevado",
+  "nombre": "Abedul sin hojas, nevado",
+  "tipo": "arbol",
+  "climas": [
+    "boreal",
+    "alpino"
+  ],
+  "altura_m": 14.6,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Abedul_Nevado"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cortijo_ruinas",
+  "nombre": "Cortijo en ruinas",
+  "tipo": "casa",
+  "climas": [
+    "desierto",
+    "mediterraneo",
+    "meseta"
+  ],
+  "altura_m": 4.29,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Cortijo_Ruinas"
+}

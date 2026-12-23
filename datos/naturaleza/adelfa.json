@@ -1,0 +1,13 @@
+{
+  "id": "adelfa",
+  "nombre": "Adelfa en flor",
+  "tipo": "planta",
+  "climas": [
+    "desierto",
+    "mediterraneo"
+  ],
+  "altura_m": 2.24,
+  "niveles": 3,
+  "notas": "En las ramblas.",
+  "modelo": "modelos/naturaleza/plantas/Adelfa"
+}

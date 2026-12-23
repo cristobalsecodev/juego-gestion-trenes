@@ -1,0 +1,13 @@
+{
+  "id": "encina_a",
+  "nombre": "Encina",
+  "tipo": "arbol",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 8.89,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Encina_A"
+}

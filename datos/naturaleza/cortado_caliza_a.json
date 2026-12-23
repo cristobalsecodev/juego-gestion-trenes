@@ -1,0 +1,15 @@
+{
+  "id": "cortado_caliza_a",
+  "nombre": "Cortado de caliza",
+  "tipo": "cortado",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "mediterraneo"
+  ],
+  "altura_m": 9.02,
+  "niveles": 3,
+  "ancho_m": 16.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Cortado_Caliza_A"
+}

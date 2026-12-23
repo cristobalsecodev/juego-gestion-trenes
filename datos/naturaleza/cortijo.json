@@ -1,0 +1,13 @@
+{
+  "id": "cortijo",
+  "nombre": "Cortijo de Almería",
+  "tipo": "casa",
+  "climas": [
+    "desierto",
+    "mediterraneo"
+  ],
+  "altura_m": 5.22,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Cortijo"
+}

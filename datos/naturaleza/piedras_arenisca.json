@@ -1,0 +1,13 @@
+{
+  "id": "piedras_arenisca",
+  "nombre": "Piedras de arenisca",
+  "tipo": "roca",
+  "climas": [
+    "desierto",
+    "meseta"
+  ],
+  "altura_m": 0.63,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Piedras_Arenisca"
+}

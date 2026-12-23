@@ -1,0 +1,14 @@
+{
+  "id": "sierra_seca",
+  "nombre": "Sierra seca con encinas",
+  "tipo": "fondo",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 419.25,
+  "niveles": 3,
+  "lado_m": 3200,
+  "notas": "Para el horizonte: se ve bien a partir de unos cientos de metros.",
+  "modelo": "modelos/naturaleza/rocas/Sierra_Seca"
+}

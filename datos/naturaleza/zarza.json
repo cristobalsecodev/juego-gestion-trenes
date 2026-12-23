@@ -1,0 +1,13 @@
+{
+  "id": "zarza",
+  "nombre": "Zarza",
+  "tipo": "planta",
+  "climas": [
+    "atlantico",
+    "meseta"
+  ],
+  "altura_m": 1.12,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Zarza"
+}

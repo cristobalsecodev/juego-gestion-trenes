@@ -1,6 +1,6 @@
 # Contrato de los modelos 3D
 
-Todos los trenes siguen estas reglas. Lo que es ferroviario y no es un tren (vías, señales, cargaderos, estaciones) tiene además las suyas, al final, en [Escenario](#escenario). Así el juego puede cambiar un modelo por otro mejor sin tocar su código. La referencia de calidad es la [Renfe 252](../modelos/locomotoras/renfe_252/README.md).
+Todos los trenes siguen estas reglas. Lo que es ferroviario y no es un tren (vías, señales, cargaderos, estaciones) tiene además las suyas, al final, en [Escenario](#escenario), y lo que hace el paisaje (árboles, rocas, montañas, casas de campo), en [Naturaleza](#naturaleza). Así el juego puede cambiar un modelo por otro mejor sin tocar su código. La referencia de calidad es la [Renfe 252](../modelos/locomotoras/renfe_252/README.md).
 
 ## Formato
 
@@ -287,3 +287,89 @@ Un cargadero lleva un nodo `Carga` en el punto exacto por donde sale o se deja l
 - `mercancias`: las mismas palabras que en las fichas de los vagones. Un vagón se atiende si coincide alguna.
 - `punto_carga_m`: el punto, medido desde el origen. El tren se para con la boca o el centro del vagón debajo.
 - `operacion`: `carga`, `descarga` o `ambas`.
+
+## Naturaleza
+
+Árboles, plantas, rocas, montañas y construcciones del campo. Están en `modelos/naturaleza/<grupo>/`, con sus fichas en `datos/naturaleza/`. Siguen las reglas del escenario (metros, ejes, caras hacia fuera, texturas enlazadas) con estos cambios.
+
+### Altura y colocación
+
+- La altura 0 es el **suelo**, no la cabeza del carril. El origen está en el centro de la base. Al lado de una vía, el terreno queda en la cota −0,70 m del escenario.
+- Todo lleva un trozo por debajo de 0 para que no asome el hueco en una ladera. Los árboles se plantan verticales aunque el suelo esté inclinado.
+- El frente de una casa mira a +Z. Muros y vallas avanzan hacia +Z y se repiten cada `largo_m`.
+- Los `Cortado_*` se meten en la ladera: por detrás y por debajo no están pensados para verse. Se repiten solapándolos un poco.
+- `Carambanos` es la excepción: cuelga de la altura 0.
+
+### Niveles de detalle
+
+Los árboles tienen **cuatro niveles**; lo demás, tres. Son la palanca principal para los ajustes de gráficos: basta con mover las distancias.
+
+| Nivel | Qué es en un árbol | Distancia de partida |
+|---|---|---|
+| `_LOD0` | Tronco, ramas y hojas en grupos pequeños | Hasta 60 m |
+| `_LOD1` | El mismo esqueleto con menos ramas y grupos de hojas más grandes | 60 a 150 m |
+| `_LOD2` | Tronco y unas pocas tarjetas grandes | 150 a 330 m |
+| `_LOD3` | Dos planos cruzados con la foto del árbol. **4 triángulos** | Desde 330 m |
+
+El tamaño y la silueta son los mismos en todos.
+
+| Tipo | LOD0 | LOD1 | LOD2 | LOD3 |
+|---|---|---|---|---|
+| Árbol | 8 000 | 2 500 | 600 | 12 |
+| Planta o cultivo | 6 000 | 2 500 | 1 100 | |
+| Roca, cortado, nieve | 6 000 | 1 600 | 400 | |
+| Montaña de fondo, cárcava | 18 000 | 4 500 | 800 | |
+| Casa, molino, aerogenerador | 8 000 | 4 500 | 2 000 | |
+| Muro, valla, poste, torre eléctrica | 7 000 | 1 600 | 900 | |
+
+Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 triángulos, y a partir de unos 75 m no hace falta dibujarla.
+
+### Materiales
+
+| Material | Para qué | Notas |
+|---|---|---|
+| `M_Hojas` | Hojas, hierba y flores | Recorte por transparencia (*Alpha Clip*, 0,5) y **dos caras** |
+| `M_Lejanos` | Último nivel de los árboles | Igual que el anterior |
+| `M_Naturaleza` | Cortezas, paja, pizarra, troncos de pared | Tiras, como `M_Escenario` |
+| `M_Suelo_<nombre>` | 17 suelos de 4 × 4 m que se repiten sin junta | Los usan las rocas y sirven también para el terreno |
+| `M_Montes` | Montañas de fondo | Una sola textura para las ocho |
+| `M_Escenario`, `M_Via`, `M_Rotulos`, `M_Ventana`, `M_Agua` | Los del escenario | Las casas usan sus ladrillos, revocos, piedra y madera |
+
+- Todos los árboles comparten `M_Hojas` y `M_Naturaleza`: un bosque entero son dos materiales.
+- Las normales de las hojas apuntan **hacia fuera de la copa**, no de cada hoja, para que el árbol se ilumine como un volumen. No hay que recalcularlas al importar.
+- En la textura de las hojas conviene activar *Preserve Coverage* (`Mip Maps Preserve Coverage`, 0,5). Sin eso, los árboles se ven pelados de lejos.
+- El color de vértice lleva la sombra y un pequeño cambio de tono de una hoja a otra. Para que dos árboles iguales no se noten, el juego puede girarlos, escalarlos entre 0,85 y 1,2 y variar algo el color.
+- La hierba, mejor **sin proyectar sombra**: queda más clara y cuesta mucho menos.
+- El viento no está en el modelo. Un sombreador puede mover los vértices de `M_Hojas` según su altura sobre el origen.
+
+### Suelos
+
+`modelos/naturaleza/suelos/` tiene, para cada uno, color, normales y una tercera imagen con sombra, rugosidad y metal (`ORM`). Son las capas del terreno de Unity (*Terrain Layer*), con tamaño 4 × 4 m. Como las rocas usan los mismos, un cortado y la ladera donde se apoya tienen el mismo color.
+
+### Qué va en cada clima
+
+`datos/naturaleza/biomas.json` es la receta de cada clima: suelos, árboles y plantas con su peso, cuántos por hectárea, pendiente a partir de la que sale la roca, casas, cercas y montañas de fondo. En la ficha de cada modelo, `climas` dice dónde encaja. Los números son un punto de partida para ajustar en el juego.
+
+| Clima | Dónde |
+|---|---|
+| `atlantico` | Asturias, Galicia |
+| `alpino`, `alpino_invierno` | Suiza, en verano y nevada |
+| `meseta` | Castilla-La Mancha |
+| `mediterraneo` | Costa y monte bajo del sur |
+| `desierto` | Tabernas |
+| `boreal` | Siberia en invierno |
+
+En las fichas, `alpino_invierno` no aparece: sus modelos son los `_Nevado` y `_Nevada`, marcados como `alpino` o `boreal`.
+
+### Montañas de fondo
+
+Las ocho son montañas enteras, de 1 a 3,6 km de lado, para el horizonte. De cerca se nota que la textura es grande: van bien a partir de 1 km. La base queda a la altura 0 y conviene hundirla unos metros. El relieve donde se juega es el terreno de Unity, no un modelo.
+
+### Piezas que se mueven
+
+| Modelo | Pieza | Animación |
+|---|---|---|
+| `Molino_Manchego` | `Aspas` | `Aspas_girar`, una vuelta en 12 s |
+| `Aerogenerador` | `Rotor` | `Rotor_girar`, una vuelta en 4 s |
+
+Las dos se repiten sin salto. `Torre_Electrica` lleva los puntos vacíos `Cable_1` a `Cable_6` y `Cable_Guarda`, y `Poste_Telefono`, `Hilo_1` a `Hilo_8`, donde se cuelgan los cables.

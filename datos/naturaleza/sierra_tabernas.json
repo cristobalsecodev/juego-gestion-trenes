@@ -1,0 +1,13 @@
+{
+  "id": "sierra_tabernas",
+  "nombre": "Sierra desértica",
+  "tipo": "fondo",
+  "climas": [
+    "desierto"
+  ],
+  "altura_m": 320.5,
+  "niveles": 3,
+  "lado_m": 2200,
+  "notas": "Para el horizonte: se ve bien a partir de unos cientos de metros.",
+  "modelo": "modelos/naturaleza/rocas/Sierra_Tabernas"
+}

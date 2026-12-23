@@ -1,0 +1,12 @@
+{
+  "id": "horreo_gallego",
+  "nombre": "Hórreo gallego",
+  "tipo": "casa",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 4.61,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Horreo_Gallego"
+}

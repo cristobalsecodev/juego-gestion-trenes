@@ -1,0 +1,12 @@
+{
+  "id": "chalet",
+  "nombre": "Chalet alpino",
+  "tipo": "casa",
+  "climas": [
+    "alpino"
+  ],
+  "altura_m": 9.22,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Chalet"
+}

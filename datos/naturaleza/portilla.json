@@ -1,0 +1,15 @@
+{
+  "id": "portilla",
+  "nombre": "Portilla de prado",
+  "tipo": "cerca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "altura_m": 1.5,
+  "niveles": 3,
+  "largo_m": 3.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Portilla"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "haya_otono",
+  "nombre": "Haya en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 20.08,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Haya_Otono"
+}

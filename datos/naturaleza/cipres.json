@@ -1,0 +1,13 @@
+{
+  "id": "cipres",
+  "nombre": "Ciprés",
+  "tipo": "arbol",
+  "climas": [
+    "mediterraneo",
+    "meseta"
+  ],
+  "altura_m": 13.27,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Cipres"
+}

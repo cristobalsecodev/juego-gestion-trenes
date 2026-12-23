@@ -1,0 +1,13 @@
+{
+  "id": "aljibe",
+  "nombre": "Aljibe",
+  "tipo": "campo",
+  "climas": [
+    "desierto",
+    "mediterraneo"
+  ],
+  "altura_m": 2.15,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Aljibe"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "piedras_granito",
+  "nombre": "Piedras de granito",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "altura_m": 0.7,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Piedras_Granito"
+}

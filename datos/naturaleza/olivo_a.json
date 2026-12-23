@@ -1,0 +1,13 @@
+{
+  "id": "olivo_a",
+  "nombre": "Olivo",
+  "tipo": "arbol",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 5.1,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Olivo_A"
+}

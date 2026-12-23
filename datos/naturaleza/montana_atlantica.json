@@ -1,0 +1,13 @@
+{
+  "id": "montana_atlantica",
+  "nombre": "Monte verde del norte",
+  "tipo": "fondo",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 429.0,
+  "niveles": 3,
+  "lado_m": 2600,
+  "notas": "Para el horizonte: se ve bien a partir de unos cientos de metros.",
+  "modelo": "modelos/naturaleza/rocas/Montana_Atlantica"
+}

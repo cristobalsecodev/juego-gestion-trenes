@@ -1,0 +1,12 @@
+{
+  "id": "abeto_siberiano_nevado",
+  "nombre": "Abeto siberiano, nevado",
+  "tipo": "arbol",
+  "climas": [
+    "boreal"
+  ],
+  "altura_m": 20.24,
+  "niveles": 4,
+  "notas": "Estrecho, para que la nieve resbale.",
+  "modelo": "modelos/naturaleza/arboles/Abeto_Siberiano_Nevado"
+}

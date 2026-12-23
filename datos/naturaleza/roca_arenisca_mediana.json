@@ -1,0 +1,14 @@
+{
+  "id": "roca_arenisca_mediana",
+  "nombre": "Roca mediana de arenisca",
+  "tipo": "roca",
+  "climas": [
+    "desierto",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 1.57,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Arenisca_Mediana"
+}

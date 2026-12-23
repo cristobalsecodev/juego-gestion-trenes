@@ -1,0 +1,17 @@
+{
+  "id": "torre_electrica",
+  "nombre": "Torre de alta tensión",
+  "tipo": "linea",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo",
+    "desierto",
+    "boreal"
+  ],
+  "altura_m": 29.61,
+  "niveles": 3,
+  "notas": "Los nodos Cable_1 a Cable_6 y Cable_Guarda dicen dónde se cuelgan los cables.",
+  "modelo": "modelos/naturaleza/rural/Torre_Electrica"
+}

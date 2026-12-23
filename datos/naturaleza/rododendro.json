@@ -1,0 +1,12 @@
+{
+  "id": "rododendro",
+  "nombre": "Rododendro",
+  "tipo": "planta",
+  "climas": [
+    "alpino"
+  ],
+  "altura_m": 0.88,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Rododendro"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "berrocal",
+  "nombre": "Berrocal de granito",
+  "tipo": "roca",
+  "climas": [
+    "meseta",
+    "atlantico"
+  ],
+  "altura_m": 6.36,
+  "niveles": 3,
+  "notas": "Bolos apilados, como en La Pedriza o en Galicia.",
+  "modelo": "modelos/naturaleza/rocas/Berrocal"
+}

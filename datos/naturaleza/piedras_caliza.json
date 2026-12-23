@@ -1,0 +1,15 @@
+{
+  "id": "piedras_caliza",
+  "nombre": "Piedras de caliza",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 0.57,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Piedras_Caliza"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "montana_caliza",
+  "nombre": "Montaña caliza, como los Picos de Europa",
+  "tipo": "fondo",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 879.5,
+  "niveles": 3,
+  "lado_m": 2600,
+  "notas": "Para el horizonte: se ve bien a partir de unos cientos de metros.",
+  "modelo": "modelos/naturaleza/rocas/Montana_Caliza"
+}

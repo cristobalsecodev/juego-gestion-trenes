@@ -1,0 +1,12 @@
+{
+  "id": "pino_gallego_b",
+  "nombre": "Pino gallego",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 15.91,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Pino_Gallego_B"
+}

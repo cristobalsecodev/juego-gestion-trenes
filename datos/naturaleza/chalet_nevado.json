@@ -1,0 +1,13 @@
+{
+  "id": "chalet_nevado",
+  "nombre": "Chalet alpino nevado",
+  "tipo": "casa",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 9.36,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Chalet_Nevado"
+}

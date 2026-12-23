@@ -1,0 +1,13 @@
+{
+  "id": "palmera_b",
+  "nombre": "Palmera datilera",
+  "tipo": "arbol",
+  "climas": [
+    "desierto",
+    "mediterraneo"
+  ],
+  "altura_m": 7.33,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Palmera_B"
+}
