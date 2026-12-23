@@ -35,7 +35,7 @@ export function crearEscena(lienzo) {
   const cargador = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), pedidos = new Map();
   // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
   cargador.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagenes' } });
-  let alCargar = () => { }, pendientes = 0, pedidas = 0;
+  let alCargar = () => { }, pendientes = 0, pedidas = 0, fallidas = 0;
   function cargar(ruta) {
     const n = nombre(ruta); if (pedidos.has(n)) return pedidos.get(n);
     pendientes++; pedidas++;
@@ -44,7 +44,7 @@ export function crearEscena(lienzo) {
       for (const e of g.scenes) { const k = +e.name.slice(3); e.updateMatrixWorld(true); e.traverse(o => { if (o.isMesh) { o.material = comun(o.material, !!o.geometry.attributes.color); o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8 } }); m.niveles[k] = e }
       if (g.animations.some(c => /^Pantografo_\d_subir/.test(c.name))) pantografos(m);
       m.caja = new T.Box3().setFromObject(m.niveles.findLast(x => x)); return m;
-    }).catch(e => { console.error('No se ha podido cargar', n, e); return null }).finally(() => { pendientes--; alCargar(pedidas - pendientes, pedidas); sucio = reagrupar = true });
+    }).catch(e => { fallidas++; console.error('No se ha podido cargar', n, e); return null }).finally(() => { pendientes--; alCargar(pedidas - pendientes, pedidas); sucio = reagrupar = true });
     pedidos.set(n, p); return p;
   }
   // El último pantógrafo, arriba hasta tocar el hilo; los demás, plegados. Los otros niveles copian la postura.
@@ -250,6 +250,6 @@ export function crearEscena(lienzo) {
   return {
     /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, terreno, poblar, mover, agujas, guias, fantasma, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
     fijar: f => { fija = f }, get fija() { return fija }, ensuciar: () => { sucio = reagrupar = true }, alCargar: f => alCargar = f,
-    esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes } },
+    esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes, fallidas } },
   };
 }

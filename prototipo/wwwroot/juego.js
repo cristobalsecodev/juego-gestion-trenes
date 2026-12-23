@@ -179,7 +179,7 @@ function edificioEn(px, py) { if (en3d) return E3.edificioEn(px, py); const [x, 
 
 // ---- vista en 3D. En el plano, las filas van a 18 m; aquí a los 4,50 de verdad, así que «y» se divide entre 4
 const CAMARAS = [['Cerca', 52, .27, .38], ['Lejos', 170, .5, .2], ['Desde arriba', 260, 1.52, 0], ['Delante del tren']];
-let camara = 0, fosos = '';
+let camara = 0, fosos = '', sinModelos = false;
 function vias3d() {
   E3.montar(JSON.parse(J.Escena()));
   const f = vias.objetos.filter(o => o.foso).map(o => [o.x * CELDA, o.fila * 4.5, o.foso + .3]), k = JSON.stringify([f, vias.terreno]); if (k !== fosos) { fosos = k; E3.terreno(vias.terreno, CELDA, f) }
@@ -466,8 +466,9 @@ try {
   const semilla = 1 + Math.floor(Math.random() * 2e9), seguida = g && J.Cargar(g), rescatada = g && !seguida && J.Rescatar(g, semilla);
   if (!seguida && !rescatada) J.Nueva(semilla);
   casas = JSON.parse(J.Construcciones()); trazar(); hacerSuelo(); medidas(); if (seguida) empezar(); else comenzar();
-  if (op.vista !== 'plano') { await ponerVista(true); if (en3d) { ir(...pos[E.vehiculos.findIndex(v => v.id === E.conducida)]); await E3.esperar() } }
+  if (op.vista !== 'plano') { await ponerVista(true); if (en3d) { ir(...pos[E.vehiculos.findIndex(v => v.id === E.conducida)]); await E3.esperar(); if (E3.datos.fallidas > 9) { await ponerVista(false); sinModelos = $('modo').hidden = true; op.vista = '3d'; escribir('opciones', op) } } }
   $('aviso').className = ''; listo = true; $('carga').hidden = true;
+  if (sinModelos) aviso('No se han podido traer los modelos en 3D. Se queda el plano.', true);
   if (rescatada) abrir('<h2>El juego ha cambiado</h2><p>Ahora los vagones llegan en trenes, tú eliges dónde dejarlos y puedes construir tus propias vías. Conservas las estrellas y el nivel, con un pedido nuevo.</p><div class="fila"><button class="p" data-c>Seguir</button></div>');
   else if (!seguida) abrir(AYUDA + '<div class="fila"><button class="p" data-c>Empezar</button></div>');
 } catch (e) { $('cargaTexto').textContent = 'No se ha podido cargar el juego en este navegador.'; console.error(e) }
