@@ -1,0 +1,11 @@
+{
+	"id": "m_41",
+	"nombre": "Carro ligero M-41",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 23.5,
+	"longitud_m": 8.21,
+	"anchura_m": 3.2,
+	"altura_m": 2.78,
+	"modelo": "modelos/cargas/carros/M_41",
+	"notas": "Masa de la ficha del Ejército. Altura sin la ametralladora de techo."
+}

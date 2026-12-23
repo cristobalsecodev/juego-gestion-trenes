@@ -303,7 +303,7 @@ def phead(P):
     for x in (-.38, .38): P.box((x-.018, -.20, .055), (x+.018, .20, .085), 'rojo', .005); P.cyl((x, 0, -.02), (x, 0, .07), .02, 8, 'acero')
 
 # ================= BOGIE (origen en el pivote, a la altura de los ejes; exterior hacia -Y) =================
-def bogie(P):                          # costados segun el dibujo y la foto de detalle de la ficha
+def bogie(P, muelles=(-.20, .20), escalera=True):      # costados segun el dibujo y la foto de detalle de la ficha. La 251 usa el mismo
     lv = P.lv; d1 = lv == 0; d2 = lv < 2; B = 'bastidor'; h = EMP/2
     for s in (1, -1):
         X = (s, 0, 0)
@@ -313,7 +313,7 @@ def bogie(P):                          # costados segun el dibujo y la foto de d
         P.box((s*1.05, -.38, .40), (s*1.535, .38, .505), B, .010)
         if d1:
             for y in (-.37, -.12, .12, .37): P.box((s*1.533, y-.008, .405), (s*1.545, y+.008, .50), B, .002)
-        for y in (-.20, .20):
+        for y in muelles:
             f = lambda z: V((s*1.385, y, z))
             if d1: P.coil(f(.505), f(1.19), .122, .025, 9.4, 'muelle', seg=12, n=6); P.cyl(f(.505), f(1.17), .080, 10, 'negro')
             else: P.cyl(f(.505), f(1.19), .142, 12, 'muelle')
@@ -344,7 +344,7 @@ def bogie(P):                          # costados segun el dibujo y la foto de d
             y1, z1 = (YB-2.58, .54) if e > 0 else (YB-7.70, .54); P.tube([(s*1.165, e*1.62, .31), (s*1.165, y1, z1)], .036, 8, B)
             if d2: P.box((s*1.10, min(e*1.52, e*1.68), .25), (s*1.23, max(e*1.52, e*1.68), .38), B, .012); P.viga((s*1.14, e*1.60, .36), (s*1.14, e*1.60, .88), .10, .04, X, B, .004)
         # escalerilla de acceso, entre el eje exterior y los muelles
-        if d2:
+        if d2 and escalera:
             for y in (-.98, -.68): P.box((s*1.44, y-.016, .47), (s*1.475, y+.016, 1.02), B, .004)
             for z in (.47, .76): P.box((s*1.36, -1.0, z), (s*1.51, -.66, z+.022), B, .003)
             P.box((s*1.22, -.99, .97), (s*1.46, -.67, 1.0), B, .003); P.tube([(s*.98, -.5, .29), (s*.98, .62, .29)], .024, 7, B)
@@ -369,10 +369,10 @@ def eje(P):
 
 # ================= MATERIALES Y MONTAJE =================
 MAT = {}
-def materiales():
-    def img(n, cs): i = bpy.data.images.load(f'{SAL}/{n}'); i.colorspace_settings.name = cs; return i
-    m = bpy.data.materials.new('M_269'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; t = []
-    for f, cs in (('T_269_Color.png', 'sRGB'), ('T_269_Normal.png', 'Non-Color'), ('T_269_ORM.png', 'Non-Color')): q = N.new('ShaderNodeTexImage'); q.image = img(f, cs); t.append(q)
+def materiales(sigla='269', sal=SAL):
+    def img(n, cs): i = bpy.data.images.load(f'{sal}/{n}'); i.colorspace_settings.name = cs; return i
+    m = bpy.data.materials.new('M_'+sigla); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; t = []
+    for f, cs in ((f'T_{sigla}_Color.png', 'sRGB'), (f'T_{sigla}_Normal.png', 'Non-Color'), (f'T_{sigla}_ORM.png', 'Non-Color')): q = N.new('ShaderNodeTexImage'); q.image = img(f, cs); t.append(q)
     nm = N.new('ShaderNodeNormalMap'); sp = N.new('ShaderNodeSeparateColor'); va = N.new('ShaderNodeVertexColor'); va.layer_name = 'AO'; mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
     for a, c in ((t[0].outputs[0], mx.inputs[6]), (va.outputs[0], mx.inputs[7]), (mx.outputs[2], b.inputs['Base Color']), (t[1].outputs[0], nm.inputs[1]), (nm.outputs[0], b.inputs['Normal']), (t[2].outputs[0], sp.inputs[0]), (sp.outputs[1], b.inputs['Roughness']), (sp.outputs[2], b.inputs['Metallic'])): L.new(a, c)
     g = bpy.data.materials.new('M_Cristal'); g.use_nodes = True; b = g.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.02, .03, .034, 1); b.inputs['Roughness'].default_value = .05; b.inputs['Alpha'].default_value = .55; g.surface_render_method = 'BLENDED'
@@ -445,15 +445,16 @@ def montar(lv):
         if o.type == 'MESH': o.data.calc_loop_triangles(); tri[o.name] = len(o.data.loop_triangles)
     print(f'LOD{lv}', sum(tri.values()), tri); return col
 
-def main():
-    t0 = time.time(); OUT = (sys.argv[1] if len(sys.argv) > 1 else SAL).rstrip('/')+'/'; bpy.ops.wm.read_factory_settings(use_empty=True); materiales()
+def generar(nombre, sigla, OUT, montar):
+    """monta y exporta los tres niveles y el .blend. Lo usa tambien la 251"""
+    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); materiales(sigla, OUT)
     for lv in (0, 1, 2):
         c = montar(lv)
         if lv:                                                          # texturas mas pequenas en los niveles lejanos
             for i in bpy.data.images: i.scale(i.size[0]//2, i.size[1]//2)
         for o in bpy.data.objects: o.select_set(o.name in c.objects)
         pose_ = {o: (o.location.copy(), o.rotation_euler.copy()) for o in c.objects}
-        bpy.ops.export_scene.gltf(filepath=OUT+f'Renfe_269_LOD{lv}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='JPEG', export_jpeg_quality=91, export_animations=lv == 0, export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False)
+        bpy.ops.export_scene.gltf(filepath=OUT+f'{nombre}_LOD{lv}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='JPEG', export_jpeg_quality=91, export_animations=lv == 0, export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False)
         for o, (l, g) in pose_.items():                                      # la exportacion deja las piezas animadas en otra pose
             if o.animation_data: o.animation_data.action = None; o.animation_data.use_nla = True; [(setattr(t, 'is_solo', False), setattr(t, 'mute', True)) for t in o.animation_data.nla_tracks]
             o.location, o.rotation_euler = l, g
@@ -462,5 +463,5 @@ def main():
         j = bpy.path.abspath(i.filepath); cv2.imwrite(j[:-3]+'jpg', cv2.imread(j), [cv2.IMWRITE_JPEG_QUALITY, 93]); i.filepath = j[:-3]+'jpg'; i.reload(); i.pack()
     vl = bpy.context.view_layer.layer_collection
     for n in ('LOD1', 'LOD2'): vl.children[n].hide_viewport = True; bpy.data.collections[n].hide_render = True
-    bpy.context.scene.unit_settings.system = 'METRIC'; bpy.context.scene.frame_end = 121; bpy.ops.wm.save_as_mainfile(filepath=OUT+'Renfe_269.blend', compress=True); print('s', round(time.time()-t0, 1))
-if __name__ == '__main__': main()
+    bpy.context.scene.unit_settings.system = 'METRIC'; bpy.context.scene.frame_end = 121; bpy.ops.wm.save_as_mainfile(filepath=OUT+nombre+'.blend', compress=True); print('s', round(time.time()-t0, 1))
+if __name__ == '__main__': generar('Renfe_269', '269', (sys.argv[1] if len(sys.argv) > 1 else SAL).rstrip('/')+'/', montar)

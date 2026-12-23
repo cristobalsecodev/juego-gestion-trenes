@@ -1,0 +1,5 @@
+salida/
+__pycache__/
+# los .blend de este modelo si van al repositorio
+!Renfe_141F_Maquina.blend
+!Renfe_141F_Tender.blend

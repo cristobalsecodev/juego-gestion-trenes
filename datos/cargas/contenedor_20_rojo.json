@@ -1,0 +1,13 @@
+{
+	"id": "contenedor_20_rojo",
+	"nombre": "Contenedor de 20 pies rojo",
+	"mercancia": "contenedores",
+	"tara_t": 2.28,
+	"masa_max_t": 24.0,
+	"teu": 1,
+	"longitud_m": 6.058,
+	"anchura_m": 2.438,
+	"altura_m": 2.591,
+	"modelo": "modelos/cargas/contenedores/Contenedor_20_Rojo",
+	"notas": "Medidas de la norma ISO 668. Tara y masa máxima habituales en contenedores de los años ochenta. La empresa y la matrícula son inventadas."
+}

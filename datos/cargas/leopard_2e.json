@@ -1,0 +1,11 @@
+{
+	"id": "leopard_2e",
+	"nombre": "Carro de combate Leopardo 2E",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 63.0,
+	"longitud_m": 9.91,
+	"anchura_m": 3.75,
+	"altura_m": 3.0,
+	"modelo": "modelos/cargas/carros/Leopard_2E",
+	"notas": "Masa del convenio de Defensa con Renfe (BOE-A-2022-16316). No cabe en la MM1, que admite 60 t: necesita la PMM y una línea de categoría D3 o D4. Va con la torre vuelta hacia atrás; con el cañón delante mide 10,97 m. Sobresale unos 40 cm por cada lado del piso de la PMM: transporte excepcional."
+}

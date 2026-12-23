@@ -1,0 +1,11 @@
+{
+	"id": "carriles_18",
+	"nombre": "Carriles de 18 m",
+	"mercancia": "acero",
+	"masa_t": 55.2,
+	"longitud_m": 18.0,
+	"anchura_m": 2.32,
+	"altura_m": 0.79,
+	"modelo": "modelos/cargas/acero/Carriles_18",
+	"notas": "56 carriles de 54 kg/m (perfil UIC 54), en cuatro tongadas. Masa calculada con el peso por metro del perfil, sin la madera."
+}

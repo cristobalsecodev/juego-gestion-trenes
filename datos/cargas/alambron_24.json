@@ -1,0 +1,11 @@
+{
+	"id": "alambron_24",
+	"nombre": "Rollos de alambrón",
+	"mercancia": "acero",
+	"masa_t": 24.0,
+	"longitud_m": 11.7,
+	"anchura_m": 2.47,
+	"altura_m": 1.28,
+	"modelo": "modelos/cargas/acero/Alambron_24",
+	"notas": "Dieciséis rollos de 1,5 t. La masa de cada rollo es supuesta, dentro de lo habitual para este tamaño."
+}

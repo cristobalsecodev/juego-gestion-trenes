@@ -1,0 +1,11 @@
+{
+	"id": "pizarro",
+	"nombre": "Vehículo de combate de infantería Pizarro (Fase II)",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 30.8,
+	"longitud_m": 7.13,
+	"anchura_m": 3.27,
+	"altura_m": 2.78,
+	"modelo": "modelos/cargas/carros/Pizarro",
+	"notas": "Masa en orden de marcha (30,76 t) y medidas del plano acotado del manual. En vacío pesa 28,1 t. Viaja en la PMM. Altura sin las antenas."
+}

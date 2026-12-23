@@ -37,17 +37,47 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 252](modelos/locomotoras/renfe_252/README.md) | Terminado. Referencia de calidad |
 | [Renfe serie 269](modelos/locomotoras/renfe_269/README.md) | Terminado |
 | [Euro 4000, serie 335](modelos/locomotoras/euro_4000/README.md) | Terminado. Primera diésel |
+| [Renfe serie 319](modelos/locomotoras/renfe_319/README.md) | Terminado. Diésel de los años sesenta con mecánica de General Motors, verde con franjas amarillas |
 | [Renfe serie 333](modelos/locomotoras/renfe_333/README.md) | Terminado. Diésel, en su estado original |
+| [Renfe serie 333.3](modelos/locomotoras/renfe_333_3/README.md) | Terminado. Diésel de mercancías reconstruida, decoración de Renfe Mercancías |
+| [Renfe serie 354](modelos/locomotoras/renfe_354/README.md) | Terminado. Diésel de los Talgo, «Virgen del Pilar» |
+| [Renfe serie 276](modelos/locomotoras/renfe_276/README.md) | Terminado. Eléctrica clásica de los años cincuenta, con pantógrafos de rombo |
+| [Renfe serie 251](modelos/locomotoras/renfe_251/README.md) | Terminado. Eléctrica de tres bogies para trenes pesados |
+| [Renfe serie 253](modelos/locomotoras/renfe_253/README.md) | Terminado. Eléctrica actual de mercancías |
+| [Renfe serie 256](modelos/locomotoras/renfe_256/README.md) | Terminado. Euro 6000: eléctrica de seis ejes, la más potente para mercancías |
+| [Renfe serie 242F, «Confederación»](modelos/locomotoras/renfe_242f/README.md) | Terminado. Primera de vapor, con su ténder y todo el mecanismo en movimiento |
+| [Renfe serie 141F, «Mikado»](modelos/locomotoras/renfe_141f/README.md) | Terminado. Vapor para todo tipo de trenes, con su ténder y el mecanismo en movimiento |
+| [Renfe serie 282F, «Garrafeta»](modelos/locomotoras/renfe_282f/README.md) | Terminado. Garratt: vapor articulada, con dos grupos motores que giran en las curvas |
+| [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
+| [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
+| [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
+| [Alvia serie 130](modelos/unidades/renfe_130/README.md) | Terminado. Siete coches con rodales Talgo que forman el tren de trece, de 184 m |
+| [Avlo serie 106](modelos/unidades/renfe_106/README.md) | Terminado. Talgo Avril: siete coches con rodales Talgo que forman el tren de catorce, de 201,8 m |
+| [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
-| Vagón de madera | Pendiente |
+| [Vagón abierto XX, para madera](modelos/vagones/renfe_xx/README.md) | Terminado |
 | [Plataforma MM1](modelos/vagones/renfe_mm1/README.md) | Terminado |
+| [Plataforma PMM, para carros pesados](modelos/vagones/renfe_pmm/README.md) | Terminado |
+| [Portacontenedores MMC3](modelos/vagones/renfe_mmc3/README.md) | Terminado |
+| [Plataforma de teleros MM2](modelos/vagones/renfe_mm2/README.md) | Terminado |
+| [Portabobinas MMB](modelos/vagones/renfe_mmb/README.md) | Terminado |
+| [Plataforma de dos ejes M1](modelos/vagones/renfe_m1/README.md) | Terminado |
+| [Abierto de dos ejes X7, para madera](modelos/vagones/renfe_x7/README.md) | Terminado |
+| [Abierto de dos ejes X8, para madera](modelos/vagones/renfe_x8/README.md) | Terminado |
+| [Cerrado de paredes deslizantes JJ2](modelos/vagones/renfe_jj2/README.md) | Terminado |
+| [Portaautomóviles MA5](modelos/vagones/renfe_ma5/README.md) | Terminado |
+| [Cerrado de madera J-300.000](modelos/vagones/renfe_j300000/README.md) | Terminado |
 
 ## Cargas
 
 | Carga | Estado |
 |---|---|
 | [Vehículos militares](modelos/cargas/militares/README.md): tres camiones Pegaso y un Jeep | Terminado |
-| Tanque | Pendiente |
+| [Carros de combate](modelos/cargas/carros/README.md): AMX-30E, M-47, M-41, Leopardo 2E y Pizarro | Terminado |
+| [Contenedores](modelos/cargas/contenedores/README.md): tres de 20 pies y dos de 40 | Terminado |
+| [Mercancía de acero](modelos/cargas/acero/README.md): carriles, vigas, tubos, palanquilla, alambrón y bobinas | Terminado |
+| [Mercancía en palés](modelos/cargas/palets/README.md): cajas y sacos | Terminado |
+| [Turismos](modelos/cargas/turismos/README.md): dos de los noventa y dos actuales | Terminado |

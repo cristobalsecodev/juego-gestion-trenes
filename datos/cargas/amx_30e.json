@@ -1,0 +1,11 @@
+{
+	"id": "amx_30e",
+	"nombre": "Carro de combate AMX-30E",
+	"mercancia": "vehiculos_militares",
+	"masa_t": 34.0,
+	"longitud_m": 9.37,
+	"anchura_m": 3.1,
+	"altura_m": 2.85,
+	"modelo": "modelos/cargas/carros/AMX_30E",
+	"notas": "Masa en orden de marcha, de la ficha del Ejército; en combate, 36 t. Largo medido en el modelo, con el cañón hacia delante."
+}

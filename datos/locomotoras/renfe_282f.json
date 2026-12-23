@@ -1,0 +1,22 @@
+{
+	"id": "renfe_282f",
+	"nombre": "Renfe serie 282F «Garrafeta»",
+	"tipo": "vapor",
+	"potencia_kw": 1324,
+	"esfuerzo_arranque_kn": 246,
+	"velocidad_max_kmh": 60,
+	"masa_t": 173,
+	"masa_adherente_t": 116,
+	"longitud_m": 25.36,
+	"distancia_pivotes_m": 10.7,
+	"apoyos_grupo_m": [3.65, -0.55],
+	"radio_rueda_m": 0.6,
+	"radio_rueda_libre_m": 0.425,
+	"agua_l": 25500,
+	"fuel_l": 13000,
+	"modelo": "modelos/locomotoras/renfe_282f/Renfe_282F",
+	"precio_compra": 1500000,
+	"alquiler_mensual": 20000,
+	"mantenimiento_km": 7.5,
+	"notas": "Locomotora Garratt, sin ténder: lleva el agua y el fuel encima de sus dos grupos motores. Masas, longitud, velocidad, rueda y empates, publicados. La potencia son 1800 CV; el esfuerzo es el calculado con el 85 % de la presión de la caldera (las fuentes españolas dan 218 kN, con otra regla). La placa de la cabina dice 70 km/h, y no los 60 de las fuentes. Los depósitos se publican en toneladas, 25,5 de agua y 13 de fuel, y aquí se han pasado a litros uno a uno. La distancia entre pivotes está estimada. apoyos_grupo_m se explica en el contrato de los modelos. Los precios son provisionales para el juego."
+}

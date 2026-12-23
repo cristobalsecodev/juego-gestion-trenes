@@ -1,0 +1,17 @@
+{
+	"id": "renfe_354",
+	"nombre": "Renfe 354",
+	"tipo": "diesel",
+	"potencia_kw": 2250,
+	"esfuerzo_arranque_kn": 259,
+	"velocidad_max_kmh": 180,
+	"masa_t": 80,
+	"longitud_m": 19.92,
+	"distancia_pivotes_m": 11.0,
+	"radio_rueda_m": 0.575,
+	"modelo": "modelos/locomotoras/renfe_354/Renfe_354",
+	"precio_compra": 1900000,
+	"alquiler_mensual": 27000,
+	"mantenimiento_km": 4.2,
+	"notas": "Diésel hidráulica para los Talgo. Todos los datos técnicos son de la ficha de Renfe de 1984. La potencia es la nominal de los motores diésel, no la que llega a las ruedas. Los precios son provisionales para el juego."
+}

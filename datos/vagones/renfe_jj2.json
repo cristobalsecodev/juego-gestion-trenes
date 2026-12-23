@@ -1,0 +1,21 @@
+{
+	"id": "renfe_jj2",
+	"nombre": "Vagón cerrado de paredes deslizantes JJ2 (Habiss)",
+	"tipo": "cerrado",
+	"mercancias": ["paletizada"],
+	"tara_t": 30.0,
+	"carga_max_t": 50.0,
+	"volumen_m3": 137.0,
+	"velocidad_max_kmh": 120,
+	"longitud_m": 21.7,
+	"distancia_pivotes_m": 16.66,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 1.2,
+	"largo_util_m": 19.76,
+	"ancho_util_m": 2.6,
+	"ancho_puerta_m": 9.67,
+	"alto_puerta_m": 2.2,
+	"huecos_carga_m": [-8.26, -5.03, -1.80, 1.80, 5.03, 8.26],
+	"modelo": "modelos/vagones/renfe_jj2/Renfe_JJ2",
+	"notas": "Datos de la ficha de Renfe Mercancías. Lleva una pared de separación en el centro. El radio de rueda es supuesto."
+}

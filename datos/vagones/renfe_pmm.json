@@ -1,0 +1,18 @@
+{
+	"id": "renfe_pmm",
+	"nombre": "Plataforma para carros de combate PMM (Rmms)",
+	"tipo": "plataforma",
+	"mercancias": ["vehiculos_militares"],
+	"tara_t": 21.1,
+	"carga_max_t": 68.9,
+	"velocidad_max_kmh": 120,
+	"longitud_m": 12.96,
+	"distancia_pivotes_m": 7.26,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 1.2,
+	"largo_util_m": 11.46,
+	"largo_util_testeros_abatidos_m": 12.5,
+	"ancho_util_m": 2.96,
+	"modelo": "modelos/vagones/renfe_pmm/Renfe_PMM",
+	"notas": "Tara, carga, velocidad, pivotes y 12,50 m de largo útil, leídos en los rótulos del vagón. Las 68,9 t son para líneas de categoría D3 o D4; en las C y D2 admite 58,9 t. Longitud entre topes, altura del piso y radio de rueda, medidos en fotos: aproximados."
+}

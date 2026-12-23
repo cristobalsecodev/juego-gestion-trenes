@@ -1,0 +1,18 @@
+{
+	"id": "renfe_x8",
+	"nombre": "Vagón abierto de dos ejes X8 (Elos)",
+	"tipo": "abierto",
+	"mercancias": ["madera"],
+	"tara_t": 13.3,
+	"carga_max_t": 26.7,
+	"volumen_m3": 48.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 10.0,
+	"distancia_ejes_m": 6.0,
+	"radio_rueda_m": 0.5,
+	"altura_piso_m": 1.235,
+	"largo_util_m": 8.76,
+	"ancho_util_m": 2.76,
+	"modelo": "modelos/vagones/renfe_x8/Renfe_X8",
+	"notas": "Datos de la ficha de Renfe Mercancías. Vale para tráfico internacional. No tiene bogies: distancia_ejes_m es la distancia entre los dos ejes. El radio de rueda es supuesto. El modelo trae troncos."
+}

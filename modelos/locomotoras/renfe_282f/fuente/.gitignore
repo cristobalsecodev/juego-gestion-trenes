@@ -1,0 +1,4 @@
+salida/
+__pycache__/
+# los .blend de este modelo si van al repositorio
+!Renfe_282F.blend

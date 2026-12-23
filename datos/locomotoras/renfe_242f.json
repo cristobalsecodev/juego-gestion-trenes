@@ -1,0 +1,27 @@
+{
+	"id": "renfe_242f",
+	"nombre": "Renfe serie 242F «Confederación»",
+	"tipo": "vapor",
+	"potencia_kw": 1986,
+	"esfuerzo_arranque_kn": 208,
+	"velocidad_max_kmh": 120,
+	"masa_t": 212.7,
+	"masa_adherente_t": 78.6,
+	"longitud_m": 26.83,
+	"distancia_pivotes_m": 6.55,
+	"radio_rueda_m": 0.95,
+	"radio_rueda_libre_m": 0.49,
+	"modelo": "modelos/locomotoras/renfe_242f/Renfe_242F_Maquina",
+	"tender": {
+		"modelo": "modelos/locomotoras/renfe_242f/Renfe_242F_Tender",
+		"masa_t": 70.2,
+		"distancia_pivotes_m": 4.18,
+		"radio_rueda_m": 0.5,
+		"agua_l": 28000,
+		"fuel_l": 13500
+	},
+	"precio_compra": 1500000,
+	"alquiler_mensual": 21000,
+	"mantenimiento_km": 6.5,
+	"notas": "Masas, longitud, velocidad, rueda, esfuerzo y potencia (2700 CV), publicados. La masa y la longitud son de la máquina con su ténder; la máquina sola pesa 142,5 t. Aquí distancia_pivotes_m es el empate de los ejes acoplados, que son los que guían la máquina en las curvas: está medido en foto. Los precios son provisionales para el juego."
+}

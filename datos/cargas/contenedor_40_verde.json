@@ -1,0 +1,13 @@
+{
+	"id": "contenedor_40_verde",
+	"nombre": "Contenedor de 40 pies verde",
+	"mercancia": "contenedores",
+	"tara_t": 3.75,
+	"masa_max_t": 30.48,
+	"teu": 2,
+	"longitud_m": 12.192,
+	"anchura_m": 2.438,
+	"altura_m": 2.591,
+	"modelo": "modelos/cargas/contenedores/Contenedor_40_Verde",
+	"notas": "Medidas de la norma ISO 668. Tara y masa máxima habituales en contenedores de los años ochenta. La empresa y la matrícula son inventadas."
+}

@@ -1,0 +1,28 @@
+{
+	"id": "renfe_ma5",
+	"nombre": "Portaautomóviles de dos pisos MA5 (Laaes)",
+	"tipo": "portaautomoviles",
+	"mercancias": ["automoviles"],
+	"tara_t": 27.7,
+	"carga_max_t": 21.5,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 27.0,
+	"distancia_ejes_m": 8.62,
+	"radio_rueda_m": 0.5,
+	"altura_piso_m": 1.22,
+	"altura_piso_superior_m": 2.81,
+	"ancho_util_m": 2.75,
+	"mitades": [
+		{"centro_m": -6.71, "girado": false},
+		{"centro_m": 6.71, "girado": true}
+	],
+	"enganche_1_m": 6.79,
+	"enganche_2_m": 6.71,
+	"pisos": [
+		{"desde_m": -6.10, "hasta_m": 6.69, "altura_m": 0, "alto_libre_m": 1.46},
+		{"desde_m": -6.53, "hasta_m": 6.69, "altura_m": 1.59}
+	],
+	"separacion_coches_m": 0.1,
+	"modelo": "modelos/vagones/renfe_ma5/Renfe_MA5",
+	"notas": "Datos de la ficha de Renfe Mercancías. El modelo es una mitad y el vagón se forma con dos: distancia_ejes_m, los enganches y los pisos son de cada mitad; tara, carga y longitud, del vagón entero. Los pisos son el tramo de cada mitad donde caben coches, medido en el modelo; en el de abajo no entran los que pasan de alto_libre_m. El radio de rueda y la separación son supuestos."
+}

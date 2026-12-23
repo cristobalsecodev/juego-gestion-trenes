@@ -1,0 +1,11 @@
+{
+	"id": "todocamino_actual",
+	"nombre": "Todocamino actual",
+	"mercancia": "automoviles",
+	"masa_t": 1.19,
+	"longitud_m": 4.227,
+	"anchura_m": 1.797,
+	"altura_m": 1.576,
+	"modelo": "modelos/cargas/turismos/Todocamino_actual",
+	"notas": "Medidas y masa del Renault Captur II, de 2019, que se hace en Valladolid. En el MA5 solo cabe en el piso de arriba. El modelo no lleva marcas. La anchura es sin retrovisores."
+}

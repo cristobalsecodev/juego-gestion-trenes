@@ -1,0 +1,11 @@
+{
+	"id": "palanquilla_12",
+	"nombre": "Palanquilla de acero de 12 m",
+	"mercancia": "acero",
+	"masa_t": 25.5,
+	"longitud_m": 12.0,
+	"anchura_m": 1.8,
+	"altura_m": 0.38,
+	"modelo": "modelos/cargas/acero/Palanquilla_12",
+	"notas": "Dieciséis barras de 130 x 130 mm. La masa sale de la sección y el largo."
+}

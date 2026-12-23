@@ -63,7 +63,7 @@ python texturas.py && python modelo.py && python verificar.py
 python render.py tres_cuartos lateral techo bogie morro
 ```
 
-Todo sale en `fuente/salida/`. El constructor de mallas y las luces de los renders se comparten con la 252 y la TT4.
+Todo sale en `fuente/salida/`. La [251](../renfe_251/README.md) usa el bogie, los ejes, los pantógrafos y la exportación de `modelo.py`: si se tocan, hay que regenerarla también. El constructor de mallas y las luces de los renders se comparten con la 252 y la TT4.
 
 Los colores están en la tabla `PAL` de `texturas.py`. Para otra decoración hay que cambiar también los rótulos y el reparto de colores de ese archivo.
 

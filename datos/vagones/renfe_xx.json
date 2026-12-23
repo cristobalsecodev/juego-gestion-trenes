@@ -1,0 +1,15 @@
+{
+	"id": "renfe_xx",
+	"nombre": "Vagón abierto XX de cuatro puertas (Ealos)",
+	"tipo": "abierto",
+	"mercancias": ["madera", "chatarra"],
+	"tara_t": 23.2,
+	"carga_max_t": 56.8,
+	"volumen_m3": 70.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 14.04,
+	"distancia_pivotes_m": 9.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/vagones/renfe_xx/Renfe_XX",
+	"notas": "Masa, carga, volumen, velocidad, longitud y pivotes de la ficha de Renfe Mercancías. El radio de rueda es supuesto. El modelo trae troncos; la chatarra necesitaría otra carga."
+}

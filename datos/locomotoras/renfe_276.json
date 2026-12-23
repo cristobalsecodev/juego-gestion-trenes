@@ -1,0 +1,16 @@
+{
+	"id": "renfe_276",
+	"nombre": "Renfe serie 276",
+	"tipo": "electrica",
+	"potencia_kw": 2200,
+	"velocidad_max_kmh": 110,
+	"masa_t": 120,
+	"longitud_m": 18.932,
+	"distancia_pivotes_m": 9.47,
+	"radio_rueda_m": 0.625,
+	"modelo": "modelos/locomotoras/renfe_276/Renfe_276",
+	"precio_compra": 900000,
+	"alquiler_mensual": 14000,
+	"mantenimiento_km": 2.9,
+	"notas": "La 7621, después 276-021, con dos bogies de tres ejes. No lleva esfuerzo_arranque_kn porque no se ha encontrado publicado. Como orientación, el de la CC 7100 francesa, de la que deriva y que es más potente, es de 225 kN. Los precios son provisionales para el juego."
+}

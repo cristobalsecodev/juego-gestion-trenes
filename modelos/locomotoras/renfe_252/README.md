@@ -4,13 +4,15 @@ Modelo hecho desde cero en Blender mediante scripts, a escala real y en metros.
 
 ![Vista de tres cuartos](renders/tres_cuartos.jpg)
 
+![Testero](renders/testero.jpg)
+
 ## Archivos
 
 | Archivo | Triángulos | Para qué |
 |---|---|---|
-| `Renfe_252_LOD0.glb` | 117 206 | Primeros planos. Trae las animaciones |
-| `Renfe_252_LOD1.glb` | 39 712 | Uso general |
-| `Renfe_252_LOD2.glb` | 8 954 | Vista lejana. `Detalles` y los bogies están hechos aparte, con formas simples |
+| `Renfe_252_LOD0.glb` | 116 322 | Primeros planos. Trae las animaciones |
+| `Renfe_252_LOD1.glb` | 37 641 | Uso general |
+| `Renfe_252_LOD2.glb` | 8 906 | Vista lejana. `Detalles` y los bogies están hechos aparte, con formas simples |
 | `fuente/Renfe_252.blend` | — | Los tres niveles, en colecciones, con las texturas dentro |
 
 Texturas: color y normales de 4096 px, y rugosidad/metal de 2048 px.
@@ -43,6 +45,12 @@ Fotos de referencia (Wikimedia Commons, solo enlaces):
 [252-070](https://commons.wikimedia.org/wiki/File:Renfe_252-070_Altaria_Bcn.jpg),
 [252-041](https://commons.wikimedia.org/wiki/File:Locomotora_serie_252.jpg).
 
+## Decoración
+
+- El logotipo de Renfe va grande en los dos costados (4,2 m de largo) y pequeño entre los faros. Está **dibujado letra a letra** en `texturas.py` y es parecido al original, no el oficial. Su tamaño y su sitio se midieron sobre la foto de la 252-064, corrigiendo la perspectiva.
+- Los rótulos técnicos de la franja baja (velocidad, longitud, distancia entre pivotes, empate) llevan los datos del modelo. Los textos más pequeños no se leen en las fotos y son aproximados.
+- La suciedad sigue las fotos: polvo de freno en el techo, regueros en la joroba de cabina, mosquitos en el testero y marcas de lavado en los costados.
+
 ## Volver a generarlo
 
 Con Python y los paquetes `bpy`, `numpy`, `scipy`, `opencv-python` y `Pillow` (probado con Blender 5.3.1 y las fuentes Liberation en Linux):
@@ -50,7 +58,7 @@ Con Python y los paquetes `bpy`, `numpy`, `scipy`, `opencv-python` y `Pillow` (p
 ```bash
 cd fuente
 python texturas.py && python modelo.py && python finalizar.py && python verificar.py
-python render.py v064 lado techo bogie
+python render.py v064 lado techo bogie morro
 ```
 
 Para rehacer solo la vista lejana (el GLB y su colección del `.blend`), sin tocar LOD0 ni LOD1:
@@ -59,10 +67,11 @@ Para rehacer solo la vista lejana (el GLB y su colección del `.blend`), sin toc
 python lod2.py
 ```
 
+`verificar.py` falla si no cuadran las medidas, los pivotes, los ejes, los triángulos o las animaciones, o si los rótulos del costado se deforman al simplificar.
+
 La cadena completa lo deja todo en `fuente/salida/`. `capas_solidas.py` y `ensamblaje_3dbuilds.py` preparan además la versión por piezas para 3D Builds (necesitan `manifold3d`).
 
 ## Pendiente
 
-- El lateral va liso: no incluye el logotipo de Renfe.
 - El interior de cabina es sencillo. Parte del equipo de techo y de los bogies está aproximada a partir de fotos.
 - No se ha probado en un motor de juego.

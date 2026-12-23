@@ -1,0 +1,27 @@
+{
+	"id": "renfe_141f",
+	"nombre": "Renfe serie 141F «Mikado»",
+	"tipo": "vapor",
+	"potencia_kw": 1471,
+	"esfuerzo_arranque_kn": 188,
+	"velocidad_max_kmh": 90,
+	"masa_t": 166.5,
+	"masa_adherente_t": 72,
+	"longitud_m": 23.06,
+	"distancia_pivotes_m": 5.12,
+	"radio_rueda_m": 0.78,
+	"radio_rueda_libre_m": 0.4,
+	"modelo": "modelos/locomotoras/renfe_141f/Renfe_141F_Maquina",
+	"tender": {
+		"modelo": "modelos/locomotoras/renfe_141f/Renfe_141F_Tender",
+		"masa_t": 63.5,
+		"distancia_pivotes_m": 4.318,
+		"radio_rueda_m": 0.51,
+		"agua_l": 27000,
+		"fuel_l": 18000
+	},
+	"precio_compra": 1100000,
+	"alquiler_mensual": 15000,
+	"mantenimiento_km": 5.5,
+	"notas": "Masas, velocidad, rueda, empates y depósitos, publicados. La potencia son los casi 2000 CV que da Wikipedia; el esfuerzo es el calculado con el 85 % de la presión de la caldera (las fuentes españolas dan 145 kN, con otra regla). La masa y la longitud son de la máquina con su ténder; la longitud está medida en foto. El eje trasero lleva ruedas de 0,55 m de radio, no de 0,40. Aquí distancia_pivotes_m es el empate de los ejes acoplados. Los precios son provisionales para el juego."
+}

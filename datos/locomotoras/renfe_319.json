@@ -1,0 +1,17 @@
+{
+	"id": "renfe_319",
+	"nombre": "Renfe serie 319",
+	"tipo": "diesel",
+	"potencia_kw": 1454,
+	"esfuerzo_arranque_kn": 181,
+	"velocidad_max_kmh": 120,
+	"masa_t": 105,
+	"longitud_m": 19.55,
+	"distancia_pivotes_m": 11.552,
+	"radio_rueda_m": 0.508,
+	"modelo": "modelos/locomotoras/renfe_319/Renfe_319",
+	"precio_compra": 950000,
+	"alquiler_mensual": 14000,
+	"mantenimiento_km": 2.7,
+	"notas": "La 319-020-4, antes 1920, en su estado original. La potencia es la del motor diésel: 1977 CV. Wikipedia en inglés da 1570 hp (1171 kW), sin decir dónde se miden. El esfuerzo de tracción publicado es de 18 450 kg, sin aclarar si es el de arranque o el continuo; por eso puede quedarse corto. El radio de rueda es el habitual de los bogies de General Motors. Los precios son provisionales para el juego."
+}

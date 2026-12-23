@@ -1,0 +1,17 @@
+{
+	"id": "renfe_310",
+	"nombre": "Renfe 310",
+	"tipo": "diesel",
+	"potencia_kw": 746,
+	"esfuerzo_arranque_kn": 230,
+	"velocidad_max_kmh": 110,
+	"masa_t": 78,
+	"longitud_m": 13.77,
+	"distancia_pivotes_m": 6.95,
+	"radio_rueda_m": 0.5335,
+	"modelo": "modelos/locomotoras/renfe_310/Renfe_310",
+	"precio_compra": 550000,
+	"alquiler_mensual": 8000,
+	"mantenimiento_km": 2.1,
+	"notas": "Locomotora de maniobras y trenes cortos. Potencia para tracción (1000 HP) y masa del manual de Renfe; Wikipedia en inglés da 598 kW en las ruedas. Velocidad, la que lleva rotulada: el manual da 114 km/h. Esfuerzo de arranque estimado con una adherencia de 0,30; el publicado es el continuo, 131,6 kN hasta 17 km/h. Longitud entre topes medida en el plano. Los precios son provisionales para el juego."
+}

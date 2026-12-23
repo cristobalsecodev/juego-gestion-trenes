@@ -1,0 +1,49 @@
+{
+  "id": "renfe_447",
+  "nombre": "Renfe serie 447",
+  "tipo": "unidad_electrica",
+  "servicio": ["cercanias"],
+  "potencia_kw": 2400,
+  "esfuerzo_arranque_kn": 170,
+  "velocidad_max_kmh": 120,
+  "unidades_acoplables_max": 2,
+  "coches": {
+    "M": {
+      "nombre": "Coche motor con cabina",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 58,
+      "plazas": 76,
+      "longitud_m": 25.409,
+      "distancia_pivotes_m": 17.4,
+      "radio_rueda_m": 0.445,
+      "enganche_1_m": 13.262,
+      "enganche_2_m": 12.147,
+      "modelo": "modelos/unidades/renfe_447/Renfe_447_M"
+    },
+    "R": {
+      "nombre": "Remolque intermedio",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 41,
+      "plazas": 82,
+      "longitud_m": 25.175,
+      "distancia_pivotes_m": 17.4,
+      "radio_rueda_m": 0.445,
+      "enganche_1_m": 12.5875,
+      "enganche_2_m": 12.5875,
+      "modelo": "modelos/unidades/renfe_447/Renfe_447_R"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "M + R + M",
+      "coches": [
+        { "coche": "M", "girado": false },
+        { "coche": "R", "girado": false },
+        { "coche": "M", "girado": true }
+      ]
+    }
+  ],
+  "notas": "Publicado: 75,993 m, 157 t, 2 400 kW, 120 km/h y 234 plazas sentadas por unidad (702 en total con las de pie). El reparto de longitud entre coches sale de medir fotografías; el de masas y plazas y el esfuerzo de arranque son estimados. Los dos pantógrafos van en el remolque. M gira 180° en cola."
+}
