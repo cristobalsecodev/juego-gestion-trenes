@@ -23,7 +23,7 @@ Cada coche es un modelo suelto, igual que un vagón. Así gira en las curvas por
 
 | Caso | Ejemplo | Cómo se organiza |
 |---|---|---|
-| **Locomotora y coches** | Una 269 con coches de viajeros | La locomotora en `modelos/locomotoras/` y cada coche en `modelos/coches/`. El jugador los combina libremente |
+| **Locomotora y coches** | Una 269 con coches de viajeros | La locomotora en `modelos/locomotoras/` y cada coche en `modelos/coches/`, con su ficha en `datos/coches/`. El jugador los combina libremente |
 | **Unidad de tren** (autopropulsada) | La 440 y casi todo el material de cercanías | No tiene locomotora: el motor va en uno de sus coches. Todos en `modelos/unidades/<unidad>/`, con una sola ficha. El juego la compra, la vende y la mueve entera |
 
 En una unidad de tren:
@@ -32,6 +32,7 @@ En una unidad de tren:
 - Todo coche con cabina la lleva **delante** (extremo 1). El de cola se coloca **girado 180°**.
 - La ficha dice qué coches hay y en qué orden van (`composiciones`, con `girado` en cada coche).
 - Los coches se unen haciendo coincidir sus puntos `Enganche_1` y `Enganche_2`. No basta con la longitud, porque el extremo de la cabina es más largo que el otro.
+- El ferrobús no tiene bogies: cada coche va sobre dos ejes, hijos de la raíz, como un vagón. En su ficha, `distancia_ejes_m` sustituye a `distancia_pivotes_m`.
 
 ### Trenes articulados
 
@@ -85,18 +86,20 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Caja`, `Detalles` | Partes fijas |
 | `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes. Una locomotora de tres bogies (la 251) lleva también `Bogie_3`: el del centro es el 2, y `distancia_pivotes_m` va del 1 al 3. En las curvas el central, además de girar, se desplaza hacia un lado para seguir la vía |
 | `Eje_1`, `Eje_2`… | Hijos de su bogie (en un vagón de dos ejes, sin bogies, de la raíz), numerados desde el extremo 1. Giran según la velocidad. Origen en el centro del eje |
+| `Cristales` | En coches de viajeros: los cristales, con su propio material transparente. En LOD2 no está, porque los cristales son opacos y van en `Caja` |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
-| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
-| `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma o un vagón cerrado es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas) |
+| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. Las del ferrobús son de fuelle: no se mueven enteras, se pliegan con la clave de forma `Plegada`. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
+| `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma o un vagón cerrado es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas). En una cisterna es un nodo vacío en el fondo del depósito |
 | `Mallas` | En el portaautomóviles, solo en LOD0: la tela metálica. Tiene su propio material, con recorte por transparencia, y su textura se repite |
 | `Tapa` | Solo en vagones cerrados que se cargan por arriba. Origen en la bisagra, paralela al eje largo del vagón. Se abre girando sobre ese eje; el ángulo está en el README del vagón |
+| `Toldo` | En el portabobinas JJ5. Se recoge con la clave de forma `Recogido`: 0 es cerrado y 1, recogido. La animación `Toldo_abrir` mueve esa clave |
 
 Si a un tren le falta alguna pieza, simplemente no la incluye.
 
 ### Vagones de dos mitades
 
-El portaautomóviles MA5 es un vagón de dos ejes duplicado: dos mitades iguales, unidas para siempre. El modelo es **una mitad** y se coloca dos veces, la segunda girada 180°. Así cada una sigue la vía por su cuenta en las curvas.
+El portaautomóviles MA5 y la tolva de balasto T3 son un vagón de dos ejes duplicado: dos mitades iguales, unidas para siempre. El modelo es **una mitad** y se coloca dos veces, la segunda girada 180°. Así cada una sigue la vía por su cuenta en las curvas.
 
 - `mitades`, en la ficha, dice dónde va el centro de cada una con la vía recta. En las curvas se unen por sus puntos `Enganche_2`, que quedan en el mismo sitio.
 - El extremo libre es el 1. `enganche_1_m` y `enganche_2_m` son las distancias desde el origen de la mitad.
