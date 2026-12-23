@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Formar trenes</title>
-<meta name="claude:search" content="Prototipo de un juego de maniobras de trenes, visto desde arriba. Se conduce una locomotora por una playa de cinco vías, se cambian agujas y se enganchan y sueltan vagones para formar el tren que pide cada pedido. Parecido a un puzle de maniobras ferroviarias, en amarillo y gris.">
+<meta name="claude:search" content="Prototipo de un juego de maniobras de trenes, visto desde arriba. Llegan trenes de mercancías, se conduce una locomotora por la playa de vías, se cambian agujas y se enganchan y sueltan vagones para formar el tren que pide cada pedido. También se pueden construir vías propias. Parecido a un puzle de maniobras ferroviarias, en amarillo y gris.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="juego.css"></head><body>
@@ -17,12 +17,13 @@
  <div id="carga"><div><b id="cargaTexto">Cargando el juego</b><i><u id="barra"></u></i></div></div>
 </main>
 <footer>
- <section class="vias"><span>Poner agujas hacia la vía</span><div id="vias"></div></section>
+ <section class="vias"><span>Poner las agujas para ir a la vía</span><div id="vias"></div></section>
  <section class="marcha">
   <button id="izq" aria-label="Mover a la izquierda, mantener pulsado">◀</button>
   <div class="vel"><output id="vel">0 km/h</output><div id="velocidades" role="group" aria-label="Velocidad"></div></div>
   <button id="der" aria-label="Mover a la derecha, mantener pulsado">▶</button>
  </section>
- <section class="mas"><button id="loco">Cambiar de locomotora</button><button id="salida" class="p">Dar la salida</button><button id="menu">Opciones y ayuda</button></section>
+ <section class="mas"><button id="trenes">Trenes</button><button id="loco">Cambiar de locomotora</button><button id="salida">Dar la salida</button><button id="construir">Construir vías</button><button id="menu">Ayuda</button></section>
+ <section id="obra" aria-label="Herramientas para construir vías"></section>
 </footer>
 <script type="module" src="juego.js"></script></body></html>
