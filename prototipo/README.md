@@ -20,7 +20,7 @@ La forma de las vías sale de la cuadrícula de las reglas, que empieza en `dato
 
 Usa [three.js](https://threejs.org). `escena.js` no calcula nada del juego: pregunta a las reglas dónde va cada pieza de vía, cada vehículo, cada bogie y cada carga (`Montaje` y `Colocacion`, en `logica/`). En Unity se harán las mismas preguntas.
 
-- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 124 modelos en unos 60 MB. Al abrir solo se bajan los que hacen falta, unos 12 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
+- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 124 modelos en unos 80 MB. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
 - **Cámaras:** cerca, lejos, desde arriba y delante del tren.
 - **Si el equipo va justo,** baja la nitidez él solo. Si el navegador no puede con el 3D, o no le llegan los modelos, se queda el plano.
 - La chatarra y el abono no tienen modelo propio dentro de algunos vagones: es el de otra mercancía, teñido.

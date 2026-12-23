@@ -28,6 +28,11 @@ const LISTA = [
 ];
 const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel
 
+// De GLB a glTF en texto, con los datos dentro: hay sitios web que no sirven ficheros .glb.
+function aTexto(glb) {
+  const n = glb.readUInt32LE(12), j = JSON.parse(glb.toString('utf8', 20, 20 + n)); j.buffers[0].uri = 'data:application/octet-stream;base64,' + glb.toString('base64', 28 + n, 28 + n + glb.readUInt32LE(20 + n)); return JSON.stringify(j);
+}
+
 async function modelo(ruta, niveles) {
   await MeshoptEncoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
@@ -43,7 +48,7 @@ async function modelo(ruta, niveles) {
   doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
   await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), weld(), resample(), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }), unpartition());
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
-  fs.writeFileSync(path.join(DESTINO, path.basename(ruta) + '.glb'), await io.writeBinary(doc));
+  fs.writeFileSync(path.join(DESTINO, path.basename(ruta) + '.json'), aTexto(Buffer.from(await io.writeBinary(doc))));
 }
 
 if (process.argv[2] === '--unos') { for (const [r, n] of JSON.parse(process.argv[3])) await modelo(r, n); process.exit() }
@@ -55,8 +60,8 @@ await build({
 });
 const T = 'modelos/escenario/texturas/';
 for (const f of fs.readdirSync(path.join(RAIZ, T))) await sharp(path.join(RAIZ, T, f)).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
-const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.glb'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(path.join(RAIZ, `${r}_LOD${l}.glb`)).mtimeMs)) > fs.statSync(d).mtimeMs };
+const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.json'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(path.join(RAIZ, `${r}_LOD${l}.glb`)).mtimeMs)) > fs.statSync(d).mtimeMs };
 const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);
 await Promise.all(partes.map(p => new Promise((bien, mal) => spawn(process.execPath, [YO, '--unos', JSON.stringify(p)], { stdio: 'inherit' }).on('exit', c => c ? mal(new Error('No se ha podido preparar un modelo')) : bien()))));
-const nombres = new Set(LISTA.map(([r]) => path.basename(r) + '.glb')); for (const f of fs.readdirSync(DESTINO)) if (f.endsWith('.glb') && !nombres.has(f)) fs.rmSync(path.join(DESTINO, f));
+const nombres = new Set(LISTA.map(([r]) => path.basename(r) + '.json')); for (const f of fs.readdirSync(DESTINO)) if (!f.endsWith('.webp') && !nombres.has(f)) fs.rmSync(path.join(DESTINO, f));
 console.log(`${faltan.length} modelos preparados de ${LISTA.length}, ${(fs.readdirSync(DESTINO).reduce((s, f) => s + fs.statSync(path.join(DESTINO, f)).size, 0) / 1e6).toFixed(1)} MB en total`);

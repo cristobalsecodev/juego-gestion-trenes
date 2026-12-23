@@ -35,11 +35,18 @@ export function crearEscena(lienzo) {
   const cargador = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), pedidos = new Map();
   // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
   cargador.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagenes' } });
+  // El modelo viene como glTF en texto. Se rehace el GLB aquí, para no tener que pedir otra vez los datos que lleva dentro.
+  async function traer(url) {
+    const q = await fetch(url); if (!q.ok) throw new Error(q.status); const j = await q.json(), t = atob(j.buffers[0].uri.split(',')[1]); delete j.buffers[0].uri;
+    const c = new TextEncoder().encode(JSON.stringify(j)); const k = (c.length + 3) & ~3, m = (t.length + 3) & ~3, b = new ArrayBuffer(28 + k + m), v = new DataView(b), u = new Uint8Array(b);
+    [0x46546C67, 2, b.byteLength, k, 0x4E4F534A].forEach((x, i) => v.setUint32(i * 4, x, true)); u.fill(32, 20, 20 + k); u.set(c, 20); v.setUint32(20 + k, m, true); v.setUint32(24 + k, 0x004E4942, true);
+    for (let i = 0, o = 28 + k; i < t.length; i++) u[o + i] = t.charCodeAt(i); return b;
+  }
   let alCargar = () => { }, pendientes = 0, pedidas = 0, fallidas = 0;
   function cargar(ruta) {
     const n = nombre(ruta); if (pedidos.has(n)) return pedidos.get(n);
     pendientes++; pedidas++;
-    const p = cargador.loadAsync(`modelos/${n}.glb`).then(g => {
+    const p = traer(`modelos/${n}.json`).then(b => cargador.parseAsync(b, '')).then(g => {
       const m = { nombre: n, clips: g.animations, niveles: [] };
       for (const e of g.scenes) { const k = +e.name.slice(3); e.updateMatrixWorld(true); e.traverse(o => { if (o.isMesh) { o.material = comun(o.material, !!o.geometry.attributes.color); o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8 } }); m.niveles[k] = e }
       if (g.animations.some(c => /^Pantografo_\d_subir/.test(c.name))) pantografos(m);
