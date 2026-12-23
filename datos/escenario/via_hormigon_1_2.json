@@ -1,0 +1,44 @@
+{
+  "id": "via_hormigon_1_2",
+  "nombre": "Vía recta de 1,2 m, traviesa de hormigón",
+  "tipo": "via",
+  "traviesa": "hormigon",
+  "traviesas": 2,
+  "doblable": true,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        1.2
+      ],
+      "giro_grados": 0
+    }
+  ],
+  "lineas": [
+    {
+      "id": "via",
+      "de": "A",
+      "a": "B",
+      "largo_m": 1.2,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 1.2
+        }
+      ]
+    }
+  ],
+  "notas": "Módulo que se repite y se dobla a lo largo de cualquier línea. Se puede estirar hasta un 6 %.",
+  "modelo": "modelos/escenario/via/Via_Hormigon_1_2"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "paso_nivel_tablero",
+  "nombre": "Piso de paso a nivel",
+  "tipo": "paso_a_nivel",
+  "largo_m": 6.0,
+  "ancho_calzada_m": 5.7,
+  "notas": "Se pone encima de un módulo de vía recta de 6 m. Mide 4,50 m a lo ancho de la vía, así que en vías paralelas uno casa con el siguiente.",
+  "modelo": "modelos/escenario/via/Paso_Nivel_Tablero"
+}

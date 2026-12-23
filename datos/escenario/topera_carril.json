@@ -1,0 +1,20 @@
+{
+  "id": "topera_carril",
+  "nombre": "Topera de carriles",
+  "tipo": "topera",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    }
+  ],
+  "altura_topes_m": 1.03,
+  "sobre_via_m": 2.6,
+  "notas": "El origen es el plano que tocan los topes. Va encima de los últimos 2,6 m de vía. Medidas supuestas, salvo los topes, que son los de los vagones.",
+  "modelo": "modelos/escenario/via/Topera_Carril"
+}

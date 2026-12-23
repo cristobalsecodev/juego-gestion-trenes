@@ -1,0 +1,9 @@
+{
+  "id": "paso_nivel_rampa",
+  "nombre": "Rampa de paso a nivel",
+  "tipo": "paso_a_nivel",
+  "largo_m": 9.0,
+  "ancho_calzada_m": 6.0,
+  "notas": "Baja de la altura del carril a la del terreno. Se coloca a 2,25 m del eje de la vía.",
+  "modelo": "modelos/escenario/via/Paso_Nivel_Rampa"
+}

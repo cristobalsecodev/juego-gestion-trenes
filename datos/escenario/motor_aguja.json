@@ -1,0 +1,10 @@
+{
+  "id": "motor_aguja",
+  "nombre": "Motor eléctrico de aguja",
+  "tipo": "accionamiento",
+  "animaciones": {
+    "Cambiar": 1.5
+  },
+  "notas": "Se cuelga del nodo Accionamiento de un desvío. En uno a la izquierda se coloca girado 180°. Medidas supuestas.",
+  "modelo": "modelos/escenario/via/Motor_Aguja"
+}

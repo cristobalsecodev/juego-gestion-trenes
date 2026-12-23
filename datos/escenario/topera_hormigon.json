@@ -1,0 +1,23 @@
+{
+  "id": "topera_hormigon",
+  "nombre": "Topera de hormigón",
+  "tipo": "topera",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    }
+  ],
+  "altura_topes_m": 1.03,
+  "sobre_via_m": 0.4,
+  "luces": [
+    "Foco_rojo"
+  ],
+  "notas": "El origen es el plano que tocan los topes. La vía tiene que acabar 0,4 m más allá. Medidas supuestas.",
+  "modelo": "modelos/escenario/via/Topera_Hormigon"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "travesia_madera_d",
+  "nombre": "Travesía 1:9 hacia la derecha, traviesa de madera",
+  "tipo": "travesia",
+  "traviesa": "madera",
+  "tangente": "1:9",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        40.5
+      ],
+      "giro_grados": 0
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        -2.25,
+        0,
+        0
+      ],
+      "giro_grados": 186.3402
+    },
+    {
+      "id": "D",
+      "posicion_m": [
+        2.25,
+        0,
+        40.5
+      ],
+      "giro_grados": 6.3402
+    }
+  ],
+  "lineas": [
+    {
+      "id": "recta",
+      "de": "A",
+      "a": "B",
+      "largo_m": 40.5,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 40.5
+        }
+      ]
+    },
+    {
+      "id": "diagonal",
+      "de": "C",
+      "a": "D",
+      "largo_m": 40.7492,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 40.7492
+        }
+      ]
+    }
+  ],
+  "notas": "Dos vías que se cruzan sin poder pasar de una a otra. No tiene piezas móviles.",
+  "modelo": "modelos/escenario/via/Travesia_Madera_D"
+}

@@ -26,7 +26,8 @@ modelos/vagones/<vagon>/      lo mismo, para vagones
 modelos/coches/<coche>/       lo mismo, para coches de viajeros que lleva una locomotora
 modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
-datos/                        ficha técnica de cada vehículo y de cada carga (.json)
+modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
+datos/                        ficha técnica de cada vehículo, carga y objeto del escenario (.json)
 docs/                         contrato que cumplen todos los modelos
 assets/, herramientas/        primera versión de la 252, sustituida por la de modelos/
 ```
@@ -92,3 +93,11 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Mercancía de acero](modelos/cargas/acero/README.md): carriles, vigas, tubos, palanquilla, alambrón y bobinas | Terminado |
 | [Mercancía en palés](modelos/cargas/palets/README.md): cajas y sacos | Terminado |
 | [Turismos](modelos/cargas/turismos/README.md): dos de los noventa y dos actuales | Terminado |
+
+## Escenario
+
+Lo ferroviario que no es un tren. Reglas, medidas y cómo encajan las piezas: [contrato](docs/contrato_modelos.md#escenario).
+
+| Grupo | Estado |
+|---|---|
+| [Vías](modelos/escenario/via/README.md): rectas, curvas, desvíos con agujas móviles, travesías, toperas y paso a nivel | Terminado |

@@ -1,6 +1,6 @@
 # Contrato de los modelos 3D
 
-Todos los trenes siguen estas reglas. Así el juego puede cambiar un modelo por otro mejor sin tocar su código. La referencia de calidad es la [Renfe 252](../modelos/locomotoras/renfe_252/README.md).
+Todos los trenes siguen estas reglas. Lo que es ferroviario y no es un tren (vías, señales, cargaderos, estaciones) tiene además las suyas, al final, en [Escenario](#escenario). Así el juego puede cambiar un modelo por otro mejor sin tocar su código. La referencia de calidad es la [Renfe 252](../modelos/locomotoras/renfe_252/README.md).
 
 ## Formato
 
@@ -133,3 +133,144 @@ Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, c
 ## Datos técnicos
 
 Cada vehículo y cada carga suelta tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). En las unidades de tren, la ficha es una sola y trae los datos de cada coche. El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`.
+
+## Escenario
+
+Vías, señales, cargaderos, catenaria, depósitos y estaciones. Están en `modelos/escenario/<grupo>/`, con sus fichas en `datos/escenario/`. Siguen las reglas de arriba (metros, tres niveles, caras hacia fuera, sufijos `_LOD1` y `_LOD2`) con estos cambios.
+
+### Ejes y alturas
+
+| | En el GLB y en Unity |
+|---|---|
+| Avance de la vía (o frente del objeto) | +Z |
+| Vertical | +Y |
+| Derecha, mirando hacia el avance | +X en Unity (−X en el GLB: glTFast le da la vuelta) |
+
+- En las fichas, toda posición va como `[derecha, altura, avance]`, que son las **X, Y, Z de Unity**. Los giros van en grados, positivos hacia la derecha, como el giro en Y de Unity.
+- La altura 0 es siempre la **cabeza del carril**, también en edificios y andenes. Todo se coloca con su origen a la altura de la vía a la que pertenece.
+- Alrededor de la vía hay tres alturas fijas:
+
+| Qué | Altura | Notas |
+|---|---|---|
+| Terreno, al pie del balasto | −0,70 m | La cota de la plataforma. Los edificios bajan hasta ahí o un poco más |
+| Andén | +0,68 m | Borde a 1,75 m del eje de la vía |
+| Muelle de carga | +1,20 m | Borde a 1,75 m del eje. Queda a la altura del piso de los vagones |
+
+- Lo que va **al lado de una vía** tiene el origen **en el eje de esa vía**, y `lado: "derecha"` en su ficha. Así basta con ponerlo en un punto de la línea central; para el otro lado se gira 180°. Lo que no depende de una vía (una torre de luz, un depósito) tiene el origen en su centro, y su ficha no lleva `lado`.
+
+### Gálibo
+
+Medido en los 75 vehículos que hay: el más ancho por debajo de 1,20 m llega a 1,65 m del eje, y por encima a 1,80 m (la 269, a la altura de las ventanillas). El más alto de los que no llevan pantógrafo, la 242F, mide 4,44 m.
+
+| Zona | Nada fijo a menos de |
+|---|---|
+| Hasta 1,20 m de altura (andenes, muelles, señales enanas) | 1,75 m del eje |
+| De 1,20 m a 5,72 m | 2,15 m del eje |
+| Puertas, puentes y túneles en vías sin catenaria | 5,00 m de altura |
+| Lo mismo en vías con catenaria | 6,20 m de altura |
+
+El brazo de un cargadero, la pluma de una grúa o la manga de una aguada pueden entrar en el gálibo cuando trabajan; en reposo, no.
+
+### Vías
+
+**Una vía es un módulo recto que se repite y se dobla.** `Via_Madera_6` y `Via_Hormigon_6` (6 m, 10 traviesas) y sus hermanos de 1,2 m (2 traviesas) son una sola malla con todo: balasto, traviesas y carriles. Para construir cualquier vía:
+
+1. Se parte la línea en módulos de 6 m y, para el resto, de 1,2 m.
+2. Se estiran un poco para que cierren justo. Con 6 y 1,2 m nunca hace falta más del 6 % a partir de 9 m.
+3. En una curva se dobla la malla: cada vértice `(x, y, z)` va al punto de la línea central que está a la distancia `z`, desplazado `x` hacia la derecha. La malla tiene cortes cada 0,60 m (LOD0) o 1,5 m (LOD1), así que el carril no hace esquinas.
+
+Se ha elegido así y no con piezas curvas fijas porque en el modo ciudad la vía irá por donde quiera el jugador. Tampoco se repiten la traviesa y el carril por separado: serían miles de objetos, y con el módulo entero hay uno cada 6 m. En recta, todos los módulos son la misma malla y Unity los dibuja de una vez (GPU instancing). La malla doblada se calcula una sola vez, al construir.
+
+Las piezas `Curva_*_R190` están hechas exactamente con ese método. Sirven para montar una playa de vías sin programar nada y como muestra para comprobar el código que doble las mallas.
+
+| Dato | Valor | Origen |
+|---|---|---|
+| Ancho de vía | 1,668 m entre caras activas | Ancho ibérico |
+| Eje de cada carril | a 0,869 m del eje de la vía | Del ancho y el carril |
+| Separación entre vías paralelas | 4,50 m | Elegida. El mínimo de la norma es 3,808 m, pero no deja sitio para nada en medio |
+| Vías con andén, postes o torres en medio | 9,00 m o más, de 4,50 en 4,50 | Elegida |
+| Radio mínimo | 190 m; en vías de maniobra muy apuradas, 150 m | Supuesto |
+| Desvío | radio 190 m, tangente 1:9 (6,34°) | Muy parecido al de tangente 0,11 de Renfe |
+
+No hay vía de ancho estándar. El AVE 100 está modelado con las ruedas a ancho ibérico, como los demás, y circula bien por estas vías; en una de 1435 mm no cabría.
+
+#### Conexiones y línea central
+
+Cada extremo de una pieza es un punto vacío, `Via_A`, `Via_B`…, a la altura del carril y con el frente mirando hacia fuera. Dos piezas se unen haciendo coincidir sus puntos, uno de cara al otro.
+
+La ficha repite esos puntos en `conexiones` y da en `lineas` el camino que siguen los trenes: de qué conexión a cuál, y sus tramos en orden (`recta` con `largo_m`, `curva` con `radio_m` y `giro_grados`). Con eso el juego sabe dónde está el tren a cualquier distancia sin mirar la malla. `A` es siempre el origen. En un desvío hay dos líneas, `directa` y `desviada`; en una travesía, `recta` y `diagonal`.
+
+#### Cómo cierran las piezas
+
+Todo sale de que con tangente 1:9 dos vías a 4,50 m se unen en 40,5 m justos.
+
+| Montaje | Piezas |
+|---|---|
+| **Escape** entre dos vías paralelas | Dos desvíos iguales unidos por la rama. No hace falta nada en medio. Ocupa 69 m |
+| **Vía paralela** que sale de otra | Desvío, 9,85 m de recta y `Curva` del lado contrario |
+| **Haz de vías** (peine) sobre una recta | Un desvío cada 40,5 m: entre uno y otro, un módulo de 6 m |
+| **Haz en diagonal** | Los desvíos van sobre la diagonal, uno cada 40,75 m: entre ellos, un módulo de 6 m estirado un 4 % |
+| **Cruzar una vía intermedia** | Desvío, travesía y desvío. Ocupa 109,5 m |
+
+#### Desvíos
+
+- `Aguja_izq` y `Aguja_der` son las piezas móviles, y `Tirante` la barra que las une. En reposo, el desvío está para la vía directa. La animación `Agujas_cambiar` (1,5 s) lo pone para la desviada; hacia atrás, lo devuelve.
+- El nodo `Accionamiento` marca dónde va `Palanca_Marmita` o `Motor_Aguja`, que son modelos aparte. Su animación `Cambiar` se reproduce a la vez que la del desvío. En un desvío a la izquierda van girados 180°.
+- La garganta (el hueco para la pestaña de la rueda) mide 90 mm. La real es de unos 45, pero las ruedas de los modelos la necesitan así.
+
+### Catenaria
+
+El hilo de contacto está a **5,72 m**. Los pantógrafos de los modelos suben hasta entre 5,58 y 5,85 m y, plegados, la 278 llega a 5,70 m: es la única altura que vale para casi todos. En la realidad lo normal son unos 5,30 m. El juego sube cada pantógrafo solo hasta el hilo, parando su animación en el punto justo. El del Avlo 106 se queda 14 cm corto y habría que alargarlo; los de la 253 y la 130 se quedan a 3 o 4 cm, que no se nota.
+
+### Triángulos
+
+| Tipo de objeto | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Módulo de vía de 6 m | 7 000 | 700 | 120 |
+| Curva, desvío o travesía (20 a 40 m) | 52 000 | 7 000 | 900 |
+| Objeto pequeño: señal, poste, topera, banco | 6 000 | 2 000 | 700 |
+| Mediano: cargadero, módulo de andén, caseta | 30 000 | 9 000 | 2 500 |
+| Grande: edificio, cochera, grúa pórtico, puente | 70 000 | 22 000 | 6 000 |
+
+Son topes, no objetivos: casi todo queda muy por debajo. Una playa de 10 vías de 400 m son unos 700 módulos; con los tres niveles repartidos por distancia no pasa del medio millón de triángulos.
+
+### Materiales y texturas compartidos
+
+Aquí las texturas **no van dentro de cada `.glb`**: están una sola vez en `modelos/escenario/texturas/` y los GLB las enlazan con una ruta relativa. Hay que copiar la carpeta entera al proyecto, sin mover unas cosas respecto a otras.
+
+| Material | Para qué |
+|---|---|
+| `M_Via` | Vías y lo que va pegado a ellas |
+| `M_Escenario` | Todo lo demás: ladrillo, hormigón, chapa, madera… |
+| `M_Rotulos` | Carteles, números, relojes |
+| `M_Cristal`, `M_Ventana`, `M_Agua` | Lisos, sin textura. Solo `M_Cristal` es transparente |
+| `M_Lampara`, `M_Foco_rojo`, `M_Foco_verde`… | Luces, apagadas |
+
+- Son hojas de tiras que se repiten. El color de la pintura va en el **color de vértice** (con la sombra de los rincones), así que un poste gris y uno verde usan el mismo material. El sombreador de glTFast ya lo tiene en cuenta.
+- El nombre del material es la clave: al importar, Unity crea una copia por archivo, y hay que sustituirlas por un único material del proyecto con ese nombre (*Remap Materials*). Así el dibujo se agrupa y todo el escenario se pinta con unos pocos cambios de material.
+- LOD1 y LOD2 usan las mismas texturas.
+
+### Piezas que se mueven y que se encienden
+
+| Pieza | Qué es |
+|---|---|
+| `Aguja_izq`, `Aguja_der`, `Tirante` | Desvío |
+| `Palanca`, `Barra` | Accionamiento manual o eléctrico |
+| `Barrera` | Pluma de un paso a nivel. En reposo, bajada; `Barrera_subir` la levanta |
+| `Brazo`, `Brazo_1`… | Brazo de una señal mecánica |
+| `Puerta_1`, `Puerta_2`… | Puertas de naves y cocheras |
+| `Foco_<color>` | Foco de una señal o luz de aviso. Si hay varios del mismo color, `Foco_rojo_1`, `Foco_rojo_2`… Cada uno es una pieza suelta |
+| `Lampara` | Todas las luces de alumbrado de un objeto |
+| `Ventanas` | Ventanas que se iluminan de noche |
+| `Carga` | Nodo vacío donde cae o se deja la mercancía |
+
+- Todas las luces están **apagadas**. Para encender una se le cambia el material por su versión encendida, que es el mismo color con emisión. Los nombres de las que tiene cada objeto están en `luces`, en su ficha.
+- Las animaciones están solo en LOD0, y `animaciones` da su duración en segundos. En LOD1 las piezas se llaman igual más el sufijo y se les puede copiar la posición. LOD2 puede no llevar alguna pieza pequeña.
+
+### Carga y descarga
+
+Un cargadero lleva un nodo `Carga` en el punto exacto por donde sale o se deja la mercancía, y en la ficha:
+
+- `mercancias`: las mismas palabras que en las fichas de los vagones. Un vagón se atiende si coincide alguna.
+- `punto_carga_m`: el punto, medido desde el origen. El tren se para con la boca o el centro del vagón debajo.
+- `operacion`: `carga`, `descarga` o `ambas`.
