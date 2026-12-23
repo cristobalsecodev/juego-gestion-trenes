@@ -2,6 +2,7 @@
 	"id": "jeep",
 	"nombre": "Jeep",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "vehiculo_ligero",
 	"masa_t": 1.1,
 	"longitud_m": 3.29,
 	"anchura_m": 1.62,

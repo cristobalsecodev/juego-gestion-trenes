@@ -2,6 +2,7 @@
 	"id": "m_41",
 	"nombre": "Carro ligero M-41",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "carro_combate",
 	"masa_t": 23.5,
 	"longitud_m": 8.21,
 	"anchura_m": 3.2,

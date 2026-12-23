@@ -2,6 +2,7 @@
 	"id": "amx_30e",
 	"nombre": "Carro de combate AMX-30E",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "carro_combate",
 	"masa_t": 34.0,
 	"longitud_m": 9.37,
 	"anchura_m": 3.1,
