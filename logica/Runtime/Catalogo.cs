@@ -13,11 +13,25 @@ namespace Trenes.Logica
         public string Id, Nombre, Tipo, Modelo;
         public double PotenciaKw, VelocidadMaxKmh, MasaT, LongitudM;
         public double? EsfuerzoArranqueKn, MasaAdherenteT;
+        // Para dibujarla: ver Colocacion. Las posiciones a lo largo crecen hacia el extremo 2, menos los apoyos de grupo.
+        public double DistanciaPivotesM, RadioRuedaM;
+        public double? RadioRuedaLibreM;
+        [JsonProperty("enganche_1_m")] public double? Enganche1M;
+        [JsonProperty("enganche_2_m")] public double? Enganche2M;
+        public List<double> BogiesM, ApoyosGrupoM;
+        public FichaTender Tender;
 
         [JsonIgnore] public bool EsElectrica => Tipo == "electrica";
 
         /// <summary>Si la ficha no trae el esfuerzo, se estima con una adherencia prudente de 0,22.</summary>
         [JsonIgnore] public double EsfuerzoN => 1000 * (EsfuerzoArranqueKn ?? 0.22 * Fisica.G * (MasaAdherenteT ?? MasaT));
+    }
+
+    public sealed class FichaTender
+    {
+        public string Modelo;
+        public double DistanciaPivotesM, RadioRuedaM;
+        [JsonProperty("enganche_1_m")] public double Enganche1M;
     }
 
     /// <summary>Ficha de un vagón, de datos/vagones. Las medidas opcionales dicen cómo se carga cada tipo.</summary>
@@ -26,7 +40,8 @@ namespace Trenes.Logica
         public string Id, Nombre, Tipo, Modelo;
         public List<string> Mercancias = new List<string>();
         public double TaraT, CargaMaxT, VelocidadMaxKmh, LongitudM;
-        public double? VolumenM3, LargoUtilM, SeparacionCochesM;
+        public double? VolumenM3, LargoUtilM, SeparacionCochesM, DistanciaPivotesM, DistanciaEjesM;
+        public double RadioRuedaM;
         public int? CapacidadTeu;
         public List<double> HuecosCargaM;
         public List<Cuna> Cunas;
@@ -34,8 +49,8 @@ namespace Trenes.Logica
         public List<Mitad> Mitades;
     }
 
-    public sealed class Cuna { public double CargaMaxT; public Dictionary<string, double> AlturaM = new Dictionary<string, double>(); }
-    public sealed class Piso { public double DesdeM, HastaM; public double? AltoLibreM; }
+    public sealed class Cuna { public double CargaMaxT, PosicionM; public Dictionary<string, double> AlturaM = new Dictionary<string, double>(); }
+    public sealed class Piso { public double DesdeM, HastaM, AlturaM; public double? AltoLibreM; }
     public sealed class Mitad { public double CentroM; public bool Girado; }
 
     /// <summary>Ficha de una carga suelta, de datos/cargas.</summary>
@@ -58,6 +73,22 @@ namespace Trenes.Logica
         public Dictionary<string, string> Subtipos = new Dictionary<string, string>();
     }
 
+    /// <summary>
+    /// Un edificio o una instalación que el jugador puede poner, de datos/construcciones.json. La huella son rectángulos
+    /// [derecha, avance, derecha, avance] en metros desde su origen: por ahí no puede pasar una vía ni haber otra cosa.
+    /// </summary>
+    public sealed class FichaConstruccion
+    {
+        public string Id, Nombre, Grupo, Modelo;
+        public List<double[]> HuellaM = new List<double[]>();
+        /// <summary>Solo en el puente giratorio: la huella es un círculo.</summary>
+        public double? RadioM;
+        /// <summary>Va donde acaba una vía, en lugar de la topera.</summary>
+        public bool AlFinal;
+        /// <summary>Metros de vía que caben dentro, desde su origen. Las que acaban ahí no llevan topera, sino calzos.</summary>
+        public double? DentroM;
+    }
+
     /// <summary>Todas las fichas que necesita el juego.</summary>
     public sealed class Catalogo
     {
@@ -65,6 +96,8 @@ namespace Trenes.Logica
         public readonly Dictionary<string, FichaVagon> Vagones = new Dictionary<string, FichaVagon>();
         public readonly Dictionary<string, FichaCarga> Cargas = new Dictionary<string, FichaCarga>();
         public readonly Dictionary<string, FichaMercancia> Mercancias = new Dictionary<string, FichaMercancia>();
+
+        public readonly Dictionary<string, FichaConstruccion> Construcciones = new Dictionary<string, FichaConstruccion>();
 
         /// <summary>Lee la carpeta «datos» del repositorio.</summary>
         public static Catalogo DesdeCarpeta(string datos)
@@ -74,6 +107,7 @@ namespace Trenes.Logica
             foreach (var f in Fichas(datos, "vagones")) c.AnadirVagon(File.ReadAllText(f));
             foreach (var f in Fichas(datos, "cargas")) c.AnadirCarga(File.ReadAllText(f));
             c.AnadirMercancias(File.ReadAllText(Path.Combine(datos, "mercancias.json")));
+            c.AnadirConstrucciones(File.ReadAllText(Path.Combine(datos, "construcciones.json")));
             return c;
         }
 
@@ -86,6 +120,8 @@ namespace Trenes.Logica
         public void AnadirVagon(string json) { var f = Json.Leer<FichaVagon>(json); Vagones.Add(f.Id, f); }
         public void AnadirCarga(string json) { var f = Json.Leer<FichaCarga>(json); Cargas.Add(f.Id, f); }
         public void AnadirMercancias(string json) { foreach (var f in Json.Leer<List<FichaMercancia>>(json)) Mercancias.Add(f.Id, f); }
+
+        public void AnadirConstrucciones(string json) { foreach (var f in Json.Leer<List<FichaConstruccion>>(json)) Construcciones.Add(f.Id, f); }
 
         /// <summary>Nombre para enseñar al jugador. Con subtipo, el del subtipo: «carros de combate».</summary>
         public string NombreMercancia(string mercancia, string subtipo = null)

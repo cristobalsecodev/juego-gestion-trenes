@@ -1,0 +1,255 @@
+// La vista en 3D. No sabe de reglas: pone cada modelo donde le dice el juego.
+// Los ejes son los del plano: x hacia la derecha, z hacia abajo, y hacia arriba, en metros.
+import * as T from './lib/tres.js';
+
+const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
+const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
+const nombre = r => r.slice(r.lastIndexOf('/') + 1);
+const mezcla = (a, b, k) => a + (b - a) * k, entre = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function crearEscena(lienzo) {
+  const tactil = matchMedia('(pointer:coarse)').matches, CERCA = tactil ? .55 : 1;
+  const r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
+  r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+  let nitidez = Math.min(devicePixelRatio || 1, tactil ? 1.5 : 2), sucio = true, reagrupar = true, ultimo = 0, lentos = 0, rapidos = 0;
+  const escena = new T.Scene(), camara = new T.PerspectiveCamera(38, 1, .5, 3000), suelo = new T.Group(), via = new T.Group(), trenes = new T.Group(); escena.add(suelo, via, trenes);
+
+  // ---- cielo y luz
+  const cielo = document.createElement('canvas'); cielo.width = 16; cielo.height = 256;
+  { const c = cielo.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 256); for (const [p, k] of [[0, '#4f8fc9'], [.3, '#8bb9dd'], [.47, '#d5e3e8'], [.5, '#e6e6da'], [.53, '#8b8f6e'], [1, '#6e6a55']]) g.addColorStop(p, k); c.fillStyle = g; c.fillRect(0, 0, 16, 256) }
+  const tCielo = new T.CanvasTexture(cielo); tCielo.colorSpace = T.SRGBColorSpace; tCielo.mapping = T.EquirectangularReflectionMapping; escena.background = tCielo;
+  { const p = new T.PMREMGenerator(r); escena.environment = p.fromEquirectangular(tCielo).texture; escena.environmentIntensity = .75; p.dispose() }
+  escena.fog = new T.Fog('#d9e2e0', 500, 1900);
+  const sol = new T.DirectionalLight('#fff1d8', 3.1); sol.castShadow = true; sol.shadow.mapSize.set(tactil ? 1024 : 2048, tactil ? 1024 : 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .06; escena.add(sol, sol.target);
+  const DIR_SOL = new T.Vector3(-.45, .8, .62).normalize();
+
+  // ---- materiales del escenario: sus texturas se comparten y se cargan una sola vez
+  const tex = new T.TextureLoader(), comunes = {};
+  const textura = (f, color) => { const t = tex.load('modelos/' + f + '.webp', () => sucio = true); t.wrapS = t.wrapT = T.RepeatWrapping; t.flipY = false; t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t };
+  function comun(m, conColor) {
+    const base = { M_Via: 'Via', M_Escenario: 'Escenario', M_Rotulos: 'Rotulos' }[m.name]; if (!base) return m;
+    return comunes[base + conColor] ??= (() => { const o = comunes[base + !conColor], n = o ? o.clone() : new T.MeshStandardMaterial({ name: m.name, map: textura(base + '_Color', true), normalMap: textura(base + '_Normal'), roughnessMap: textura(base + '_ORM'), metalnessMap: null, roughness: 1, metalness: 0 }); n.metalnessMap = n.roughnessMap; n.metalness = m.metalness ?? 1; n.vertexColors = conColor; n.side = m.side; return n })();
+  }
+
+  // ---- modelos
+  const cargador = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), pedidos = new Map();
+  // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
+  cargador.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagenes' } });
+  let alCargar = () => { }, pendientes = 0, pedidas = 0;
+  function cargar(ruta) {
+    const n = nombre(ruta); if (pedidos.has(n)) return pedidos.get(n);
+    pendientes++; pedidas++;
+    const p = cargador.loadAsync(`modelos/${n}.glb`).then(g => {
+      const m = { nombre: n, clips: g.animations, niveles: [] };
+      for (const e of g.scenes) { const k = +e.name.slice(3); e.updateMatrixWorld(true); e.traverse(o => { if (o.isMesh) { o.material = comun(o.material, !!o.geometry.attributes.color); o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8 } }); m.niveles[k] = e }
+      if (g.animations.some(c => /^Pantografo_\d_subir/.test(c.name))) pantografos(m);
+      m.caja = new T.Box3().setFromObject(m.niveles.findLast(x => x)); return m;
+    }).catch(e => { console.error('No se ha podido cargar', n, e); return null }).finally(() => { pendientes--; alCargar(pedidas - pendientes, pedidas); sucio = reagrupar = true });
+    pedidos.set(n, p); return p;
+  }
+  // El último pantógrafo, arriba hasta tocar el hilo; los demás, plegados. Los otros niveles copian la postura.
+  function pantografos(m) {
+    const e = m.niveles[0]; if (!e) return; const mix = new T.AnimationMixer(e), clips = m.clips.filter(c => /^Pantografo_\d_subir/.test(c.name)), caja = new T.Box3();
+    clips.forEach((c, i) => {
+      const a = mix.clipAction(c); a.play(); const pieza = e.getObjectByName(c.name.slice(0, 12)), pon = t => { a.time = t; mix.update(0); e.updateMatrixWorld(true); return pieza ? caja.setFromObject(pieza, true).max.y : 0 };
+      let lo = 0, hi = c.duration * .999; if (i === clips.length - 1 && pon(hi) > HILO) { for (let k = 0; k < 12; k++) { const t = (lo + hi) / 2; if (pon(t) < HILO) lo = t; else hi = t } } pon(lo);
+    });
+    const pose = {}; e.traverse(o => { if (/^Panto/.test(o.name)) pose[o.name] = [o.position.clone(), o.quaternion.clone(), o.scale.clone()] }); mix.stopAllAction();
+    for (const x of m.niveles) x?.traverse(o => { const p = pose[o.name.replace(/_LOD\d$/, '')]; if (p) { o.position.copy(p[0]); o.quaternion.copy(p[1]); o.scale.copy(p[2]) } });
+    for (const x of m.niveles) x?.updateMatrixWorld(true);
+  }
+
+  // ---- vía, catenaria y edificios: muchas copias de pocos modelos, que se dibujan de una vez
+  let lotes = [], desvios = {}, edificios = [], version = 0;
+  const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+  const matriz = ([, x, z, rumbo, y, ancho, largo]) => new T.Matrix4().compose(P.set(x, y, -z), Q.setFromAxisAngle(Y, Math.PI - rumbo * RAD), S.set(ancho, 1, largo));
+  function lote(m, piezas) {
+    const l = { m, piezas, niveles: m.niveles.map((e, k) => {
+      if (!e) return null; const mallas = []; let tope = piezas.length;
+      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via|Curva|Travesia)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
+      return { mallas, n: 0 };
+    }), alto: m.caja.max.y };
+    return l;
+  }
+  async function montar(piezas) {
+    const mia = ++version, modelos = new Map(await Promise.all([...new Set(piezas.map(p => p[0]))].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
+    for (const l of lotes) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
+    for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
+    lotes = []; desvios = {}; edificios = [];
+    for (const [ruta, m] of modelos) {
+      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), fijas = suyas.filter(p => !p[7]);
+      if (fijas.length) lotes.push(lote(m, fijas.map(p => { const mt = matriz(p); return { mt, centro: new T.Vector3().setFromMatrixPosition(mt).add(new T.Vector3(...(/^Via|^Curva|^Trav/.test(m.nombre) ? [0, 0, (m.caja.min.z + m.caja.max.z) / 2 * p[6]] : [0, 0, 0])).applyQuaternion(Q.setFromAxisAngle(Y, Math.PI - p[3] * RAD))) } })));
+      for (const p of suyas) if (p[7]) {
+        const D = desvios[p[7]] ??= { partes: [], u: null, meta: 0 }, raiz = new T.Group(); raiz.applyMatrix4(matriz(p)); via.add(raiz);
+        D.partes.push({ raiz, niveles: m.niveles.map(e => { if (!e) return null; const o = e.clone(true); o.visible = false; o.traverse(x => { if (x.isMesh) x.castShadow = false }); raiz.add(o); return { o, claves: claves(m, o) } }) });
+      }
+      for (const p of suyas) if (p[8] >= 0) edificios.push({ i: p[8], caja: m.caja.clone().applyMatrix4(matriz(p)) });
+    }
+    reagrupar = sucio = true;
+  }
+  // El principio y el final de la animación de agujas, para poder pararla en cualquier punto y en cualquier nivel.
+  function claves(m, o) {
+    const c = m.clips.find(c => /cambiar$/i.test(c.name)); if (!c) return [];
+    return c.tracks.map(t => { const [quien, que] = [t.name.slice(0, t.name.lastIndexOf('.')), t.name.slice(t.name.lastIndexOf('.') + 1)], n = o.getObjectByName(quien) ?? [1, 2].map(k => o.getObjectByName(`${quien}_LOD${k}`)).find(x => x), l = t.getValueSize(), v = t.values; return n && (que === 'position' || que === 'quaternion') && { n, que, a: Array.from(v.slice(0, l)), b: Array.from(v.slice(-l)) } }).filter(x => x);
+  }
+  const Qa = new T.Quaternion(), Qb = new T.Quaternion();
+  function agujas(estado, ya) { for (const k in desvios) { const d = desvios[k], m = estado[k] ? 1 : 0; if (d.meta !== m || d.u === null) { d.meta = m; if (ya || d.u === null) { d.u = m; moverAgujas(d) } sucio = true } } }
+  function moverAgujas(d) { for (const p of d.partes) for (const n of p.niveles) for (const c of n?.claves ?? []) if (c.que === 'position') c.n.position.set(...c.a.map((v, i) => mezcla(v, c.b[i], d.u))); else c.n.quaternion.slerpQuaternions(Qa.fromArray(c.a), Qb.fromArray(c.b), d.u) }
+
+  // ---- terreno
+  function manchas(colores, n, lado, semilla, grano) {
+    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), a = azar(semilla); x.fillStyle = colores[0]; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < n; i++) { x.fillStyle = colores[1 + i % (colores.length - 1)]; const [px, py, s] = [a() * 512, a() * 512, grano * (.4 + a())]; for (const dx of [0, 512, -512]) for (const dy of [0, 512, -512]) if (px + dx > -60 && px + dx < 572 && py + dy > -60 && py + dy < 572) { x.beginPath(); x.ellipse(px + dx, py + dy, s, s * .8, 0, 0, 7); x.fill() } }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / lado, 1 / lado); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
+  const mHierba = new T.MeshStandardMaterial({ map: manchas(['#7f8d4d', '#76854680', '#8a985560', '#6d7c4060', '#94a05e50'], 1500, 34, 'h', 15), roughness: 1, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
+  const mPlaya = new T.MeshStandardMaterial({ map: manchas(['#9d9179', '#8b7f69', '#aea28a', '#7d725e', '#b9ae97'], 9000, 9, 'p', 2.6), roughness: 1 });
+  const rect = (x0, z0, x1, z1) => { const s = new T.Shape(); s.moveTo(x0, z0); s.lineTo(x1, z0); s.lineTo(x1, z1); s.lineTo(x0, z1); return s }, hueco = (x0, z0, x1, z1) => new T.Path([[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(p => new T.Vector2(...p)));
+  function terreno(t, celda, fosos) {   // el puente giratorio necesita un agujero en el suelo
+    for (const o of [...suelo.children]) { suelo.remove(o); o.geometry.dispose() }
+    const x0 = t.x_min * celda - 20, x1 = t.x_max * celda + 330, z0 = t.fila_min * FILA - 18, z1 = t.fila_max * FILA + 18, plano = (s, m, y) => { const o = new T.Mesh(new T.ShapeGeometry(s, 40), m); o.rotation.x = Math.PI / 2; o.position.y = y; m.side = T.BackSide; o.receiveShadow = true; suelo.add(o) };
+    const h = rect(x0 - 2400, z0 - 2400, x1 + 2400, z1 + 2400); h.holes.push(hueco(x0, z0, x1, z1)); plano(h, mHierba, -.72);
+    const p = rect(x0, z0, x1, z1); for (const [x, z, R] of fosos) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); p.holes.push(c) } plano(p, mPlaya, -.71);
+    const a = azar('arboles'), n = tactil ? 160 : 420, copa = new T.IcosahedronGeometry(1, 2), pos = copa.attributes.position; for (let i = 0; i < pos.count; i++) { const k = 1 + .16 * Math.sin(pos.getX(i) * 9 + pos.getY(i) * 7) * Math.cos(pos.getZ(i) * 8); pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k) } for (let i = 0; i < pos.count; i++) { V3.fromBufferAttribute(pos, i).normalize(); copa.attributes.normal.setXYZ(i, V3.x, V3.y, V3.z) }
+    const hojas = manchas(['#8f9c70', '#5f6f42', '#c3cf9a', '#4c5a36', '#a9b880', '#738354'], 5200, .34, 'hojas', 7), copas = new T.InstancedMesh(copa, new T.MeshStandardMaterial({ map: hojas, bumpMap: hojas, bumpScale: 2, roughness: 1 }), n * 6), troncos = new T.InstancedMesh(new T.CylinderGeometry(.16, .28, 1, 6), new T.MeshStandardMaterial({ color: '#5b4a38', roughness: 1 }), n), col = new T.Color();
+    for (let i = 0; i < n; i++) {
+      const arriba = a() < .62, x = x0 - 150 + a() * (x1 - x0 + 300), z = arriba ? z0 - 14 - a() ** 1.6 * 170 : z1 + 60 + a() ** 1.4 * 240, H = 5 + a() * 6, b = -.7;
+      troncos.setMatrixAt(i, M.compose(P.set(x, b + H * .3, z), Q.identity(), S.set(1.3, H * .6, 1.3)));
+      const tono = ['#a6c27a', '#8fae68', '#b7c98a', '#86a35f'][Math.floor(a() * 4)]; for (let k = 0; k < 6; k++) { const s = H * (k ? .17 + a() * .1 : .3), v = k * 2.1 + a(), l = k ? H * .2 : 0; copas.setMatrixAt(i * 6 + k, M.compose(P.set(x + Math.cos(v) * l, b + H * (k ? .5 + a() * .36 : .66), z + Math.sin(v) * l), Q.setFromAxisAngle(Y, a() * 6), S.set(s, s * .88, s))); copas.setColorAt(i * 6 + k, col.set(tono).multiplyScalar(.85 + a() * .3)) }
+    }
+    copas.castShadow = troncos.castShadow = true; copas.frustumCulled = troncos.frustumCulled = false; suelo.add(copas, troncos);
+    // Lomas al fondo, para que el terreno no acabe en una raya.
+    const g = new T.PlaneGeometry(5200, 500, 90, 6), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), v = (q.getY(i) + 250) / 500; q.setXYZ(i, x, Math.sin(v * Math.PI) * (24 + 12 * Math.sin(x / 310 + 1) + 7 * Math.sin(x / 127)), -v * 500) } g.computeVertexNormals();
+    const lomas = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#7d8c56', roughness: 1 })); lomas.position.set((x0 + x1) / 2, -6, z0 - 620); suelo.add(lomas); sucio = true;
+  }
+
+  // ---- trenes
+  const flota = new Map(); let orden = [];
+  const mira = new T.Vector3(1, 0, 0), eje = new T.Vector3();
+  function preparar(e, m, k) {   // una copia de un nivel, con sus bogies y sus ejes a mano
+    const o = e.clone(true), f = { o, bogies: [], ejes: [], carga: null, mezclador: null }; o.visible = false;
+    o.updateMatrixWorld(true);
+    o.traverse(n => {
+      const s = n.name.replace(/_LOD\d$/, ''); let x;
+      if ((x = /^Bogie_(\d)$/.exec(s))) f.bogies[x[1] - 1] = { n, p: n.position.clone(), q: n.quaternion.clone() };
+      else if (/^Eje_\d+$/.test(s) && k < 2) f.ejes.push({ n, q: n.quaternion.clone(), s: eje.copy(mira).applyQuaternion(n.parent.getWorldQuaternion(Q)).x < 0 ? -1 : 1 });
+      else if (s === 'Carga') f.carga = n;
+    });
+    if (k === 0 && m.clips.some(c => c.name === 'Ruedas_avance') && o.getObjectByName('Acople_izq') || k === 0 && m.clips.some(c => c.name === 'Ruedas_libres_avance')) {   // con bielas: lo mueve la animación
+      f.mezclador = new T.AnimationMixer(o); f.ruedas = ['Ruedas_avance', 'Ruedas_libres_avance'].map(n => { const c = m.clips.find(c => c.name === n); if (!c) return null; const a = f.mezclador.clipAction(c); a.play(); a.paused = true; return a }); f.ejes = [];
+    }
+    return f;
+  }
+  async function vestir(v, figura) {
+    const modelos = await Promise.all([...figura.cuerpos.map(c => cargar(c.modelo)), ...(v.cerrado ? [] : figura.cargas.map(c => cargar(c.modelo)))]); if (v.fuera) return; const a = azar(v.id);
+    v.cuerpos = figura.cuerpos.map((c, i) => {
+      const m = modelos[i], raiz = new T.Group(); v.grupo.add(raiz); if (!m) return { raiz, niveles: [], cargas: [], radio: 1, vueltas: 0 };
+      const niveles = m.niveles.map((e, k) => { if (!e) return null; const f = preparar(e, m, k); raiz.add(f.o); return f });
+      return { raiz, niveles, cargas: [], radio: c.radio, libre: c.libre ?? c.radio, metros: 0, alto: m.caja.max.y, bogies: [], antes: null };
+    });
+    if (!v.cerrado) figura.cargas.forEach((q, i) => {
+      const m = modelos[figura.cuerpos.length + i], c = v.cuerpos[q.cuerpo]; if (!m) return; const nodo = c.niveles.find(n => n?.carga)?.carga, g = new T.Group(); g.position.set(0, (nodo ? nodo.position.y : 1.2) + q.altura, q.avance); if (q.girada) g.rotation.y = Math.PI;
+      const color = ['#b5231f', '#e9e7df', '#2d5f9e', '#25282a', '#9aa1a5', '#3d6b4a', '#d8cfae'][Math.floor(a() * 7)];
+      g.niveles = m.niveles.map(e => { if (!e) return null; const o = e.clone(true); o.traverse(x => { if (x.isMesh && /M_Pintura/.test(x.material.name)) { x.material = x.material.clone(); x.material.color.set(color) } }); o.visible = false; g.add(o); return o }); c.raiz.add(g); c.cargas.push(g);
+    });
+    // Tolvas y vagones abiertos llevan la mercancía en el modelo: la que se puede confundir cambia de color.
+    const tinte = { abono: '#d9d4c3', chatarra: '#8a5a44' }[v.mercancia]; if (tinte) for (const c of v.cuerpos) for (const n of c.niveles) n?.carga?.traverse(x => { if (x.isMesh) { x.material = x.material.clone(); x.material.color.set(tinte); if (v.mercancia === 'abono') x.material.map = null } });
+    if (v.postura) aplicar(v, ...v.postura, 0); sucio = true;
+  }
+  /** Que haya un modelo por cada vehículo. «figuras» se pide solo si falta alguno. */
+  function poblar(vehiculos, figuras, conservar = []) {
+    orden = vehiculos.map(v => v.id); let f = null; const clave = v => v.ficha + '|' + v.mercancia + '|' + (v.cargas ?? []).join(), vivos = new Set([...orden, ...conservar]);
+    for (const [id, v] of flota) { const n = vehiculos.find(x => x.id === id); if (!vivos.has(id) || (n && v.clave !== clave(n))) { v.fuera = true; trenes.remove(v.grupo); flota.delete(id); sucio = true } }
+    for (const v of vehiculos) if (!flota.has(v.id)) { f ??= figuras(); const n = { id: v.id, clave: clave(v), mercancia: v.mercancia, cerrado: v.tipo === 'cerrado' || v.tipo === 'furgon' || v.ficha === 'renfe_jj5', grupo: new T.Group(), cuerpos: null, postura: null }; trenes.add(n.grupo); flota.set(v.id, n); n.listo = vestir(n, f[v.id]) }
+  }
+  function aplicar(v, d, i) {
+    v.postura = [d, i]; let n = d[i++];
+    for (let k = 0; k < n; k++) {
+      const c = v.cuerpos?.[k], x = d[i], z = -d[i + 1], g = Math.PI - d[i + 2] * RAD, nb = d[i + 3]; i += 4;
+      if (c) {
+        if (c.antes) { const a = (x - c.antes[0]) * Math.sin(g) + (z - c.antes[1]) * Math.cos(g); if (Math.abs(a) < 30) c.metros += a } c.antes = [x, z];
+        c.raiz.position.set(x, 0, z); c.raiz.rotation.y = g; c.bogies = d.slice(i, i + nb * 3); c.pendiente = true; sucio = true;
+      }
+      i += nb * 3;
+    }
+    return i;
+  }
+  /** Lo que devuelve Posturas(): a cada vehículo, su sitio. «ids» es a quién se refiere cada número. */
+  function mover(d, ids = orden) { for (let i = 0; i < d.length;) { const v = flota.get(ids[d[i]]), fin = saltar(d, i + 1); if (v) aplicar(v, Array.from(d.slice(i + 1, fin)), 0); i = fin } }
+  const saltar = (d, i) => { let n = d[i++]; while (n--) i += 4 + d[i + 3] * 3; return i };
+  function articular(c, f, k) {
+    f.bogies.forEach((b, i) => { const [de, av, gi] = [c.bogies[i * 3], c.bogies[i * 3 + 1], c.bogies[i * 3 + 2]]; if (de === undefined) return; b.n.position.set(-de, b.p.y, av); b.n.quaternion.copy(Q.setFromAxisAngle(Y, -gi * RAD)).multiply(b.q) });
+    for (const e of f.ejes) e.n.quaternion.copy(e.q).multiply(Q.setFromAxisAngle(mira, e.s * c.metros / c.radio % (2 * Math.PI)));
+    if (f.mezclador) { [c.radio, c.libre].forEach((R, i) => { const a = f.ruedas[i]; if (a) { const u = c.metros / (2 * Math.PI * R); const q = a.getClip(), t0 = Math.min(...q.tracks.map(x => x.times[0])); a.time = t0 + (u - Math.floor(u)) * (q.duration - t0) } }); f.mezclador.update(0); f.bogies.forEach((b, i) => { const de = c.bogies[i * 3]; if (de === undefined) return; b.n.position.set(-de, b.p.y, c.bogies[i * 3 + 1]); b.n.quaternion.copy(Q.setFromAxisAngle(Y, -c.bogies[i * 3 + 2] * RAD)).multiply(b.q) }) }
+  }
+
+  // ---- la marca amarilla de hacia dónde lleva cada desvío, pegada al suelo
+  const mMarca = new T.MeshBasicMaterial({ color: '#ffd21f', transparent: true, opacity: .85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); let marcas = null;
+  function guias(lineas) {
+    if (marcas) { escena.remove(marcas); marcas.geometry.dispose() } const v = [];
+    for (const l of lineas) for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / d * .22, nz = (b[0] - a[0]) / d * .22, y = .03; v.push(a[0] + nx, y, a[1] + nz, b[0] + nx, y, b[1] + nz, a[0] - nx, y, a[1] - nz, a[0] - nx, y, a[1] - nz, b[0] + nx, y, b[1] + nz, b[0] - nx, y, b[1] - nz) }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); mMarca.side = T.DoubleSide; marcas = new T.Mesh(g, mMarca); marcas.frustumCulled = false; escena.add(marcas); sucio = true;
+  }
+
+  // ---- el edificio que se está a punto de poner
+  let sombra = null, sombraDe = '';
+  const mBien = new T.MeshBasicMaterial({ color: '#2fbf62', transparent: true, opacity: .5, depthWrite: false }), mMal = new T.MeshBasicMaterial({ color: '#d11f1c', transparent: true, opacity: .5, depthWrite: false });
+  async function fantasma(ruta, x, z, rumbo, bien) {
+    sucio = true; if (!ruta) { if (sombra) escena.remove(sombra); sombra = null; sombraDe = ''; return }
+    if (sombraDe !== ruta) { sombraDe = ruta; if (sombra) escena.remove(sombra); sombra = null; const m = await cargar(ruta); if (sombraDe !== ruta || !m) return; sombra = m.niveles.findLast(e => e).clone(true); sombra.traverse(o => { o.castShadow = o.receiveShadow = false }); escena.add(sombra) }
+    if (sombra) { sombra.position.set(x, .02, z); sombra.rotation.y = Math.PI - rumbo * RAD; sombra.traverse(o => { if (o.isMesh) o.material = bien ? mBien : mMal }); sucio = true }
+  }
+
+  // ---- cámara
+  const cam = { x: 0, z: 8, d: 95, giro: 0, alto: .5, y: 0 }; let fija = null;   // giro 0 mira al norte del plano; «alto» es el ángulo sobre el horizonte
+  const rayo = new T.Raycaster(), N2 = new T.Vector2(), V3 = new T.Vector3(), tierra = new T.Plane(Y, 0);
+  function situar() {
+    if (fija) { camara.position.set(fija.x, fija.y, fija.z); V3.set(fija.x + Math.sin(fija.giro) * 30, fija.y - 3.2, fija.z - Math.cos(fija.giro) * 30) }
+    else { cam.d = entre(cam.d, 14, 900); cam.alto = entre(cam.alto, .06, 1.54); cam.giro = entre(cam.giro, -1.35, 1.35); const h = Math.cos(cam.alto) * cam.d; camara.position.set(cam.x - Math.sin(cam.giro) * h, Math.max(1.2, 1.2 + Math.sin(cam.alto) * cam.d), cam.z + Math.cos(cam.giro) * h); V3.set(cam.x, 1.2, cam.z) }
+    camara.near = fija ? .3 : entre(cam.d * .02, .3, 6); camara.lookAt(V3); camara.updateProjectionMatrix(); camara.updateMatrixWorld(true); camara.matrixWorldInverse.copy(camara.matrixWorld).invert();
+  }
+  const ancho = () => lienzo.clientWidth, alto = () => lienzo.clientHeight;
+  const apuntar = (px, py) => { rayo.setFromCamera(N2.set(px / ancho() * 2 - 1, 1 - py / alto() * 2), camara); return rayo.ray };
+  /** El punto del suelo que hay bajo un punto de la pantalla. */
+  const aSuelo = (px, py) => { const p = apuntar(px, py).intersectPlane(tierra, V3); return p && p.distanceTo(camara.position) < 2500 ? [p.x, p.z] : [camara.position.x + rayo.ray.direction.x * 1500, camara.position.z + rayo.ray.direction.z * 1500] };
+  /** Dónde se ve un punto del terreno; null si queda detrás. */
+  const aPantalla = (x, z, y = 0) => { V3.set(x, y, z).applyMatrix4(camara.matrixWorldInverse); if (V3.z > -.3) return null; const l = -V3.z; V3.applyMatrix4(camara.projectionMatrix); return [(V3.x + 1) / 2 * ancho(), (1 - V3.y) / 2 * alto(), l] };
+  const edificioEn = (px, py) => { const ray = apuntar(px, py); let m = -1, dm = 1e9; for (const e of edificios) { const p = ray.intersectBox(e.caja, V3), d = p ? p.distanceTo(camara.position) : 1e9; if (d < dm) { dm = d; m = e.i } } return m };
+
+  const cono = new T.Frustum(), bola = new T.Sphere(), prev = new T.Matrix4(); let caras = 0;
+  function pintar(t, dt) {
+    const w = ancho(), h = alto(), px = r.getDrawingBufferSize(N2); if (!w || !h) return;
+    if (Math.abs(px.x - Math.floor(w * nitidez)) > 1 || Math.abs(px.y - Math.floor(h * nitidez)) > 1) { r.setPixelRatio(nitidez); r.setSize(w, h, false); camara.aspect = w / h; sucio = true }
+    situar(); if (!prev.equals(camara.matrixWorld)) { prev.copy(camara.matrixWorld); sucio = reagrupar = true }
+    for (const k in desvios) { const d = desvios[k]; if (d.u !== d.meta) { d.u = d.meta > d.u ? Math.min(1, d.u + dt / .8) : Math.max(0, d.u - dt / .8); moverAgujas(d); sucio = true } }
+    if (!sucio) return; sucio = false;
+    cono.setFromProjectionMatrix(M.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)); const ojo = camara.position, corte = [38 * CERCA, 150 * CERCA];
+    const elegir = (l, d, k = 1) => { let n = d < corte[0] * k ? 0 : d < corte[1] * k ? 1 : 2; while (n < 2 && !l[n]) n++; while (n > 0 && !l[n]) n--; return n };
+    if (reagrupar) {
+      reagrupar = false;
+      for (const l of lotes) {
+        const esVia = l.alto < .5, R = l.m.caja.getBoundingSphere(bola).radius + 1, grande = esVia ? 1 : Math.max(1, R / 6); for (const n of l.niveles) if (n) n.n = 0;
+        for (const p of l.piezas) { bola.center.copy(p.centro); bola.radius = R; if (esVia && !cono.intersectsSphere(bola)) continue; const n = l.niveles[elegir(l.niveles, p.centro.distanceTo(ojo), grande)]; for (const im of n.mallas) im.setMatrixAt(n.n, M.multiplyMatrices(p.mt, im.userData.propia)); n.n++ }
+        for (const n of l.niveles) for (const im of n?.mallas ?? []) { im.count = n.n; im.visible = n.n > 0; im.instanceMatrix.needsUpdate = true }
+      }
+      for (const k in desvios) for (const p of desvios[k].partes) { const n = elegir(p.niveles, p.raiz.position.distanceTo(ojo) - 12, 1); p.niveles.forEach((x, i) => x && (x.o.visible = i === n)) }
+    }
+    for (const v of flota.values()) for (const c of v.cuerpos ?? []) {
+      const d = c.raiz.position.distanceTo(ojo) - 6, n = elegir(c.niveles, d, .9), f = c.niveles[n], cambia = c.nivel !== n;
+      if (cambia) { c.niveles.forEach((x, i) => x && (x.o.visible = i === n)); for (const g of c.cargas) { const m = elegir(g.niveles, d, .6); g.niveles.forEach((x, i) => x && (x.visible = i === m)) } c.nivel = n }
+      if (f && (c.pendiente || cambia)) { articular(c, f, n); c.pendiente = false }
+    }
+    // La sombra sigue a lo que se mira: cuanto más lejos, más abarca y menos fina es.
+    const R = fija ? 90 : entre(cam.d * .8, 45, 260), cx = fija ? fija.x + Math.sin(fija.giro) * 60 : cam.x, cz = fija ? fija.z - Math.cos(fija.giro) * 60 : cam.z, paso = 2 * R / sol.shadow.mapSize.x * 8, S3 = sol.shadow.camera;
+    sol.target.position.set(Math.round(cx / paso) * paso, 0, Math.round(cz / paso) * paso); sol.position.copy(sol.target.position).addScaledVector(DIR_SOL, 260); S3.left = S3.bottom = -R; S3.right = S3.top = R; S3.near = 60; S3.far = 480; S3.updateProjectionMatrix();
+    r.render(escena, camara); caras = r.info.render.triangles;
+    // Si el equipo no da para tanto, menos nitidez; y si le sobra, más.
+    const ms = t - ultimo; ultimo = t; if (ms < 200) { if (ms > 30) { if (++lentos > 40 && nitidez > .8) { nitidez = Math.max(.8, nitidez * .8); lentos = 0 } } else if (lentos > 0) lentos-- }
+  }
+  function limpiar() { for (const v of flota.values()) { v.fuera = true; trenes.remove(v.grupo) } flota.clear(); sucio = true }
+  return {
+    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, terreno, poblar, mover, agujas, guias, fantasma, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
+    fijar: f => { fija = f }, get fija() { return fija }, ensuciar: () => { sucio = reagrupar = true }, alCargar: f => alCargar = f,
+    esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes } },
+  };
+}

@@ -55,18 +55,24 @@ namespace Trenes.Logica
         static double MasaGranel(FichaVagon v, FichaMercancia m) =>
             v.VolumenM3.HasValue && m.DensidadTM3.HasValue ? Math.Min(v.CargaMaxT, v.VolumenM3.Value * m.DensidadTM3.Value) : v.CargaMaxT;
 
+        /// <summary>Entre dos cargas puestas en fila sobre el piso.</summary>
+        internal const double HuecoM = 0.5;
+
+        /// <summary>Las cunas para una bobina, de las más fuertes a las más flojas y sin usar dos seguidas.</summary>
+        internal static List<int> CunasPara(FichaVagon v, FichaCarga bobina)
+        {
+            var usadas = new List<int>(); double libre = v.CargaMaxT + 1e-9;
+            foreach (int i in Enumerable.Range(0, v.Cunas.Count).OrderByDescending(i => v.Cunas[i].CargaMaxT))
+                if (!usadas.Contains(i - 1) && !usadas.Contains(i + 1) && v.Cunas[i].AlturaM.ContainsKey(bobina.Id) && bobina.MasaEnVagonT <= Math.Min(v.Cunas[i].CargaMaxT, libre)) { usadas.Add(i); libre -= bobina.MasaEnVagonT; }
+            return usadas;
+        }
+
         static List<FichaCarga> Colocar(FichaVagon v, FichaCarga primera, List<FichaCarga> todas, Azar azar)
         {
             var r = new List<FichaCarga>();
             double Libre() => v.CargaMaxT - r.Sum(c => c.MasaEnVagonT) + 1e-9;
 
-            if (v.Cunas != null)              // bobinas: de las cunas más fuertes a las más flojas, sin usar dos seguidas
-            {
-                var usadas = new HashSet<int>();
-                foreach (int i in Enumerable.Range(0, v.Cunas.Count).OrderByDescending(i => v.Cunas[i].CargaMaxT))
-                    if (!usadas.Contains(i - 1) && !usadas.Contains(i + 1) && v.Cunas[i].AlturaM.ContainsKey(primera.Id) && primera.MasaEnVagonT <= Math.Min(v.Cunas[i].CargaMaxT, Libre()))
-                    { usadas.Add(i); r.Add(primera); }
-            }
+            if (v.Cunas != null) r.AddRange(CunasPara(v, primera).Select(_ => primera));        // bobinas
             else if (v.Pisos != null)         // automóviles: en cada mitad y en cada piso, uno detrás de otro
             {
                 for (int m = 0; m < (v.Mitades?.Count ?? 1); m++)
@@ -94,7 +100,7 @@ namespace Trenes.Logica
             else                              // lo demás, a lo largo del piso, repitiendo la misma carga
             {
                 double sitio = v.LargoUtilM ?? 0;
-                while (primera.LongitudM <= sitio && primera.MasaEnVagonT <= Libre()) { r.Add(primera); sitio -= primera.LongitudM + 0.5; }
+                while (primera.LongitudM <= sitio && primera.MasaEnVagonT <= Libre()) { r.Add(primera); sitio -= primera.LongitudM + HuecoM; }
             }
             return r;
         }

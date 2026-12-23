@@ -9,6 +9,9 @@
 	"masa_adherente_t": 78.6,
 	"longitud_m": 26.83,
 	"distancia_pivotes_m": 6.55,
+	"bogies_m": [-6.245, 6.67],
+	"enganche_1_m": 9.274,
+	"enganche_2_m": 8.526,
 	"radio_rueda_m": 0.95,
 	"radio_rueda_libre_m": 0.49,
 	"modelo": "modelos/locomotoras/renfe_242f/Renfe_242F_Maquina",
@@ -16,6 +19,7 @@
 		"modelo": "modelos/locomotoras/renfe_242f/Renfe_242F_Tender",
 		"masa_t": 70.2,
 		"distancia_pivotes_m": 4.18,
+		"enganche_1_m": 4.02,
 		"radio_rueda_m": 0.5,
 		"agua_l": 28000,
 		"fuel_l": 13500

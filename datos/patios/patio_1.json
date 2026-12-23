@@ -35,5 +35,12 @@
 		{"id": "d4", "x": 9, "fila": 3},
 		{"id": "d5", "x": 29, "fila": 0},
 		{"id": "d6", "x": 32, "fila": 0}
+	],
+	"objetos": [
+		{"tipo": "cabina_enclavamiento", "x": -3, "fila": 0, "girado": true},
+		{"tipo": "caseta_maniobras", "x": -9, "fila": 0, "girado": true},
+		{"tipo": "torre_alumbrado", "x": 5, "fila": 6},
+		{"tipo": "torre_alumbrado", "x": 22, "fila": 6},
+		{"tipo": "torre_alumbrado", "x": 19, "fila": -2}
 	]
 }

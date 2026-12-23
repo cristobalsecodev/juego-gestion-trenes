@@ -31,13 +31,14 @@ function trazar() {
   TOPERAS = vias.toperas.map(t => [t.x * CELDA + (t.derecha ? 1 : -1), t.fila * PASO]);
   NOMBRES = tramos.filter(v => v.nombre).map(v => { const g = GEO[v.id]; let m = null; for (let i = 1; i < g.pts.length; i++) if (g.pts[i][1] === g.pts[i - 1][1] && (!m || g.pts[i][0] - g.pts[i - 1][0] > m[1] - m[0])) m = [g.pts[i - 1][0], g.pts[i][0], g.pts[i][1]]; return [v.id === vias.linea ? 'Línea, salida' : v.nombre, ...m, v] });
   $('vias').innerHTML = tramos.filter(v => v.nombre && v.id !== 'cabecera').sort((a, b) => (a.id[0] !== 'v') - (b.id[0] !== 'v') || a.id.localeCompare(b.id, 'es', { numeric: true })).map(v => `<button data-v="${v.id}">${esc(v.nombre.replace(/^Vía /, ''))}</button>`).join('');
-  hacerVias();
+  hacerVias(); if (en3d) vias3d();
 }
 const punto = (g, s) => { s = Math.max(0, Math.min(g.l, s)); let i = 1; while (i < g.d.length - 1 && s > g.d[i]) i++; const u = (s - g.d[i - 1]) / (g.d[i] - g.d[i - 1]), a = g.pts[i - 1], b = g.pts[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] };
 
 // ---- estado
 let J, E, pos = [], libre = -1, vel = 0, listo = false;
 let hacia = 0, rapidez = 30, op = { ayuda: true, ritmo: 4, sonido: true, marcas: true, ...leer('opciones', {}) };
+let E3 = null, en3d = false;   // la vista en 3D, si está abierta: ver escena.js
 let cam = { x: 0, y: 20, z: 3 }, seguir = true, ido = null, inicioPedido = null, tAviso = 0, cursor = null;
 const ctx = $('vista').getContext('2d'), mtx = $('mapa').getContext('2d');
 
@@ -48,7 +49,7 @@ const clase = (m, s) => COLOR[s] ?? COLOR[m] ?? '#888';
 const ORDEN = { Libre: 'En cualquier orden', PorGrupos: 'Los de cada mercancía, seguidos', Exacto: 'En este orden, desde la locomotora' };
 
 function refrescar() {
-  E = JSON.parse(J.Estado()); colocar(J.Avanzar(0));
+  E = JSON.parse(J.Estado()); colocar(J.Avanzar(0)); if (en3d) trenes3d();
   const p = E.pedido, nuevos = E.esperan.length;
   if (!obra) $('pedido').innerHTML = `<h1>Tren para ${esc(p.destino)}</h1><p>${ORDEN[p.orden]}.${E.sobran ? ` ${E.sobran === 1 ? 'Sobra 1 vagón' : `Sobran ${E.sobran} vagones`} en el tren que estás formando.` : ''}</p><div class="lineas">${p.lineas.map((l, i) => `<span class="${l.hay === l.cantidad ? 'ok' : ''}"><i style="background:${clase(l.mercancia, l.subtipo)}">${i + 1}</i>${l.cantidad} de ${esc(l.nombre)}${l.hay ? ` (hay ${l.hay})` : ''}</span>`).join('')}</div>`;
   $('trenes').textContent = nuevos ? `Trenes esperando: ${nuevos}` : 'Traer un tren'; $('trenes').classList.toggle('p', p.lineas.some(l => l.playa < l.cantidad));
@@ -89,12 +90,12 @@ function salida() {
   const tren = E.vehiculos.map((v, i) => [v, crudo[i]]).filter(([v]) => v.corte === mio), faltas = J.DarSalida();
   if (faltas) { aviso(faltas, true); sonar('mal'); refrescar(); guardar(); return }
   let s = 0; const desde = {}, partes = [...camino].map(i => { const t = tramos[i]; desde[i] ??= s; s += t.largo; return [GEO[t.id], s - t.largo] });
-  ido = { t: 0, l: s, donde: m => { const [g, a] = partes.findLast(p => p[1] <= m) ?? partes[0], p = punto(g, m - a); return m > s ? [p[0] + m - s, p[1]] : p }, v: tren.map(([v, c]) => [v, desde[c[0]] + c[1], desde[c[2]] + c[3]]) };
+  ido = { t: 0, l: s, donde: m => { const [g, a] = partes.findLast(p => p[1] <= m) ?? partes[0], p = punto(g, m - a); return m > s ? [p[0] + m - s, p[1]] : p }, v: tren.map(([v, c]) => [v, desde[c[0]] + c[1], desde[c[2]] + c[3]]), ids: J.VehiculosIda() };
   const n = 1 + (antes.fallos === 0) + (antes.golpes === 0);
   J.Conducir(antes.vehiculos.find(v => v.maniobras).id); refrescar(); sonar('silbato'); guardar();
   if (E.cumplidos === antes.cumplidos) return aviso('La locomotora se va. Ahora llevas la de maniobras.');
   inicioPedido = J.Guardar(); escribir('inicio', inicioPedido);
-  cam.x = vias.salida.x * CELDA - 330; seguir = false;
+  if (en3d) { ponerCamara(camara === 3 ? 0 : camara); E3.cam.d = Math.max(E3.cam.d, 80 * lejos()) } else ir(vias.salida.x * CELDA - 330); seguir = false;
   setTimeout(() => abrir(`<div class="est" aria-label="${n} de 3 estrellas"><b>${'★'.repeat(n)}</b>${'★'.repeat(3 - n)}</div><h2>El tren sale para ${esc(antes.pedido.destino)}</h2><p>${antes.fallos ? 'Hubo que corregirlo antes de salir.' : 'Bien a la primera.'} ${antes.golpes ? `Golpes: ${antes.golpes}.` : 'Sin un solo golpe.'}</p>${E.esperan.length > antes.esperan.length ? '<p>Han llegado más trenes y esperan a que les des entrada.</p>' : ''}<div class="fila"><button class="p" data-c>Siguiente pedido</button></div>`, () => { seguir = true; $('seguir').ariaPressed = 'true' }), 3800);
 }
 
@@ -102,7 +103,7 @@ function salida() {
 let alCerrar = null;
 function abrir(html, fin) { mover(0); alCerrar = fin; const d = $('dialogo'); d.innerHTML = html; d.hidden = false; d.querySelector('[data-c]')?.focus({ preventScroll: true }); d.scrollTop = 0 }
 function cerrar() { $('dialogo').hidden = true; const f = alCerrar; alCerrar = null; f?.() }
-const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye tus vías</b> con el botón «Construir vías». Es gratis y se puede deshacer.</li></ol>`;
+const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye</b> tus vías y pon edificios con el botón «Construir». Es gratis y se puede deshacer.</li><li><b>Mira por donde quieras.</b> Arrastra para moverte y usa la rueda o dos dedos para acercarte. Con el botón derecho, o moviendo dos dedos a la vez, se gira. «Cámara» cambia de punto de vista y «Plano» enseña las vías desde arriba.</li></ol>`;
 function verTrenes() {
   const p = E.pedido;
   const tren = t => `<section class="tren"><h3>Tren ${t.numero}</h3><p>${esc(t.loco)}${t.electrica ? ', eléctrica: solo va por vías con catenaria' : ''}. ${t.vagones.length ? `${t.vagones.length} vagones, ` : 'Viene sola, '}${Math.round(t.largo)} m.</p><div class="vagones">${t.vagones.map(v => `<span class="${v.sirve ? 's' : ''}" style="background:${clase(v.mercancia, v.subtipo)}" title="${esc(v.nombre)}">${v.sirve || ''}</span>`).join('')}</div><p>${Object.entries(t.vagones.reduce((o, v) => (o[v.nombre] = (o[v.nombre] ?? 0) + 1, o), {})).map(([n, c]) => `${c} de ${esc(n)}`).join(', ')}</p><button class="p" data-e="${t.numero}">Dar entrada al tren ${t.numero}</button></section>`;
@@ -125,53 +126,115 @@ $('dialogo').addEventListener('click', e => {
 });
 $('dialogo').addEventListener('change', e => { const k = e.target.id.slice(3); if (k in op) { op[k] = e.target.checked; escribir('opciones', op); silencio(!op.sonido) } });
 
-// ---- construir vías
-const HERRAMIENTAS = { tender: ['Tender vía', 'Arrastra de un punto a otro. Si empiezas o acabas en una vía que ya existe, se pone el desvío solo.'], quitar: ['Quitar', 'Toca una vía para quitarla entera, de desvío a desvío, o arrastra por encima para quitar solo un trozo.'], electrificar: ['Catenaria', 'Toca una vía para ponerle o quitarle la catenaria. Las locomotoras eléctricas solo van por las azules.'], mover: ['Mover el plano', 'Arrastra para moverte por el terreno. Con dos dedos también se puede, sin cambiar de herramienta.'] };
-let obra = null;   // { que, hilo, de, a, plan }
+// ---- construir
+const HERRAMIENTAS = { tender: ['Tender vía', 'Arrastra de un punto a otro. Si empiezas o acabas en una vía que ya existe, se pone el desvío solo.'], edificio: ['Edificios', 'Elige uno y toca dónde ponerlo. Los que cargan vagones van al lado de una vía: toca esa vía. La cochera, el puente giratorio y las rampas, donde acaba una vía. De momento son de adorno.'], quitar: ['Quitar', 'Toca una vía para quitarla entera, de desvío a desvío, o arrastra por encima para quitar solo un trozo. Un edificio se quita tocándolo.'], electrificar: ['Catenaria', 'Toca una vía para ponerle o quitarle la catenaria. Las locomotoras eléctricas solo van por las azules.'], mover: ['Mover la vista', 'Arrastra para moverte por el terreno. Con dos dedos también se puede, sin cambiar de herramienta.'] };
+let obra = null, casas = [], casa = 'silo_grano', girada = false, camAntes = null;   // obra: { que, hilo, de, a, plan }
 function construir(si) {
   if (si && (vel > 0 || hacia)) return aviso('Primero para el tren.', true);
-  mover(0); $('aviso').className = ''; obra = si ? { que: 'tender', hilo: false } : null; J.FinObras(); cursor = null;
+  mover(0); $('aviso').className = ''; obra = si ? { que: 'tender', hilo: false } : null; J.FinObras(); if (en3d) camaraObra(si); cursor = null;
   document.body.classList.toggle('obra', si); if (si) { seguir = false; $('seguir').ariaPressed = 'false' } else { refrescar(); guardar() } pintarObra(); medidas();
 }
 function pintarObra() {
   if (!obra) return;
-  $('pedido').innerHTML = `<h1>Construir vías</h1><p>${HERRAMIENTAS[obra.que][1]}</p>`;
-  $('obra').innerHTML = Object.entries(HERRAMIENTAS).map(([k, [t]]) => `<button data-q="${k}" aria-pressed="${obra.que === k}">${t}</button>`).join('') + `<label class="hilo"><input type="checkbox" id="hilo" ${obra.hilo ? 'checked' : ''}>Vía nueva con catenaria</label><button data-q="deshacer" ${J.ObrasHechas() ? '' : 'disabled'}>Deshacer</button><button class="p" data-q="fin">Listo</button>`;
+  $('pedido').innerHTML = `<h1>Construir</h1><p>${HERRAMIENTAS[obra.que][1]}</p>`;
+  $('obra').innerHTML = Object.entries(HERRAMIENTAS).map(([k, [t]]) => `<button data-q="${k}" aria-pressed="${obra.que === k}">${t}</button>`).join('') + (obra.que === 'edificio' ? `<select id="casa" aria-label="Qué edificio">${[...new Set(casas.map(c => c.grupo))].map(g => `<optgroup label="${esc(g)}">${casas.filter(c => c.grupo === g).map(c => `<option value="${c.id}" ${c.id === casa ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</optgroup>`).join('')}</select><button data-q="girar">Al otro lado</button>` : '') + (obra.que === 'tender' ? `<label class="hilo"><input type="checkbox" id="hilo" ${obra.hilo ? 'checked' : ''}>Con catenaria</label>` : '') + `<button data-q="deshacer" ${J.ObrasHechas() ? '' : 'disabled'}>Deshacer</button><button class="p" data-q="fin">Listo</button>`;
 }
 $('obra').onclick = e => {
   const q = e.target.dataset.q; if (!q) return;
   if (q === 'fin') return construir(false);
+  if (q === 'girar') { girada = !girada; return aviso(girada ? 'Se pondrá por encima de la vía.' : 'Se pondrá por debajo de la vía.') }
   if (q === 'deshacer') { if (J.Deshacer()) cambiado(); else aviso('No se puede deshacer.', true) } else obra.que = q;
-  obra.plan = null; pintarObra();
+  sinPlan(); pintarObra();
 };
-$('obra').onchange = e => { obra.hilo = e.target.checked };
+$('obra').onchange = e => { if (e.target.id === 'casa') casa = e.target.value; else obra.hilo = e.target.checked };
+const sinPlan = () => { obra.plan = obra.de = obra.a = null; E3?.fantasma(null) };
 const cambiado = () => { trazar(); refrescar(); guardar() };
 const aCuadricula = (px, py) => { const [x, y] = aMundo(px, py), t = vias.terreno; return [Math.max(t.x_min, Math.min(t.x_max, Math.round(x / CELDA))), Math.max(t.fila_min, Math.min(t.fila_max, Math.round(y / PASO)))] };
 function piezaEn(px, py) {
-  const [x, y] = aMundo(px, py); let m = null, dm = Math.max(6, 18 / cam.z);
+  const [x, y] = aMundo(px, py); let m = null, dm = Math.max(6, 18 / escala());
   for (const v of tramos) for (const p of v.piezas) { const a = enMetros(p[0], p[1]), b = enMetros(...finDe(p)), dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))), d = Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); if (d < dm) { dm = d; m = p } }
   return m;
 }
 const pedir = (que, a, b, hacer) => JSON.parse(J.Obra(que, a[0], a[1], b[0], b[1], obra.hilo, hacer));
 function obraMueve(px, py) {
+  if (obra.que === 'edificio') {
+    const a = aCuadricula(px, py), k = [...a, casa, girada].join(); if (obra.k === k && obra.plan) return; obra.k = k; obra.a = a; obra.plan = JSON.parse(J.PonerObjeto(casa, ...a, girada, false));
+    const p = obra.plan; E3?.fantasma(casas.find(c => c.id === casa).modelo, p.x * CELDA, p.fila * 4.5, p.girado ? 270 : 90, !p.error); return;
+  }
   const a = aCuadricula(px, py); if (obra.a && a[0] === obra.a[0] && a[1] === obra.a[1]) return;
   obra.a = a; obra.plan = a[0] === obra.de[0] && a[1] === obra.de[1] ? null : pedir(obra.que, obra.de, a, false);
 }
 function obraSuelta(px, py) {
-  const { de, a, que } = obra; let r = null; obra.plan = obra.de = obra.a = null;
+  const { de, a, que } = obra; let r = null; sinPlan();
+  if (que === 'edificio') { r = JSON.parse(J.PonerObjeto(casa, ...aCuadricula(px, py), girada, true)); if (r.error) return aviso(r.error + '.', true); sonar('enganche'); cambiado(); return pintarObra() }
   if (que !== 'electrificar' && a && (a[0] !== de[0] || a[1] !== de[1])) r = pedir(que, de, a, true);
   else if (que === 'tender') return aviso('Arrastra de un punto a otro.');
-  else { const p = piezaEn(px, py); if (!p) return aviso('Ahí no hay vía.'); r = pedir(que === 'quitar' ? 'quitar_via' : que, [p[0], p[1]], [0, p[1] + p[2]], true) }
+  else { const p = piezaEn(px, py), o = !p && que === 'quitar' ? edificioEn(px, py) : -1; if (o >= 0) { J.QuitarObjeto(o); sonar('soltar'); cambiado(); return pintarObra() } if (!p) return aviso('Ahí no hay nada que cambiar.'); r = pedir(que === 'quitar' ? 'quitar_via' : que, [p[0], p[1]], [0, p[1] + p[2]], true) }
   if (r.error) return aviso(r.error + '.', true);
   sonar(que === 'quitar' ? 'soltar' : 'enganche'); cambiado(); pintarObra();
   if (que === 'electrificar') aviso(r.hilo ? 'Catenaria puesta.' : 'Catenaria quitada.');
 }
 
+function edificioEn(px, py) { if (en3d) return E3.edificioEn(px, py); const [x, y] = aMundo(px, py); return vias.objetos.findIndex(o => o.huella.some(h => x > h[0] - 1 && x < h[2] + 1 && y / 4 > h[1] - 1 && y / 4 < h[3] + 1)) }
+
+// ---- vista en 3D. En el plano, las filas van a 18 m; aquí a los 4,50 de verdad, así que «y» se divide entre 4
+const CAMARAS = [['Cerca', 52, .27, .38], ['Lejos', 170, .5, .2], ['Desde arriba', 260, 1.52, 0], ['Delante del tren']];
+let camara = 0, fosos = '';
+function vias3d() {
+  E3.montar(JSON.parse(J.Escena()));
+  const f = vias.objetos.filter(o => o.foso).map(o => [o.x * CELDA, o.fila * 4.5, o.foso + .3]), k = JSON.stringify([f, vias.terreno]); if (k !== fosos) { fosos = k; E3.terreno(vias.terreno, CELDA, f) }
+}
+function trenes3d() {
+  E3.poblar(E.vehiculos, () => JSON.parse(J.Figuras()), ido?.ids); E3.mover(J.Posturas(true)); E3.agujas(E.agujas);
+  E3.guias(Object.entries(DESVIOS).map(([k, D]) => { const [id, ext] = E.agujas[k] ? D.desviada : D.recta, g = GEO[id]; return [0, 6, 12, 18, 24].map(m => punto(g, ext === 'A' ? m : g.l - m)).map(([x, y]) => [x, y / 4]) }));
+}
+const lejos = () => ancho() < alto() ? 1.5 : 1;
+function ponerCamara(n) { camara = n; const [, d, a, g] = CAMARAS[n]; if (d) { E3.fijar(null); E3.cam.d = d * lejos(); E3.cam.alto = a; E3.cam.giro = g; seguir = true; $('seguir').ariaPressed = 'true' } }
+function camaraObra(si) { const c = E3.cam; if (si) { camAntes = [c.d, c.alto, c.giro, camara]; E3.fijar(null); c.d = 130 * lejos(); c.alto = 1.15; c.giro = 0 } else if (camAntes) { [c.d, c.alto, c.giro, camara] = camAntes; camAntes = null } }
+/** Los ojos en la punta del tren que se conduce, mirando hacia donde se mueve. */
+function delante() {
+  const mio = loco()?.corte, p = E.vehiculos.flatMap((v, i) => v.corte === mio && pos[i] ? [[pos[i][0], pos[i][1]], [pos[i][2], pos[i][3]]] : []); if (!p.length) return;
+  if (hacia) mirando = hacia; const [x, y] = p.sort((a, b) => mirando * (b[0] - a[0]))[0]; E3.fijar({ x: x + mirando * .6, y: 3.7, z: y / 4, giro: mirando * Math.PI / 2 });
+}
+let mirando = 1;
+async function ponerVista(si) {
+  if (si && !E3) {
+    aviso('Preparando la vista en 3D…');
+    try { const { crearEscena } = await import('./escena.js'); E3 = crearEscena($('tres')); E3.alCargar((a, b) => { if (!listo) { $('barra').style.width = 100 * a / b + '%'; $('cargaTexto').textContent = `Trayendo los trenes: ${a} de ${b}` } }) }
+    catch (e) { console.error(e); E3 = null; op.vista = 'plano'; $('modo').textContent = 'Ver en 3D'; aviso('Este navegador no puede con la vista en 3D. Se queda el plano.', true); return }
+    E3.cam.d = CAMARAS[0][1] * lejos(); E3.cam.alto = CAMARAS[0][2]; E3.cam.giro = CAMARAS[0][3]; E3.cam.x = cam.x; E3.cam.z = cam.y / 4;
+  }
+  en3d = si; op.vista = si ? '3d' : 'plano'; escribir('opciones', op); document.body.classList.toggle('tres', si); $('modo').textContent = si ? 'Plano' : 'Ver en 3D';
+  if (si) { vias3d(); if (E) trenes3d(); const [x, y] = [cam.x, cam.y]; E3.cam.x = x; E3.cam.z = y / 4; E3.ensuciar() } else if (E3) { cam.x = E3.cam.x; cam.y = E3.cam.z * 4 }
+  if (obra && en3d) camaraObra(true);
+}
+/** Llevar la vista a un punto del plano. */
+const ir = (x, y) => { cam.x = x; if (y !== undefined) cam.y = y; if (E3) { E3.cam.x = x; if (y !== undefined) E3.cam.z = y / 4 } };
+/** Píxeles por metro en el centro de la vista. */
+const escala = () => en3d ? alto() / (2 * Math.tan(19 * Math.PI / 180) * E3.cam.d) : cam.z;
+/** De un punto del plano, y su altura, a la pantalla. Solo en 3D. */
+const P3 = (x, y, h = 0) => E3.aPantalla(x, y / 4, h);
+const alSegmento = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a[0] - u * dx, py - a[1] - u * dy) };
+/** El vehículo que hay bajo un punto de la pantalla. */
+function vehiculoEn(px, py) {
+  if (!en3d) { const [mx, my] = aMundo(px, py); return pos.findIndex((p, i) => { const l = E.vehiculos[i].largo / 2; return Math.hypot(mx - (p[0] + p[2]) / 2, (my - (p[1] + p[3]) / 2) * l / 3) < l }) }
+  let m = -1, dm = 1e9; pos.forEach((p, i) => { const a = P3(p[0], p[1], 2.1), b = P3(p[2], p[3], 2.1); if (!a || !b) return; const l = Math.min(a[2], b[2]), grueso = Math.max(9, 2.1 * alto() / (.69 * l)); if (alSegmento(px, py, a, b) < grueso && l < dm) { dm = l; m = i } }); return m;
+}
+
 // ---- cámara y puntero
 const ancho = () => $('vista').clientWidth, alto = () => $('vista').clientHeight;
-const aMundo = (px, py) => [(px - ancho() / 2) / cam.z + cam.x, (py - alto() / 2) / cam.z + cam.y];
-const zoom = (f, px = ancho() / 2, py = alto() / 2) => { const [a, b] = aMundo(px, py); cam.z = Math.max(Math.min(1, ancho() / 1250), Math.min(9, cam.z * f)); if (!seguir) { const [c, d] = aMundo(px, py); cam.x += a - c; cam.y += b - d } };
+const aMundo = (px, py) => en3d ? (([x, z]) => [x, z * 4])(E3.aSuelo(px, py)) : [(px - ancho() / 2) / cam.z + cam.x, (py - alto() / 2) / cam.z + cam.y];
+const zoom = (f, px = ancho() / 2, py = alto() / 2) => {
+  if (en3d) { if (E3.fija) return; const a = E3.aSuelo(px, py), c = E3.cam; c.d = Math.max(16, Math.min(700, c.d / f)); if (!seguir && c.alto > .2) { E3.situar(); const b = E3.aSuelo(px, py), t = c.d * .4; c.x += Math.max(-t, Math.min(t, a[0] - b[0])); c.z += Math.max(-t, Math.min(t, a[1] - b[1])) } return }
+  const [a, b] = aMundo(px, py); cam.z = Math.max(Math.min(1, ancho() / 1250), Math.min(9, cam.z * f)); if (!seguir) { const [c, d] = aMundo(px, py); cam.x += a - c; cam.y += b - d } };
 function tocable(px, py) {   // lo que hay bajo el dedo: enganche, aguja o locomotora
+  if (en3d) {
+    let mejor = null, dm = 26; const mira = (p, o, f = 1) => { if (!p || p[2] > 600) return; const d = Math.hypot(px - p[0], py - p[1]) * f; if (d < dm) { dm = d; mejor = o } };
+    if (vel < .01) enganches().forEach(([x, y, a, b]) => mira(P3(x, y, 1.1), { soltar: [a, b] }, 1.2));
+    for (const k in DESVIOS) mira(P3(...DESVIOS[k].marca, 1.2), { aguja: k });
+    if (!mejor) { const v = E.vehiculos[vehiculoEn(px, py)]; if (v?.loco && v.id !== E.conducida) mejor = { loco: v.id } }
+    return mejor;
+  }
   const [mx, my] = aMundo(px, py), r = Math.max(5, 20 / cam.z); let mejor = null, dm = r;
   const prueba = (x, y, o, f = 1) => { const d = Math.hypot(mx - x, my - y) * f; if (d < dm) { dm = d; mejor = o } };
   if (vel < .01) enganches().forEach(([x, y, a, b]) => prueba(x, y, { soltar: [a, b] }, 1.2));
@@ -186,27 +249,37 @@ const enganches = () => E.enganches.map(([a, b]) => {   // el punto medio entre 
 });
 const dedos = new Map(); let arrastre = null;
 const V = $('vista');
-V.addEventListener('pointerdown', e => { V.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.offsetX, e.offsetY]); arrastre = { x: e.offsetX, y: e.offsetY, mov: dedos.size > 1 }; if (obra) { if (dedos.size > 1) obra.plan = obra.de = obra.a = null; else if (obra.que !== 'mover' && e.button === 0) { obra.de = aCuadricula(e.offsetX, e.offsetY); obra.a = null } } });
+V.addEventListener('pointerdown', e => { V.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.offsetX, e.offsetY]); arrastre = { x: e.offsetX, y: e.offsetY, mov: dedos.size > 1, gira: e.button === 2 || e.shiftKey }; if (obra) { if (dedos.size > 1) sinPlan(); else if (obra.que !== 'mover' && e.button === 0) { obra.de = aCuadricula(e.offsetX, e.offsetY); obra.a = null; if (obra.que === 'edificio') obraMueve(e.offsetX, e.offsetY) } } });
 V.addEventListener('pointermove', e => {
   if (!listo) return;
-  if (!dedos.has(e.pointerId)) { cursor = [e.offsetX, e.offsetY]; V.classList.toggle('click', !obra && !!tocable(...cursor)); return }
+  if (!dedos.has(e.pointerId)) { cursor = [e.offsetX, e.offsetY]; if (obra?.que === 'edificio' && e.pointerType === 'mouse') obraMueve(...cursor); V.classList.toggle('click', !obra && !!tocable(...cursor)); return }
   const a = dedos.get(e.pointerId), b = [e.offsetX, e.offsetY];
-  if (obra?.de) { if (Math.hypot(b[0] - arrastre.x, b[1] - arrastre.y) > 8) arrastre.mov = true; if (arrastre.mov && obra.que !== 'electrificar') obraMueve(...b) }
+  if (obra?.de) { if (Math.hypot(b[0] - arrastre.x, b[1] - arrastre.y) > 8) arrastre.mov = true; if ((arrastre.mov && obra.que !== 'electrificar') || obra.que === 'edificio') obraMueve(...b) }
+  else if (en3d) {
+    const c = E3.cam, dx = b[0] - a[0], dy = b[1] - a[1];
+    if (dedos.size === 2) { const o = [...dedos].find(([i]) => i !== e.pointerId)[1]; zoom(Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1])), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2); if (obra) { c.x -= dx / 2 / escala(); c.z -= dy / 2 / escala() } else girar(dx / 2, dy / 2) }
+    else if (arrastre.gira) { arrastre.mov = true; girar(dx, dy) }
+    else if (arrastre.mov || Math.hypot(b[0] - arrastre.x, b[1] - arrastre.y) > 8) {
+      arrastre.mov = true; if (E3.fija) girar(dx, dy); else { seguir = false; $('seguir').ariaPressed = 'false'; const p = E3.aSuelo(...a), q = E3.aSuelo(...b), t = 6 * Math.hypot(dx, dy) / escala(), k = Math.min(1, t / (Math.hypot(q[0] - p[0], q[1] - p[1]) || 1)); c.x -= (q[0] - p[0]) * k; c.z -= (q[1] - p[1]) * k }
+    }
+  }
   else if (dedos.size === 2) { const o = [...dedos].find(([i]) => i !== e.pointerId)[1]; if (!seguir) { cam.x -= (b[0] - a[0]) / 2 / cam.z; cam.y -= (b[1] - a[1]) / 2 / cam.z } zoom(Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1])), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2) }
   else if (arrastre.mov || Math.hypot(b[0] - arrastre.x, b[1] - arrastre.y) > 8) { arrastre.mov = true; seguir = false; $('seguir').ariaPressed = 'false'; cam.x -= (b[0] - a[0]) / cam.z; cam.y -= (b[1] - a[1]) / cam.z }
   dedos.set(e.pointerId, b);
 });
+const girar = (dx, dy) => { if (E3.fija) return; const c = E3.cam; c.giro = Math.max(-1.35, Math.min(1.35, c.giro - dx * .005)); c.alto = Math.max(.06, Math.min(1.54, c.alto + dy * .005)) };
 const fin = e => {
   const estaba = dedos.delete(e.pointerId);
-  if (obra) { cursor = null; if (estaba && obra.de) { if (e.type === 'pointerup') obraSuelta(e.offsetX, e.offsetY); else obra.plan = obra.de = obra.a = null } return }
-  if (estaba && e.type === 'pointerup' && listo && !arrastre.mov) { const o = tocable(e.offsetX, e.offsetY); if (o?.aguja) aguja(o.aguja); else if (o?.soltar) soltar(...o.soltar); else if (o?.loco) conducir(o.loco); cursor = [e.offsetX, e.offsetY] }
+  if (obra) { cursor = null; if (estaba && obra.de) { if (e.type === 'pointerup') obraSuelta(e.offsetX, e.offsetY); else sinPlan() } return }
+  if (estaba && e.type === 'pointerup' && listo && !arrastre.mov && !arrastre.gira) { const o = tocable(e.offsetX, e.offsetY); if (o?.aguja) aguja(o.aguja); else if (o?.soltar) soltar(...o.soltar); else if (o?.loco) conducir(o.loco); cursor = [e.offsetX, e.offsetY] }
 };
 V.addEventListener('pointerup', fin); V.addEventListener('pointercancel', fin);
-V.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cursor = null });
+V.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { cursor = null; if (obra?.que === 'edificio' && !obra.de) sinPlan() } });
 V.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0015), e.offsetX, e.offsetY) }, { passive: false });
-$('mapa').addEventListener('pointerdown', e => { const k = $('mapa').clientWidth / (T.x1 - T.x0 + 24); seguir = false; $('seguir').ariaPressed = 'false'; cam.x = e.offsetX / k + T.x0 - 12; cam.y = e.offsetY / k + T.y0 - 6 });
+$('mapa').addEventListener('pointerdown', e => { const k = $('mapa').clientWidth / (T.x1 - T.x0 + 24); seguir = false; $('seguir').ariaPressed = 'false'; if (en3d && camara === 3) ponerCamara(0); seguir = false; $('seguir').ariaPressed = 'false'; ir(e.offsetX / k + T.x0 - 12, e.offsetY / k + T.y0 - 6) });
 $('mas').onclick = () => zoom(1.35); $('menos').onclick = () => zoom(1 / 1.35);
-V.addEventListener('contextmenu', e => obra && e.preventDefault());
+V.addEventListener('contextmenu', e => (obra || en3d) && e.preventDefault());
+$('camara').onclick = () => { if (listo) { ponerCamara((camara + 1) % CAMARAS.length); aviso('Cámara: ' + CAMARAS[camara][0].toLowerCase() + '.') } }; $('modo').onclick = () => listo && ponerVista(!en3d);
 $('seguir').onclick = () => { seguir = !seguir; $('seguir').ariaPressed = String(seguir) };
 for (const [id, h] of [['izq', -1], ['der', 1]]) {
   const b = $(id);
@@ -223,7 +296,7 @@ addEventListener('keydown', e => {
   if (!$('dialogo').hidden) { if (e.key === 'Escape') cerrar(); return }
   if (obra) { if (e.key === 'Escape') construir(false); else if ((e.ctrlKey || e.metaKey) && e.key === 'z') $('obra').querySelector('[data-q=deshacer]').click(); return }
   if (e.repeat || !listo || e.ctrlKey || e.metaKey) { if (e.key.startsWith('Arrow')) e.preventDefault(); return }
-  if (e.key === 'ArrowLeft') mover(-1); else if (e.key === 'ArrowRight') mover(1); else if (e.key >= '1' && e.key <= '9') { if (GEO['v' + e.key]) ruta('v' + e.key) } else if (e.key === 'l') otraLoco(); else return;
+  if (e.key === 'ArrowLeft') mover(-1); else if (e.key === 'ArrowRight') mover(1); else if (e.key >= '1' && e.key <= '9') { if (GEO['v' + e.key]) ruta('v' + e.key) } else if (e.key === 'l') otraLoco(); else if (e.key === 'c') $('camara').click(); else if (e.key === 'v') $('modo').click(); else return;
   e.preventDefault();
 });
 addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && hacia < 0) || (e.key === 'ArrowRight' && hacia > 0)) mover(0) });
@@ -238,7 +311,7 @@ function colocar(r) {
   for (let i = 2; i < r.length; i += 4) { const t = tramos[r[i]], u = tramos[r[i + 2]]; pos.push([...punto(GEO[t.id], r[i + 1]), ...punto(GEO[u.id], r[i + 3])]); crudo.push(r.slice(i, i + 4)) }
 }
 function avanzar(dt) {
-  colocar(J.Avanzar(dt));
+  colocar(J.Avanzar(dt)); if (en3d) E3.mover(J.Posturas(false));
   const ev = J.Eventos();
   if (ev) {
     for (const e of ev.split(';')) {
@@ -257,11 +330,13 @@ function cuadro(t) {
     if ($('dialogo').hidden && !obra && (hacia || vel > 0)) avanzar(real * op.ritmo);
     if ((tEstado += real) > .5) { tEstado = 0; if (vel > 0) refrescar() }
     if ((tGuardar += real) > 5) { tGuardar = 0; if (vel < .01 && !hacia) guardar() }
-    if (ido && (ido.t += real) > 9) ido = null;
+    if (ido && (ido.t += real) > 9) { ido = null; if (en3d) trenes3d() } else if (ido && en3d) E3.mover(J.PosturasIda(.5 * 9 * ido.t ** 2), ido.ids);
+    if (ido && en3d && !seguir) { const p = E3.sitio(ido.ids[ido.ids.length - 1]), c = E3.cam, k = 1 - Math.exp(-real * 5); if (p) { c.x += (p.x + 15 - c.x) * k; c.z += (p.z - c.z) * k } }   // la cámara lo acompaña
     $('vel').textContent = Math.round(vel) + ' km/h'; motor(vel, hacia);
-    if (seguir) { const i = E.vehiculos.findIndex(v => v.id === E.conducida), p = pos[i]; if (p) { const k = 1 - Math.exp(-real * 5); cam.x += ((p[0] + p[2]) / 2 + hacia * ancho() / cam.z * .16 - cam.x) * k; cam.y += ((p[1] + p[3]) / 2 * .5 + 14 - cam.y) * k } }
+    if (en3d && seguir) { const i = E.vehiculos.findIndex(v => v.id === E.conducida), p = pos[i], c = E3.cam; if (camara === 3) delante(); if (p) { const k = 1 - Math.exp(-real * 4); c.x += ((p[0] + p[2]) / 2 + hacia * c.d * .2 - c.x) * k; c.z += ((p[1] + p[3]) / 8 - c.z) * k } }
+    else if (seguir) { const i = E.vehiculos.findIndex(v => v.id === E.conducida), p = pos[i]; if (p) { const k = 1 - Math.exp(-real * 5); cam.x += ((p[0] + p[2]) / 2 + hacia * ancho() / cam.z * .16 - cam.x) * k; cam.y += ((p[1] + p[3]) / 2 * .5 + 14 - cam.y) * k } }
     cam.x = Math.max(T.x0 - 20, Math.min(T.x1 + 20, cam.x)); cam.y = Math.max(T.y0 - 20, Math.min(T.y1 + 20, cam.y));
-    pintar();
+    if (en3d) { const c = E3.cam; c.x = Math.max(T.x0 - 20, Math.min(T.x1 + 60, c.x)); c.z = Math.max(T.y0 / 4 - 25, Math.min(T.y1 / 4 + 25, c.z)); E3.pintar(t, real); encima() } else pintar();
   }
   requestAnimationFrame(cuadro);
 }
@@ -296,6 +371,8 @@ function pintar() {
   const c = ctx, z = cam.z; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#8f9c5c'; c.fillRect(0, 0, w, h);
   c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (w / 2 - cam.x * z), dpr * (h / 2 - cam.y * z));
   for (const k of [suelo, capa]) c.drawImage(k, T.x0 - MX, T.y0 - MY, T.x1 - T.x0 + 2 * MX, T.y1 - T.y0 + 2 * MY);
+  for (const o of vias.objetos) { o.huella.forEach(h => { c.fillStyle = '#b5583fcc'; c.fillRect(h[0], h[1] * 4, h[2] - h[0], (h[3] - h[1]) * 4) }); if (z > 1.6) { const [a, b, d] = o.huella[0]; c.font = `600 ${11 / z}px Barlow,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#25282a'; c.fillText(o.nombre, (a + d) / 2, b * 4 - 4 / z) } }
+  if (obra?.plan?.huella) for (const h of obra.plan.huella) { c.fillStyle = obra.plan.error ? '#d11f1caa' : '#1d9b4baa'; c.fillRect(h[0], h[1] * 4, h[2] - h[0], (h[3] - h[1]) * 4) }
   if (obra) cuadricula(c, z);
   // carriles: dos líneas, a partir de una ancha y otra más estrecha encima
   for (const g of Object.values(GEO)) { camino(c, g); c.lineCap = 'butt'; c.strokeStyle = '#3d4144'; c.lineWidth = 2.5; c.stroke() }
@@ -314,8 +391,38 @@ function pintar() {
   for (const [t, a, b, y, v] of NOMBRES) { if (b - a < 40.6 && !obra && v.id === 'cabecera') continue; const X = Math.max(a + 5, Math.min(cam.x - w / 2 / z + 14 / z, b - 60)), txt = obra ? `${t}, ${Math.round(v.largo)} m` : t; c.strokeStyle = '#b8a988'; c.lineWidth = 3 / z; c.strokeText(txt, X, y - 4.6); c.fillStyle = '#25282a'; c.fillText(txt, X, y - 4.6) }
   E.vehiculos.forEach((v, i) => pos[i] && dibujarVehiculo(c, v, pos[i], { sirve: op.marcas ? v.sirve : 0, activa: v.id === E.conducida, z }));
   if (ido) { const d = .5 * 9 * ido.t ** 2; for (const [v, a, b] of ido.v) dibujarVehiculo(c, v, [...ido.donde(a + d), ...ido.donde(b + d)], { z }) }
-  if (obra?.plan) { const { error, piezas } = obra.plan; c.lineCap = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = 5; for (const p of piezas) { c.beginPath(); c.moveTo(...enMetros(p[0], p[1])); c.lineTo(...enMetros(...finDe(p))); c.stroke() } if (error) { const [x, y] = enMetros(...obra.a); c.font = `700 ${14 / z}px Barlow,sans-serif`; c.textAlign = 'center'; c.lineWidth = 5 / z; c.strokeStyle = '#a81a18'; c.strokeText(error, x, y - 26 / z); c.fillStyle = '#fff'; c.fillText(error, x, y - 26 / z) } }
+  if (obra?.plan) { const { error, piezas } = obra.plan; c.lineCap = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = 5; for (const p of piezas ?? []) { c.beginPath(); c.moveTo(...enMetros(p[0], p[1])); c.lineTo(...enMetros(...finDe(p))); c.stroke() } if (error) { const [x, y] = enMetros(...obra.a); c.font = `700 ${14 / z}px Barlow,sans-serif`; c.textAlign = 'center'; c.lineWidth = 5 / z; c.strokeStyle = '#a81a18'; c.strokeText(error, x, y - 26 / z); c.fillStyle = '#fff'; c.fillText(error, x, y - 26 / z) } }
   if (vel < .01 && !obra) for (const [x, y] of enganches()) { c.beginPath(); c.arc(x, y, Math.max(1.1, 4.5 / z), 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#25282a'; c.lineWidth = .5; c.stroke() }
+  if (cursor && !dedos.size && !obra) ficha(...cursor);
+  mapa();
+}
+const rotulo = (c, t, x, y, f = '700 14px Barlow,sans-serif', al = 'center') => { c.font = f; c.textAlign = al; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = '#ffffffd9'; c.strokeText(t, x, y); c.fillStyle = '#25282a'; c.fillText(t, x, y) };
+/** Lo que se dibuja encima de la vista en 3D: nombres, agujas, enganches y obras. */
+function encima() {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = ancho(), h = alto(), cv = ctx.canvas, c = ctx, m = E3.cam;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); const dentro = p => p && p[0] > -20 && p[0] < w + 20 && p[1] > -20 && p[1] < h + 20;
+  if (obra) { const t = vias.terreno, a = aCuadricula(0, h), b = aCuadricula(w, 0); c.fillStyle = '#25282a66'; if (escala() > 1.4) for (let x = Math.max(t.x_min, a[0] - 6); x <= Math.min(t.x_max, b[0] + 6); x++) for (let f = t.fila_min; f <= t.fila_max; f++) { if (f === 0 && x > vias.salida.protegida_desde_x) continue; const p = P3(...enMetros(x, f), .05); if (dentro(p)) c.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3) } }
+  const W = w / escala();
+  const puestos = []; if (!E3.fija) for (const [t, a, b, y, v] of NOMBRES) { if (b - a < 40.6 && !obra && v.id === 'cabecera') continue; let x = Math.max(a + 8, Math.min(m.x - W * .3, b - 40)), p; const l = obra ? 62 : 34;
+    for (let n = 0; n < 12 && (p = P3(x, y + 7, 0)) && puestos.some(q => Math.abs(q[0] - p[0]) < 2 * l && Math.abs(q[1] - p[1]) < 17); n++) x += W * .05;   // que no se pisen
+    if (dentro(p) && p[2] < 420) { puestos.push(p); rotulo(c, obra ? `${t}, ${Math.round(v.largo)} m` : t, p[0], p[1] + 4) } }
+  for (const k in DESVIOS) {
+    const D = DESVIOS[k], p = P3(...D.marca, 1.2); if (!dentro(p) || p[2] > 420) continue; const [id, ext] = E.agujas[k] ? D.desviada : D.recta, g = GEO[id], q = punto(g, ext === 'A' ? 24 : g.l - 24), A = P3(D.x, D.y, 0), B = P3(...q, 0), R = Math.max(8, Math.min(15, 900 / p[2])), an = A && B ? Math.atan2(B[1] - A[1], B[0] - A[0]) : 0;
+    c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill(); c.stroke(); c.save(); c.translate(p[0], p[1]); c.rotate(an); c.fillStyle = ACTIVO; c.beginPath(); c.moveTo(R * .7, 0); c.lineTo(-R * .4, -R * .55); c.lineTo(-R * .4, R * .55); c.fill(); c.restore();
+  }
+  if (!obra) E.vehiculos.forEach((v, i) => {
+    if (!pos[i]) return; const x = (pos[i][0] + pos[i][2]) / 2, y = (pos[i][1] + pos[i][3]) / 2, p = (v.loco || (op.marcas && v.sirve)) && P3(x, y, v.loco ? 5.6 : 5.2); if (!dentro(p) || p[2] > 420) return;
+    if (v.loco) { if (p[2] < 260 && !E3.fija) { rotulo(c, v.nombre.replace(/^Renfe (serie )?|, serie.*|,.*$/g, ''), p[0], p[1]); if (v.id === E.conducida) { c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(p[0] - 7, p[1] + 5); c.lineTo(p[0] + 7, p[1] + 5); c.lineTo(p[0], p[1] + 14); c.closePath(); c.stroke(); c.fill() } } }
+    else { const R = Math.max(7, Math.min(12, 900 / p[2])); c.fillStyle = ACTIVO; c.strokeStyle = '#25282a'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#25282a'; c.font = `700 ${R * 1.45}px Barlow,sans-serif`; c.textAlign = 'center'; c.fillText(v.sirve, p[0], p[1] + R * .52) }
+  });
+  if (vel < .01 && !obra) for (const [x, y] of enganches()) { const p = P3(x, y, 1.1); if (!dentro(p) || p[2] > 300) continue; c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#25282a'; c.lineWidth = 1.5; c.stroke() }
+  if (obra?.plan) {
+    const { error, piezas, huella } = obra.plan; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = Math.max(4, 2.4 * escala());
+    for (const p of piezas ?? []) { const a = P3(...enMetros(p[0], p[1])), b = P3(...enMetros(...finDe(p))); if (a && b) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke() } }
+    c.lineWidth = 2; for (const [x0, y0, x1, y1] of huella ?? []) { const e = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => E3.aPantalla(x, y)); if (e.every(q => q)) { c.beginPath(); e.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.stroke() } }
+    if (error) { const p = P3(...enMetros(...obra.a)); if (p) { c.font = '700 15px Barlow,sans-serif'; c.textAlign = 'center'; const l = c.measureText(error).width / 2 + 10, x = Math.max(l, Math.min(w - l, p[0])); c.lineWidth = 6; c.strokeStyle = '#a81a18'; c.strokeText(error, x, p[1] - 34); c.fillStyle = '#fff'; c.fillText(error, x, p[1] - 34) } }
+  }
   if (cursor && !dedos.size && !obra) ficha(...cursor);
   mapa();
 }
@@ -329,7 +436,7 @@ function cuadricula(c, z) {
   c.strokeStyle = '#25282a88'; c.lineWidth = 1 / z; c.setLineDash([6 / z, 4 / z]); c.strokeRect(T.x0 - 5, T.y0 - 7, T.x1 - T.x0 + 10, T.y1 - T.y0 + 14); c.setLineDash([]);
 }
 function ficha(px, py) {   // qué es el vehículo que hay bajo el ratón o el último toque
-  const [mx, my] = aMundo(px, py), i = pos.findIndex((p, i) => { const l = E.vehiculos[i].largo / 2; return Math.hypot(mx - (p[0] + p[2]) / 2, (my - (p[1] + p[3]) / 2) * l / 3) < l }); if (i < 0) return;
+  const i = vehiculoEn(px, py); if (i < 0) return;
   const v = E.vehiculos[i], dpr = Math.min(2, devicePixelRatio || 1), c = ctx, t = [v.loco ? v.nombre : v.carga[0].toUpperCase() + v.carga.slice(1), (v.loco ? '' : v.nombre + '. ') + Math.round(v.masa) + ' t']; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.textAlign = 'left';
   c.font = '500 14px Barlow,sans-serif'; const w2 = c.measureText(t[1]).width; c.font = '700 16px Barlow,sans-serif'; const w = Math.max(w2, c.measureText(t[0]).width) + 24, x = Math.max(8, Math.min(ancho() - w - 8, px - w / 2)), y = py > 90 ? py - 74 : py + 24;
   c.fillStyle = '#25282a'; c.beginPath(); c.roundRect(x, y, w, 52, 5); c.fill(); c.fillStyle = '#fff'; c.fillText(t[0], x + 12, y + 22); c.font = '500 14px Barlow,sans-serif'; c.fillText(t[1], x + 12, y + 41);
@@ -340,12 +447,12 @@ function mapa() {
   c.strokeStyle = '#8b9194'; c.lineWidth = 2; for (const g of Object.values(GEO)) { camino(c, g); c.stroke() }
   c.lineCap = 'butt';
   E.vehiculos.forEach((v, i) => { const p = pos[i]; if (!p) return; const d = Math.hypot(p[2] - p[0], p[3] - p[1]) || 1, u = 1 / d; c.beginPath(); c.moveTo(p[0] + (p[2] - p[0]) * u, p[1] + (p[3] - p[1]) * u); c.lineTo(p[2] - (p[2] - p[0]) * u, p[3] - (p[3] - p[1]) * u); if (op.marcas && v.sirve) { c.strokeStyle = ACTIVO; c.lineWidth = 13; c.stroke() } c.strokeStyle = v.loco ? v.id === E.conducida ? '#fff' : '#e8504d' : clase(v.mercancia, v.subtipo); c.lineWidth = 9; c.stroke() });
-  c.strokeStyle = '#fff9'; c.lineWidth = 1.5; const W = ancho() / cam.z, H = alto() / cam.z; const x0 = Math.max(T.x0 - 10, cam.x - W / 2), x1 = Math.min(T.x1 + 10, cam.x + W / 2), y0 = Math.max(T.y0 - 4, cam.y - H / 2), y1 = Math.min(T.y1 + 4, cam.y + H / 2); c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  c.strokeStyle = '#fff9'; c.lineWidth = 1.5; const [CX, CY] = en3d ? [E3.cam.x, E3.cam.z * 4] : [cam.x, cam.y], W = ancho() / escala(), H = en3d ? 1e4 : alto() / cam.z; const x0 = Math.max(T.x0 - 10, CX - W / 2), x1 = Math.min(T.x1 + 10, CX + W / 2), y0 = Math.max(T.y0 - 4, CY - H / 2), y1 = Math.min(T.y1 + 4, CY + H / 2); c.strokeRect(x0, y0, x1 - x0, y1 - y0);
 }
 
 // ---- arranque
-function empezar() { ido = null; refrescar(); const i = E.vehiculos.findIndex(v => v.id === E.conducida); if (pos[i]) cam.x = pos[i][0] + 80; cam.y = 25; seguir = true; guardar() }
-function nueva() { J.Nueva(1 + Math.floor(Math.random() * 2e9)); trazar(); comenzar() }
+function empezar() { ido = null; refrescar(); const i = E.vehiculos.findIndex(v => v.id === E.conducida); if (pos[i]) ir(pos[i][0] + (en3d ? 10 : 80), en3d ? pos[i][1] : 25); seguir = true; guardar() }
+function nueva() { E3?.limpiar(); J.Nueva(1 + Math.floor(Math.random() * 2e9)); trazar(); comenzar() }
 function medidas() { $('mapa').style.aspectRatio = `${T.x1 - T.x0 + 24} / ${T.y1 - T.y0 + 12}` }
 function comenzar() { inicioPedido = J.Guardar(); escribir('inicio', inicioPedido); empezar() }
 try {
@@ -358,8 +465,9 @@ try {
   const g = leer('partida', null); inicioPedido = leer('inicio', null);
   const semilla = 1 + Math.floor(Math.random() * 2e9), seguida = g && J.Cargar(g), rescatada = g && !seguida && J.Rescatar(g, semilla);
   if (!seguida && !rescatada) J.Nueva(semilla);
-  trazar(); hacerSuelo(); medidas(); if (seguida) empezar(); else comenzar();
-  listo = true; $('carga').hidden = true;
+  casas = JSON.parse(J.Construcciones()); trazar(); hacerSuelo(); medidas(); if (seguida) empezar(); else comenzar();
+  if (op.vista !== 'plano') { await ponerVista(true); if (en3d) { ir(...pos[E.vehiculos.findIndex(v => v.id === E.conducida)]); await E3.esperar() } }
+  $('aviso').className = ''; listo = true; $('carga').hidden = true;
   if (rescatada) abrir('<h2>El juego ha cambiado</h2><p>Ahora los vagones llegan en trenes, tú eliges dónde dejarlos y puedes construir tus propias vías. Conservas las estrellas y el nivel, con un pedido nuevo.</p><div class="fila"><button class="p" data-c>Seguir</button></div>');
   else if (!seguida) abrir(AYUDA + '<div class="fila"><button class="p" data-c>Empezar</button></div>');
 } catch (e) { $('cargaTexto').textContent = 'No se ha podido cargar el juego en este navegador.'; console.error(e) }

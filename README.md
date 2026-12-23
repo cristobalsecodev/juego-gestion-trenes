@@ -13,10 +13,10 @@ Juego de gestión de mercancías y viajeros, con una vista parecida a la de Citi
 |---|---|
 | Motor del juego | Unity, con C# |
 | Reglas del juego | C# sin Unity, en [`logica/`](logica/README.md) |
-| Prototipo para probar el juego | Navegador, con esas mismas reglas, en [`prototipo/`](prototipo/README.md) |
+| Prototipo para probar el juego | Navegador, en 3D y con esas mismas reglas, en [`prototipo/`](prototipo/README.md) |
 | Modelos 3D | Scripts de Python para Blender, exportados a `.glb` |
 
-El proyecto de Unity **todavía no está creado**: hace falta un ordenador con el editor. Mientras tanto se avanza con los modelos y con las reglas del juego, que ya se pueden jugar en el prototipo.
+El proyecto de Unity **todavía no está creado**: hace falta un ordenador con el editor. Mientras tanto se avanza con los modelos y con las reglas del juego, que ya se pueden jugar en 3D en el prototipo.
 
 Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast) para que Unity pueda leer los `.glb`.
 
