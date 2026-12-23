@@ -1,0 +1,7 @@
+{
+  "id": "cartel_estacion",
+  "nombre": "Cartel con el nombre de la estación",
+  "tipo": "mobiliario",
+  "notas": "Mueble de andén: origen en su centro, a la altura del suelo donde se pone. Medidas supuestas. El nombre es de ejemplo.",
+  "modelo": "modelos/escenario/estacion/Cartel_Estacion"
+}

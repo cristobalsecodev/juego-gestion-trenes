@@ -1,0 +1,43 @@
+{
+  "id": "curva_hormigon_r190_d",
+  "nombre": "Curva a la derecha de radio 190 m, traviesa de hormigón",
+  "tipo": "curva",
+  "traviesa": "hormigon",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        1.1621,
+        0,
+        20.982
+      ],
+      "giro_grados": 6.3402
+    }
+  ],
+  "lineas": [
+    {
+      "id": "via",
+      "de": "A",
+      "a": "B",
+      "largo_m": 21.0249,
+      "tramos": [
+        {
+          "tipo": "curva",
+          "radio_m": 190.0,
+          "giro_grados": 6.3402
+        }
+      ]
+    }
+  ],
+  "notas": "Deshace el giro de un desvío: después de ella la vía vuelve a ser paralela.",
+  "modelo": "modelos/escenario/via/Curva_Hormigon_R190_D"
+}

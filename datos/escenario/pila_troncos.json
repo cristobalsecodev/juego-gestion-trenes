@@ -1,0 +1,10 @@
+{
+  "id": "pila_troncos",
+  "nombre": "Pila de troncos",
+  "tipo": "acopio",
+  "mercancias": [
+    "madera"
+  ],
+  "notas": "Troncos de 4,2 m, como los de los vagones.",
+  "modelo": "modelos/escenario/mercancias/Pila_Troncos"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "pila_1",
+  "nombre": "Pila de puente, vía única",
+  "tipo": "puente",
+  "vias": 1,
+  "notas": "Entre dos puentes de celosía seguidos. Baja 9 m. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Pila_1"
+}

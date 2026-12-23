@@ -1,0 +1,86 @@
+{
+  "id": "desvio_madera_i",
+  "nombre": "Desvío a la izquierda, traviesa de madera",
+  "tipo": "desvio",
+  "traviesa": "madera",
+  "radio_m": 190.0,
+  "tangente": "1:9",
+  "velocidad_max_desviada_kmh": 40,
+  "accionamiento": {
+    "posicion_m": [
+      2.35,
+      -0.172,
+      4.177
+    ],
+    "espejo": true
+  },
+  "animaciones": {
+    "Agujas_cambiar": 1.5
+  },
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        34.5
+      ],
+      "giro_grados": 0
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        -2.25,
+        0,
+        34.5
+      ],
+      "giro_grados": -6.3402
+    }
+  ],
+  "lineas": [
+    {
+      "id": "directa",
+      "de": "A",
+      "a": "B",
+      "largo_m": 34.5,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 34.5
+        }
+      ]
+    },
+    {
+      "id": "desviada",
+      "de": "A",
+      "a": "C",
+      "largo_m": 34.6031,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 3.7268
+        },
+        {
+          "tipo": "curva",
+          "radio_m": 190.0,
+          "giro_grados": -6.3402
+        },
+        {
+          "tipo": "recta",
+          "largo_m": 9.8514
+        }
+      ]
+    }
+  ],
+  "notas": "En reposo está para la vía directa. La animación Agujas_cambiar lo pone para la desviada; al revés, lo devuelve. Radio y tangente, como los desvíos normales de estación; el reparto de longitudes está elegido para que las piezas cierren entre sí. La garganta de 90 mm es mayor que la real porque las ruedas de los modelos la necesitan.",
+  "modelo": "modelos/escenario/via/Desvio_Madera_I"
+}

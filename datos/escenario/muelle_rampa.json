@@ -1,0 +1,11 @@
+{
+  "id": "muelle_rampa",
+  "nombre": "Rampa de acceso al muelle",
+  "tipo": "muelle",
+  "lado": "derecha",
+  "largo_m": 13.0,
+  "altura_m": 1.2,
+  "borde_m": 1.75,
+  "notas": "Sube del terreno al principio del muelle, con una pendiente del 14 %.",
+  "modelo": "modelos/escenario/mercancias/Muelle_Rampa"
+}

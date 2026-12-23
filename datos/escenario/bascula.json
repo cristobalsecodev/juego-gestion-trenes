@@ -1,0 +1,14 @@
+{
+  "id": "bascula",
+  "nombre": "Báscula de vagones",
+  "tipo": "servicio",
+  "lado": "derecha",
+  "largo_m": 18.0,
+  "peso_max_t": 100,
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Mide 18 m y va encima de tres módulos de vía recta. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Bascula"
+}

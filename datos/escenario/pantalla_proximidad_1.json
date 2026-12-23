@@ -1,0 +1,9 @@
+{
+  "id": "pantalla_proximidad_1",
+  "nombre": "Pantalla de proximidad, una banda",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "La última de las tres que avisan de una señal avanzada. Forma y colores del Catálogo Oficial de Señales; el tamaño es aproximado.",
+  "modelo": "modelos/escenario/senales/Pantalla_Proximidad_1"
+}

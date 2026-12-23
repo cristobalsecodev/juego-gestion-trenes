@@ -1,0 +1,14 @@
+{
+  "id": "edificio_viajeros",
+  "nombre": "Edificio de viajeros",
+  "tipo": "edificio",
+  "lado": "derecha",
+  "fachada_m": 6.0,
+  "altura_m": 0.68,
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Dos plantas y dos alas, con reloj. La fachada queda a 6 m del eje de la vía, justo detrás del andén de 4,25 m. Las agujas del reloj giran sobre el eje de la derecha (X). Medidas supuestas, sin copiar ninguna estación real.",
+  "modelo": "modelos/escenario/estacion/Edificio_Viajeros"
+}

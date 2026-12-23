@@ -1,0 +1,9 @@
+{
+  "id": "hito_kilometrico",
+  "nombre": "Hito kilométrico de piedra",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "Para líneas antiguas. Medidas supuestas.",
+  "modelo": "modelos/escenario/senales/Hito_Kilometrico"
+}

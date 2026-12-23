@@ -1,0 +1,10 @@
+{
+  "id": "farola_anden",
+  "nombre": "Farola de andén",
+  "tipo": "mobiliario",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Mueble de andén: origen en su centro, a la altura del suelo donde se pone. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Farola_Anden"
+}

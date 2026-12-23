@@ -1,0 +1,21 @@
+{
+  "id": "poste_catenaria_tira",
+  "nombre": "Poste de catenaria, hilo hacia el poste",
+  "tipo": "poste_catenaria",
+  "lado": "derecha",
+  "poste_m": 3.1,
+  "altura_hilo_m": 5.3,
+  "descentramiento_m": 0.2,
+  "hilo_m": [
+    0.2,
+    5.3,
+    0
+  ],
+  "sustentador_m": [
+    0.2,
+    6.7,
+    0
+  ],
+  "notas": "Altura de catenaria (1,40 m), habitual en líneas convencionales de Adif. El hilo queda 20 cm hacia el lado del poste. Alterna con el otro en recta. Forma y medidas del poste supuestas.",
+  "modelo": "modelos/escenario/catenaria/Poste_Catenaria_Tira"
+}

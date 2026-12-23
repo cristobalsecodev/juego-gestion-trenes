@@ -1,0 +1,12 @@
+{
+  "id": "marquesina_central_6",
+  "nombre": "Marquesina de andén central, 6 m",
+  "tipo": "anden",
+  "lado": "derecha",
+  "largo_m": 6.0,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Para el andén entre dos vías a 9 m. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Marquesina_Central_6"
+}

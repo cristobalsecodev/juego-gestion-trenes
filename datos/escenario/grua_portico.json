@@ -1,0 +1,34 @@
+{
+  "id": "grua_portico",
+  "nombre": "Grúa pórtico de contenedores",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "ambas",
+  "mercancias": [
+    "contenedores"
+  ],
+  "punto_carga_m": [
+    0,
+    9.0,
+    0
+  ],
+  "recorrido_carro_m": [
+    0,
+    12.0
+  ],
+  "carriles_m": [
+    -3.6,
+    16.4
+  ],
+  "animaciones": {
+    "Portico_mover": 8.0,
+    "Carro_mover": 6.0,
+    "Agarre_bajar": 6.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Cubre desde su primera vía hasta 12 m a la derecha: caben dos vías y un camino, o una vía y la pila. El agarre baja hasta el techo de un contenedor puesto sobre un vagón MMC3. Los cables se estiran con su escala vertical. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Grua_Portico"
+}

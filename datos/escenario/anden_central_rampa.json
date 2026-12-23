@@ -1,0 +1,12 @@
+{
+  "id": "anden_central_rampa",
+  "nombre": "Final de andén central, en rampa",
+  "tipo": "anden",
+  "lado": "derecha",
+  "largo_m": 9.0,
+  "altura_m": 0.68,
+  "borde_m": 1.75,
+  "entrevia_m": 9.0,
+  "notas": "Mide 9 m. Para el otro extremo se coloca girado 180°, con el origen en la otra vía.",
+  "modelo": "modelos/escenario/estacion/Anden_Central_Rampa"
+}

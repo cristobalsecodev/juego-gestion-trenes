@@ -1,0 +1,11 @@
+{
+  "id": "anden_rampa",
+  "nombre": "Final de andén lateral, en rampa",
+  "tipo": "anden",
+  "lado": "derecha",
+  "largo_m": 9.0,
+  "altura_m": 0.68,
+  "borde_m": 1.75,
+  "notas": "Mide 9 m. Para el otro extremo se usa Anden_Rampa_Fin, que es su reflejo.",
+  "modelo": "modelos/escenario/estacion/Anden_Rampa"
+}

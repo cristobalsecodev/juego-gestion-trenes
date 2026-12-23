@@ -1,0 +1,19 @@
+{
+  "id": "surtidor_gasoleo",
+  "nombre": "Surtidor de gasóleo",
+  "tipo": "servicio",
+  "lado": "derecha",
+  "suministra": [
+    "gasoleo"
+  ],
+  "punto_carga_m": [
+    1.6,
+    0.9,
+    0
+  ],
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Para locomotoras y automotores diésel. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Surtidor_Gasoleo"
+}

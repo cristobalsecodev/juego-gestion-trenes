@@ -1,0 +1,9 @@
+{
+  "id": "puente_celosia_1",
+  "nombre": "Puente metálico de celosía, vía única",
+  "tipo": "puente",
+  "vias": 1,
+  "largo_m": 36.0,
+  "notas": "Mide 36 m. Tiene tablero para vía con balasto: los módulos de vía siguen por encima como en tierra. Cabe la catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Puente_Celosia_1"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "cargadero_carbon",
+  "nombre": "Cargadero de carbón y balasto",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "carga",
+  "mercancias": [
+    "carbon",
+    "balasto"
+  ],
+  "punto_carga_m": [
+    0,
+    5.5,
+    0
+  ],
+  "animaciones": {
+    "Compuerta_abrir": 1.5
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Tolva elevada a caballo de la vía, alimentada por una cinta que sube desde la derecha. El tren pasa por debajo; altura libre, 5,5 m. No vale en vías con catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Cargadero_Carbon"
+}

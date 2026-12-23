@@ -1,0 +1,13 @@
+{
+  "id": "senal_avanzada",
+  "nombre": "Señal avanzada",
+  "tipo": "senal_luminosa",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "luces": [
+    "Foco_verde",
+    "Foco_amarillo"
+  ],
+  "notas": "Anuncia la de entrada. Medidas del Catálogo Oficial de Señales de Circulación Ferroviaria (BOE-A-2017-556).",
+  "modelo": "modelos/escenario/senales/Senal_Avanzada"
+}

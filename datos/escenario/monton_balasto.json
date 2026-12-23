@@ -1,0 +1,10 @@
+{
+  "id": "monton_balasto",
+  "nombre": "Montón de balasto",
+  "tipo": "acopio",
+  "mercancias": [
+    "balasto"
+  ],
+  "notas": "",
+  "modelo": "modelos/escenario/mercancias/Monton_Balasto"
+}

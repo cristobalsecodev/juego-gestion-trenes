@@ -1,0 +1,9 @@
+{
+  "id": "punto_kilometrico",
+  "nombre": "Punto kilométrico",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "El número es de ejemplo: el juego puede poner otro encima. Tamaño aproximado.",
+  "modelo": "modelos/escenario/senales/Punto_Kilometrico"
+}

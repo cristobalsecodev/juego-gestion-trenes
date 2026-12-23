@@ -1,0 +1,8 @@
+{
+  "id": "tunel_boca_1",
+  "nombre": "Boca de túnel, vía única",
+  "tipo": "tunel",
+  "vias": 1,
+  "notas": "El frente mira hacia atrás (−Z) y el túnel sigue hacia +Z; la otra boca se gira 180°. Cabe la catenaria con el sustentador bajado. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Tunel_Boca_1"
+}

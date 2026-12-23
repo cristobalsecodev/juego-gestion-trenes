@@ -1,0 +1,16 @@
+{
+  "id": "barrera",
+  "nombre": "Barrera de paso a nivel",
+  "tipo": "paso_a_nivel",
+  "largo_pluma_m": 5.6,
+  "luces": [
+    "Foco_rojo_1",
+    "Foco_rojo_2",
+    "Foco_rojo_3"
+  ],
+  "animaciones": {
+    "Barrera_subir": 6.0
+  },
+  "notas": "En reposo está bajada. Se pone a la derecha de la calzada, una para cada sentido. Medidas supuestas.",
+  "modelo": "modelos/escenario/via/Barrera"
+}

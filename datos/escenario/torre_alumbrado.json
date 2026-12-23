@@ -1,0 +1,11 @@
+{
+  "id": "torre_alumbrado",
+  "nombre": "Torre de alumbrado",
+  "tipo": "alumbrado",
+  "altura_m": 20.0,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Origen en su centro, a la altura del carril. Necesita 3,3 m al eje de la vía. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Torre_Alumbrado"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "grua_via",
+  "nombre": "Camino de rodadura de la grúa pórtico, 6 m",
+  "tipo": "grua_via",
+  "largo_m": 6.0,
+  "notas": "Una fila a 3,60 m a la izquierda de la vía y otra a 16,40 m a la derecha.",
+  "modelo": "modelos/escenario/mercancias/Grua_Via"
+}

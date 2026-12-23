@@ -1,0 +1,8 @@
+{
+  "id": "foso_inspeccion",
+  "nombre": "Foso de inspección",
+  "tipo": "servicio",
+  "largo_m": 12.0,
+  "notas": "Mide 12 m y se pone encima de dos módulos de vía recta. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Foso_Inspeccion"
+}

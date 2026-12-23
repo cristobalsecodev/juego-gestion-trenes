@@ -1,0 +1,30 @@
+{
+  "id": "puente_grua",
+  "nombre": "Nave abierta con puente grúa",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "ambas",
+  "mercancias": [
+    "bobinas",
+    "acero"
+  ],
+  "punto_carga_m": [
+    0,
+    5.55,
+    0
+  ],
+  "recorrido_carro_m": [
+    0,
+    9.0
+  ],
+  "animaciones": {
+    "Puente_mover": 8.0,
+    "Carro_mover": 6.0,
+    "Gancho_bajar": 4.0
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Para bobinas, chapas, vigas, tubos y carriles. La vía pasa por dentro; altura libre, 6,2 m con el gancho arriba. Los cables se estiran con su escala vertical. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Puente_Grua"
+}

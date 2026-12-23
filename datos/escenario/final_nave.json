@@ -1,0 +1,19 @@
+{
+  "id": "final_nave",
+  "nombre": "Calzos fijos de final de vía",
+  "tipo": "topera",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    }
+  ],
+  "sobre_via_m": 1.1,
+  "notas": "Para el fondo de una nave o de la cochera. El origen es el punto donde está el eje cuando la rueda toca. Medidas supuestas.",
+  "modelo": "modelos/escenario/via/Final_Nave"
+}

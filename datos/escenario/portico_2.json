@@ -1,0 +1,20 @@
+{
+  "id": "portico_2",
+  "nombre": "Pórtico rígido para 2 vías",
+  "tipo": "portico_catenaria",
+  "vias": 2,
+  "soportes_m": [
+    [
+      0.0,
+      0,
+      0
+    ],
+    [
+      4.5,
+      0,
+      0
+    ]
+  ],
+  "notas": "Origen en el eje de la primera vía, la de la izquierda; las demás, a 4,50 m. Medidas supuestas.",
+  "modelo": "modelos/escenario/catenaria/Portico_2"
+}

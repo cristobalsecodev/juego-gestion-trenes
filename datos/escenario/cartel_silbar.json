@@ -1,0 +1,9 @@
+{
+  "id": "cartel_silbar",
+  "nombre": "Silbar",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "Forma y colores del Catálogo Oficial de Señales; el tamaño es aproximado.",
+  "modelo": "modelos/escenario/senales/Cartel_Silbar"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "deposito_agua",
+  "nombre": "Depósito de agua",
+  "tipo": "edificio",
+  "luces": [
+    "Ventanas"
+  ],
+  "notas": "Alimenta las aguadas. Unos 80 m³. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Deposito_Agua"
+}

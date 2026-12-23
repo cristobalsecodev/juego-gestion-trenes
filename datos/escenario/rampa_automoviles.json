@@ -1,0 +1,34 @@
+{
+  "id": "rampa_automoviles",
+  "nombre": "Rampa de automóviles de dos alturas",
+  "tipo": "cargadero",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    }
+  ],
+  "operacion": "ambas",
+  "mercancias": [
+    "automoviles"
+  ],
+  "punto_carga_m": [
+    0,
+    1.22,
+    0
+  ],
+  "alturas_m": [
+    1.22,
+    2.81
+  ],
+  "animaciones": {
+    "Tablero_subir": 6.0
+  },
+  "notas": "Al final de una vía. El tablero llega al piso de abajo del MA5 (1,22 m) y sube al de arriba (2,81 m). Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Rampa_Automoviles"
+}

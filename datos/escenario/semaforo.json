@@ -1,0 +1,15 @@
+{
+  "id": "semaforo",
+  "nombre": "Semáforo de un brazo",
+  "tipo": "senal_mecanica",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "luces": [
+    "Lampara"
+  ],
+  "animaciones": {
+    "Brazo_abrir": 1.5
+  },
+  "notas": "Brazo horizontal, parada; inclinado, vía libre. De noche, la lámpara luce a través de la lente que queda delante. Medidas supuestas.",
+  "modelo": "modelos/escenario/senales/Semaforo"
+}

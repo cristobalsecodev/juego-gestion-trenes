@@ -1,0 +1,14 @@
+{
+  "id": "subestacion",
+  "nombre": "Subestación eléctrica",
+  "tipo": "edificio",
+  "animaciones": {
+    "Puertas_abrir": 4.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Recinto de 24 × 18 m. Origen en su centro; el frente, hacia atrás (−Z). Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Subestacion"
+}

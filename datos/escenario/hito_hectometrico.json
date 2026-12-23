@@ -1,0 +1,9 @@
+{
+  "id": "hito_hectometrico",
+  "nombre": "Hito hectométrico",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "Medidas supuestas.",
+  "modelo": "modelos/escenario/senales/Hito_Hectometrico"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "palanca_marmita",
+  "nombre": "Palanca de contrapeso con marmita",
+  "tipo": "accionamiento",
+  "animaciones": {
+    "Cambiar": 1.0
+  },
+  "notas": "Se cuelga del nodo Accionamiento de un desvío. En uno a la izquierda se coloca girada 180°. Medidas supuestas.",
+  "modelo": "modelos/escenario/via/Palanca_Marmita"
+}

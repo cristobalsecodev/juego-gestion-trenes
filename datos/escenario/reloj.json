@@ -1,0 +1,7 @@
+{
+  "id": "reloj",
+  "nombre": "Reloj de andén",
+  "tipo": "mobiliario",
+  "notas": "Mueble de andén: origen en su centro, a la altura del suelo donde se pone. Medidas supuestas. Las agujas vienen a las doce. Las de la cara 1 giran en el sentido de las agujas alrededor de +Z; las de la 2, al revés.",
+  "modelo": "modelos/escenario/estacion/Reloj"
+}

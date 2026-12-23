@@ -1,0 +1,11 @@
+{
+  "id": "paso_superior",
+  "nombre": "Paso superior entre andenes",
+  "tipo": "anden",
+  "vias": 2,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Cruza dos vías a 4,50 m con andenes laterales a los dos lados. El piso está a 6,75 m, por encima del hilo de contacto. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Paso_Superior"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "soporte_portico_empuja",
+  "nombre": "Soporte colgado de pórtico, hilo a la izquierda",
+  "tipo": "soporte_catenaria",
+  "altura_hilo_m": 5.3,
+  "descentramiento_m": -0.2,
+  "hilo_m": [
+    -0.2,
+    5.3,
+    0
+  ],
+  "sustentador_m": [
+    -0.2,
+    6.7,
+    0
+  ],
+  "notas": "Se cuelga de un nodo Soporte de un pórtico. Medidas supuestas.",
+  "modelo": "modelos/escenario/catenaria/Soporte_Portico_Empuja"
+}

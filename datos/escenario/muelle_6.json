@@ -1,0 +1,18 @@
+{
+  "id": "muelle_6",
+  "nombre": "Muelle de carga, 6 m",
+  "tipo": "muelle",
+  "lado": "derecha",
+  "largo_m": 6.0,
+  "altura_m": 1.2,
+  "borde_m": 1.75,
+  "operacion": "ambas",
+  "mercancias": [
+    "paletizada",
+    "paqueteria",
+    "vehiculos_militares",
+    "acero"
+  ],
+  "notas": "Se repite a lo largo de la vía. A la altura del piso de los vagones.",
+  "modelo": "modelos/escenario/mercancias/Muelle_6"
+}

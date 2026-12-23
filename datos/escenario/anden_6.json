@@ -1,0 +1,12 @@
+{
+  "id": "anden_6",
+  "nombre": "Andén lateral, 6 m",
+  "tipo": "anden",
+  "lado": "derecha",
+  "largo_m": 6.0,
+  "altura_m": 0.68,
+  "borde_m": 1.75,
+  "ancho_m": 4.25,
+  "notas": "Se repite a lo largo de la vía. Ancho supuesto.",
+  "modelo": "modelos/escenario/estacion/Anden_6"
+}

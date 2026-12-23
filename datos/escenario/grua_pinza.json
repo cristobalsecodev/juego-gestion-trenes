@@ -1,0 +1,20 @@
+{
+  "id": "grua_pinza",
+  "nombre": "Grúa de pinza",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "ambas",
+  "mercancias": [
+    "madera",
+    "chatarra"
+  ],
+  "alcance_m": 7.0,
+  "animaciones": {
+    "Grua_girar": 5.0
+  },
+  "luces": [
+    "Ventanas"
+  ],
+  "notas": "Para troncos y chatarra. Las piezas Torreta, Pluma, Antebrazo y Pinza cuelgan una de otra y se pueden girar por separado. En reposo está paralela a la vía. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Grua_Pinza"
+}

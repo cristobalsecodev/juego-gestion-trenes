@@ -1,0 +1,7 @@
+{
+  "id": "deposito_combustible",
+  "nombre": "Depósito de combustible",
+  "tipo": "edificio",
+  "notas": "Tanque de unos 500 m³ con su cubeto. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Deposito_Combustible"
+}
