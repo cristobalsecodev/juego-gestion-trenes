@@ -75,6 +75,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Cerrado de madera J-300.000](modelos/vagones/renfe_j300000/README.md) | Terminado |
 | [Cisterna RR92](modelos/vagones/renfe_rr92/README.md) | Terminado. Primera cisterna |
 | [Tolva TT8](modelos/vagones/renfe_tt8/README.md) | Terminado. De cereales y graneles |
+| [Tolva TTC9](modelos/vagones/renfe_ttc9/README.md) | Terminado. De cemento y cenizas; se descarga con aire a presión |
 | [Tolva de balasto T3](modelos/vagones/renfe_t3/README.md) | Terminado. Dos mitades unidas |
 | [Portabobinas con toldo JJ5](modelos/vagones/renfe_jj5/README.md) | Terminado. El toldo se recoge |
 | [Furgón DV](modelos/vagones/renfe_dv/README.md) | Terminado. Para el jefe de tren, con puertas correderas |

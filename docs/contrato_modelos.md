@@ -92,7 +92,7 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. Las del ferrobús son de fuelle: no se mueven enteras, se pliegan con la clave de forma `Plegada`. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
 | `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma o un vagón cerrado es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas). En una cisterna es un nodo vacío en el fondo del depósito |
 | `Mallas` | En el portaautomóviles, solo en LOD0: la tela metálica. Tiene su propio material, con recorte por transparencia, y su textura se repite |
-| `Tapa` | Solo en vagones cerrados que se cargan por arriba. Origen en la bisagra, paralela al eje largo del vagón. Se abre girando sobre ese eje; el ángulo está en el README del vagón |
+| `Tapa` | Solo en vagones cerrados que se cargan por arriba. Origen en la bisagra, paralela al eje largo del vagón. Se abre girando sobre ese eje; el ángulo está en el README del vagón. Si hay dos bocas (TTC9), son `Tapa_1` y `Tapa_2` |
 | `Toldo` | En el portabobinas JJ5. Se recoge con la clave de forma `Recogido`: 0 es cerrado y 1, recogido. La animación `Toldo_abrir` mueve esa clave |
 
 Si a un tren le falta alguna pieza, simplemente no la incluye.
