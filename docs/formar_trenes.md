@@ -1,6 +1,6 @@
 # Modo «Formar trenes»
 
-Cómo se juega al primer modo. Las reglas están programadas y probadas en [`logica/`](../logica/README.md); lo que se verá en pantalla llegará con Unity.
+Cómo se juega al primer modo. Las reglas están programadas y probadas en [`logica/`](../logica/README.md); se puede jugar en el [prototipo de navegador](../prototipo/README.md), y el aspecto definitivo llegará con Unity.
 
 Estado de cada cosa: **decidido** (lo ha elegido el responsable del proyecto), **propuesto** (ya funciona así, pero falta su visto bueno) y **abierto**.
 

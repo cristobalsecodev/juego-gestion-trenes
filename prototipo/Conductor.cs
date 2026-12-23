@@ -1,0 +1,45 @@
+using System;
+using Trenes.Logica;
+
+namespace Trenes.Prototipo
+{
+    /// <summary>
+    /// Maneja regulador y freno para ir a la velocidad que pide el jugador. Con la ayuda puesta,
+    /// frena a tiempo antes de lo que haya delante y llega despacio a los enganches.
+    /// </summary>
+    sealed class Conductor
+    {
+        const double FrenadaMs2 = 0.35, LlegadaKmh = 3.5;
+        /// <summary>1 a la derecha de la pantalla, -1 a la izquierda, 0 parar.</summary>
+        public int Hacia;
+        public double VelocidadKmh = 15;
+        public bool Ayuda = true;
+
+        /// <summary>Las vías del patio van de A, a la izquierda, a B, a la derecha.</summary>
+        public static int SentidoDe(Patio p, int hacia)
+        {
+            var c = p.CorteDe(p.Conducida);
+            bool cabezaDerecha = c.Punto(c.InicioDe(p.Conducida) + p.Conducida.LongitudM / 2).paso.Directo;
+            return cabezaDerecha != p.Conducida.Girado ? hacia : -hacia;
+        }
+
+        public void Mandar(Patio p)
+        {
+            if (p.Conducida == null) return;
+            double objetivo = 0;
+            if (Hacia != 0)
+            {
+                int s = SentidoDe(p, Hacia);
+                if (p.Sentido == s || p.CambiarSentido(s)) objetivo = VelocidadKmh / 3.6;
+                if (Ayuda && objetivo > 0)
+                {
+                    var (metros, motivo) = p.Visibilidad(200);
+                    if (motivo != Motivo.Ninguno) objetivo = Math.Min(objetivo, Math.Max(LlegadaKmh / 3.6, Math.Sqrt(2 * FrenadaMs2 * Math.Max(0, metros - 1))));
+                }
+            }
+            double falta = objetivo - p.VelocidadMs;
+            p.Regulador = objetivo > 0 && falta > 0 ? Math.Min(1, 0.05 + falta * 1.5) : 0;
+            p.Freno = objetivo == 0 ? 0.85 : falta < -0.05 ? Math.Min(1, -falta * 1.5) : 0;
+        }
+    }
+}

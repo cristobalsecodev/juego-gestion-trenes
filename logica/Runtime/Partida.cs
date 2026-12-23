@@ -37,7 +37,7 @@ namespace Trenes.Logica
         {
             var p = new Partida(cat, new Patio(red), new Azar(semilla));
             var loco = Vehiculo.Nueva(p.NuevoId(), cat.Locomotoras[maniobras], true);
-            p.Patio.Colocar(new[] { loco }, p.Via("mango").Id, 20);
+            p.Patio.Colocar(new[] { loco }, p.Via("mango").Id, p.Via("mango").LongitudM - 60);
             p.Patio.Conducir(loco);
             p.PrepararPedido();
             return p;
