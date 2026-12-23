@@ -1,0 +1,15 @@
+{
+  "id": "disco_maniobras",
+  "nombre": "Señal mecánica baja de maniobras",
+  "tipo": "senal_mecanica",
+  "lado": "derecha",
+  "poste_m": 2.25,
+  "luces": [
+    "Lampara"
+  ],
+  "animaciones": {
+    "Brazo_abrir": 1.0
+  },
+  "notas": "Banda horizontal, parada; inclinada, paso. Medidas supuestas.",
+  "modelo": "modelos/escenario/senales/Disco_Maniobras"
+}

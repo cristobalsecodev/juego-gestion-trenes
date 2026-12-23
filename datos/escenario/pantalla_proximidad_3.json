@@ -1,0 +1,9 @@
+{
+  "id": "pantalla_proximidad_3",
+  "nombre": "Pantalla de proximidad, tres bandas",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "La primera que ve el tren. Tamaño aproximado.",
+  "modelo": "modelos/escenario/senales/Pantalla_Proximidad_3"
+}

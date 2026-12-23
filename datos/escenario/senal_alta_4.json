@@ -1,0 +1,15 @@
+{
+  "id": "senal_alta_4",
+  "nombre": "Señal alta de cuatro focos",
+  "tipo": "senal_luminosa",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "luces": [
+    "Foco_verde",
+    "Foco_rojo",
+    "Foco_blanco",
+    "Foco_amarillo"
+  ],
+  "notas": "Como la de tres, con el blanco para el rebase autorizado (rojo y blanco). Medidas del Catálogo Oficial de Señales de Circulación Ferroviaria (BOE-A-2017-556).",
+  "modelo": "modelos/escenario/senales/Senal_Alta_4"
+}

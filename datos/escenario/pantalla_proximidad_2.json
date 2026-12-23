@@ -1,0 +1,9 @@
+{
+  "id": "pantalla_proximidad_2",
+  "nombre": "Pantalla de proximidad, dos bandas",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "notas": "La segunda. Tamaño aproximado.",
+  "modelo": "modelos/escenario/senales/Pantalla_Proximidad_2"
+}

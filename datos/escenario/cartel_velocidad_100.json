@@ -1,0 +1,10 @@
+{
+  "id": "cartel_velocidad_100",
+  "nombre": "Velocidad máxima, 100 km/h",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "velocidad_kmh": 100,
+  "notas": "Rombo de 900 mm de lado. Medidas del Catálogo Oficial de Señales de Circulación Ferroviaria (BOE-A-2017-556).",
+  "modelo": "modelos/escenario/senales/Cartel_Velocidad_100"
+}

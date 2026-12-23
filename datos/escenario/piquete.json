@@ -1,0 +1,7 @@
+{
+  "id": "piquete",
+  "nombre": "Piquete de entrevías",
+  "tipo": "cartel",
+  "notas": "Origen en su centro. Se pone entre las dos vías de un desvío donde sus ejes ya están a unos 3,8 m: un vagón parado no debe pasarlo. Forma del Catálogo Oficial de Señales.",
+  "modelo": "modelos/escenario/senales/Piquete"
+}

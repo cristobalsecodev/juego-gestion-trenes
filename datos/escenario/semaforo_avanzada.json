@@ -1,0 +1,15 @@
+{
+  "id": "semaforo_avanzada",
+  "nombre": "Semáforo de avanzada",
+  "tipo": "senal_mecanica",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "luces": [
+    "Lampara"
+  ],
+  "animaciones": {
+    "Brazo_abrir": 1.5
+  },
+  "notas": "Brazo amarillo con cola de pez: horizontal, la siguiente está en parada. Medidas supuestas.",
+  "modelo": "modelos/escenario/senales/Semaforo_Avanzada"
+}

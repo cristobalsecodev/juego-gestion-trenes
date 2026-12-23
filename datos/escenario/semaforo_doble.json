@@ -1,0 +1,16 @@
+{
+  "id": "semaforo_doble",
+  "nombre": "Semáforo de dos brazos",
+  "tipo": "senal_mecanica",
+  "lado": "derecha",
+  "poste_m": 2.832,
+  "luces": [
+    "Lampara"
+  ],
+  "animaciones": {
+    "Brazo_1_abrir": 1.5,
+    "Brazo_2_abrir": 1.5
+  },
+  "notas": "El brazo de arriba manda en la vía directa y el de abajo, en la desviada. Medidas supuestas.",
+  "modelo": "modelos/escenario/senales/Semaforo_Doble"
+}

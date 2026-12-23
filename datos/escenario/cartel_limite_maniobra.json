@@ -1,0 +1,9 @@
+{
+  "id": "cartel_limite_maniobra",
+  "nombre": "Punto límite de maniobra",
+  "tipo": "cartel",
+  "lado": "derecha",
+  "poste_m": 2.25,
+  "notas": "Hasta aquí pueden llegar las maniobras. Forma y colores del Catálogo Oficial de Señales; el tamaño es aproximado.",
+  "modelo": "modelos/escenario/senales/Cartel_Limite_Maniobra"
+}
