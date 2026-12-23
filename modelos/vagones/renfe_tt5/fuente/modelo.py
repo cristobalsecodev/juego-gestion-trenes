@@ -184,9 +184,9 @@ def carga(lv, mat):
         p.use_smooth = True
         for li, vi in zip(p.loop_indices, p.vertices): U.data[li].uv = uv[vi]
     o = bpy.data.objects.new('Carga', me); bpy.context.scene.collection.objects.link(o); o.shape_key_add(name='Basis'); k = o.shape_key_add(name='Vaciado'); k.data.foreach_set('co', np.array(v0, np.float32).ravel()); k.value = 0; return o
-def mat_grano():
-    m = bpy.data.materials.new('M_Grano'); N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; b.inputs['Roughness'].default_value = .75
-    def tx(t, cs): n = N.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f'{SAL}/T_Grano_{t}.png'); n.image.colorspace_settings.name = cs; return n.outputs[0]
+def mat_grano(nombre='Grano'):
+    m = bpy.data.materials.new('M_'+nombre); N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; b.inputs['Roughness'].default_value = .75
+    def tx(t, cs): n = N.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(f'{SAL}/T_{nombre}_{t}.png'); n.image.colorspace_settings.name = cs; return n.outputs[0]
     nm = N.new('ShaderNodeNormalMap'); L.new(tx('Normal', 'Non-Color'), nm.inputs[1]); L.new(nm.outputs[0], b.inputs['Normal']); L.new(tx('Color', 'sRGB'), b.inputs['Base Color']); return m
 
 # ================= MONTAJE =================
