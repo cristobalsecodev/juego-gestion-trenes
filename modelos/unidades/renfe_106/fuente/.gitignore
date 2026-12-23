@@ -1,0 +1,4 @@
+salida/
+__pycache__/
+# El .gitignore general descarta los .blend; este se guarda a proposito
+!Renfe_106.blend
