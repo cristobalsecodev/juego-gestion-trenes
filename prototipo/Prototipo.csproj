@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Las reglas de logica/ ejecutadas en el navegador, con las fichas de datos/ dentro. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <RootNamespace>Trenes.Prototipo</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <CompressionEnabled>false</CompressionEnabled>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CA1416;IL2104</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../logica/Runtime/**/*.cs" LinkBase="Logica" />
+    <EmbeddedResource Include="../datos/locomotoras/*.json;../datos/vagones/*.json;../datos/cargas/*.json;../datos/mercancias.json;../datos/patios/patio_1.json" LogicalName="$([System.String]::Copy('%(RelativeDir)').Replace('\','/').Replace('../datos/',''))%(Filename)" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <!-- Los artefactos de Claude no admiten carpetas que empiecen por «_». -->
+  <Target Name="RenombrarMotor" AfterTargets="Publish">
+    <RemoveDir Directories="$(PublishDir)wwwroot/motor" />
+    <ItemGroup><Motor Include="$(PublishDir)wwwroot/_framework/**/*" /></ItemGroup>
+    <Move SourceFiles="@(Motor)" DestinationFolder="$(PublishDir)wwwroot/motor" />
+    <RemoveDir Directories="$(PublishDir)wwwroot/_framework" />
+  </Target>
+</Project>

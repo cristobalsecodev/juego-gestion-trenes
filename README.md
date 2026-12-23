@@ -13,9 +13,10 @@ Juego de gestión de mercancías y viajeros, con una vista parecida a la de Citi
 |---|---|
 | Motor del juego | Unity, con C# |
 | Reglas del juego | C# sin Unity, en [`logica/`](logica/README.md) |
+| Prototipo para probar el juego | Navegador, con esas mismas reglas, en [`prototipo/`](prototipo/README.md) |
 | Modelos 3D | Scripts de Python para Blender, exportados a `.glb` |
 
-El proyecto de Unity **todavía no está creado**: hace falta un ordenador con el editor. Mientras tanto se avanza con los modelos y con las reglas del juego.
+El proyecto de Unity **todavía no está creado**: hace falta un ordenador con el editor. Mientras tanto se avanza con los modelos y con las reglas del juego, que ya se pueden jugar en el prototipo.
 
 Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast) para que Unity pueda leer los `.glb`.
 
@@ -29,6 +30,7 @@ modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros:
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 datos/                        ficha técnica de cada vehículo y de cada carga, mercancías y playas de vías (.json)
 logica/                       reglas del juego en C#, con sus pruebas
+prototipo/                    «Formar trenes» jugable en el navegador, para probar ideas
 docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
 assets/, herramientas/        primera versión de la 252, sustituida por la de modelos/
 ```
