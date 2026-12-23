@@ -1,0 +1,13 @@
+{
+  "id": "almiar",
+  "nombre": "Almiar de hierba",
+  "tipo": "campo",
+  "climas": [
+    "atlantico",
+    "boreal"
+  ],
+  "altura_m": 5.0,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Almiar"
+}

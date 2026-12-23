@@ -1,0 +1,15 @@
+{
+  "id": "tocon",
+  "nombre": "Tocón",
+  "tipo": "madera",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.62,
+  "modelo": "modelos/naturaleza/arboles/Tocon"
+}

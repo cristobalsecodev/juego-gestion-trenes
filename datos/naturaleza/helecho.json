@@ -1,0 +1,13 @@
+{
+  "id": "helecho",
+  "nombre": "Helecho",
+  "tipo": "planta",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 0.63,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Helecho"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "cables_electricos",
+  "nombre": "Cables de alta tensión, 100 m",
+  "tipo": "linea",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo",
+    "desierto",
+    "boreal"
+  ],
+  "altura_m": 29.73,
+  "niveles": 3,
+  "largo_m": 100.0,
+  "notas": "De una torre a la siguiente, a 100 m, hacia el fondo.",
+  "modelo": "modelos/naturaleza/rural/Cables_Electricos"
+}

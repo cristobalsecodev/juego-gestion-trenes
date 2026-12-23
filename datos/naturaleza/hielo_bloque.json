@@ -1,0 +1,13 @@
+{
+  "id": "hielo_bloque",
+  "nombre": "Bloque de hielo de glaciar",
+  "tipo": "nieve",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 4.54,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Hielo_Bloque"
+}

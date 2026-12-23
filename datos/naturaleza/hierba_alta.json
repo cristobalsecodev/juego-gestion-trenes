@@ -1,0 +1,14 @@
+{
+  "id": "hierba_alta",
+  "nombre": "Hierba alta",
+  "tipo": "planta",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "altura_m": 0.79,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Hierba_Alta"
+}

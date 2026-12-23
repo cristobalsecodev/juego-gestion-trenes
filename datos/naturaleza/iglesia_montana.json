@@ -1,0 +1,13 @@
+{
+  "id": "iglesia_montana",
+  "nombre": "Iglesia de montaña",
+  "tipo": "casa",
+  "climas": [
+    "alpino",
+    "atlantico"
+  ],
+  "altura_m": 20.7,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Iglesia_Montana"
+}

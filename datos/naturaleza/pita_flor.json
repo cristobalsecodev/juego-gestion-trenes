@@ -1,0 +1,13 @@
+{
+  "id": "pita_flor",
+  "nombre": "Pita en flor",
+  "tipo": "planta",
+  "climas": [
+    "desierto",
+    "mediterraneo"
+  ],
+  "altura_m": 5.94,
+  "niveles": 3,
+  "notas": "El tallo seco se queda en pie años: es la silueta típica de Tabernas y del Cabo de Gata.",
+  "modelo": "modelos/naturaleza/plantas/Pita_Flor"
+}

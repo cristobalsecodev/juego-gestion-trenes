@@ -1,0 +1,13 @@
+{
+  "id": "granero_alpino",
+  "nombre": "Granero de troncos",
+  "tipo": "casa",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 5.06,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Granero_Alpino"
+}

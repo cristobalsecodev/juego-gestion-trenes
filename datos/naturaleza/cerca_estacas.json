@@ -1,0 +1,13 @@
+{
+  "id": "cerca_estacas",
+  "nombre": "Valla de tablas, 3 m",
+  "tipo": "cerca",
+  "climas": [
+    "boreal"
+  ],
+  "altura_m": 1.22,
+  "niveles": 3,
+  "largo_m": 3.0,
+  "notas": "Se repite cada 3 m, hacia el fondo.",
+  "modelo": "modelos/naturaleza/rural/Cerca_Estacas"
+}

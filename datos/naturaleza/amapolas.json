@@ -1,0 +1,13 @@
+{
+  "id": "amapolas",
+  "nombre": "Amapolas",
+  "tipo": "planta",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 0.6,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Amapolas"
+}

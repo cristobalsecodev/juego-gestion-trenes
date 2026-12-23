@@ -1,0 +1,13 @@
+{
+  "id": "alerce_otono",
+  "nombre": "Alerce en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 18.19,
+  "niveles": 4,
+  "notas": "Es la conífera que pierde la hoja en invierno.",
+  "modelo": "modelos/naturaleza/arboles/Alerce_Otono"
+}

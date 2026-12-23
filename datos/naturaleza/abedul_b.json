@@ -1,0 +1,14 @@
+{
+  "id": "abedul_b",
+  "nombre": "Abedul",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 11.14,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Abedul_B"
+}

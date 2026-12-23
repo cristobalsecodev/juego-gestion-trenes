@@ -1,0 +1,13 @@
+{
+  "id": "picea_joven_nevada",
+  "nombre": "Abeto rojo joven, nevado",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 5.56,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Picea_Joven_Nevada"
+}

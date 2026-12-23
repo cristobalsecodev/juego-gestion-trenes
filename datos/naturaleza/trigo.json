@@ -1,0 +1,13 @@
+{
+  "id": "trigo",
+  "nombre": "Trigo maduro, 3 × 3 m",
+  "tipo": "cultivo",
+  "climas": [
+    "meseta"
+  ],
+  "altura_m": 0.94,
+  "niveles": 3,
+  "lado_m": 3.0,
+  "notas": "Casa con el de al lado: se repite para llenar un campo.",
+  "modelo": "modelos/naturaleza/plantas/Trigo"
+}

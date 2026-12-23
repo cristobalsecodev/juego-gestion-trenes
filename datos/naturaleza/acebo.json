@@ -1,0 +1,13 @@
+{
+  "id": "acebo",
+  "nombre": "Acebo",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 6.9,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Acebo"
+}

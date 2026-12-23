@@ -1,0 +1,12 @@
+{
+  "id": "chopo_b",
+  "nombre": "Álamo",
+  "tipo": "arbol",
+  "climas": [
+    "meseta"
+  ],
+  "altura_m": 17.29,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Chopo_B"
+}

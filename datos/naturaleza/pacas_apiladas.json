@@ -1,0 +1,12 @@
+{
+  "id": "pacas_apiladas",
+  "nombre": "Montón de pacas",
+  "tipo": "campo",
+  "climas": [
+    "meseta"
+  ],
+  "altura_m": 2.87,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Pacas_Apiladas"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "vina_invierno",
+  "nombre": "Viña en invierno, 6 m de hilera",
+  "tipo": "cultivo",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 0.68,
+  "niveles": 3,
+  "lado_m": 6.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Vina_Invierno"
+}

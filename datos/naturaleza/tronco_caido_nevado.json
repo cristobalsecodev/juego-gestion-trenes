@@ -1,0 +1,13 @@
+{
+  "id": "tronco_caido_nevado",
+  "nombre": "Tronco caído, nevado",
+  "tipo": "madera",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.18,
+  "modelo": "modelos/naturaleza/arboles/Tronco_Caido_Nevado"
+}

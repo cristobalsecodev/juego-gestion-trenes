@@ -1,0 +1,13 @@
+{
+  "id": "almendro",
+  "nombre": "Almendro en flor",
+  "tipo": "arbol",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 4.73,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Almendro"
+}

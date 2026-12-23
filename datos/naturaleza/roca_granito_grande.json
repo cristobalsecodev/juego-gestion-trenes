@@ -1,0 +1,15 @@
+{
+  "id": "roca_granito_grande",
+  "nombre": "Roca grande de granito",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "altura_m": 3.79,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Granito_Grande"
+}

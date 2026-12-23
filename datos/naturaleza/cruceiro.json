@@ -1,0 +1,12 @@
+{
+  "id": "cruceiro",
+  "nombre": "Cruceiro",
+  "tipo": "monumento",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 5.45,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Cruceiro"
+}

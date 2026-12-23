@@ -1,0 +1,13 @@
+{
+  "id": "monton_nieve",
+  "nombre": "Montón de nieve",
+  "tipo": "nieve",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 1.04,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Monton_Nieve"
+}

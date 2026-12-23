@@ -1,0 +1,14 @@
+{
+  "id": "roca_esquisto_grande",
+  "nombre": "Roca grande de esquisto",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "desierto",
+    "alpino"
+  ],
+  "altura_m": 2.04,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Esquisto_Grande"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "haya_b",
+  "nombre": "Haya",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 17.71,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Haya_B"
+}

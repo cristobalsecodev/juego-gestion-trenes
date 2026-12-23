@@ -1,0 +1,15 @@
+{
+  "id": "trinchera_tierra",
+  "nombre": "Talud de tierra",
+  "tipo": "cortado",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "alpino"
+  ],
+  "altura_m": 4.0,
+  "niveles": 3,
+  "ancho_m": 14.0,
+  "notas": "Para los lados de una trinchera de la vía.",
+  "modelo": "modelos/naturaleza/rocas/Trinchera_Tierra"
+}

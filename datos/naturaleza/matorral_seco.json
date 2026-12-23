@@ -1,0 +1,14 @@
+{
+  "id": "matorral_seco",
+  "nombre": "Matorral seco",
+  "tipo": "planta",
+  "climas": [
+    "desierto",
+    "meseta",
+    "boreal"
+  ],
+  "altura_m": 0.86,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Matorral_Seco"
+}

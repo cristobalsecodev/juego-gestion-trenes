@@ -1,0 +1,14 @@
+{
+  "id": "roca_esquisto_mediana",
+  "nombre": "Roca mediana de esquisto",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "desierto",
+    "alpino"
+  ],
+  "altura_m": 0.72,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Esquisto_Mediana"
+}

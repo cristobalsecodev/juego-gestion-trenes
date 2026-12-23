@@ -1,0 +1,14 @@
+{
+  "id": "canaveral",
+  "nombre": "Cañaveral",
+  "tipo": "planta",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "desierto"
+  ],
+  "altura_m": 3.45,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Canaveral"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "junco",
+  "nombre": "Juncos",
+  "tipo": "planta",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "boreal"
+  ],
+  "altura_m": 1.19,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Junco"
+}

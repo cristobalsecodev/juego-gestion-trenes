@@ -1,0 +1,13 @@
+{
+  "id": "picea_a_nevada",
+  "nombre": "Abeto rojo, nevado",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 22.25,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Picea_A_Nevada"
+}

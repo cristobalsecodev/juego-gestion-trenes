@@ -1,0 +1,13 @@
+{
+  "id": "abedul_otono",
+  "nombre": "Abedul en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 14.21,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Abedul_Otono"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "eucalipto_a",
+  "nombre": "Eucalipto",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 25.96,
+  "niveles": 4,
+  "notas": "Plantado para papel en Galicia y Asturias.",
+  "modelo": "modelos/naturaleza/arboles/Eucalipto_A"
+}

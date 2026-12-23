@@ -1,0 +1,12 @@
+{
+  "id": "chimenea_hadas",
+  "nombre": "Chimeneas de hadas",
+  "tipo": "roca",
+  "climas": [
+    "desierto"
+  ],
+  "altura_m": 6.27,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Chimenea_Hadas"
+}

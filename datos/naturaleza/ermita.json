@@ -1,0 +1,14 @@
+{
+  "id": "ermita",
+  "nombre": "Ermita con espadaña",
+  "tipo": "casa",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "desierto"
+  ],
+  "altura_m": 9.5,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Ermita"
+}

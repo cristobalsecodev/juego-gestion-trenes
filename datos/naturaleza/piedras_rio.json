@@ -1,0 +1,14 @@
+{
+  "id": "piedras_rio",
+  "nombre": "Cantos rodados de río",
+  "tipo": "roca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "altura_m": 0.59,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Piedras_Rio"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "arbol_seco_nevado",
+  "nombre": "Árbol sin hojas, nevado",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 11.7,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Arbol_Seco_Nevado"
+}

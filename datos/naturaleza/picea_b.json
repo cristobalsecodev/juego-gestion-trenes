@@ -1,0 +1,13 @@
+{
+  "id": "picea_b",
+  "nombre": "Abeto rojo",
+  "tipo": "arbol",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 16.19,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Picea_B"
+}

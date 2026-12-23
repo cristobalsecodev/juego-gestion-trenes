@@ -1,0 +1,13 @@
+{
+  "id": "roca_nevada_mediana",
+  "nombre": "Roca mediana, nevada",
+  "tipo": "roca",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 1.66,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Roca_Nevada_Mediana"
+}

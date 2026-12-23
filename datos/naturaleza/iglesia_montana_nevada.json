@@ -1,0 +1,13 @@
+{
+  "id": "iglesia_montana_nevada",
+  "nombre": "Iglesia de montaña nevada",
+  "tipo": "casa",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 20.7,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Iglesia_Montana_Nevada"
+}

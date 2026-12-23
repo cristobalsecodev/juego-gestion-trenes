@@ -1,0 +1,16 @@
+{
+  "id": "cortado_granito",
+  "nombre": "Cortado de granito",
+  "tipo": "cortado",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "boreal",
+    "meseta"
+  ],
+  "altura_m": 10.82,
+  "niveles": 3,
+  "ancho_m": 18.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Cortado_Granito"
+}

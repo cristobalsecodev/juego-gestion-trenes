@@ -1,0 +1,15 @@
+{
+  "id": "cerca_madera",
+  "nombre": "Valla de prado, 3 m",
+  "tipo": "cerca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 1.26,
+  "niveles": 3,
+  "largo_m": 3.0,
+  "notas": "Se repite cada 3 m, hacia el fondo.",
+  "modelo": "modelos/naturaleza/rural/Cerca_Madera"
+}

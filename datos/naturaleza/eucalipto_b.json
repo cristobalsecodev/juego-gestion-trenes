@@ -1,0 +1,12 @@
+{
+  "id": "eucalipto_b",
+  "nombre": "Eucalipto",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 20.48,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Eucalipto_B"
+}

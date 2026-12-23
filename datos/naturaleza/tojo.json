@@ -1,0 +1,12 @@
+{
+  "id": "tojo",
+  "nombre": "Tojo en flor",
+  "tipo": "planta",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 1.24,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Tojo"
+}

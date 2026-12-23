@@ -1,0 +1,13 @@
+{
+  "id": "carcava_b",
+  "nombre": "Cerro de cárcavas pequeño",
+  "tipo": "relieve",
+  "climas": [
+    "desierto"
+  ],
+  "altura_m": 8.6,
+  "niveles": 3,
+  "lado_m": 38.0,
+  "notas": "Se hunde un poco en el terreno.",
+  "modelo": "modelos/naturaleza/rocas/Carcava_B"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "arbol_seco_a",
+  "nombre": "Árbol sin hojas",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal",
+    "desierto"
+  ],
+  "altura_m": 10.0,
+  "niveles": 4,
+  "notas": "Para invierno o para un árbol muerto.",
+  "modelo": "modelos/naturaleza/arboles/Arbol_Seco_A"
+}

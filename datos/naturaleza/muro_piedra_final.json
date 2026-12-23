@@ -1,0 +1,16 @@
+{
+  "id": "muro_piedra_final",
+  "nombre": "Final de muro de piedra",
+  "tipo": "cerca",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 1.36,
+  "niveles": 3,
+  "largo_m": 3.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Muro_Piedra_Final"
+}

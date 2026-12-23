@@ -1,0 +1,13 @@
+{
+  "id": "cordon_nieve",
+  "nombre": "Cordón de nieve apartada",
+  "tipo": "nieve",
+  "climas": [
+    "alpino",
+    "boreal"
+  ],
+  "altura_m": 0.69,
+  "niveles": 3,
+  "notas": "El que deja la quitanieves a los lados de la vía. Se repite cada 7 m.",
+  "modelo": "modelos/naturaleza/rocas/Cordon_Nieve"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "pino_carrasco_a",
+  "nombre": "Pino carrasco",
+  "tipo": "arbol",
+  "climas": [
+    "mediterraneo",
+    "meseta",
+    "desierto"
+  ],
+  "altura_m": 11.36,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Pino_Carrasco_A"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "pita",
+  "nombre": "Pita",
+  "tipo": "planta",
+  "climas": [
+    "desierto",
+    "mediterraneo"
+  ],
+  "altura_m": 1.08,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Pita"
+}

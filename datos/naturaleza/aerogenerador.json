@@ -1,0 +1,17 @@
+{
+  "id": "aerogenerador",
+  "nombre": "Aerogenerador",
+  "tipo": "energia",
+  "climas": [
+    "meseta",
+    "atlantico",
+    "boreal"
+  ],
+  "altura_m": 122.6,
+  "niveles": 3,
+  "animaciones": {
+    "Rotor_girar": 4.0
+  },
+  "notas": "La pieza Rotor gira con la animación Rotor_girar (4 s por vuelta). El nivel 2 vale hasta varios kilómetros.",
+  "modelo": "modelos/naturaleza/rural/Aerogenerador"
+}

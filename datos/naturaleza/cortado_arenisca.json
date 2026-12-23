@@ -1,0 +1,15 @@
+{
+  "id": "cortado_arenisca",
+  "nombre": "Cortado de arenisca",
+  "tipo": "cortado",
+  "climas": [
+    "desierto",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 7.5,
+  "niveles": 3,
+  "ancho_m": 18.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Cortado_Arenisca"
+}

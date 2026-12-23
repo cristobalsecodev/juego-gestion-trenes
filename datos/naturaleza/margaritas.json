@@ -1,0 +1,14 @@
+{
+  "id": "margaritas",
+  "nombre": "Margaritas",
+  "tipo": "planta",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "altura_m": 0.52,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Margaritas"
+}
