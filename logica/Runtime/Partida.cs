@@ -7,7 +7,7 @@ namespace Trenes.Logica
     /// <summary>Una partida del modo «Formar trenes»: pedidos uno detrás de otro en la misma playa de vías.</summary>
     public sealed class Partida
     {
-        const int VersionGuardado = 1;
+        const int VersionGuardado = 2;
         /// <summary>Parte de las vías de clasificación y llegada que se llena de vagones. El resto hace falta para maniobrar.</summary>
         const double Ocupacion = 0.6;
         /// <summary>Mercancías distintas entre las que se elige al traer vagones. Con pocas, hay varios vagones de cada una.</summary>
@@ -33,9 +33,10 @@ namespace Trenes.Logica
 
         Partida(Catalogo cat, Patio patio, Azar azar) { Catalogo = cat; Patio = patio; this.azar = azar; }
 
-        public static Partida Nueva(Catalogo cat, Red red, ulong semilla, string maniobras = "renfe_310")
+        /// <summary>Con pedidos cumplidos y estrellas, se empieza de cero en la playa pero sin perder lo ganado.</summary>
+        public static Partida Nueva(Catalogo cat, Red red, ulong semilla, string maniobras = "renfe_310", int pedidosCumplidos = 0, int estrellas = 0)
         {
-            var p = new Partida(cat, new Patio(red), new Azar(semilla));
+            var p = new Partida(cat, new Patio(red), new Azar(semilla)) { PedidosCumplidos = pedidosCumplidos, Estrellas = estrellas };
             var loco = Vehiculo.Nueva(p.NuevoId(), cat.Locomotoras[maniobras], true);
             p.Patio.Colocar(new[] { loco }, p.Via("mango").Id, p.Via("mango").LongitudM - 60);
             p.Patio.Conducir(loco);
@@ -89,7 +90,7 @@ namespace Trenes.Logica
             foreach (var via in Patio.Red.Definicion.Tramos.Where(t => t.Uso == "llegada" || t.Uso == "clasificacion").OrderByDescending(t => t.Uso == "llegada")) Llenar(via);
             if (!Vagones.Any()) return false;
 
-            var ficha = azar.Elegir(Catalogo.Locomotoras.Values.Where(l => Fisica.MasaMaxRemolcadaT(l, 15) >= Math.Max(700, 70 * GeneradorPedidos.VagonesMax(Nivel)) && l.LongitudM + 35 <= apartadero.LongitudM && (!l.EsElectrica || apartadero.Electrificado)).ToList());
+            var ficha = azar.Elegir(Catalogo.Locomotoras.Values.Where(l => Fisica.MasaMaxRemolcadaT(l, 15) >= Math.Max(700, 70 * GeneradorPedidos.VagonesMax(Nivel)) && l.LongitudM + 5 + Piquete(apartadero, false) <= apartadero.LongitudM && (!l.EsElectrica || apartadero.Electrificado)).ToList());
             // Extremo 1 hacia la salida: el tramo se recorre de A (topera) a B.
             var loco = Vehiculo.Nueva(NuevoId(), ficha, false);
             Patio.Colocar(new[] { loco }, apartadero.Id, 5);

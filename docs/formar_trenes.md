@@ -28,7 +28,18 @@ topera ── mango ──D1─────────── vía 1, salida ─
                              └─ vía 5 ── topera
 ```
 
-El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. Está en [`datos/patios/patio_1.json`](../datos/patios/patio_1.json): otra playa es otro fichero, sin tocar código. Sus longitudes son provisionales hasta que estén las piezas de vía.
+El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. Está en [`datos/patios/patio_1.json`](../datos/patios/patio_1.json): otra playa es otro fichero, sin tocar código.
+
+Sus medidas salen de las [piezas de vía](contrato_modelos.md#vías), para que se pueda montar con ellas sin huecos:
+
+| Medida | Valor | De dónde sale |
+|---|---|---|
+| Entre las puntas de D1, D2, D3 y D4 | unos 40,75 m | Haz en diagonal, con vías a 4,50 m |
+| De la punta de un desvío a su piquete | 49 m | Donde los ejes de las dos vías llegan a 3,81 m |
+| Vía 1 | 411 m | Dos desvíos y 57 módulos de 6 m |
+| Vías 3, 4 y 5 | unos 251 m | Quedan unos 200 m para vagones |
+
+Los desvíos están más juntos que el piquete, así que un vagón parado justo detrás de D2 todavía cierra el paso a la vía 1. En reposo, D1 lleva a la vía 1, que es la directa.
 
 ## Reglas de las maniobras
 

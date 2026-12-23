@@ -20,11 +20,11 @@ namespace Trenes.Prototipo
         /// <summary>Agujas que llevan a cada vía. Solo valen para la playa 1.</summary>
         static readonly Dictionary<string, (string, bool)[]> Rutas = new Dictionary<string, (string, bool)[]>
         {
-            ["v1"] = new[] { ("d1", true), ("d5", false), ("d6", false) },
-            ["v2"] = new[] { ("d1", false), ("d2", true) },
-            ["v3"] = new[] { ("d1", false), ("d2", false), ("d3", true) },
-            ["v4"] = new[] { ("d1", false), ("d2", false), ("d3", false), ("d4", true) },
-            ["v5"] = new[] { ("d1", false), ("d2", false), ("d3", false), ("d4", false) },
+            ["v1"] = new[] { ("d1", false), ("d5", false), ("d6", false) },
+            ["v2"] = new[] { ("d1", true), ("d2", true) },
+            ["v3"] = new[] { ("d1", true), ("d2", false), ("d3", true) },
+            ["v4"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", true) },
+            ["v5"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", false) },
             ["apartadero"] = new[] { ("d6", true) },
         };
 
@@ -54,6 +54,17 @@ namespace Trenes.Prototipo
         {
             try { partida = Partida.Cargar(catalogo, Red.DesdeJson(patio), json); conductor.Hacia = 0; return true; }
             catch (Exception) { return false; }     // guardada con otra versión de las fichas o de las reglas
+        }
+        /// <summary>De una partida que ya no se puede seguir, conserva las estrellas y el nivel. Falso si no se entiende.</summary>
+        [JSExport] public static bool Rescatar(string json, int semilla)
+        {
+            try
+            {
+                var g = Newtonsoft.Json.Linq.JObject.Parse(json);
+                partida = Partida.Nueva(catalogo, Red.DesdeJson(patio), (ulong)semilla, pedidosCumplidos: (int)g["pedidos_cumplidos"], estrellas: (int)g["estrellas"]);
+                conductor.Hacia = 0; return true;
+            }
+            catch (Exception) { return false; }
         }
 
         [JSExport] public static void Marcha(int hacia, double velocidadKmh, bool ayuda) { conductor.Hacia = hacia; conductor.VelocidadKmh = velocidadKmh; conductor.Ayuda = ayuda; }

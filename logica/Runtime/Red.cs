@@ -21,7 +21,7 @@ namespace Trenes.Logica
         public string Id;
         public TipoNodo Tipo;
         public string Tronco, Recta, Desviada;
-        /// <summary>Desde el desvío hasta donde un vehículo ya no estorba a la otra vía.</summary>
+        /// <summary>Desde la punta del desvío hasta donde un vehículo ya no estorba a la otra vía. Puede caer más allá del desvío siguiente.</summary>
         public double PiqueteM;
         /// <summary>Posición de las agujas. Una unión sin agujas está siempre a la recta.</summary>
         public bool ADesviada { get; internal set; }
@@ -53,6 +53,7 @@ namespace Trenes.Logica
         public readonly DefinicionPatio Definicion;
         public readonly Dictionary<string, Tramo> Tramos;
         public readonly Dictionary<string, Nodo> Nodos;
+        internal readonly double PiqueteMayorM;
 
         public static Red DesdeJson(string json) => new Red(Json.Leer<DefinicionPatio>(json));
 
@@ -61,6 +62,7 @@ namespace Trenes.Logica
             Definicion = d;
             Tramos = d.Tramos.ToDictionary(t => t.Id);
             Nodos = d.Nodos.ToDictionary(n => n.Id);
+            PiqueteMayorM = d.Nodos.Select(n => n.PiqueteM).DefaultIfEmpty(0).Max();
             foreach (var t in d.Tramos) if (!(t.LongitudM > 0)) throw new FormatException($"El tramo {t.Id} no tiene longitud");
             foreach (var n in d.Nodos)
             {
@@ -73,9 +75,6 @@ namespace Trenes.Logica
                     if (paso.Directo ? paso.Tramo.NodoA != null : paso.Tramo.NodoB != null) throw new FormatException($"{c} está unido a dos nodos");
                     if (paso.Directo) paso.Tramo.NodoA = n; else paso.Tramo.NodoB = n;
                 }
-                if (n.Tipo == TipoNodo.Desvio)
-                    foreach (var c in con.Skip(1))
-                        if (Entrar(c).Tramo.LongitudM < n.PiqueteM) throw new FormatException($"{c} es más corto que el piquete de {n.Id}");
             }
             foreach (var t in d.Tramos) if (t.NodoA == null || t.NodoB == null) throw new FormatException($"El tramo {t.Id} tiene un extremo suelto");
         }
@@ -99,6 +98,16 @@ namespace Trenes.Logica
             if (llegada == n.Tronco) { siguiente = Entrar(abierta); return true; }
             if (llegada == abierta) { siguiente = Entrar(n.Tronco); return true; }
             motivo = Motivo.AgujaEnContra; return false;
+        }
+
+        /// <summary>Los tramos a los que se puede llegar desde el final de un paso, estén como estén las agujas.</summary>
+        internal IEnumerable<Paso> Salidas(Paso p)
+        {
+            var n = p.NodoFinal;
+            if (n.Tipo == TipoNodo.Topera || n.Tipo == TipoNodo.Salida) yield break;
+            if (p.Llegada != n.Tronco) { yield return Entrar(n.Tronco); yield break; }
+            yield return Entrar(n.Recta);
+            if (n.Tipo == TipoNodo.Desvio) yield return Entrar(n.Desviada);
         }
 
         /// <summary>La otra vía del desvío, saliendo de él, si el paso entra o sale por una de las dos.</summary>

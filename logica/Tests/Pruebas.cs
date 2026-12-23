@@ -74,6 +74,7 @@ namespace Trenes.Logica.Pruebas
     public class PruebasPatio
     {
         Patio patio; Vehiculo loco;
+        double Piquete => patio.Red.Nodos["d1"].PiqueteM;
 
         [SetUp]
         public void Preparar()
@@ -85,7 +86,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Sigue_las_agujas()
         {
-            patio.PonerAguja("d1", true); patio.Desplazar(200);
+            patio.Desplazar(200);
             Assert.That(patio.CorteDe(loco).Camino.Single().Tramo.Id, Is.EqualTo("v1"));
             patio.Desplazar(-200);
             Assert.That(patio.CorteDe(loco).Camino.Single().Tramo.Id, Is.EqualTo("mango"));
@@ -111,32 +112,73 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Con_la_aguja_en_contra_espera_en_el_piquete()
         {
-            patio.PonerAguja("d1", true); patio.Desplazar(300); patio.PonerAguja("d1", false);
+            patio.Desplazar(300); patio.PonerAguja("d1", true);
             var e = new List<Evento>(); patio.Desplazar(-400, e);
             Assert.That(e.Single().Motivo, Is.EqualTo(Motivo.AgujaEnContra));
-            Assert.That(patio.CorteDe(loco).Ocupacion().Single().desde, Is.EqualTo(30).Within(1e-6));
+            Assert.That(patio.CorteDe(loco).Ocupacion().Single().desde, Is.EqualTo(Piquete).Within(1e-6));
         }
 
         [Test]
         public void Un_vagon_mal_apartado_cierra_la_otra_via()
         {
-            patio.Colocar(new[] { Datos.Vagon("a") }, "v1", 10);
+            patio.Colocar(new[] { Datos.Vagon("a") }, "v1", 10); patio.PonerAguja("d1", true);
             var e = new List<Evento>(); patio.Desplazar(300, e);
             Assert.That(e.Single().Motivo, Is.EqualTo(Motivo.PiqueteOcupado));
             Assert.That(patio.CorteDe(loco).Ocupacion().Single().hasta, Is.EqualTo(260).Within(1e-6));
         }
 
+        [TestCase("v2", true)]
+        [TestCase("v3", false)]
+        public void Un_vagon_pasado_el_segundo_desvio_aun_cierra_la_via_1(string via, bool aDesviada)
+        {
+            // Entre D1 y D2 hay menos metros que hasta el piquete de D1, así que lo que quede justo detrás de D2 estorba.
+            double pasado = Piquete - patio.Red.Tramos["e1"].LongitudM; Assert.That(pasado, Is.GreaterThan(1));
+            string tramo = via == "v2" ? "v2" : "e2";
+            foreach (var (desde, motivo) in new[] { (pasado - 1, Motivo.PiqueteOcupado), (pasado + 0.1, Motivo.Ninguno) })
+            {
+                Preparar(); patio.Colocar(new[] { Datos.Vagon("a") }, tramo, desde); patio.PonerAguja("d2", !aDesviada);
+                patio.CambiarSentido(1); Assert.That(patio.Visibilidad(300).motivo, Is.EqualTo(motivo), $"{tramo} {desde}");
+                for (int i = 0; i < 300; i++) patio.Desplazar(1);       // a pasos cortos, como al jugar
+                Assert.That(patio.CorteDe(loco).Camino.Last().Tramo.Id, Is.EqualTo(motivo == Motivo.Ninguno ? "v1" : "mango"));
+            }
+        }
+
+        [Test]
+        public void Con_la_via_1_ocupada_espera_antes_del_segundo_desvio()
+        {
+            patio.PonerAguja("d1", true); patio.PonerAguja("d2", true);
+            for (int i = 0; i < 350; i++) patio.Desplazar(1);
+            Assert.That(patio.CorteDe(loco).Camino.Single().Tramo.Id, Is.EqualTo("v2"));
+            patio.Colocar(new[] { Datos.Vagon("a") }, "v1", 20);
+            var e = new List<Evento>(); for (int i = 0; i < 300; i++) patio.Desplazar(-1, e);
+            Assert.That(e.First().Motivo, Is.EqualTo(Motivo.PiqueteOcupado));
+            Assert.That(patio.CorteDe(loco).Ocupacion().Single().desde, Is.EqualTo(Piquete - patio.Red.Tramos["e1"].LongitudM).Within(1e-6));
+        }
+
+        [Test]
+        public void Las_medidas_de_la_playa_salen_de_las_piezas_de_via()
+        {
+            double Linea(string pieza, string linea) => (double)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Datos.Carpeta, "escenario", pieza + ".json")))["lineas"].First(l => (string)l["id"] == linea)["largo_m"];
+            double Largo(string t) => patio.Red.Tramos[t].LongitudM;
+            double directa = Linea("desvio_hormigon_d", "directa"), desviada = Linea("desvio_hormigon_d", "desviada"), curva = Linea("curva_hormigon_r190_d", "via");
+            // Lo que queda entre piezas se llena con módulos rectos de 6 m, que se pueden estirar hasta un 7 %.
+            void Cierra(string t, double piezas) { double r = Largo(t) - piezas, n = Math.Max(1, Math.Round(r / 6)); Assert.That(r / n, Is.InRange(5.58, 6.42), $"{t}: sobran {r:0.00} m"); }
+            Cierra("e1", desviada); Cierra("e2", directa); Cierra("e3", directa); Cierra("cabecera", directa);
+            Cierra("v1", 2 * directa); Cierra("v3", desviada); Cierra("v4", desviada);
+            Cierra("v2", 2 * desviada + 9.85 + curva); Cierra("v5", directa + 9.98 + curva); Cierra("apartadero", desviada + 9.85 + curva);
+        }
+
         [Test]
         public void Engancha_empuja_y_suelta()
         {
-            patio.Colocar(new[] { Datos.Vagon("a"), Datos.Vagon("b") }, "v1", 100); patio.PonerAguja("d1", true);
+            patio.Colocar(new[] { Datos.Vagon("a"), Datos.Vagon("b") }, "v1", 100);
             patio.Desplazar(350);
             var c = patio.CorteDe(loco);
             Assert.That(Datos.Mirando(c, "v1"), Is.EqualTo("L a b"));
             Assert.That(patio.Desenganchar(loco, c.Vehiculos[1]), Is.True);
             patio.Desplazar(-50);
             Assert.That(patio.Cortes.Select(x => x.Vehiculos.Count), Is.EquivalentTo(new[] { 1, 2 }));
-            patio.Desplazar(50);
+            patio.Desplazar(50.01);                                 // hasta tocar y un centímetro más
             Assert.That(patio.Cortes.Count, Is.EqualTo(1));
             Assert.That(patio.Desenganchar(patio.CorteDe(loco).Vehiculos[0], patio.CorteDe(loco).Vehiculos[2]), Is.False);
         }
@@ -149,7 +191,7 @@ namespace Trenes.Logica.Pruebas
             patio.Colocar(new[] { Datos.Vagon("a"), Datos.Vagon("b"), otra }, "v5", 40);
             patio.Conducir(otra); patio.Desplazar(-60);
             Assert.That(patio.CorteDe(otra).Camino.Count, Is.EqualTo(2));
-            patio.Conducir(loco); patio.Desplazar(1000);
+            patio.Conducir(loco); patio.PonerAguja("d1", true); patio.Desplazar(1000);
             Assert.That(Datos.Mirando(patio.CorteDe(loco), "v5"), Is.EqualTo("L a b M"));
         }
 
@@ -157,7 +199,7 @@ namespace Trenes.Logica.Pruebas
         public void La_electrica_no_pasa_de_donde_acaba_el_hilo()
         {
             var e = Datos.Loco("E", "renfe_269", false);
-            patio.PonerAguja("d1", true); var ev = new List<Evento>();
+            var ev = new List<Evento>();
             patio.Colocar(new[] { Datos.Vagon("a"), e }, "v1", 100); patio.Conducir(e);
             patio.Desplazar(-300, ev);
             Assert.That(ev.Single().Motivo, Is.EqualTo(Motivo.SinCatenaria));
@@ -170,7 +212,7 @@ namespace Trenes.Logica.Pruebas
         {
             foreach (var (regulador, tipo) in new[] { (1.0, TipoEvento.EngancheBrusco), (0.03, TipoEvento.Enganche) })
             {
-                Preparar(); patio.Colocar(new[] { Datos.Vagon("a") }, "v5", 100); patio.Regulador = regulador;
+                Preparar(); patio.PonerAguja("d1", true); patio.Colocar(new[] { Datos.Vagon("a") }, "v5", 100); patio.Regulador = regulador;
                 var e = new List<Evento>();
                 for (int i = 0; i < 6000 && !e.Any(x => x.Motivo == Motivo.Vehiculos); i++) { if (regulador < 1) patio.Regulador = patio.VelocidadKmh > 4 ? 0 : patio.VelocidadKmh < 3 ? regulador : patio.Regulador; e.AddRange(patio.Avanzar(0.1)); }
                 Assert.That(e.Last().Tipo, Is.EqualTo(tipo), e.Last().ToString());
@@ -180,7 +222,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Acelera_frena_y_respeta_el_limite()
         {
-            patio.PonerAguja("d1", true); patio.Regulador = 1; patio.Avanzar(15);
+            patio.Regulador = 1; patio.Avanzar(15);
             Assert.That(patio.VelocidadKmh, Is.EqualTo(30).Within(0.01));
             patio.Regulador = 0; patio.Freno = 1; patio.Avanzar(20);
             Assert.That(patio.VelocidadMs, Is.Zero);
@@ -189,7 +231,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void El_resultado_no_depende_de_los_fotogramas()
         {
-            double Final(double dt) { Preparar(); patio.PonerAguja("d1", true); patio.Regulador = 0.5; for (int i = 0; i < Math.Round(10 / dt); i++) patio.Avanzar(dt); return patio.CorteDe(loco).Ocupacion().Last().hasta; }
+            double Final(double dt) { Preparar(); patio.Regulador = 0.5; for (int i = 0; i < Math.Round(10 / dt); i++) patio.Avanzar(dt); return patio.CorteDe(loco).Ocupacion().Last().hasta; }
             Assert.That(Final(0.05), Is.EqualTo(Final(0.1)).Within(1e-6));
         }
 

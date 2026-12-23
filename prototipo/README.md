@@ -12,7 +12,7 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | `wwwroot/dibujo.js` | Cada vehículo, visto desde arriba |
 | `wwwroot/sonido.js` | Sonidos hechos por el navegador, sin grabaciones |
 
-La forma de las vías está en `juego.js` y es solo para la playa 1. Las distancias que cuentan son las de `datos/patios/patio_1.json`.
+La forma de las vías está en `juego.js` y es solo para la playa 1. Las distancias son las de `datos/patios/patio_1.json`, pero las vías se dibujan más separadas de lo real (18 m y no 4,50) para que se vean bien.
 
 ## Probarlo
 

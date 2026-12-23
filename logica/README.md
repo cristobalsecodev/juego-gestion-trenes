@@ -36,7 +36,7 @@ var eventos = partida.Avanzar(Time.deltaTime);   // enganches, golpes, paradas
 var faltas = partida.DarSalida();                // vacía si el tren está bien
 ```
 
-Para dibujar, `Corte.Punto(metros)` dice en qué tramo cae cada punto de un tren. La forma de los tramos en el terreno la pondrán las piezas de vía.
+Para dibujar, `Corte.Punto(metros)` dice en qué tramo cae cada punto de un tren. La forma de los tramos en el terreno la ponen las piezas de vía: sus líneas centrales están en `datos/escenario/`. Una prueba comprueba que las medidas de la playa 1 cuadran con ellas.
 
 ## Pruebas
 

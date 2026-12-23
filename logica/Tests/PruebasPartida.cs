@@ -12,8 +12,8 @@ namespace Trenes.Logica.Pruebas
         static readonly string[] Origen = { "v2", "v3", "v4", "v5" };
         static readonly Dictionary<string, (string, bool)[]> Rutas = new Dictionary<string, (string, bool)[]>
         {
-            ["v1"] = new[] { ("d1", true) }, ["v2"] = new[] { ("d1", false), ("d2", true) }, ["v3"] = new[] { ("d1", false), ("d2", false), ("d3", true) },
-            ["v4"] = new[] { ("d1", false), ("d2", false), ("d3", false), ("d4", true) }, ["v5"] = new[] { ("d1", false), ("d2", false), ("d3", false), ("d4", false) },
+            ["v1"] = new[] { ("d1", false) }, ["v2"] = new[] { ("d1", true), ("d2", true) }, ["v3"] = new[] { ("d1", true), ("d2", false), ("d3", true) },
+            ["v4"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", true) }, ["v5"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", false) },
         };
         public int Viajes;
         public Maniobrista(Partida partida) { p = partida; t = p.Patio; }
@@ -41,7 +41,7 @@ namespace Trenes.Logica.Pruebas
         public void Formar()
         {
             var pedidos = p.Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l, l.Cantidad)).ToList();
-            double sitio = t.Red.Tramos["v1"].LongitudM - 30 - 5;
+            double sitio = t.Red.Tramos["v1"].LongitudM - t.Red.Nodos["d5"].PiqueteM - 5;
             bool primero = true;
             foreach (var linea in pedidos)
             {
@@ -60,7 +60,7 @@ namespace Trenes.Logica.Pruebas
                 if (i > 1)                                  // devolver los que estorbaban
                 {
                     Agujas(via);
-                    if (En(via).Count > 0) Coger(via); else Meter(via, 30 + 15 + Llevo().Skip(1).Sum(v => v.LongitudM));
+                    if (En(via).Count > 0) Coger(via); else Meter(via, t.Red.Nodos["d1"].PiqueteM + 15 + Llevo().Skip(1).Sum(v => v.LongitudM));
                     llevo = Llevo(); Assert.That(t.Desenganchar(llevo[0], llevo[1]), Is.True);
                     AlMango();
                 }
@@ -116,7 +116,7 @@ namespace Trenes.Logica.Pruebas
         {
             var p = Nueva(5); var antes = p.Pedido;
             Assert.That(p.DarSalida().Single(), Does.StartWith("No hay ningún tren"));    // no cuenta como fallo
-            p.Patio.PonerAguja("d1", true); p.Patio.Desplazar(300);
+            p.Patio.PonerAguja("d1", false); p.Patio.Desplazar(300);
             Assert.That(p.DarSalida(), Has.Count.GreaterThan(1)); p.Patio.Desplazar(-300);
             Assert.That(p.Pedido, Is.SameAs(antes));
             new Maniobrista(p).Formar();
@@ -126,12 +126,19 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Guardar_y_seguir_da_la_misma_partida()
         {
-            var p = Nueva(7); new Maniobrista(p).Formar(); p.Patio.PonerAguja("d1", true); p.Patio.Desplazar(150);
+            var p = Nueva(7); new Maniobrista(p).Formar(); p.Patio.PonerAguja("d1", false); p.Patio.Desplazar(150);
             string g = p.Guardar(); var q = Partida.Cargar(Datos.Catalogo, Datos.Red(), g);
             Assert.That(q.Guardar(), Is.EqualTo(g));
             p.Patio.Desplazar(-150); q.Patio.Desplazar(-150);
             new Maniobrista(p).Formar(); new Maniobrista(q).Formar();
             Assert.That(q.Guardar(), Is.EqualTo(p.Guardar()));
+        }
+
+        [Test]
+        public void Se_puede_empezar_en_otra_playa_sin_perder_lo_ganado()
+        {
+            var p = Partida.Nueva(Datos.Catalogo, Datos.Red(), 4, pedidosCumplidos: 9, estrellas: 25);
+            Assert.That((p.Nivel, p.Estrellas, p.Pedido.Numero), Is.EqualTo((5, 25, 10)));
         }
 
         [Test]

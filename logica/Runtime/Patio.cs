@@ -191,7 +191,7 @@ namespace Trenes.Logica
                 if (n.Tipo == TipoNodo.Desvio)
                 {
                     bool porTronco = p.Llegada == n.Tronco;
-                    if (!porTronco) limite = l - n.PiqueteM;
+                    if (!porTronco) limite = l - n.PiqueteM;                // negativo si el piquete cae en un tramo anterior
                     if (sigue)
                     {
                         var otra = Red.OtraVia(n, porTronco ? sig : p);
@@ -201,15 +201,18 @@ namespace Trenes.Logica
                 if (otro != null && (sigue || cerca <= limite)) return Fin(recorrido + cerca - dentro, otro == c ? Motivo.PiqueteOcupado : Motivo.Vehiculos, otro, p);
                 if (!sigue) return Fin(recorrido + limite - dentro, motivo, null, p);
                 recorrido += l - dentro;
-                if (recorrido > hasta || !visto.Add(p.Tramo)) return Fin(double.MaxValue, Motivo.Ninguno, null, p);
+                // Se mira un poco más allá: el piquete de un desvío puede estar antes que el desvío anterior.
+                if (recorrido > hasta + Red.PiqueteMayorM || !visto.Add(p.Tramo)) return Fin(double.MaxValue, Motivo.Ninguno, null, p);
                 p = sig; dentro = 0;
             }
         }
 
+        // Si hay algo en los primeros metros de una vía. Si es más corta, sigue por todas las que salen de ella.
         bool Ocupado(Paso saliendo, double metros)
         {
-            double l = saliendo.Tramo.LongitudM;
-            return saliendo.Directo ? !Libre(saliendo.Tramo.Id, 0, metros) : !Libre(saliendo.Tramo.Id, l - metros, l);
+            double l = saliendo.Tramo.LongitudM, m = Math.Min(metros, l);
+            if (saliendo.Directo ? !Libre(saliendo.Tramo.Id, 0, m) : !Libre(saliendo.Tramo.Id, l - m, l)) return true;
+            return metros > l + Corte.Eps && Red.Salidas(saliendo).Any(s => Ocupado(s, metros - l));
         }
 
         // Una eléctrica no pasa de donde acaba el hilo. Los vagones que lleva delante sí.
