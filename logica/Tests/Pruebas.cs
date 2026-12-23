@@ -10,7 +10,7 @@ namespace Trenes.Logica.Pruebas
     {
         public static readonly string Carpeta = Buscar();
         public static readonly Catalogo Catalogo = Catalogo.DesdeCarpeta(Carpeta);
-        public static Trazado Trazado() => Trenes.Logica.Trazado.DesdeJson(File.ReadAllText(Path.Combine(Carpeta, "patios", "patio_1.json")));
+        public static Trazado Trazado() => Trenes.Logica.Trazado.DesdeJson(File.ReadAllText(Path.Combine(Carpeta, "patios", "patio_1.json")), Catalogo.Construcciones);
         public static Red Red() => new Red(Trazado().Compilar());
 
         // Sube desde donde se ejecuten las pruebas hasta encontrar la carpeta «datos» del repositorio.

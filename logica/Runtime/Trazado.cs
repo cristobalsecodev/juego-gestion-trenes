@@ -44,13 +44,18 @@ namespace Trenes.Logica
         /// <summary>El nombre de la vía que pasa por la pieza recta que empieza ahí.</summary>
         public sealed class NombreVia { public string Id, Nombre; public int X, Fila; }
         public sealed class NombreDesvio { public string Id; public int X, Fila; }
+        /// <summary>
+        /// Un edificio o una instalación. Mira hacia la derecha del plano o, si está girado, hacia la izquierda; lo que va
+        /// junto a una vía queda debajo de ella y, girado, encima.
+        /// </summary>
+        public sealed class Objeto { public string Tipo; public int X, Fila; public bool Girado; }
 
         sealed class Fichero
         {
             public string Id, Nombre;
             public double VelocidadMaxKmh = 30;
             public Terreno Terreno; public PuntoSalida Salida; public Punto Maniobras;
-            public List<Trazo> Trazos; public List<NombreVia> Vias; public List<NombreDesvio> Desvios;
+            public List<Trazo> Trazos; public List<NombreVia> Vias; public List<NombreDesvio> Desvios; public List<Objeto> Objetos;
         }
 
         public string Id { get; private set; }
@@ -63,19 +68,24 @@ namespace Trenes.Logica
         public Punto Maniobras { get; private set; }
         /// <summary>Cada pieza, y si tiene catenaria.</summary>
         readonly Dictionary<Pieza, bool> piezas = new Dictionary<Pieza, bool>();
-        List<NombreVia> vias; List<NombreDesvio> desvios;
+        List<NombreVia> vias; List<NombreDesvio> desvios; List<Objeto> objetos = new List<Objeto>();
+        IReadOnlyDictionary<string, FichaConstruccion> construcciones;
 
         public IEnumerable<Pieza> Piezas => piezas.Keys;
+        public IReadOnlyList<Objeto> Objetos => objetos;
+        public FichaConstruccion Ficha(Objeto o) => construcciones[o.Tipo];
         public bool Tiene(Pieza p) => piezas.ContainsKey(p);
         public bool Electrificada(Pieza p) => piezas.TryGetValue(p, out bool e) && e;
 
         // ---- leer, escribir y copiar
 
-        public static Trazado DesdeJson(string json)
+        /// <summary>Las construcciones son las del catálogo. Sin ellas solo se puede leer un trazado que no tenga objetos.</summary>
+        public static Trazado DesdeJson(string json, IReadOnlyDictionary<string, FichaConstruccion> construcciones = null)
         {
             var f = Json.Leer<Fichero>(json);
             if (f?.Terreno == null || f.Salida == null || f.Maniobras == null || f.Trazos == null) throw new FormatException("Al trazado le faltan datos");
-            var t = new Trazado { Id = f.Id, Nombre = f.Nombre, VelocidadMaxKmh = f.VelocidadMaxKmh, Limites = f.Terreno, Salida = f.Salida, Maniobras = f.Maniobras, vias = f.Vias ?? new List<NombreVia>(), desvios = f.Desvios ?? new List<NombreDesvio>() };
+            var t = new Trazado { Id = f.Id, Nombre = f.Nombre, VelocidadMaxKmh = f.VelocidadMaxKmh, Limites = f.Terreno, Salida = f.Salida, Maniobras = f.Maniobras, vias = f.Vias ?? new List<NombreVia>(), desvios = f.Desvios ?? new List<NombreDesvio>(), objetos = f.Objetos ?? new List<Objeto>(), construcciones = construcciones };
+            foreach (var o in t.objetos) if (construcciones == null || !construcciones.ContainsKey(o.Tipo)) throw new FormatException($"No se conoce la construcción {o.Tipo}");
             foreach (var z in f.Trazos)
             {
                 int dx = z.HastaX - z.X, df = z.HastaFila - z.Fila, baja = Math.Sign(df);
@@ -96,12 +106,12 @@ namespace Trenes.Logica
                 while (true) { var s = new Pieza(u.FinX, u.FinFila, p.Baja); if (!piezas.TryGetValue(s, out bool e) || e != piezas[p]) break; u = s; hechas.Add(s); }
                 trazos.Add(new Trazo { X = p.X, Fila = p.Fila, HastaX = u.FinX, HastaFila = u.FinFila, Electrificado = piezas[p] });
             }
-            return Json.Escribir(new Fichero { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Terreno = Limites, Salida = Salida, Maniobras = Maniobras, Trazos = trazos, Vias = vias, Desvios = desvios });
+            return Json.Escribir(new Fichero { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Terreno = Limites, Salida = Salida, Maniobras = Maniobras, Trazos = trazos, Vias = vias, Desvios = desvios, Objetos = objetos.Count == 0 ? null : objetos });
         }
 
         Trazado Copia()
         {
-            var t = new Trazado { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Limites = Limites, Salida = Salida, Maniobras = Maniobras, vias = vias.ToList(), desvios = desvios.ToList() };
+            var t = new Trazado { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Limites = Limites, Salida = Salida, Maniobras = Maniobras, vias = vias.ToList(), desvios = desvios.ToList(), objetos = objetos.ToList(), construcciones = construcciones };
             foreach (var p in piezas) t.piezas.Add(p.Key, p.Value);
             return t;
         }
@@ -114,6 +124,8 @@ namespace Trenes.Logica
             public List<Pieza> Piezas = new List<Pieza>();
             public Trazado Resultado;
             public string Error;
+            /// <summary>El edificio que se pone o se quita; null si la obra es de vía.</summary>
+            public Objeto Objeto;
         }
 
         /// <summary>
@@ -178,6 +190,23 @@ namespace Trenes.Logica
             var t = Copia(); foreach (var p in c.Piezas) t.piezas[p] = si;
             t.Nombrar(); c.Resultado = t; return c;
         }
+
+        /// <summary>Pone un edificio. Si como se pide no cabe pero al otro lado sí, lo pone girado.</summary>
+        public Cambio PonerObjeto(string tipo, int x, int fila, bool girado)
+        {
+            Cambio primero = null;
+            foreach (bool g in new[] { girado, !girado })
+            {
+                var c = new Cambio { Objeto = new Objeto { Tipo = tipo, X = x, Fila = fila, Girado = g } }; var t = Copia();
+                if (x < Limites.XMin || x > Limites.XMax || fila < Limites.FilaMin || fila > Limites.FilaMax) c.Error = "Se sale del terreno";
+                else { t.objetos.Add(c.Objeto); c.Error = t.ErrorDeObjeto(c.Objeto); }
+                if (c.Error == null) { c.Resultado = t; return c; }
+                primero = primero ?? c;
+            }
+            return primero;
+        }
+
+        public Cambio QuitarObjeto(Objeto o) { var t = Copia(); return new Cambio { Objeto = o, Resultado = t.objetos.Remove(o) ? t : null }; }
 
         bool EnLinea(Pieza p) => (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
 
@@ -252,7 +281,54 @@ namespace Trenes.Logica
                     ultimo = x; falta = mio;
                 }
             }
+            foreach (var o in objetos) { string e = ErrorDeObjeto(o); if (e != null) return e; }
             return null;
+        }
+
+        // Del eje de una vía a un edificio: el andén y el muelle están a 1,75 m. Y lo que puede sobresalir del terreno.
+        const double GaliboM = 1.7, AlrededorM = 36;
+
+        string ErrorDeObjeto(Objeto o)
+        {
+            var f = construcciones[o.Tipo]; var (cx, cy) = (o.X * CeldaM, o.Fila * SeparacionM); var mia = Huella(o).ToList();
+            foreach (var (x0, y0, x1, y1) in mia)
+                if (x0 < Limites.XMin * CeldaM - AlrededorM || x1 > Limites.XMax * CeldaM + AlrededorM || y0 < Limites.FilaMin * SeparacionM - AlrededorM || y1 > Limites.FilaMax * SeparacionM + AlrededorM) return $"{f.Nombre}: se sale del terreno";
+            foreach (var p in piezas.Keys)
+            {
+                double ax = p.X * CeldaM, ay = p.Fila * SeparacionM, bx = p.FinX * CeldaM, by = p.FinFila * SeparacionM;
+                // En el puente giratorio las vías acaban en el borde: a una celda del centro.
+                if (f.RadioM.HasValue ? Distancia(cx, cy, cx, cy, ax, ay, bx, by) < CeldaM - 0.01 : mia.Any(r => Distancia(r.x0, r.y0, r.x1, r.y1, ax, ay, bx, by) < GaliboM)) return $"{f.Nombre}: pasa una vía por en medio";
+            }
+            foreach (var otro in objetos)
+                if (otro != o && Huella(otro).Any(b => mia.Any(a => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1))) return $"{f.Nombre}: choca con {construcciones[otro.Tipo].Nombre}";
+            return null;
+        }
+
+        /// <summary>Lo que ocupa en el suelo, en rectángulos: metros hacia la derecha y hacia abajo en el plano.</summary>
+        public IEnumerable<(double x0, double y0, double x1, double y1)> Huella(Objeto o)
+        {
+            var f = construcciones[o.Tipo]; double x = o.X * CeldaM, y = o.Fila * SeparacionM;
+            if (f.RadioM.HasValue) { double r = f.RadioM.Value; yield return (x - r, y - r, x + r, y + r); }
+            foreach (var h in f.HuellaM) yield return o.Girado ? (x - h[3], y - h[2], x - h[1], y - h[0]) : (x + h[1], y + h[0], x + h[3], y + h[2]);
+        }
+
+        // De un rectángulo a un segmento que va de izquierda a derecha. La distancia es convexa: basta con ir cerrando el tramo.
+        static double Distancia(double x0, double y0, double x1, double y1, double ax, double ay, double bx, double by)
+        {
+            double D(double u) { double x = ax + (bx - ax) * u, y = ay + (by - ay) * u, dx = Math.Max(0, Math.Max(x0 - x, x - x1)), dy = Math.Max(0, Math.Max(y0 - y, y - y1)); return Math.Sqrt(dx * dx + dy * dy); }
+            double a = 0, b = 1; for (int i = 0; i < 40; i++) { double p = a + (b - a) / 3, q = b - (b - a) / 3; if (D(p) <= D(q)) b = q; else a = p; }
+            return D((a + b) / 2);
+        }
+
+        /// <summary>
+        /// El mismo trazado con la línea general más larga, para que se vea seguir más allá del terreno y los trenes no salgan
+        /// de la nada. Solo para dibujarlo.
+        /// </summary>
+        internal Trazado ConLinea(int celdas)
+        {
+            var t = Copia(); bool hilo = Electrificada(new Pieza(Salida.X - 1, Salida.Fila, 0));
+            for (int i = 0; i < celdas; i++) t.piezas.Add(new Pieza(Salida.X + i, Salida.Fila, 0), hilo);
+            return t;
         }
 
         // Metros que ocupa el desvío de ese punto en una de sus vías.
@@ -264,7 +340,7 @@ namespace Trenes.Logica
         }
 
         // Las piezas seguidas, de desvío a desvío. Un cruce no corta: cada vía sigue recta.
-        List<List<Pieza>> Cadenas(Dictionary<(int x, int fila), Union> uniones, bool cortarPorHilo)
+        internal List<List<Pieza>> Cadenas(Dictionary<(int x, int fila), Union> uniones, bool cortarPorHilo)
         {
             bool Sigue(Pieza p, out Pieza s)
             {

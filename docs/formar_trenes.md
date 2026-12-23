@@ -60,7 +60,14 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 - **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
 
-**Decidido:** construir es gratis.
+### Edificios
+
+También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, grúas, muelles, puente giratorio, cocheras, surtidores, talleres, luces y montones. La lista está en [`datos/construcciones.json`](../datos/construcciones.json).
+
+- Los que cargan vagones van al lado de una vía, y se elige a qué lado. La cochera, el puente giratorio y las rampas, donde acaba una vía.
+- No pueden pisar una vía ni otro edificio, y donde hay uno no se puede tender vía.
+
+**Decidido:** construir es gratis. Los edificios de carga, el puente giratorio y las cocheras se pueden poner.
 
 **Propuesto:** se hace con todo parado y se puede deshacer.
 
@@ -108,6 +115,6 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 ## Abierto
 
 - **Ayuda para mover la locomotora:** tocar una vía y que vaya sola, parando sola donde toca. Ahora un botón por vía pone las agujas, pero conduce el jugador. Sería opcional.
-- **Cargar los vagones:** ahora llegan ya cargados. Podrían llegar vacíos y haber que ponerlos bajo la tolva o la grúa.
+- **Que los edificios sirvan para algo:** ahora son de adorno. Los vagones podrían llegar vacíos y haber que ponerlos bajo la tolva o la grúa; el puente giratorio, dar la vuelta a una locomotora; la cochera, guardarla.
 - **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
 - **Viajeros:** de momento, solo mercancías.

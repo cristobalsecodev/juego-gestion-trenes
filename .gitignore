@@ -32,3 +32,6 @@ logica/dotnet~/**/bin/
 # Prototipo de navegador
 !prototipo/*.csproj
 prototipo/bin/
+prototipo/node_modules/
+prototipo/wwwroot/lib/
+prototipo/wwwroot/modelos/

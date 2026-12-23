@@ -1,0 +1,198 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Trenes.Logica
+{
+    /// <summary>Un modelo de escenario puesto en su sitio.</summary>
+    public sealed class PiezaMontada
+    {
+        /// <summary>Ruta del modelo, sin el nivel de detalle.</summary>
+        public string Modelo;
+        public Postura Postura;
+        public double AlturaM;
+        /// <summary>Lo que se estira a lo ancho y a lo largo.</summary>
+        public double Ancho = 1, Largo = 1;
+        /// <summary>El desvío al que pertenece, si sus agujas se mueven con él.</summary>
+        public string Desvio;
+        /// <summary>El edificio, si lo es.</summary>
+        public Trazado.Objeto Objeto;
+    }
+
+    /// <summary>
+    /// Convierte la cuadrícula en piezas 3D: qué desvío, curva o travesía va en cada punto, los módulos rectos que llenan
+    /// lo demás, la catenaria y los edificios. Cómo encajan está en docs/contrato_modelos.md.
+    /// </summary>
+    public static class Montaje
+    {
+        const string Vias = "modelos/escenario/via/", Hilos = "modelos/escenario/catenaria/";
+        // Del desvío: de la punta al centro, y del centro a cada talón. El de la rama va en diagonal y es algo más largo.
+        const double PuntaM = 14.25, TalonM = 20.25, CruceM = 20.25, ModuloM = 6, ModuloCortoM = 1.2, ToperaSobreViaM = 2.6;
+        static readonly double Diagonal = Trazado.DiagonalM / (Trazado.CeldasPorFila * Trazado.CeldaM);
+        /// <summary>Lo que se ve de la línea general más allá del terreno.</summary>
+        public const int CeldasDeLinea = 22;
+
+        public static List<PiezaMontada> Todo(Trazado t) => Via(t).Concat(Catenaria(t)).Concat(Objetos(t)).ToList();
+
+        public static List<PiezaMontada> Objetos(Trazado t) =>
+            t.Objetos.Select(o => new PiezaMontada { Modelo = t.Ficha(o).Modelo, Postura = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90), Objeto = o }).ToList();
+
+        static Postura EnPunto(int x, int fila, double rumbo) { var (px, pz) = Eje.Sitio(x, fila); return new Postura(px, pz, rumbo); }
+        static double Rumbo(int baja) => 90 + baja * Eje.GiroGrados;
+
+        // ---- vía
+
+        public static List<PiezaMontada> Via(Trazado original)
+        {
+            var t = original.ConLinea(CeldasDeLinea); var uniones = t.Uniones(); var r = new List<PiezaMontada>();
+            var desvios = original.Compilar().Nodos.Where(n => n.Tipo == TipoNodo.Desvio).ToDictionary(n => (n.X, n.Fila), n => n.Id);
+            string Traviesa(Pieza p) => t.Electrificada(p) ? "Hormigon" : "Madera";
+            string Mano(double giro) => giro > 0 ? "D" : "I";
+            PiezaMontada Poner(string modelo, Postura p, string desvio = null) { var m = new PiezaMontada { Modelo = Vias + modelo, Postura = p, Desvio = desvio }; r.Add(m); return m; }
+
+            foreach (var par in uniones)
+            {
+                var (x, fila) = par.Key; var iz = par.Value.Izquierda; var de = par.Value.Derecha;
+                if (iz.Count + de.Count == 3)
+                {
+                    bool abreDerecha = de.Count == 2; var solo = abreDerecha ? iz[0] : de[0]; var rama = (abreDerecha ? de : iz).First(p => p.Baja != solo.Baja);
+                    double hacia = abreDerecha ? 0 : 180, giro = Postura.Normal(Rumbo(rama.Baja) - Rumbo(solo.Baja));
+                    var punta = EnPunto(x, fila, Rumbo(solo.Baja) + hacia).Mover(0, -PuntaM); string id = desvios[(x, fila)];
+                    Poner($"Desvio_{Traviesa(solo)}_{Mano(giro)}", punta, id);
+                    // El accionamiento, donde lo pide la ficha del desvío: al lado contrario de la rama.
+                    var motor = Poner(t.Electrificada(solo) ? "Motor_Aguja" : "Palanca_Marmita", punta.Mover(giro > 0 ? -2.35 : 2.35, 4.177, giro > 0 ? 0 : 180), id); motor.AlturaM = -0.17;
+                }
+                else if (iz.Count == 2 && de.Count == 2)
+                {
+                    var recta = de.First(p => p.Baja == 0); var otra = de.First(p => p.Baja != 0);
+                    Poner($"Travesia_{Traviesa(recta)}_{Mano(otra.Baja)}", EnPunto(x, fila, 90).Mover(0, -CruceM));
+                }
+                else if (iz.Count == 1 && de.Count == 1 && iz[0].Baja != de[0].Baja)
+                    Poner($"Curva_{Traviesa(iz[0])}_R190_{Mano(de[0].Baja - iz[0].Baja)}", EnPunto(x, fila, Rumbo(iz[0].Baja)).Mover(0, -Eje.TangenteM));
+            }
+
+            // Metros que ya ocupa la pieza de ese punto en una de sus vías.
+            double Ocupa((int, int) punto, Pieza p, bool sale)
+            {
+                var u = uniones[punto]; int n = u.Izquierda.Count + u.Derecha.Count; double k = p.Baja == 0 ? 1 : Diagonal;
+                if (n == 4) return CruceM * k;
+                if (n == 3) return (sale ? u.Derecha : u.Izquierda).Count == 1 ? PuntaM : TalonM * ((sale ? u.Izquierda : u.Derecha)[0].Baja == p.Baja ? 1 : Diagonal);
+                return n == 2 && u.Izquierda[0].Baja != u.Derecha[0].Baja ? Eje.TangenteM : 0;
+            }
+            foreach (var c in t.Cadenas(uniones, false))
+                for (int i = 0; i < c.Count;)
+                {
+                    // De pieza en pieza, mientras siga recto y no haya nada en medio.
+                    int j = i; double largo = c[i].LargoM;
+                    while (j + 1 < c.Count && c[j + 1].Baja == c[j].Baja && uniones[c[j].Fin].Izquierda.Count == 1) largo += c[++j].LargoM;
+                    double desde = Ocupa(c[i].Inicio, c[i], true), hasta = largo - Ocupa(c[j].Fin, c[j], false); double rumbo = Rumbo(c[i].Baja);
+                    var inicio = EnPunto(c[i].X, c[i].Fila, rumbo);
+                    if (Suelto(uniones, c[i].Inicio)) desde -= Final(original, c[i].X, c[i].Fila, inicio.Mover(0, 0, 180), Poner);
+                    if (Suelto(uniones, c[j].Fin) && c[j].FinX <= t.Limites.XMax) hasta += Final(original, c[j].FinX, c[j].FinFila, EnPunto(c[j].FinX, c[j].FinFila, rumbo), Poner);
+                    foreach (var (m, l, cual) in Modulos(hasta - desde)) Poner($"Via_{Traviesa(c[Math.Max(i, Math.Min(j, i + (int)((desde + m) / c[i].LargoM)))])}_{cual}", inicio.Mover(0, desde + m)).Largo = l;
+                    i = j + 1;
+                }
+            return r;
+        }
+
+        static bool Suelto(Dictionary<(int x, int fila), Trazado.Union> u, (int, int) p) => u[p].Izquierda.Count + u[p].Derecha.Count == 1;
+
+        // Lo que hay donde acaba una vía. Devuelve los metros de vía que siguen por debajo.
+        static double Final(Trazado t, int x, int fila, Postura fin, Func<string, Postura, string, PiezaMontada> poner)
+        {
+            foreach (var o in t.Objetos)
+            {
+                var f = t.Ficha(o); double d = Math.Abs(x - o.X) * Trazado.CeldaM;
+                if (f.AlFinal && x == o.X && fila == o.Fila) return 0;
+                if (f.RadioM.HasValue && fila == o.Fila && Math.Abs(x - o.X) == 1) return Trazado.CeldaM - f.RadioM.Value;
+                if (f.DentroM.HasValue && d <= f.DentroM && Math.Sign(x - o.X) == (o.Girado ? -1 : 1) && fila - o.Fila == 0 | fila - o.Fila == (o.Girado ? -1 : 1)) { poner("Final_Nave", fin, null); return 1.2; }
+            }
+            poner("Topera_Carril", fin, null); return ToperaSobreViaM;
+        }
+
+        /// <summary>Módulos de 6 y de 1,2 m para llenar un trecho recto: dónde empieza cada uno, cuánto se estira y cuál es.</summary>
+        public static List<(double desde, double largo, string cual)> Modulos(double metros)
+        {
+            var r = new List<(double, double, string)>(); if (metros < 0.3) return r;
+            int cortos = Math.Max(1, (int)Math.Round(metros / ModuloCortoM)), grandes = cortos / 5; cortos -= grandes * 5;
+            double k = metros / (grandes * ModuloM + cortos * ModuloCortoM), m = 0;
+            for (int i = 0; i < grandes + cortos; i++) { bool g = i < grandes; r.Add((m, k, g ? "6" : "1_2")); m += k * (g ? ModuloM : ModuloCortoM); }
+            return r;
+        }
+
+        // ---- catenaria
+
+        const double HiloM = 5.3, DescentradoM = 0.2, PosteM = 3.2;
+        const int CeldasEntrePostes = 3;    // 40,5 m
+
+        /// <summary>
+        /// Un poste cada 40,5 m en las vías con catenaria. Entre dos vías a 4,50 m no cabe un poste, así que donde hay varias
+        /// juntas va un pórtico que las cruza todas.
+        /// </summary>
+        public static List<PiezaMontada> Catenaria(Trazado original)
+        {
+            var t = original.ConLinea(CeldasDeLinea); var uniones = t.Uniones(); var r = new List<PiezaMontada>(); var hilo = t.Piezas.Where(t.Electrificada).ToList();
+            if (hilo.Count == 0) return r;
+            var finales = new HashSet<int>();       // donde empieza o acaba el hilo de alguna vía
+            foreach (var p in hilo) { if (!uniones[p.Inicio].Izquierda.Any(t.Electrificada)) finales.Add(p.X); if (!uniones[p.Fin].Derecha.Any(t.Electrificada)) finales.Add(p.FinX); }
+            int primera = finales.Min(), ultima = finales.Max();
+            var columnas = finales.Concat(Enumerable.Range(0, (ultima - primera) / CeldasEntrePostes + 1).Select(i => primera + i * CeldasEntrePostes).Where(x => !finales.Any(f => Math.Abs(f - x) < 2))).OrderBy(x => x).ToList();
+
+            // Filas de las vías que cruzan una columna. En una diagonal, la fila tiene decimales.
+            List<double> Filas(int x, IEnumerable<Pieza> cuales) => cuales.Where(p => p.X <= x && p.FinX >= x).Select(p => p.Fila + p.Baja * (double)(x - p.X) / (p.FinX - p.X)).Select(f => Math.Round(f, 4)).Distinct().OrderBy(f => f).ToList();
+            // El último poste se retira un poco si allí hay un foso.
+            (double x, double z) Punto(int x, double f)
+            {
+                var (px, pz) = Eje.Sitio(x, f); if (!t.Objetos.Any(o => o.X == x && o.Fila == f && t.Ficha(o).RadioM > 0)) return (px, pz);
+                return (px + (hilo.Any(p => p.X == x) ? 2.5 : -2.5), pz);
+            }
+            double Lado(int columna) => columna % 2 == 0 ? DescentradoM : -DescentradoM;   // en zigzag, hacia abajo y hacia arriba
+
+            for (int k = 0; k < columnas.Count; k++)
+            {
+                int x = columnas[k]; var con = new HashSet<double>(Filas(x, hilo)); var juntas = new List<double>(); string soporte = Lado(k) < 0 ? "Empuja" : "Tira";
+                void Grupo()
+                {
+                    if (juntas.Any(con.Contains))
+                    {
+                        var (px, pz) = Punto(x, juntas[0]); var aqui = new Postura(px, pz, 90);
+                        if (juntas.Count == 1) r.Add(new PiezaMontada { Modelo = Hilos + "Poste_Catenaria_" + soporte, Postura = aqui });
+                        else
+                        {
+                            double ancho = (juntas[juntas.Count - 1] - juntas[0]) * Trazado.SeparacionM; int n = new[] { 2, 3, 4, 6 }.First(m => m == 6 || (m - 1) * Trazado.SeparacionM >= ancho - 0.01);
+                            double estira = (ancho + 2 * PosteM) / ((n - 1) * Trazado.SeparacionM + 2 * PosteM);
+                            r.Add(new PiezaMontada { Modelo = Hilos + "Portico_" + n, Postura = aqui.Mover(PosteM * (estira - 1), 0), Ancho = estira });
+                            foreach (double f in juntas.Where(con.Contains)) r.Add(new PiezaMontada { Modelo = Hilos + "Soporte_Portico_" + soporte, Postura = aqui.Mover((f - juntas[0]) * Trazado.SeparacionM, 0) });
+                        }
+                    }
+                    juntas.Clear();
+                }
+                foreach (double f in Filas(x, t.Piezas)) { if (juntas.Count > 0 && f - juntas[juntas.Count - 1] > 1.5) Grupo(); juntas.Add(f); }
+                Grupo();
+                if (k + 1 == columnas.Count) continue;
+                foreach (double f in con)       // los cables, rectos hasta la columna siguiente
+                    foreach (double g in Llegadas(t, hilo, x, f, columnas[k + 1]))
+                    {
+                        var (ax, az) = Punto(x, f); var (bx, bz) = Punto(columnas[k + 1], g);
+                        var a = new Postura(ax, az, 90).Mover(Lado(k), 0); var b = new Postura(bx, bz, 90).Mover(Lado(k + 1), 0); double d = Math.Sqrt(Math.Pow(b.X - a.X, 2) + Math.Pow(b.Z - a.Z, 2)); int vano = d < 38 ? 30 : 50;
+                        r.Add(new PiezaMontada { Modelo = Hilos + "Vano_" + vano, Postura = new Postura(a.X, a.Z, Postura.Entre((a.X, a.Z), (b.X, b.Z)).Rumbo), AlturaM = HiloM, Largo = d / vano });
+                    }
+            }
+            return r;
+        }
+
+        // En qué filas de la columna de destino está cada vía con hilo que sale de esa fila de la de origen.
+        static IEnumerable<double> Llegadas(Trazado t, List<Pieza> hilo, int x, double fila, int destino)
+        {
+            var r = new HashSet<double>(); var vistas = new HashSet<Pieza>();
+            var cola = new Stack<Pieza>(hilo.Where(p => p.X <= x && p.FinX > x && Math.Abs(p.Fila + p.Baja * (double)(x - p.X) / (p.FinX - p.X) - fila) < 0.01));
+            while (cola.Count > 0)
+            {
+                var p = cola.Pop(); if (!vistas.Add(p)) continue;
+                if (p.FinX >= destino) { r.Add(Math.Round(p.Fila + p.Baja * (double)(destino - p.X) / (p.FinX - p.X), 4)); continue; }
+                foreach (var s in hilo.Where(s => s.X == p.FinX && s.Fila == p.FinFila && Math.Abs(s.Baja - p.Baja) <= 1)) cola.Push(s);
+            }
+            return r;
+        }
+    }
+}

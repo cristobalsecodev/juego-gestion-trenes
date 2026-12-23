@@ -65,7 +65,7 @@ Se mueven con dos animaciones, que solo están en LOD0:
 | `Ruedas_avance` | Los ejes acoplados con todas las bielas | 1 segundo |
 | `Ruedas_libres_avance` | Los ejes de los bogies, que giran más deprisa | 1 segundo |
 
-El juego las repite en bucle, a `velocidad / (2π · radio)` vueltas por segundo, cada una con su radio. Hacia atrás se reproducen al revés. En LOD1 las piezas tienen los mismos nombres más el sufijo, así que se les puede copiar la posición de las de LOD0.
+Empiezan en el fotograma 1, no en el tiempo 0: la vuelta va de 0,033 a 1,033 segundos. El juego las repite en bucle, a `velocidad / (2π · radio)` vueltas por segundo, cada una con su radio. Hacia atrás se reproducen al revés. En LOD1 las piezas tienen los mismos nombres más el sufijo, así que se les puede copiar la posición de las de LOD0.
 
 ### Garratt
 
@@ -133,6 +133,15 @@ Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, c
 ## Datos técnicos
 
 Cada vehículo y cada carga suelta tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). En las unidades de tren, la ficha es una sola y trae los datos de cada coche. El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`.
+
+**Posiciones a lo largo.** Se miden desde el origen del vehículo y **crecen hacia el extremo 2**, al revés que el avance del GLB: así van `cunas`, `huecos_carga_m`, `mitades`, `pisos` y `bogies_m`. La excepción es `apoyos_grupo_m`, en las Garratt.
+
+En una locomotora, si hace falta para ponerla en la vía:
+
+- `bogies_m`: dónde está el centro de cada bogie, cuando no basta con `distancia_pivotes_m` porque hay tres, porque van más allá de los ejes acoplados o porque no hay ninguno (lista vacía).
+- `enganche_1_m` y `enganche_2_m`: lo que hay del origen a cada enganche, los dos en positivo, para unir la máquina y el ténder.
+
+`datos/construcciones.json` dice qué edificios se pueden poner en una playa de vías: su modelo y los rectángulos de suelo que ocupa (`huella_m`: derecha y avance de una esquina y de la contraria). El origen está en el eje de la vía a la que sirve. `al_final` es que va donde acaba una vía; `dentro_m`, cuánta vía cubre; y `radio_m`, el del foso del puente giratorio.
 
 ## Escenario
 

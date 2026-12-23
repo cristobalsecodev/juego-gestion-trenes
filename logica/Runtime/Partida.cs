@@ -223,7 +223,7 @@ namespace Trenes.Logica
         {
             var g = Json.Leer<Guardado>(json);
             if (g.Version != VersionGuardado) throw new NotSupportedException($"Partida guardada con la versión {g.Version}");
-            var p = new Partida(cat, Trazado.DesdeJson(g.Trazado), new Azar(ulong.Parse(g.Azar)))
+            var p = new Partida(cat, Trazado.DesdeJson(g.Trazado, cat.Construcciones), new Azar(ulong.Parse(g.Azar)))
             { siguienteId = g.SiguienteId, siguienteTren = g.SiguienteTren, Pedido = g.Pedido, PedidosCumplidos = g.PedidosCumplidos, Estrellas = g.Estrellas, GolpesEnEstePedido = g.Golpes, RevisionesFallidas = g.RevisionesFallidas };
             var red = p.Patio.Red;
             foreach (var n in red.Nodos.Values) n.ADesviada = g.Desviadas.Contains(n.Id);

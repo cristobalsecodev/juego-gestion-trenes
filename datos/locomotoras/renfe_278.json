@@ -8,6 +8,7 @@
 	"masa_t": 120,
 	"longitud_m": 20.193,
 	"distancia_pivotes_m": 11.634,
+	"bogies_m": [-5.817, 0, 5.817],
 	"radio_rueda_m": 0.559,
 	"modelo": "modelos/locomotoras/renfe_278/Renfe_278",
 	"precio_compra": 850000,

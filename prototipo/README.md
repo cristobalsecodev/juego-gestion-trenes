@@ -1,6 +1,6 @@
 # Prototipo de «Formar trenes»
 
-El primer modo de juego, en el navegador y visto desde arriba, con formas sencillas. Sirve para comprobar si maniobrar es divertido antes de montar nada en Unity. **Es para tirar:** lo que queda es lo que se aprenda y las reglas.
+El primer modo de juego, en el navegador. Se ve en 3D con los modelos del repositorio, o como un plano desde arriba. Sirve para comprobar si maniobrar es divertido antes de montar nada en Unity. **El dibujo es para tirar:** lo que queda son las reglas y lo que se aprenda.
 
 No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) dentro del navegador, con las fichas de `datos/`.
 
@@ -8,15 +8,36 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 |---|---|
 | `Puente.cs` | Lo que la página puede pedirle al juego |
 | `Conductor.cs` | Maneja regulador y freno para ir a la velocidad pedida, y frena solo al acercarse a algo |
-| `wwwroot/juego.js` | Mandos, cámara, avisos, obras y dibujo de la playa |
-| `wwwroot/dibujo.js` | Cada vehículo, visto desde arriba |
+| `preparar.mjs` | Aligera los modelos para el navegador y los deja en `wwwroot/modelos` |
+| `wwwroot/juego.js` | Mandos, cámara, avisos, obras y dibujo del plano |
+| `wwwroot/escena.js` | La vista en 3D: coloca cada modelo donde dicen las reglas |
+| `wwwroot/dibujo.js` | Cada vehículo en el plano |
 | `wwwroot/sonido.js` | Sonidos hechos por el navegador, sin grabaciones |
 
-La forma de las vías sale de la cuadrícula de las reglas, que empieza en `datos/patios/patio_1.json` y el jugador cambia. Las vías se dibujan más separadas de lo real (18 m y no 4,50) para que se vean bien.
+La forma de las vías sale de la cuadrícula de las reglas, que empieza en `datos/patios/patio_1.json` y el jugador cambia. En el plano se dibujan más separadas de lo real (18 m y no 4,50) para que se vean bien; en 3D van a su medida.
+
+## La vista en 3D
+
+Usa [three.js](https://threejs.org). `escena.js` no calcula nada del juego: pregunta a las reglas dónde va cada pieza de vía, cada vehículo, cada bogie y cada carga (`Montaje` y `Colocacion`, en `logica/`). En Unity se harán las mismas preguntas.
+
+- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 124 modelos en unos 80 MB. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
+- **Cámaras:** cerca, lejos, desde arriba y delante del tren.
+- **Si el equipo va justo,** baja la nitidez él solo. Si el navegador no puede con el 3D, o no le llegan los modelos, se queda el plano.
+- La chatarra y el abono no tienen modelo propio dentro de algunos vagones: es el de otra mercancía, teñido.
 
 ## Probarlo
 
-Con el SDK de .NET 8. Hace falta un servidor web, porque no funciona abriendo el fichero:
+Con el SDK de .NET 8 y Node 20 o posterior. Primero, los modelos; medio minuto la primera vez, y luego solo los que hayan cambiado:
+
+```bash
+npm --prefix prototipo ci
+```
+
+```bash
+npm --prefix prototipo run preparar
+```
+
+Después, el juego. Hace falta un servidor web, porque no funciona abriendo el fichero:
 
 ```bash
 dotnet publish prototipo -c Release -o /tmp/prototipo

@@ -8,6 +8,7 @@
 	"masa_t": 138,
 	"longitud_m": 20.7,
 	"distancia_pivotes_m": 12.5,
+	"bogies_m": [-6.25, 0, 6.25],
 	"radio_rueda_m": 0.625,
 	"modelo": "modelos/locomotoras/renfe_251/Renfe_251",
 	"precio_compra": 2600000,

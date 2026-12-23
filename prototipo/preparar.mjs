@@ -1,0 +1,67 @@
+// Deja en wwwroot lo que necesita la vista en 3D: la biblioteca three.js y los modelos del repositorio, aligerados.
+// Los niveles de detalle de cada modelo van en un solo fichero, uno por escena. No toca los originales.
+//   npm install && npm run preparar        (solo rehace lo que haya cambiado; «-- --todo» lo rehace entero)
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { dedup, mergeDocuments, prune, quantize, reorder, resample, textureCompress, unpartition, weld } from '@gltf-transform/functions';
+import { MeshoptEncoder } from 'meshoptimizer';
+import { build } from 'esbuild';
+import sharp from 'sharp';
+import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.join(AQUI, '..'), DESTINO = path.join(AQUI, 'wwwroot/modelos'), YO = fileURLToPath(import.meta.url);
+const leer = f => JSON.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
+const fichas = d => fs.readdirSync(path.join(RAIZ, 'datos', d)).filter(f => f.endsWith('.json')).map(f => leer(`datos/${d}/${f}`));
+const dir = d => [...new Set(fs.readdirSync(path.join(RAIZ, d)).filter(f => f.endsWith('_LOD0.glb')).map(f => d + '/' + f.slice(0, -9)))];
+
+// Qué modelos, y con qué niveles. El de primer plano, solo donde se va a mirar de cerca.
+const LISTA = [
+  ...fichas('locomotoras').flatMap(f => f.tender ? [f.modelo, f.tender.modelo] : [f.modelo]).map(m => [m, [0, 1, 2]]),
+  ...[...fichas('vagones'), ...fichas('cargas')].map(f => [f.modelo, [1, 2]]),
+  ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
+  ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
+  ...leer('datos/construcciones.json').map(c => [c.modelo, [0, 1, 2]]),
+];
+const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel
+
+// De GLB a glTF en texto, con los datos dentro: hay sitios web que no sirven ficheros .glb.
+function aTexto(glb) {
+  const n = glb.readUInt32LE(12), j = JSON.parse(glb.toString('utf8', 20, 20 + n)); j.buffers[0].uri = 'data:application/octet-stream;base64,' + glb.toString('base64', 28 + n, 28 + n + glb.readUInt32LE(20 + n)); return JSON.stringify(j);
+}
+
+async function modelo(ruta, niveles) {
+  await MeshoptEncoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+  let doc = null; const escenario = ruta.includes('/escenario/');
+  for (const n of niveles) {
+    const d = await io.read(path.join(RAIZ, `${ruta}_LOD${n}.glb`)); d.getRoot().listScenes()[0].setName('LOD' + n);
+    if (escenario) for (const t of d.getRoot().listTextures()) t.dispose();     // comparten las suyas: van aparte, una sola vez
+    else for (const [k, l] of Object.entries(LADO)) await d.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: k === 'Color' ? 84 : 78, resize: [l[n], l[n]], pattern: new RegExp(k) }));
+    // Al comprimir, la malla cambia de escala. Se cuelga de un nodo propio para que los de las piezas conserven su sitio y su giro.
+    for (const o of d.getRoot().listNodes()) { const m = o.getMesh(); if (m) { o.setMesh(null); o.addChild(d.createNode('').setMesh(m)); for (const a of d.getRoot().listAnimations()) for (const c of a.listChannels()) if (c.getTargetNode() === o && c.getTargetPath() === 'weights') c.dispose() } }
+    if (doc) mergeDocuments(doc, d); else doc = d;
+  }
+  doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
+  await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), weld(), resample(), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }), unpartition());
+  doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  fs.writeFileSync(path.join(DESTINO, path.basename(ruta) + '.json'), aTexto(Buffer.from(await io.writeBinary(doc))));
+}
+
+if (process.argv[2] === '--unos') { for (const [r, n] of JSON.parse(process.argv[3])) await modelo(r, n); process.exit() }
+
+fs.mkdirSync(DESTINO, { recursive: true });
+await build({
+  stdin: { contents: `export * from 'three'; export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'meshoptimizer/decoder';`, resolveDir: AQUI },
+  bundle: true, format: 'esm', minify: true, legalComments: 'eof', outfile: path.join(AQUI, 'wwwroot/lib/tres.js'),
+});
+const T = 'modelos/escenario/texturas/';
+for (const f of fs.readdirSync(path.join(RAIZ, T))) await sharp(path.join(RAIZ, T, f)).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
+const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.json'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(path.join(RAIZ, `${r}_LOD${l}.glb`)).mtimeMs)) > fs.statSync(d).mtimeMs };
+const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);
+await Promise.all(partes.map(p => new Promise((bien, mal) => spawn(process.execPath, [YO, '--unos', JSON.stringify(p)], { stdio: 'inherit' }).on('exit', c => c ? mal(new Error('No se ha podido preparar un modelo')) : bien()))));
+const nombres = new Set(LISTA.map(([r]) => path.basename(r) + '.json')); for (const f of fs.readdirSync(DESTINO)) if (!f.endsWith('.webp') && !nombres.has(f)) fs.rmSync(path.join(DESTINO, f));
+console.log(`${faltan.length} modelos preparados de ${LISTA.length}, ${(fs.readdirSync(DESTINO).reduce((s, f) => s + fs.statSync(path.join(DESTINO, f)).size, 0) / 1e6).toFixed(1)} MB en total`);

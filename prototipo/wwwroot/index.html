@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Formar trenes</title>
-<meta name="claude:search" content="Prototipo de un juego de maniobras de trenes, visto desde arriba. Llegan trenes de mercancías, se conduce una locomotora por la playa de vías, se cambian agujas y se enganchan y sueltan vagones para formar el tren que pide cada pedido. También se pueden construir vías propias. Parecido a un puzle de maniobras ferroviarias, en amarillo y gris.">
+<meta name="claude:search" content="Prototipo de un juego de maniobras de trenes en 3D, con locomotoras y vagones españoles a escala. Llegan trenes de mercancías, se conduce una locomotora por la playa de vías, se cambian agujas y se enganchan y sueltan vagones para formar el tren que pide cada pedido. También se pueden construir vías y poner edificios, y verlo todo como un plano. Parecido a un puzle de maniobras ferroviarias, en amarillo y gris.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="juego.css"></head><body>
@@ -9,9 +9,10 @@
  <div class="der"><claude-comment></claude-comment><claude-share></claude-share><div id="marcador"></div></div>
 </header>
 <main>
- <canvas id="vista" tabindex="0" aria-label="Playa de vías vista desde arriba"></canvas>
+ <canvas id="tres" aria-hidden="true"></canvas>
+ <canvas id="vista" tabindex="0" aria-label="Playa de vías"></canvas>
  <canvas id="mapa" aria-label="Plano de toda la playa"></canvas>
- <div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="seguir" aria-pressed="true">Seguir</button></div>
+ <div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="seguir" aria-pressed="true">Seguir</button><button id="camara">Cámara</button><button id="modo">Plano</button></div>
  <div id="aviso" role="status" aria-live="polite"></div>
  <div id="dialogo" role="dialog" aria-modal="true" hidden></div>
  <div id="carga"><div><b id="cargaTexto">Cargando el juego</b><i><u id="barra"></u></i></div></div>
@@ -23,7 +24,7 @@
   <div class="vel"><output id="vel">0 km/h</output><div id="velocidades" role="group" aria-label="Velocidad"></div></div>
   <button id="der" aria-label="Mover a la derecha, mantener pulsado">▶</button>
  </section>
- <section class="mas"><button id="trenes">Trenes</button><button id="loco">Cambiar de locomotora</button><button id="salida">Dar la salida</button><button id="construir">Construir vías</button><button id="menu">Ayuda</button></section>
- <section id="obra" aria-label="Herramientas para construir vías"></section>
+ <section class="mas"><button id="trenes">Trenes</button><button id="loco">Cambiar de locomotora</button><button id="salida">Dar la salida</button><button id="construir">Construir</button><button id="menu">Ayuda</button></section>
+ <section id="obra" aria-label="Herramientas para construir"></section>
 </footer>
 <script type="module" src="juego.js"></script></body></html>

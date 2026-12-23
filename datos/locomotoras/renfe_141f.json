@@ -9,6 +9,9 @@
 	"masa_adherente_t": 72,
 	"longitud_m": 23.06,
 	"distancia_pivotes_m": 5.12,
+	"bogies_m": [-5.46, 5.39],
+	"enganche_1_m": 6.97,
+	"enganche_2_m": 6.94,
 	"radio_rueda_m": 0.78,
 	"radio_rueda_libre_m": 0.4,
 	"modelo": "modelos/locomotoras/renfe_141f/Renfe_141F_Maquina",
@@ -16,6 +19,7 @@
 		"modelo": "modelos/locomotoras/renfe_141f/Renfe_141F_Tender",
 		"masa_t": 63.5,
 		"distancia_pivotes_m": 4.318,
+		"enganche_1_m": 4.103,
 		"radio_rueda_m": 0.51,
 		"agua_l": 27000,
 		"fuel_l": 18000

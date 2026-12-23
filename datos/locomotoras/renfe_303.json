@@ -8,6 +8,7 @@
 	"masa_t": 48,
 	"longitud_m": 9.80,
 	"distancia_pivotes_m": 4.20,
+	"bogies_m": [],
 	"radio_rueda_m": 0.60,
 	"modelo": "modelos/locomotoras/renfe_303/Renfe_303",
 	"precio_compra": 260000,
