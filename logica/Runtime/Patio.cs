@@ -180,36 +180,40 @@ namespace Trenes.Logica
                 foreach (var o in cortes)
                     foreach (var (tramo, desde, hasta1) in o.Ocupacion())
                     {
-                        if (tramo != p.Tramo) continue;
+                        if (tramo != p.Tramo || o == c) continue;
                         double x = p.Directo ? desde : l - hasta1;
-                        if (o == c && recorrido == 0) continue;         // lo que ya pisa el propio corte
                         if (x >= dentro - 1e-3 && x < cerca) { cerca = x; otro = o; }
                     }
-                // El piquete del desvío que viene, si se llega a él por una de sus dos vías.
-                var n = p.NodoFinal; bool sigue = Red.Siguiente(p, out var sig, out var motivo);
-                double limite = l;
-                if (n.Tipo == TipoNodo.Desvio)
-                {
-                    bool porTronco = p.Llegada == n.Tronco;
-                    if (!porTronco) limite = l - n.PiqueteM;
-                    if (sigue)
-                    {
-                        var otra = Red.OtraVia(n, porTronco ? sig : p);
-                        if (Ocupado(otra, n.PiqueteM)) { sigue = false; motivo = Motivo.PiqueteOcupado; }
-                    }
-                }
-                if (otro != null && (sigue || cerca <= limite)) return Fin(recorrido + cerca - dentro, otro == c ? Motivo.PiqueteOcupado : Motivo.Vehiculos, otro, p);
-                if (!sigue) return Fin(recorrido + limite - dentro, motivo, null, p);
+                if (otro != null) return Fin(recorrido + cerca - dentro, Motivo.Vehiculos, otro, p);
+                if (!Red.Siguiente(p, out var sig, out var motivo)) return Fin(recorrido + l - dentro, motivo, null, p);
                 recorrido += l - dentro;
                 if (recorrido > hasta || !visto.Add(p.Tramo)) return Fin(double.MaxValue, Motivo.Ninguno, null, p);
                 p = sig; dentro = 0;
             }
         }
 
-        bool Ocupado(Paso saliendo, double metros)
+        /// <summary>Si un corte puede irse por la salida tal como están las agujas; si no, qué se lo impide.</summary>
+        public Motivo CaminoALaSalida(Corte c)
         {
-            double l = saliendo.Tramo.LongitudM;
-            return saliendo.Directo ? !Libre(saliendo.Tramo.Id, 0, metros) : !Libre(saliendo.Tramo.Id, l - metros, l);
+            var mejor = Motivo.Topera;
+            foreach (var principio in new[] { c.camino[c.camino.Count - 1], c.camino[0].Inverso })
+            {
+                var p = principio; var visto = new HashSet<Tramo>(c.camino.Select(x => x.Tramo)); Motivo m;
+                var propio = c.Ocupacion().First(o => o.tramo == p.Tramo);
+                if (cortes.Any(o => o != c && o.Ocupacion().Any(x => x.tramo == p.Tramo && (p.Directo ? x.desde >= propio.hasta - 1e-3 : x.hasta <= propio.desde + 1e-3)))) m = Motivo.Vehiculos;
+                else
+                    while (true)
+                    {
+                        if (!Red.Siguiente(p, out var sig, out m)) break;
+                        p = sig;
+                        if (!visto.Add(p.Tramo)) { m = Motivo.Topera; break; }
+                        if (!Libre(p.Tramo.Id, 0, p.Tramo.LongitudM)) { m = Motivo.Vehiculos; break; }
+                        if (!p.Tramo.Electrificado && c.lista.Any(v => v.EsLocomotora && v.Locomotora.EsElectrica)) { m = Motivo.SinCatenaria; break; }
+                    }
+                if (m == Motivo.FinDeLinea) return Motivo.Ninguno;
+                if (m != Motivo.Topera) mejor = m;
+            }
+            return mejor;
         }
 
         // Una eléctrica no pasa de donde acaba el hilo. Los vagones que lleva delante sí.

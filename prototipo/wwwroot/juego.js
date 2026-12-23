@@ -7,76 +7,107 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem('trenes.' + k)) ?? d } catch { return d } };
 const escribir = (k, v) => { try { localStorage.setItem('trenes.' + k, JSON.stringify(v)) } catch { } };
 
-// ---- forma de las vías. Solo cambia el dibujo: las distancias de las reglas son las del patio.
-const PASO = 18, DX = 30;   // separación entre vías, y avance de cada desvío
-const y = n => n * PASO, x1 = 260;
-const FORMA = {
-  mango: [[0, 0], [x1, 0]], v1: [[x1, 0], [620, 0]], cabecera: [[620, 0], [655, 0]], linea: [[655, 0], [1055, 0]],
-  e1: [[x1, 0], [x1 + DX, y(1)]], e2: [[x1 + DX, y(1)], [x1 + 2 * DX, y(2)]], e3: [[x1 + 2 * DX, y(2)], [x1 + 3 * DX, y(3)]],
-  v2: [[x1 + DX, y(1)], [590, y(1)], [620, 0]], v3: [[x1 + 2 * DX, y(2)], [550, y(2)]], v4: [[x1 + 3 * DX, y(3)], [580, y(3)]],
-  v5: [[x1 + 3 * DX, y(3)], [x1 + 4 * DX, y(4)], [575, y(4)]], apartadero: [[570, -PASO], [625, -PASO], [655, 0]],
-};
-const DESVIOS = { d1: [x1, 0, 'e1', 'v1'], d2: [x1 + DX, y(1), 'e2', 'v2'], d3: [x1 + 2 * DX, y(2), 'e3', 'v3'], d4: [x1 + 3 * DX, y(3), 'v5', 'v4'], d5: [620, 0, 'v1', 'v2'], d6: [655, 0, 'cabecera', 'apartadero'] };
-const NOMBRES = [['Vía 1, salida', 430, 0], ['Vía 2, llegada', 430, y(1)], ['Vía 3', 430, y(2)], ['Vía 4', 430, y(3)], ['Vía 5', 430, y(4)], ['Mango', 60, 13], ['Apartadero', 500, -PASO + 6], ['Salida', 720, 0]];
-
-const lineal = pts => { const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, d, l: d[d.length - 1] } };
-const GEO = Object.fromEntries(Object.entries(FORMA).map(([k, p]) => [k, lineal(p)]));
-const punto = (g, f) => { const s = Math.max(0, Math.min(1, f)) * g.l; let i = 1; while (i < g.d.length - 1 && s > g.d[i]) i++; const u = (s - g.d[i - 1]) / (g.d[i] - g.d[i - 1]), a = g.pts[i - 1], b = g.pts[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] };
+// ---- forma de las vías. Sale de la cuadrícula de las reglas; solo se separan más de lo real (18 m y no 4,50) para que se vean bien.
+const PASO = 18;
+let vias, tramos, CELDA, GEO, DESVIOS, TOPERAS, NOMBRES, T;   // T: el terreno donde se puede construir, en metros
+const enMetros = (x, f) => [x * CELDA, f * PASO];
+const finDe = ([x, f, b]) => [x + (b ? 3 : 1), f + b];
+function trazar() {
+  vias = JSON.parse(J.Vias()); tramos = vias.tramos; CELDA = vias.celda;
+  const t = vias.terreno; T = { x0: t.x_min * CELDA, x1: t.x_max * CELDA, y0: t.fila_min * PASO, y1: t.fila_max * PASO };
+  GEO = {};
+  for (const v of tramos) {   // d son metros de vía, no de dibujo
+    const pts = [enMetros(v.piezas[0][0], v.piezas[0][1])], d = [0]; let s = 0;
+    v.piezas.forEach((p, i) => { s += p[2] ? vias.diagonal : CELDA; const sig = v.piezas[i + 1]; if (!sig || sig[2] !== p[2]) { pts.push(enMetros(...finDe(p))); d.push(s) } });
+    GEO[v.id] = { pts, d, l: s };
+  }
+  DESVIOS = {};
+  for (const n of vias.desvios) DESVIOS[n.id] = { x: n.x * CELDA, y: n.fila * PASO, recta: n.recta, desviada: n.desviada };
+  for (const n of vias.desvios) {   // la marca va en el hueco más grande que haya junto al desvío
+    const D = DESVIOS[n.id], cerca = [n.tronco, n.recta, n.desviada].flatMap(([id, e]) => [0, 5, 10, 15, 20].map(m => punto(GEO[id], e === 'A' ? m : GEO[id].l - m)));
+    const hueco = p => Math.min(...cerca.map(q => Math.hypot(p[0] - q[0], p[1] - q[1])), ...Object.values(DESVIOS).filter(o => o.marca).map(o => Math.hypot(p[0] - o.marca[0], p[1] - o.marca[1])));
+    D.marca = [[-3, 8], [3, 8], [-3, -8], [3, -8]].map(([a, b]) => [D.x + a, D.y + b]).sort((a, b) => hueco(b) - hueco(a))[0];
+  }
+  TOPERAS = vias.toperas.map(t => [t.x * CELDA + (t.derecha ? 1 : -1), t.fila * PASO]);
+  NOMBRES = tramos.filter(v => v.nombre).map(v => { const g = GEO[v.id]; let m = null; for (let i = 1; i < g.pts.length; i++) if (g.pts[i][1] === g.pts[i - 1][1] && (!m || g.pts[i][0] - g.pts[i - 1][0] > m[1] - m[0])) m = [g.pts[i - 1][0], g.pts[i][0], g.pts[i][1]]; return [v.id === vias.linea ? 'Línea, salida' : v.nombre, ...m, v] });
+  $('vias').innerHTML = tramos.filter(v => v.nombre && v.id !== 'cabecera').sort((a, b) => (a.id[0] !== 'v') - (b.id[0] !== 'v') || a.id.localeCompare(b.id, 'es', { numeric: true })).map(v => `<button data-v="${v.id}">${esc(v.nombre.replace(/^Vía /, ''))}</button>`).join('');
+  hacerVias();
+}
+const punto = (g, s) => { s = Math.max(0, Math.min(g.l, s)); let i = 1; while (i < g.d.length - 1 && s > g.d[i]) i++; const u = (s - g.d[i - 1]) / (g.d[i] - g.d[i - 1]), a = g.pts[i - 1], b = g.pts[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] };
 
 // ---- estado
-let J, tramos, E, pos = [], libre = -1, vel = 0, listo = false;
+let J, E, pos = [], libre = -1, vel = 0, listo = false;
 let hacia = 0, rapidez = 30, op = { ayuda: true, ritmo: 4, sonido: true, marcas: true, ...leer('opciones', {}) };
-let cam = { x: 180, y: 20, z: 3 }, seguir = true, ido = null, inicioPedido = null, tAviso = 0, cursor = null;
+let cam = { x: 0, y: 20, z: 3 }, seguir = true, ido = null, inicioPedido = null, tAviso = 0, cursor = null;
 const ctx = $('vista').getContext('2d'), mtx = $('mapa').getContext('2d');
 
 const aviso = (t, mal) => { $('aviso').textContent = t; $('aviso').className = 'si' + (mal ? ' mal' : ''); clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').className = '', 2500 + t.length * 45) };
 const guardar = () => escribir('partida', J.Guardar());
 const loco = () => E.vehiculos.find(v => v.id === E.conducida);
 const clase = (m, s) => COLOR[s] ?? COLOR[m] ?? '#888';
-const ORDEN = { Libre: 'En cualquier orden', PorGrupos: 'Los de cada mercancía, seguidos', Exacto: 'En este orden, desde la locomotora de línea' };
+const ORDEN = { Libre: 'En cualquier orden', PorGrupos: 'Los de cada mercancía, seguidos', Exacto: 'En este orden, desde la locomotora' };
 
 function refrescar() {
   E = JSON.parse(J.Estado()); colocar(J.Avanzar(0));
-  const p = E.pedido;
-  $('pedido').innerHTML = p ? `<h1>Tren para ${esc(p.destino)}</h1><p>${ORDEN[p.orden]}. Se forma en la vía 1.${E.sobran ? ` Sobran ${E.sobran} en la vía 1.` : ''}</p><div class="lineas">${p.lineas.map((l, i) => `<span class="${l.hay === l.cantidad ? 'ok' : ''}"><i style="background:${clase(l.mercancia, l.subtipo)}">${i + 1}</i>${l.cantidad} de ${esc(l.nombre)}${l.hay ? ` (hay ${l.hay})` : ''}</span>`).join('')}</div>` : '<h1>El apartadero está ocupado</h1><p>Déjalo libre para que llegue la locomotora del siguiente pedido.</p>';
+  const p = E.pedido, nuevos = E.esperan.length;
+  if (!obra) $('pedido').innerHTML = `<h1>Tren para ${esc(p.destino)}</h1><p>${ORDEN[p.orden]}.${E.sobran ? ` ${E.sobran === 1 ? 'Sobra 1 vagón' : `Sobran ${E.sobran} vagones`} en el tren que estás formando.` : ''}</p><div class="lineas">${p.lineas.map((l, i) => `<span class="${l.hay === l.cantidad ? 'ok' : ''}"><i style="background:${clase(l.mercancia, l.subtipo)}">${i + 1}</i>${l.cantidad} de ${esc(l.nombre)}${l.hay ? ` (hay ${l.hay})` : ''}</span>`).join('')}</div>`;
+  $('trenes').textContent = nuevos ? `Trenes esperando: ${nuevos}` : 'Traer un tren'; $('trenes').classList.toggle('p', p.lineas.some(l => l.playa < l.cantidad));
   $('marcador').innerHTML = `<b>★ ${E.estrellas}</b>Nivel ${E.nivel}, tren ${E.cumplidos + 1}`;
-  const l = loco();
-  $('loco').textContent = l?.maniobras ? 'Llevar la de línea' : 'Llevar la de maniobras';
+  $('loco').disabled = E.vehiculos.filter(v => v.loco).length < 2;
 }
 
 // ---- órdenes
 function mover(h) {
-  if (!listo || !$('dialogo').hidden) h = 0;
+  if (!listo || obra || !$('dialogo').hidden) h = 0;
   if (h) cursor = null;
   if (h && !hacia) { seguir = true; $('seguir').ariaPressed = 'true' }
   hacia = h; J?.Marcha(h, rapidez, op.ayuda);
   $('izq').classList.toggle('on', h < 0); $('der').classList.toggle('on', h > 0);
 }
 function aguja(id) { if (J.Aguja(id)) sonar('aguja'); else aviso('No se puede mover la aguja: hay un vehículo encima.', true); refrescar(); guardar() }
-function ruta(v) { const mal = J.Ruta(v); sonar('aguja'); if (mal) aviso('Alguna aguja tiene un vehículo encima. Apártalo y vuelve a probar.', true); refrescar(); guardar() }
+function ruta(v) {
+  const r = JSON.parse(J.Ruta(v)), via = tramos.find(t => t.id === v).nombre.replace(/^\S/, c => c.toLowerCase()); refrescar(); guardar();
+  if (!r.hay) return aviso(`Desde aquí no se puede llegar a la ${via}.`.replace('la mango', 'el mango').replace('la apartadero', 'el apartadero'), true);
+  if (r.hacia) sonar('aguja');
+  const lado = r.hacia < 0 ? 'izquierda' : 'derecha';
+  if (r.ocupadas.length) aviso('Alguna aguja tiene un vehículo encima. Apártalo y vuelve a probar.', true);
+  else if (!r.hacia) aviso('Ya estás ahí.');
+  else if (r.vuelta) aviso(`Hay que ir y volver. Sal hacia la ${lado} hasta dejar atrás la última aguja y pulsa otra vez el mismo botón.`);
+  else aviso(`Agujas puestas. Sal hacia la ${lado}.`);
+}
 function soltar(a, b) { if (J.Soltar(a, b)) { sonar('soltar'); aviso('Vagones sueltos.') } else aviso('Para soltar, el tren tiene que estar parado.', true); refrescar(); guardar() }
 function conducir(id) { if (J.Conducir(id)) { refrescar(); seguir = true; $('seguir').ariaPressed = 'true'; aviso('Llevas la ' + loco().nombre + '.') } else aviso('Primero para el tren.', true) }
-function otraLoco() { const o = E.vehiculos.find(v => v.loco && v.id !== E.conducida); if (o) conducir(o.id) }
+function otraLoco() { const l = E.vehiculos.filter(v => v.loco); if (l.length > 1) conducir(l[(l.findIndex(v => v.id === E.conducida) + 1) % l.length].id) }
+function entrada(n) {
+  const mal = J.Entrada(n); if (mal) return aviso(mal + '.', true);
+  cerrar(); refrescar(); seguir = true; $('seguir').ariaPressed = 'true'; sonar('silbato'); guardar();
+  aviso(`Ha entrado el tren ${n} y llevas su locomotora. Elige la vía donde dejarlo.`);
+}
 function salida() {
   mover(0);
-  const antes = E, donde = pos.slice(), tren = new Set(); // para ver salir el tren, que las reglas ya habrán quitado
-  const l = E.vehiculos.findIndex(v => v.id === E.pedido?.locomotora);
-  if (l >= 0) E.vehiculos.forEach((v, i) => v.corte === E.vehiculos[l].corte && tren.add(i));
-  const faltas = J.DarSalida();
+  const antes = E, camino = J.CaminoSalida(), mio = loco().corte;   // para ver salir el tren, que las reglas ya habrán quitado
+  const tren = E.vehiculos.map((v, i) => [v, crudo[i]]).filter(([v]) => v.corte === mio), faltas = J.DarSalida();
   if (faltas) { aviso(faltas, true); sonar('mal'); refrescar(); guardar(); return }
-  ido = { t: 0, v: [...tren].map(i => [antes.vehiculos[i], donde[i]]) };
+  let s = 0; const desde = {}, partes = [...camino].map(i => { const t = tramos[i]; desde[i] ??= s; s += t.largo; return [GEO[t.id], s - t.largo] });
+  ido = { t: 0, l: s, donde: m => { const [g, a] = partes.findLast(p => p[1] <= m) ?? partes[0], p = punto(g, m - a); return m > s ? [p[0] + m - s, p[1]] : p }, v: tren.map(([v, c]) => [v, desde[c[0]] + c[1], desde[c[2]] + c[3]]) };
   const n = 1 + (antes.fallos === 0) + (antes.golpes === 0);
-  refrescar(); sonar('silbato'); inicioPedido = J.Guardar(); escribir('inicio', inicioPedido);
-  const man = E.vehiculos.find(v => v.maniobras); if (man) { J.Conducir(man.id); refrescar() } guardar();
-  cam.x = 640; seguir = false;
-  setTimeout(() => abrir(`<div class="est" aria-label="${n} de 3 estrellas"><b>${'★'.repeat(n)}</b>${'★'.repeat(3 - n)}</div><h2>El tren sale para ${esc(antes.pedido.destino)}</h2><p>${antes.fallos ? 'Hubo que corregirlo antes de salir.' : 'Bien a la primera.'} ${antes.golpes ? `Golpes: ${antes.golpes}.` : 'Sin un solo golpe.'}</p><p>Han llegado vagones nuevos y otra locomotora.</p><div class="fila"><button class="p" data-c>Siguiente pedido</button></div>`, () => { seguir = true; $('seguir').ariaPressed = 'true' }), 3800);
+  J.Conducir(antes.vehiculos.find(v => v.maniobras).id); refrescar(); sonar('silbato'); guardar();
+  if (E.cumplidos === antes.cumplidos) return aviso('La locomotora se va. Ahora llevas la de maniobras.');
+  inicioPedido = J.Guardar(); escribir('inicio', inicioPedido);
+  cam.x = vias.salida.x * CELDA - 330; seguir = false;
+  setTimeout(() => abrir(`<div class="est" aria-label="${n} de 3 estrellas"><b>${'★'.repeat(n)}</b>${'★'.repeat(3 - n)}</div><h2>El tren sale para ${esc(antes.pedido.destino)}</h2><p>${antes.fallos ? 'Hubo que corregirlo antes de salir.' : 'Bien a la primera.'} ${antes.golpes ? `Golpes: ${antes.golpes}.` : 'Sin un solo golpe.'}</p>${E.esperan.length > antes.esperan.length ? '<p>Han llegado más trenes y esperan a que les des entrada.</p>' : ''}<div class="fila"><button class="p" data-c>Siguiente pedido</button></div>`, () => { seguir = true; $('seguir').ariaPressed = 'true' }), 3800);
 }
 
 // ---- diálogos
 let alCerrar = null;
 function abrir(html, fin) { mover(0); alCerrar = fin; const d = $('dialogo'); d.innerHTML = html; d.hidden = false; d.querySelector('[data-c]')?.focus({ preventScroll: true }); d.scrollTop = 0 }
 function cerrar() { $('dialogo').hidden = true; const f = alCerrar; alCerrar = null; f?.() }
-const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> con los botones de abajo, o toca las agujas una a una.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido.</li><li><b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Lleva a la vía 1</b> los vagones del pedido. Los que sirven llevan un borde amarillo y el número de su mercancía en el pedido.</li><li><b>Para acabar</b>, suelta la locomotora de maniobras. Con la de línea, sal del apartadero hasta pasar la aguja, elige «vía 1», retrocede hasta enganchar y da la salida.</li></ol>`;
+const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye tus vías</b> con el botón «Construir vías». Es gratis y se puede deshacer.</li></ol>`;
+function verTrenes() {
+  const p = E.pedido;
+  const tren = t => `<section class="tren"><h3>Tren ${t.numero}</h3><p>${esc(t.loco)}${t.electrica ? ', eléctrica: solo va por vías con catenaria' : ''}. ${t.vagones.length ? `${t.vagones.length} vagones, ` : 'Viene sola, '}${Math.round(t.largo)} m.</p><div class="vagones">${t.vagones.map(v => `<span class="${v.sirve ? 's' : ''}" style="background:${clase(v.mercancia, v.subtipo)}" title="${esc(v.nombre)}">${v.sirve || ''}</span>`).join('')}</div><p>${Object.entries(t.vagones.reduce((o, v) => (o[v.nombre] = (o[v.nombre] ?? 0) + 1, o), {})).map(([n, c]) => `${c} de ${esc(n)}`).join(', ')}</p><button class="p" data-e="${t.numero}">Dar entrada al tren ${t.numero}</button></section>`;
+  abrir(`<h2>Trenes esperando</h2><p>${E.esperan.length ? `El número marca los vagones que sirven para el tren de ${esc(p.destino)}.` : 'No espera ninguno.'}</p>${E.esperan.map(tren).join('')}<div class="fila"><button data-c>Volver</button>${E.caben ? '<button data-a="pedir">Que venga otro tren</button>' : ''}</div>`);
+}
 function menu() {
   const c = (k, t) => `<label><input type="checkbox" id="op-${k}" ${op[k] ? 'checked' : ''}>${t}</label>`;
   abrir(AYUDA + `<h2>Opciones</h2>${c('ayuda', 'Frenar solo al acercarse a vagones y topes')}${c('marcas', 'Marcar los vagones que sirven')}${c('sonido', 'Sonido')}
@@ -87,20 +118,64 @@ $('dialogo').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.c !== undefined) cerrar();
   if (b.dataset.r) { op.ritmo = +b.dataset.r; escribir('opciones', op); $('dialogo').querySelectorAll('[data-r]').forEach(o => o.ariaPressed = String(o === b)) }
-  if (b.dataset.a === 'repetir') { if (inicioPedido && J.Cargar(inicioPedido)) { cerrar(); empezar() } }
-  if (b.dataset.a === 'nueva') { if (b.dataset.si) { cerrar(); nueva() } else { b.dataset.si = 1; b.textContent = 'Borrar esta y empezar' } }
+  if (b.dataset.e) entrada(+b.dataset.e);
+  if (b.dataset.a === 'pedir') { J.PedirTren(); refrescar(); guardar(); verTrenes() }
+  if (b.dataset.a === 'repetir' && inicioPedido) { const bien = J.Repetir(inicioPedido); cerrar(); trazar(); empezar(); if (!bien) aviso('Se han recuperado también las vías que había al empezar el pedido, porque en las de ahora no cabía todo.') }
+  if (b.dataset.a === 'nueva') { if (b.dataset.si) { cerrar(); nueva() } else { b.dataset.si = 1; b.textContent = 'Borrar esta, con sus vías, y empezar' } }
 });
 $('dialogo').addEventListener('change', e => { const k = e.target.id.slice(3); if (k in op) { op[k] = e.target.checked; escribir('opciones', op); silencio(!op.sonido) } });
+
+// ---- construir vías
+const HERRAMIENTAS = { tender: ['Tender vía', 'Arrastra de un punto a otro. Si empiezas o acabas en una vía que ya existe, se pone el desvío solo.'], quitar: ['Quitar', 'Toca una vía para quitarla entera, de desvío a desvío, o arrastra por encima para quitar solo un trozo.'], electrificar: ['Catenaria', 'Toca una vía para ponerle o quitarle la catenaria. Las locomotoras eléctricas solo van por las azules.'], mover: ['Mover el plano', 'Arrastra para moverte por el terreno. Con dos dedos también se puede, sin cambiar de herramienta.'] };
+let obra = null;   // { que, hilo, de, a, plan }
+function construir(si) {
+  if (si && (vel > 0 || hacia)) return aviso('Primero para el tren.', true);
+  mover(0); $('aviso').className = ''; obra = si ? { que: 'tender', hilo: false } : null; J.FinObras(); cursor = null;
+  document.body.classList.toggle('obra', si); if (si) { seguir = false; $('seguir').ariaPressed = 'false' } else { refrescar(); guardar() } pintarObra(); medidas();
+}
+function pintarObra() {
+  if (!obra) return;
+  $('pedido').innerHTML = `<h1>Construir vías</h1><p>${HERRAMIENTAS[obra.que][1]}</p>`;
+  $('obra').innerHTML = Object.entries(HERRAMIENTAS).map(([k, [t]]) => `<button data-q="${k}" aria-pressed="${obra.que === k}">${t}</button>`).join('') + `<label class="hilo"><input type="checkbox" id="hilo" ${obra.hilo ? 'checked' : ''}>Vía nueva con catenaria</label><button data-q="deshacer" ${J.ObrasHechas() ? '' : 'disabled'}>Deshacer</button><button class="p" data-q="fin">Listo</button>`;
+}
+$('obra').onclick = e => {
+  const q = e.target.dataset.q; if (!q) return;
+  if (q === 'fin') return construir(false);
+  if (q === 'deshacer') { if (J.Deshacer()) cambiado(); else aviso('No se puede deshacer.', true) } else obra.que = q;
+  obra.plan = null; pintarObra();
+};
+$('obra').onchange = e => { obra.hilo = e.target.checked };
+const cambiado = () => { trazar(); refrescar(); guardar() };
+const aCuadricula = (px, py) => { const [x, y] = aMundo(px, py), t = vias.terreno; return [Math.max(t.x_min, Math.min(t.x_max, Math.round(x / CELDA))), Math.max(t.fila_min, Math.min(t.fila_max, Math.round(y / PASO)))] };
+function piezaEn(px, py) {
+  const [x, y] = aMundo(px, py); let m = null, dm = Math.max(6, 18 / cam.z);
+  for (const v of tramos) for (const p of v.piezas) { const a = enMetros(p[0], p[1]), b = enMetros(...finDe(p)), dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))), d = Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); if (d < dm) { dm = d; m = p } }
+  return m;
+}
+const pedir = (que, a, b, hacer) => JSON.parse(J.Obra(que, a[0], a[1], b[0], b[1], obra.hilo, hacer));
+function obraMueve(px, py) {
+  const a = aCuadricula(px, py); if (obra.a && a[0] === obra.a[0] && a[1] === obra.a[1]) return;
+  obra.a = a; obra.plan = a[0] === obra.de[0] && a[1] === obra.de[1] ? null : pedir(obra.que, obra.de, a, false);
+}
+function obraSuelta(px, py) {
+  const { de, a, que } = obra; let r = null; obra.plan = obra.de = obra.a = null;
+  if (que !== 'electrificar' && a && (a[0] !== de[0] || a[1] !== de[1])) r = pedir(que, de, a, true);
+  else if (que === 'tender') return aviso('Arrastra de un punto a otro.');
+  else { const p = piezaEn(px, py); if (!p) return aviso('Ahí no hay vía.'); r = pedir(que === 'quitar' ? 'quitar_via' : que, [p[0], p[1]], [0, p[1] + p[2]], true) }
+  if (r.error) return aviso(r.error + '.', true);
+  sonar(que === 'quitar' ? 'soltar' : 'enganche'); cambiado(); pintarObra();
+  if (que === 'electrificar') aviso(r.hilo ? 'Catenaria puesta.' : 'Catenaria quitada.');
+}
 
 // ---- cámara y puntero
 const ancho = () => $('vista').clientWidth, alto = () => $('vista').clientHeight;
 const aMundo = (px, py) => [(px - ancho() / 2) / cam.z + cam.x, (py - alto() / 2) / cam.z + cam.y];
-const zoom = (f, px = ancho() / 2, py = alto() / 2) => { const [a, b] = aMundo(px, py); cam.z = Math.max(Math.min(1, ancho() / 800), Math.min(9, cam.z * f)); if (!seguir) { const [c, d] = aMundo(px, py); cam.x += a - c; cam.y += b - d } };
+const zoom = (f, px = ancho() / 2, py = alto() / 2) => { const [a, b] = aMundo(px, py); cam.z = Math.max(Math.min(1, ancho() / 1250), Math.min(9, cam.z * f)); if (!seguir) { const [c, d] = aMundo(px, py); cam.x += a - c; cam.y += b - d } };
 function tocable(px, py) {   // lo que hay bajo el dedo: enganche, aguja o locomotora
   const [mx, my] = aMundo(px, py), r = Math.max(5, 20 / cam.z); let mejor = null, dm = r;
   const prueba = (x, y, o, f = 1) => { const d = Math.hypot(mx - x, my - y) * f; if (d < dm) { dm = d; mejor = o } };
   if (vel < .01) enganches().forEach(([x, y, a, b]) => prueba(x, y, { soltar: [a, b] }, 1.2));
-  for (const k in DESVIOS) { const [x, y] = marca(k); prueba(x, y, { aguja: k }) }
+  for (const k in DESVIOS) prueba(...DESVIOS[k].marca, { aguja: k });
   E.vehiculos.forEach((v, i) => { if (v.loco && v.id !== E.conducida && pos[i]) prueba((pos[i][0] + pos[i][2]) / 2, (pos[i][1] + pos[i][3]) / 2, { loco: v.id }, .9) });
   return mejor;
 }
@@ -109,27 +184,29 @@ const enganches = () => E.enganches.map(([a, b]) => {   // el punto medio entre 
   for (const i of [0, 2]) for (const j of [0, 2]) { const d = Math.hypot(p[i] - q[j], p[i + 1] - q[j + 1]); if (d < dm) { dm = d; m = [(p[i] + q[j]) / 2, (p[i + 1] + q[j + 1]) / 2, a, b] } }
   return m;
 });
-const marca = k => { const [x, y] = DESVIOS[k]; return k === 'd5' || k === 'd6' ? [x, y + 7] : [x - 2, y + 8] };
-
 const dedos = new Map(); let arrastre = null;
 const V = $('vista');
-V.addEventListener('pointerdown', e => { V.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.offsetX, e.offsetY]); arrastre = { x: e.offsetX, y: e.offsetY, mov: dedos.size > 1 } });
+V.addEventListener('pointerdown', e => { V.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.offsetX, e.offsetY]); arrastre = { x: e.offsetX, y: e.offsetY, mov: dedos.size > 1 }; if (obra) { if (dedos.size > 1) obra.plan = obra.de = obra.a = null; else if (obra.que !== 'mover' && e.button === 0) { obra.de = aCuadricula(e.offsetX, e.offsetY); obra.a = null } } });
 V.addEventListener('pointermove', e => {
   if (!listo) return;
-  if (!dedos.has(e.pointerId)) { cursor = [e.offsetX, e.offsetY]; V.classList.toggle('click', !!tocable(...cursor)); return }
+  if (!dedos.has(e.pointerId)) { cursor = [e.offsetX, e.offsetY]; V.classList.toggle('click', !obra && !!tocable(...cursor)); return }
   const a = dedos.get(e.pointerId), b = [e.offsetX, e.offsetY];
-  if (dedos.size === 2) { const o = [...dedos].find(([i]) => i !== e.pointerId)[1]; zoom(Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1])), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2) }
+  if (obra?.de) { if (Math.hypot(b[0] - arrastre.x, b[1] - arrastre.y) > 8) arrastre.mov = true; if (arrastre.mov && obra.que !== 'electrificar') obraMueve(...b) }
+  else if (dedos.size === 2) { const o = [...dedos].find(([i]) => i !== e.pointerId)[1]; if (!seguir) { cam.x -= (b[0] - a[0]) / 2 / cam.z; cam.y -= (b[1] - a[1]) / 2 / cam.z } zoom(Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1])), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2) }
   else if (arrastre.mov || Math.hypot(b[0] - arrastre.x, b[1] - arrastre.y) > 8) { arrastre.mov = true; seguir = false; $('seguir').ariaPressed = 'false'; cam.x -= (b[0] - a[0]) / cam.z; cam.y -= (b[1] - a[1]) / cam.z }
   dedos.set(e.pointerId, b);
 });
 const fin = e => {
-  if (dedos.delete(e.pointerId) && e.type === 'pointerup' && listo && !arrastre.mov) { const o = tocable(e.offsetX, e.offsetY); if (o?.aguja) aguja(o.aguja); else if (o?.soltar) soltar(...o.soltar); else if (o?.loco) conducir(o.loco); cursor = [e.offsetX, e.offsetY] }
+  const estaba = dedos.delete(e.pointerId);
+  if (obra) { cursor = null; if (estaba && obra.de) { if (e.type === 'pointerup') obraSuelta(e.offsetX, e.offsetY); else obra.plan = obra.de = obra.a = null } return }
+  if (estaba && e.type === 'pointerup' && listo && !arrastre.mov) { const o = tocable(e.offsetX, e.offsetY); if (o?.aguja) aguja(o.aguja); else if (o?.soltar) soltar(...o.soltar); else if (o?.loco) conducir(o.loco); cursor = [e.offsetX, e.offsetY] }
 };
 V.addEventListener('pointerup', fin); V.addEventListener('pointercancel', fin);
 V.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cursor = null });
 V.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0015), e.offsetX, e.offsetY) }, { passive: false });
-$('mapa').addEventListener('pointerdown', e => { const k = 760 / $('mapa').clientWidth; seguir = false; $('seguir').ariaPressed = 'false'; cam.x = e.offsetX * k - 10; cam.y = 25 });
+$('mapa').addEventListener('pointerdown', e => { const k = $('mapa').clientWidth / (T.x1 - T.x0 + 24); seguir = false; $('seguir').ariaPressed = 'false'; cam.x = e.offsetX / k + T.x0 - 12; cam.y = e.offsetY / k + T.y0 - 6 });
 $('mas').onclick = () => zoom(1.35); $('menos').onclick = () => zoom(1 / 1.35);
+V.addEventListener('contextmenu', e => obra && e.preventDefault());
 $('seguir').onclick = () => { seguir = !seguir; $('seguir').ariaPressed = String(seguir) };
 for (const [id, h] of [['izq', -1], ['der', 1]]) {
   const b = $(id);
@@ -138,14 +215,15 @@ for (const [id, h] of [['izq', -1], ['der', 1]]) {
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
 $('salida').onclick = () => listo && salida(); $('loco').onclick = () => listo && otraLoco(); $('menu').onclick = () => listo && menu();
-$('vias').innerHTML = [['v1', '1'], ['v2', '2'], ['v3', '3'], ['v4', '4'], ['v5', '5'], ['apartadero', 'Apartadero']].map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
+$('trenes').onclick = () => listo && (E.esperan.length ? verTrenes() : (J.PedirTren(), refrescar(), guardar(), verTrenes())); $('construir').onclick = () => listo && construir(true);
 $('vias').onclick = e => { const v = e.target.dataset.v; if (v && listo) ruta(v) };
 const pintaVel = () => $('velocidades').innerHTML = [5, 15, 30].map(v => `<button data-k="${v}" aria-pressed="${v === rapidez}" aria-label="${v} kilómetros por hora">${v}</button>`).join('');
 pintaVel(); $('velocidades').onclick = e => { if (e.target.dataset.k) { rapidez = +e.target.dataset.k; pintaVel(); if (hacia) mover(hacia) } };
 addEventListener('keydown', e => {
   if (!$('dialogo').hidden) { if (e.key === 'Escape') cerrar(); return }
+  if (obra) { if (e.key === 'Escape') construir(false); else if ((e.ctrlKey || e.metaKey) && e.key === 'z') $('obra').querySelector('[data-q=deshacer]').click(); return }
   if (e.repeat || !listo || e.ctrlKey || e.metaKey) { if (e.key.startsWith('Arrow')) e.preventDefault(); return }
-  if (e.key === 'ArrowLeft') mover(-1); else if (e.key === 'ArrowRight') mover(1); else if (e.key >= '1' && e.key <= '5') ruta('v' + e.key); else if (e.key === 'l') otraLoco(); else return;
+  if (e.key === 'ArrowLeft') mover(-1); else if (e.key === 'ArrowRight') mover(1); else if (e.key >= '1' && e.key <= '9') { if (GEO['v' + e.key]) ruta('v' + e.key) } else if (e.key === 'l') otraLoco(); else return;
   e.preventDefault();
 });
 addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && hacia < 0) || (e.key === 'ArrowRight' && hacia > 0)) mover(0) });
@@ -154,9 +232,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 
 // ---- tiempo
 // Van en el mismo orden que E.vehiculos: de cada uno, su extremo 2 y su extremo 1.
+let crudo = [];
 function colocar(r) {
-  vel = r[0]; libre = r[1]; pos = [];
-  for (let i = 2; i < r.length; i += 4) { const t = tramos[r[i]], u = tramos[r[i + 2]]; pos.push([...punto(GEO[t.id], r[i + 1] / t.largo), ...punto(GEO[u.id], r[i + 3] / u.largo)]) }
+  vel = r[0]; libre = r[1]; pos = []; crudo = [];
+  for (let i = 2; i < r.length; i += 4) { const t = tramos[r[i]], u = tramos[r[i + 2]]; pos.push([...punto(GEO[t.id], r[i + 1]), ...punto(GEO[u.id], r[i + 3])]); crudo.push(r.slice(i, i + 4)) }
 }
 function avanzar(dt) {
   colocar(J.Avanzar(dt));
@@ -165,7 +244,7 @@ function avanzar(dt) {
     for (const e of ev.split(';')) {
       const [tipo, motivo, kmh] = e.split(':');
       if (tipo === 'Enganche') sonar('enganche'); else if (tipo !== 'Parada') { sonar('golpe'); aviso(`Golpe a ${Math.round(kmh)} km/h. Hasta 5 es suave.`, true) }
-      else if (motivo === 'AgujaEnContra') aviso('La aguja está en contra. Cámbiala para seguir.'); else if (motivo === 'PiqueteOcupado') aviso('Un vehículo de la otra vía está demasiado cerca del desvío.', true);
+      else if (motivo === 'AgujaEnContra') aviso('La aguja está en contra. Cámbiala para seguir.');
       else if (motivo === 'SinCatenaria') aviso('Aquí se acaba la catenaria: una eléctrica no puede seguir.', true); else if (motivo === 'FinDeLinea') aviso('Fin de la playa. Para que el tren se vaya, da la salida.');
     }
     refrescar();
@@ -175,13 +254,13 @@ let antes = 0, tEstado = 0, tGuardar = 0, dprAnt = 0;
 function cuadro(t) {
   const real = Math.min(.1, (t - antes) / 1000 || 0); antes = t;
   if (listo) {
-    if ($('dialogo').hidden && (hacia || vel > 0)) avanzar(real * op.ritmo);
+    if ($('dialogo').hidden && !obra && (hacia || vel > 0)) avanzar(real * op.ritmo);
     if ((tEstado += real) > .5) { tEstado = 0; if (vel > 0) refrescar() }
     if ((tGuardar += real) > 5) { tGuardar = 0; if (vel < .01 && !hacia) guardar() }
     if (ido && (ido.t += real) > 9) ido = null;
     $('vel').textContent = Math.round(vel) + ' km/h'; motor(vel, hacia);
     if (seguir) { const i = E.vehiculos.findIndex(v => v.id === E.conducida), p = pos[i]; if (p) { const k = 1 - Math.exp(-real * 5); cam.x += ((p[0] + p[2]) / 2 + hacia * ancho() / cam.z * .16 - cam.x) * k; cam.y += ((p[1] + p[3]) / 2 * .5 + 14 - cam.y) * k } }
-    cam.x = Math.max(-20, Math.min(800, cam.x)); cam.y = Math.max(-60, Math.min(120, cam.y));
+    cam.x = Math.max(T.x0 - 20, Math.min(T.x1 + 20, cam.x)); cam.y = Math.max(T.y0 - 20, Math.min(T.y1 + 20, cam.y));
     pintar();
   }
   requestAnimationFrame(cuadro);
@@ -189,20 +268,26 @@ function cuadro(t) {
 
 // ---- dibujo
 const camino = (c, g) => { c.beginPath(); g.pts.forEach((p, i) => { if (!i) c.moveTo(...p); else if (i < g.pts.length - 1) { const n = g.pts[i + 1], a = Math.hypot(p[0] - g.pts[i - 1][0], p[1] - g.pts[i - 1][1]), b = Math.hypot(n[0] - p[0], n[1] - p[1]), r = 10; c.lineTo(p[0] - (p[0] - g.pts[i - 1][0]) * r / a, p[1] - (p[1] - g.pts[i - 1][1]) * r / a); c.quadraticCurveTo(...p, p[0] + (n[0] - p[0]) * r / b, p[1] + (n[1] - p[1]) * r / b) } else c.lineTo(...p) }) };
-let suelo = null;
-function hacerSuelo() { // el terreno se pinta una vez, a 2 píxeles por metro
-  const s = suelo = document.createElement('canvas'), k = 2, c = s.getContext('2d'); s.width = 1200 * k; s.height = 420 * k; c.scale(k, k); c.translate(100, 160);
+let suelo = null, capa = null;
+const MX = 160, MY = 110, K = 2;      // lo que se ve alrededor del terreno, y píxeles por metro
+const lienzo = () => { const s = document.createElement('canvas'), c = s.getContext('2d'); s.width = (T.x1 - T.x0 + 2 * MX) * K; s.height = (T.y1 - T.y0 + 2 * MY) * K; c.scale(K, K); c.translate(MX - T.x0, MY - T.y0); return [s, c] };
+function hacerSuelo() { // el terreno se pinta una vez
+  const [s, c] = lienzo(), X = T.x0 - MX, Y = T.y0 - MY, W = T.x1 - T.x0 + 2 * MX, H = T.y1 - T.y0 + 2 * MY; suelo = s;
   let n = 7; const a = () => (n = n * 16807 % 2147483647) / 2147483647;
-  c.fillStyle = '#8f9c5c'; c.fillRect(-100, -160, 1200, 420);
-  for (let i = 0; i < 1500; i++) { c.fillStyle = ['#849253', '#99a666', '#7d8b4e'][i % 3]; c.beginPath(); c.ellipse(a() * 1200 - 100, a() * 420 - 160, 2 + a() * 7, 1 + a() * 3, 0, 0, 7); c.fill() }
-  c.fillStyle = '#b8a988'; c.beginPath(); c.roundRect(-30, -34, 1200, 128, 14); c.fill();
-  for (let i = 0; i < 5000; i++) { c.fillStyle = ['#a99a79', '#c6b897', '#9d8f70'][i % 3]; c.fillRect(-30 + a() * 1130, -34 + a() * 127, .5 + a(), .5 + a() * .7) }
-  c.fillStyle = '#6e6f70'; c.fillRect(-100, 112, 1200, 13); c.fillStyle = '#d8d6cc'; for (let x = -100; x < 1100; x += 12) c.fillRect(x, 118.2, 6, .6);
-  const nave = (x, y, w, h, col, t) => { c.fillStyle = '#0003'; c.fillRect(x + 4, y + 4, w, h); c.fillStyle = col; c.fillRect(x, y, w, h / 2); c.fillStyle = '#00000026'; c.fillRect(x, y + h / 2, w, h / 2); c.fillStyle = col; c.globalAlpha = .8; c.fillRect(x, y + h / 2, w, h / 2); c.globalAlpha = 1; c.strokeStyle = '#0002'; c.lineWidth = .5; for (let i = 4; i < w; i += 4) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke() } };
-  nave(60, -72, 92, 28, '#b5583f'); nave(200, -64, 34, 20, '#8b9194'); nave(390, -78, 130, 34, '#9aa3a8'); nave(80, 42, 120, 30, '#7c868b'); nave(760, 36, 70, 40, '#b5583f');
-  for (let i = 0; i < 190; i++) { const x = a() * 1200 - 100, arriba = a() < .5, y = arriba ? -90 - a() * 65 : 136 + a() * 110, r = 4 + a() * 5; c.fillStyle = '#0002'; c.beginPath(); c.arc(x + 2, y + 2.5, r, 0, 7); c.fill(); c.fillStyle = ['#4d6b35', '#5b7a3d', '#46612f'][i % 3]; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#ffffff18'; c.beginPath(); c.arc(x - r * .3, y - r * .3, r * .55, 0, 7); c.fill() }
-  for (const k of Object.values(GEO)) { camino(c, k); c.lineCap = 'butt'; c.strokeStyle = '#8b8478'; c.lineWidth = 6.4; c.stroke() }
-  for (const k of Object.values(GEO)) { camino(c, k); c.strokeStyle = '#5b4632'; c.lineWidth = 4.4; c.setLineDash([.7, .9]); c.stroke(); c.setLineDash([]) }
+  c.fillStyle = '#8f9c5c'; c.fillRect(X, Y, W, H);
+  for (let i = 0; i < 2400; i++) { c.fillStyle = ['#849253', '#99a666', '#7d8b4e'][i % 3]; c.beginPath(); c.ellipse(X + a() * W, Y + a() * H, 2 + a() * 7, 1 + a() * 3, 0, 0, 7); c.fill() }
+  const x0 = T.x0 - 14, y0 = T.y0 - 12, w = T.x1 - x0 + MX, h = T.y1 - T.y0 + 24;
+  c.fillStyle = '#b8a988'; c.beginPath(); c.roundRect(x0, y0, w + 20, h, 14); c.fill();
+  for (let i = 0; i < 9000; i++) { c.fillStyle = ['#a99a79', '#c6b897', '#9d8f70'][i % 3]; c.fillRect(x0 + 2 + a() * (w - 4), y0 + a() * (h - 1), .5 + a(), .5 + a() * .7) }
+  const cy = T.y1 + 24; c.fillStyle = '#6e6f70'; c.fillRect(X, cy, W, 13); c.fillStyle = '#d8d6cc'; for (let x = X; x < X + W; x += 12) c.fillRect(x, cy + 6.2, 6, .6);
+  const nave = (x, y, w, h, col) => { c.fillStyle = '#0003'; c.fillRect(x + 4, y + 4, w, h); c.fillStyle = col; c.fillRect(x, y, w, h); c.fillStyle = '#0002'; c.fillRect(x, y + h / 2, w, h / 2); c.strokeStyle = '#0002'; c.lineWidth = .5; for (let i = 4; i < w; i += 4) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke() } };
+  const arriba = T.y0 - 18; nave(-180, arriba - 26, 92, 26, '#b5583f'); nave(60, arriba - 20, 34, 20, '#8b9194'); nave(230, arriba - 34, 130, 34, '#9aa3a8'); nave(560, arriba - 24, 80, 24, '#7c868b');
+  for (let i = 0; i < 260; i++) { const x = X + a() * W, sube = a() < .5, y = sube ? T.y0 - 58 - a() * (MY - 60) : cy + 24 + a() * (MY - 50), r = 4 + a() * 5; c.fillStyle = '#0002'; c.beginPath(); c.arc(x + 2, y + 2.5, r, 0, 7); c.fill(); c.fillStyle = ['#4d6b35', '#5b7a3d', '#46612f'][i % 3]; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#ffffff18'; c.beginPath(); c.arc(x - r * .3, y - r * .3, r * .55, 0, 7); c.fill() }
+}
+function hacerVias() { // balasto y traviesas, cada vez que cambian las vías
+  const [s, c] = lienzo(); capa = s; c.lineCap = 'butt';
+  for (const g of Object.values(GEO)) { camino(c, g); c.strokeStyle = '#8b8478'; c.lineWidth = 6.4; c.stroke() }
+  for (const g of Object.values(GEO)) { camino(c, g); c.strokeStyle = '#5b4632'; c.lineWidth = 4.4; c.setLineDash([.7, .9]); c.stroke(); c.setLineDash([]) }
 }
 const ACTIVO = '#ffd21f';
 function pintar() {
@@ -210,26 +295,38 @@ function pintar() {
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
   const c = ctx, z = cam.z; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#8f9c5c'; c.fillRect(0, 0, w, h);
   c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (w / 2 - cam.x * z), dpr * (h / 2 - cam.y * z));
-  c.drawImage(suelo, -100, -160, 1200, 420);
+  for (const k of [suelo, capa]) c.drawImage(k, T.x0 - MX, T.y0 - MY, T.x1 - T.x0 + 2 * MX, T.y1 - T.y0 + 2 * MY);
+  if (obra) cuadricula(c, z);
   // carriles: dos líneas, a partir de una ancha y otra más estrecha encima
   for (const g of Object.values(GEO)) { camino(c, g); c.lineCap = 'butt'; c.strokeStyle = '#3d4144'; c.lineWidth = 2.5; c.stroke() }
   for (const g of Object.values(GEO)) { camino(c, g); c.strokeStyle = '#8b7f6e'; c.lineWidth = 1.75; c.stroke() }
-  for (const [x, y] of [[-1, 0], [551, y_(2)], [581, y_(3)], [576, y_(4)], [569, -PASO]]) { c.fillStyle = '#a81a18'; c.fillRect(x - 1, y - 2.6, 2.4, 5.2); c.fillStyle = '#fff'; c.fillRect(x - 1, y - .8, 2.4, 1.6) }
+  for (const v of tramos) if (v.hilo) catenaria(c, GEO[v.id], z);
+  for (const [x, y] of TOPERAS) { c.fillStyle = '#a81a18'; c.fillRect(x - 1, y - 2.6, 2.4, 5.2); c.fillStyle = '#fff'; c.fillRect(x - 1, y - .8, 2.4, 1.6) }
   // hacia dónde lleva cada desvío
   for (const k in DESVIOS) {
-    const [x, y, recta, desv] = DESVIOS[k], g = GEO[E.agujas[k] ? desv : recta], deB = k === 'd5' || k === 'd6';
-    c.beginPath(); for (let s = 0; s <= 24; s += 3) { const p = punto(g, deB ? 1 - s / g.l : s / g.l); s ? c.lineTo(...p) : c.moveTo(...p) }
+    const { x, y, recta, desviada, marca: [mx, my] } = DESVIOS[k], [id, ext] = E.agujas[k] ? desviada : recta, g = GEO[id], en = s => punto(g, ext === 'A' ? s : g.l - s);
+    c.beginPath(); for (let s = 0; s <= 24; s += 3) { const p = en(s); s ? c.lineTo(...p) : c.moveTo(...p) }
     c.strokeStyle = ACTIVO; c.lineWidth = 1.1; c.lineCap = 'round'; c.stroke();
-    const [mx, my] = marca(k); c.fillStyle = '#25282a'; c.beginPath(); c.arc(mx, my, 3.1, 0, 7); c.fill(); c.fillStyle = ACTIVO; const q = punto(g, deB ? 1 - 24 / g.l : 24 / g.l), an = Math.atan2(q[1] - y, q[0] - x);
+    c.fillStyle = '#25282a'; c.beginPath(); c.arc(mx, my, 3.1, 0, 7); c.fill(); c.fillStyle = ACTIVO; const q = en(24), an = Math.atan2(q[1] - y, q[0] - x);
     c.save(); c.translate(mx, my); c.rotate(an); c.beginPath(); c.moveTo(2.2, 0); c.lineTo(-1.2, -1.8); c.lineTo(-1.2, 1.8); c.fill(); c.restore();
   }
   c.font = `700 ${Math.max(4, 13 / z)}px Barlow,sans-serif`; c.textAlign = 'left'; c.lineJoin = 'round';
-  for (const [t, x, y] of NOMBRES) { const l = Math.max(t.startsWith('Vía') ? x1 + 4 * DX + 15 : -50, Math.min(cam.x - w / 2 / z + 14 / z, x + 60)); const X = t.startsWith('Vía') ? Math.max(l, 395) : x; c.strokeStyle = '#b8a988'; c.lineWidth = 3 / z; c.strokeText(t, X, y - 4.6); c.fillStyle = '#25282a'; c.fillText(t, X, y - 4.6) }
+  for (const [t, a, b, y, v] of NOMBRES) { if (b - a < 40.6 && !obra && v.id === 'cabecera') continue; const X = Math.max(a + 5, Math.min(cam.x - w / 2 / z + 14 / z, b - 60)), txt = obra ? `${t}, ${Math.round(v.largo)} m` : t; c.strokeStyle = '#b8a988'; c.lineWidth = 3 / z; c.strokeText(txt, X, y - 4.6); c.fillStyle = '#25282a'; c.fillText(txt, X, y - 4.6) }
   E.vehiculos.forEach((v, i) => pos[i] && dibujarVehiculo(c, v, pos[i], { sirve: op.marcas ? v.sirve : 0, activa: v.id === E.conducida, z }));
-  if (ido) { const d = .5 * 9 * ido.t ** 2; c.save(); c.translate(d, 0); for (const [v, p] of ido.v) dibujarVehiculo(c, v, p, { z }); c.restore() }
-  if (vel < .01) for (const [x, y] of enganches()) { c.beginPath(); c.arc(x, y, Math.max(1.1, 4.5 / z), 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#25282a'; c.lineWidth = .5; c.stroke() }
-  if (cursor && !dedos.size) ficha(...cursor);
+  if (ido) { const d = .5 * 9 * ido.t ** 2; for (const [v, a, b] of ido.v) dibujarVehiculo(c, v, [...ido.donde(a + d), ...ido.donde(b + d)], { z }) }
+  if (obra?.plan) { const { error, piezas } = obra.plan; c.lineCap = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = 5; for (const p of piezas) { c.beginPath(); c.moveTo(...enMetros(p[0], p[1])); c.lineTo(...enMetros(...finDe(p))); c.stroke() } if (error) { const [x, y] = enMetros(...obra.a); c.font = `700 ${14 / z}px Barlow,sans-serif`; c.textAlign = 'center'; c.lineWidth = 5 / z; c.strokeStyle = '#a81a18'; c.strokeText(error, x, y - 26 / z); c.fillStyle = '#fff'; c.fillText(error, x, y - 26 / z) } }
+  if (vel < .01 && !obra) for (const [x, y] of enganches()) { c.beginPath(); c.arc(x, y, Math.max(1.1, 4.5 / z), 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#25282a'; c.lineWidth = .5; c.stroke() }
+  if (cursor && !dedos.size && !obra) ficha(...cursor);
   mapa();
+}
+function catenaria(c, g, z) {   // el hilo y sus postes; al construir se ve más
+  camino(c, g); c.strokeStyle = obra ? '#2f8fe0' : '#2b5f86aa'; c.lineWidth = obra ? 1.2 : .35; c.stroke(); if (obra || z < 1.4) return;
+  c.fillStyle = '#4a5358'; for (let s = 14; s < g.l; s += 40.5) { const [x, y] = punto(g, s); c.fillRect(x - .4, y - 5, .8, 1.6); c.fillRect(x - .15, y - 4, .3, 4) }
+}
+function cuadricula(c, z) {
+  const t = vias.terreno, r = Math.max(.7, 1.6 / z), pr = vias.salida.protegida_desde_x;
+  c.fillStyle = '#25282a55'; for (let x = t.x_min; x <= t.x_max; x++) for (let f = t.fila_min; f <= t.fila_max; f++) { if (f === 0 && x > pr) continue; const [a, b] = enMetros(x, f); c.fillRect(a - r / 2, b - r / 2, r, r) }
+  c.strokeStyle = '#25282a88'; c.lineWidth = 1 / z; c.setLineDash([6 / z, 4 / z]); c.strokeRect(T.x0 - 5, T.y0 - 7, T.x1 - T.x0 + 10, T.y1 - T.y0 + 14); c.setLineDash([]);
 }
 function ficha(px, py) {   // qué es el vehículo que hay bajo el ratón o el último toque
   const [mx, my] = aMundo(px, py), i = pos.findIndex((p, i) => { const l = E.vehiculos[i].largo / 2; return Math.hypot(mx - (p[0] + p[2]) / 2, (my - (p[1] + p[3]) / 2) * l / 3) < l }); if (i < 0) return;
@@ -237,29 +334,33 @@ function ficha(px, py) {   // qué es el vehículo que hay bajo el ratón o el �
   c.font = '500 14px Barlow,sans-serif'; const w2 = c.measureText(t[1]).width; c.font = '700 16px Barlow,sans-serif'; const w = Math.max(w2, c.measureText(t[0]).width) + 24, x = Math.max(8, Math.min(ancho() - w - 8, px - w / 2)), y = py > 90 ? py - 74 : py + 24;
   c.fillStyle = '#25282a'; c.beginPath(); c.roundRect(x, y, w, 52, 5); c.fill(); c.fillStyle = '#fff'; c.fillText(t[0], x + 12, y + 22); c.font = '500 14px Barlow,sans-serif'; c.fillText(t[1], x + 12, y + 41);
 }
-const y_ = n => n * PASO;
 function mapa() {
   const cv = mtx.canvas, dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
-  const k = w / 760, c = mtx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(dpr * k, 0, 0, dpr * k, dpr * 10 * k, dpr * 36 * k);
+  const k = w / (T.x1 - T.x0 + 24), c = mtx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(dpr * k, 0, 0, dpr * k, dpr * k * (12 - T.x0), dpr * k * (6 - T.y0));
   c.strokeStyle = '#8b9194'; c.lineWidth = 2; for (const g of Object.values(GEO)) { camino(c, g); c.stroke() }
   c.lineCap = 'butt';
   E.vehiculos.forEach((v, i) => { const p = pos[i]; if (!p) return; const d = Math.hypot(p[2] - p[0], p[3] - p[1]) || 1, u = 1 / d; c.beginPath(); c.moveTo(p[0] + (p[2] - p[0]) * u, p[1] + (p[3] - p[1]) * u); c.lineTo(p[2] - (p[2] - p[0]) * u, p[3] - (p[3] - p[1]) * u); if (op.marcas && v.sirve) { c.strokeStyle = ACTIVO; c.lineWidth = 13; c.stroke() } c.strokeStyle = v.loco ? v.id === E.conducida ? '#fff' : '#e8504d' : clase(v.mercancia, v.subtipo); c.lineWidth = 9; c.stroke() });
-  c.strokeStyle = '#fff9'; c.lineWidth = 1.5; const W = ancho() / cam.z, H = alto() / cam.z; c.strokeRect(cam.x - W / 2, Math.max(-34, cam.y - H / 2), W, Math.min(94, cam.y + H / 2) - Math.max(-34, cam.y - H / 2));
+  c.strokeStyle = '#fff9'; c.lineWidth = 1.5; const W = ancho() / cam.z, H = alto() / cam.z; const x0 = Math.max(T.x0 - 10, cam.x - W / 2), x1 = Math.min(T.x1 + 10, cam.x + W / 2), y0 = Math.max(T.y0 - 4, cam.y - H / 2), y1 = Math.min(T.y1 + 4, cam.y + H / 2); c.strokeRect(x0, y0, x1 - x0, y1 - y0);
 }
 
 // ---- arranque
 function empezar() { ido = null; refrescar(); const i = E.vehiculos.findIndex(v => v.id === E.conducida); if (pos[i]) cam.x = pos[i][0] + 80; cam.y = 25; seguir = true; guardar() }
-function nueva() { J.Nueva(1 + Math.floor(Math.random() * 2e9)); inicioPedido = J.Guardar(); escribir('inicio', inicioPedido); empezar() }
+function nueva() { J.Nueva(1 + Math.floor(Math.random() * 2e9)); trazar(); comenzar() }
+function medidas() { $('mapa').style.aspectRatio = `${T.x1 - T.x0 + 24} / ${T.y1 - T.y0 + 12}` }
+function comenzar() { inicioPedido = J.Guardar(); escribir('inicio', inicioPedido); empezar() }
 try {
   let total = 0, hechos = 0;
   const rt = await dotnet.withModuleConfig({ onDownloadResourceProgress: (a, b) => { hechos = a; total = b; $('barra').style.width = 100 * hechos / Math.max(1, total) + '%'; $('cargaTexto').textContent = `Cargando el juego: ${hechos} de ${total} piezas` } }).create();
   const cfg = rt.getConfig(); await rt.runMain(cfg.mainAssemblyName, []);
   J = (await rt.getAssemblyExports(cfg.mainAssemblyName)).Trenes.Prototipo.Puente;
-  tramos = JSON.parse(J.Tramos()); hacerSuelo(); silencio(!op.sonido);
+  silencio(!op.sonido);
   cam.z = Math.max(1.8, Math.min(3.6, ancho() / 330));
   const g = leer('partida', null); inicioPedido = leer('inicio', null);
-  const seguida = g && J.Cargar(g); if (seguida) empezar(); else nueva();
+  const semilla = 1 + Math.floor(Math.random() * 2e9), seguida = g && J.Cargar(g), rescatada = g && !seguida && J.Rescatar(g, semilla);
+  if (!seguida && !rescatada) J.Nueva(semilla);
+  trazar(); hacerSuelo(); medidas(); if (seguida) empezar(); else comenzar();
   listo = true; $('carga').hidden = true;
-  if (!seguida) abrir(AYUDA + '<div class="fila"><button class="p" data-c>Empezar</button></div>');
+  if (rescatada) abrir('<h2>El juego ha cambiado</h2><p>Ahora los vagones llegan en trenes, tú eliges dónde dejarlos y puedes construir tus propias vías. Conservas las estrellas y el nivel, con un pedido nuevo.</p><div class="fila"><button class="p" data-c>Seguir</button></div>');
+  else if (!seguida) abrir(AYUDA + '<div class="fila"><button class="p" data-c>Empezar</button></div>');
 } catch (e) { $('cargaTexto').textContent = 'No se ha podido cargar el juego en este navegador.'; console.error(e) }
 requestAnimationFrame(cuadro);

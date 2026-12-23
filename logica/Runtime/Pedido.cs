@@ -28,8 +28,7 @@ namespace Trenes.Logica
         public string Destino;
         public OrdenPedido Orden;
         public List<LineaPedido> Lineas = new List<LineaPedido>();
-        /// <summary>Id de la locomotora que lo espera para llevárselo.</summary>
-        public string Locomotora;
+        /// <summary>La rampa más dura del camino. Decide cuánto puede llevar cada locomotora.</summary>
         public double RampaMilesimas;
 
         /// <summary>«3 vagones de carbón, 2 de grano».</summary>
@@ -45,10 +44,10 @@ namespace Trenes.Logica
             string Cuenta(string verbo, int n) => $"{verbo}{(n == 1 ? "" : "n")} {n} de ";
             string Nombre(LineaPedido l) => cat.NombreMercancia(l.Mercancia, l.Subtipo);
             var vagones = desdeCabeza.Where(v => !v.EsLocomotora).ToList();
-            var tractora = desdeCabeza.FirstOrDefault(v => v.Id == Locomotora);
+            var deLinea = desdeCabeza.Where(v => v.EsLocomotora && !v.DeManiobras).ToList();
 
-            if (tractora == null) faltas.Add("Falta enganchar la locomotora de línea");
-            else if (desdeCabeza[0] != tractora) faltas.Add("La locomotora de línea tiene que ir delante, del lado de la salida");
+            if (deLinea.Count == 0) faltas.Add("Falta enganchar una locomotora de línea");
+            else if (desdeCabeza[0] != deLinea[0]) faltas.Add("La locomotora de línea tiene que ir delante, del lado de la salida");
             if (desdeCabeza.Any(v => v.EsLocomotora && v.DeManiobras)) faltas.Add("Hay que soltar la locomotora de maniobras");
 
             foreach (var l in Lineas)
@@ -60,6 +59,8 @@ namespace Trenes.Logica
             foreach (var g in vagones.Where(v => !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
                 faltas.Add(Cuenta("Sobra", g.Count()) + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
 
+            if (faltas.Count == 0 && vagones.Sum(v => v.MasaT) > deLinea.Sum(l => Fisica.MasaMaxRemolcadaT(l.Locomotora, RampaMilesimas)))
+                faltas.Add("La locomotora no puede con tanto peso: hace falta otra más fuerte, o dos");
             if (faltas.Count == 0 && Orden != OrdenPedido.Libre)
             {
                 var grupos = new List<LineaPedido>();
@@ -85,25 +86,30 @@ namespace Trenes.Logica
         };
         public static int NivelMaximo => Niveles.Length;
 
+        public const double RampaMaxima = 15;
+        const double LargoLocomotoraM = 27;
+        /// <summary>Lo más que pesan los vagones de un pedido. Las locomotoras que llegan pueden siempre con ello.</summary>
+        public static double MasaMaxT(int nivel) => Math.Max(700, 70 * VagonesMax(nivel));
         public static int VagonesMax(int nivel) => Datos(nivel).max;
         static (int grupos, int min, int max, OrdenPedido orden) Datos(int nivel) => Niveles[Math.Max(1, Math.Min(nivel, Niveles.Length)) - 1];
 
-        public static Pedido Generar(int numero, int nivel, IEnumerable<Vehiculo> vagones, Vehiculo locomotora, double largoMaxM, Azar azar)
+        public static Pedido Generar(int numero, int nivel, IEnumerable<Vehiculo> vagones, double largoMaxM, Azar azar)
         {
             var n = Datos(nivel);
-            var pedido = new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = n.orden, Locomotora = locomotora.Id, RampaMilesimas = azar.Entre(5, 15) };
+            var pedido = new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = n.orden, RampaMilesimas = azar.Entre(5, (int)RampaMaxima) };
             var grupos = vagones.GroupBy(v => (v.Mercancia, v.Subtipo)).Select(g => g.ToList()).ToList();
             azar.Barajar(grupos);
             // Mejor mercancías de las que haya vagones de sobra para lo que pide el nivel.
             int comodo = (n.max + n.grupos - 1) / n.grupos;
             grupos = grupos.OrderByDescending(g => Math.Min(g.Count, comodo)).Take(n.grupos).ToList();
             azar.Barajar(grupos);
-            double masaMax = Fisica.MasaMaxRemolcadaT(locomotora.Locomotora, pedido.RampaMilesimas), masa = 0, largo = locomotora.LongitudM;
+            double masaMax = MasaMaxT(nivel), masa = 0, largo = LargoLocomotoraM;
             var cuantos = new int[grupos.Count];
             int total = azar.Entre(n.min, n.max);
 
             // Uno de cada y el resto al azar. Cuenta el vagón más largo y el más pesado de cada grupo: así vale cualquiera que se elija.
-            bool Cabe(int i) => cuantos[i] < grupos[i].Count && masa + grupos[i].Max(v => v.MasaT) <= masaMax && largo + grupos[i].Max(v => v.LongitudM) <= largoMaxM;
+            // Aunque las vías sean muy cortas, se pide al menos uno.
+            bool Cabe(int i) => cuantos.Sum() == 0 || cuantos[i] < grupos[i].Count && masa + grupos[i].Max(v => v.MasaT) <= masaMax && largo + grupos[i].Max(v => v.LongitudM) <= largoMaxM;
             while (cuantos.Sum() < total)
             {
                 var caben = Enumerable.Range(0, grupos.Count).Where(Cabe).ToList();

@@ -2,32 +2,38 @@
 	"id": "patio_1",
 	"nombre": "Playa de maniobras pequeña",
 	"velocidad_max_kmh": 30,
-	"tramos": [
-		{"id": "mango", "nombre": "Mango de maniobras", "uso": "mango", "longitud_m": 260},
-		{"id": "e1", "nombre": "Escala 1", "uso": "enlace", "longitud_m": 35},
-		{"id": "e2", "nombre": "Escala 2", "uso": "enlace", "longitud_m": 35},
-		{"id": "e3", "nombre": "Escala 3", "uso": "enlace", "longitud_m": 35},
-		{"id": "v1", "nombre": "Vía 1, de salida", "uso": "salida", "longitud_m": 360, "electrificado": true},
-		{"id": "v2", "nombre": "Vía 2, de llegada", "uso": "llegada", "longitud_m": 330, "electrificado": true},
-		{"id": "v3", "nombre": "Vía 3", "uso": "clasificacion", "longitud_m": 230},
-		{"id": "v4", "nombre": "Vía 4", "uso": "clasificacion", "longitud_m": 230},
-		{"id": "v5", "nombre": "Vía 5", "uso": "clasificacion", "longitud_m": 230},
-		{"id": "cabecera", "nombre": "Cabecera", "uso": "enlace", "longitud_m": 35, "electrificado": true},
-		{"id": "apartadero", "nombre": "Apartadero de la locomotora", "uso": "locomotora", "longitud_m": 90, "electrificado": true},
-		{"id": "linea", "nombre": "Línea", "uso": "linea", "longitud_m": 400, "electrificado": true}
+	"terreno": {"x_min": -24, "x_max": 62, "fila_min": -3, "fila_max": 8},
+	"salida": {"x": 62, "fila": 0, "protegida_desde_x": 40},
+	"maniobras": {"x": -5, "fila": 0},
+	"trazos": [
+		{"x": -20, "fila": 0, "hasta_x": 62, "hasta_fila": 0, "electrificado": true},
+		{"x": 0, "fila": 0, "hasta_x": 3, "hasta_fila": 1, "electrificado": true},
+		{"x": 3, "fila": 1, "hasta_x": 12, "hasta_fila": 4},
+		{"x": 3, "fila": 1, "hasta_x": 26, "hasta_fila": 1, "electrificado": true},
+		{"x": 26, "fila": 1, "hasta_x": 29, "hasta_fila": 0, "electrificado": true},
+		{"x": 6, "fila": 2, "hasta_x": 24, "hasta_fila": 2},
+		{"x": 9, "fila": 3, "hasta_x": 27, "hasta_fila": 3},
+		{"x": 12, "fila": 4, "hasta_x": 27, "hasta_fila": 4},
+		{"x": 26, "fila": -1, "hasta_x": 29, "hasta_fila": -1, "electrificado": true},
+		{"x": 29, "fila": -1, "hasta_x": 32, "hasta_fila": 0, "electrificado": true}
 	],
-	"nodos": [
-		{"id": "t_mango", "tipo": "topera", "tronco": "mango.A"},
-		{"id": "d1", "tipo": "desvio", "tronco": "mango.B", "recta": "e1.A", "desviada": "v1.A", "piquete_m": 30},
-		{"id": "d2", "tipo": "desvio", "tronco": "e1.B", "recta": "e2.A", "desviada": "v2.A", "piquete_m": 30},
-		{"id": "d3", "tipo": "desvio", "tronco": "e2.B", "recta": "e3.A", "desviada": "v3.A", "piquete_m": 30},
-		{"id": "d4", "tipo": "desvio", "tronco": "e3.B", "recta": "v5.A", "desviada": "v4.A", "piquete_m": 30},
-		{"id": "t_v3", "tipo": "topera", "tronco": "v3.B"},
-		{"id": "t_v4", "tipo": "topera", "tronco": "v4.B"},
-		{"id": "t_v5", "tipo": "topera", "tronco": "v5.B"},
-		{"id": "d5", "tipo": "desvio", "tronco": "cabecera.A", "recta": "v1.B", "desviada": "v2.B", "piquete_m": 30},
-		{"id": "d6", "tipo": "desvio", "tronco": "linea.A", "recta": "cabecera.B", "desviada": "apartadero.B", "piquete_m": 30},
-		{"id": "t_apartadero", "tipo": "topera", "tronco": "apartadero.A"},
-		{"id": "salida", "tipo": "salida", "tronco": "linea.B"}
+	"vias": [
+		{"id": "mango", "nombre": "Mango", "x": -10, "fila": 0},
+		{"id": "v1", "nombre": "Vía 1", "x": 14, "fila": 0},
+		{"id": "v2", "nombre": "Vía 2", "x": 14, "fila": 1},
+		{"id": "v3", "nombre": "Vía 3", "x": 14, "fila": 2},
+		{"id": "v4", "nombre": "Vía 4", "x": 14, "fila": 3},
+		{"id": "v5", "nombre": "Vía 5", "x": 14, "fila": 4},
+		{"id": "cabecera", "nombre": "Cabecera", "x": 30, "fila": 0},
+		{"id": "apartadero", "nombre": "Apartadero", "x": 27, "fila": -1},
+		{"id": "linea", "nombre": "Línea", "x": 50, "fila": 0}
+	],
+	"desvios": [
+		{"id": "d1", "x": 0, "fila": 0},
+		{"id": "d2", "x": 3, "fila": 1},
+		{"id": "d3", "x": 6, "fila": 2},
+		{"id": "d4", "x": 9, "fila": 3},
+		{"id": "d5", "x": 29, "fila": 0},
+		{"id": "d6", "x": 32, "fila": 0}
 	]
 }
