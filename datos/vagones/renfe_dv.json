@@ -1,0 +1,15 @@
+{
+	"id": "renfe_dv",
+	"nombre": "Furgón DV-340.000",
+	"tipo": "furgon",
+	"mercancias": ["paqueteria"],
+	"tara_t": 12.7,
+	"carga_max_t": 10.0,
+	"velocidad_max_kmh": 80,
+	"longitud_m": 9.95,
+	"distancia_ejes_m": 6.0,
+	"radio_rueda_m": 0.5,
+	"altura_piso_m": 1.22,
+	"modelo": "modelos/vagones/renfe_dv/Renfe_DV",
+	"notas": "Va en cola o detrás de la locomotora, con el jefe de tren. Tara y carga, de los rótulos de un modelo a escala; longitud, publicada. La velocidad y el radio de rueda son supuestos, como en el J-300.000, del que lleva el bastidor y la distancia entre ejes. No tiene bogies: distancia_ejes_m es la distancia entre los dos ejes."
+}
