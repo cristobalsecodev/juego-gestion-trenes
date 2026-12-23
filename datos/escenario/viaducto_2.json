@@ -1,0 +1,9 @@
+{
+  "id": "viaducto_2",
+  "nombre": "Arco de viaducto de piedra, vía doble",
+  "tipo": "puente",
+  "vias": 2,
+  "largo_m": 12.0,
+  "notas": "Mide 12 m y se repite a lo largo de la vía recta. Baja 12 m. Los módulos de vía van encima. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Viaducto_2"
+}

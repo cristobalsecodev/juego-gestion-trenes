@@ -1,0 +1,13 @@
+{
+  "id": "anden_central_6",
+  "nombre": "Andén central, 6 m",
+  "tipo": "anden",
+  "lado": "derecha",
+  "largo_m": 6.0,
+  "altura_m": 0.68,
+  "borde_m": 1.75,
+  "ancho_m": 5.5,
+  "entrevia_m": 9.0,
+  "notas": "Entre dos vías separadas 9 m. Origen en el eje de la de la izquierda.",
+  "modelo": "modelos/escenario/estacion/Anden_Central_6"
+}

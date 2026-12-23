@@ -254,7 +254,7 @@ def ln(i, a, b, L): return {'id': i, 'de': a, 'a': b, 'largo_m': round(L.L, 4), 
 MODELOS = {}; NT = {'Madera': 'traviesa de madera', 'Hormigon': 'traviesa de hormigón'}
 for t in ('Madera', 'Hormigon'):
     for L, s in ((6., '6'), (1.2, '1_2')):
-        R = Linea([('recta', L)]); MODELOS[f'Via_{t}_{s}'] = (tramo(t, L), fv(f'Vía recta de {str(L).replace(".", ",")} m, {NT[t]}', 'via', L, [ln('via', 'A', 'B', R)], [con('A', 0, 0, 180), con('B', 0, L, 0)], 'Módulo que se repite y se dobla a lo largo de cualquier línea. Se puede estirar hasta un 6 %.', traviesa=t.lower(), traviesas=round(L/TRAVIESA), doblable=True))
+        R = Linea([('recta', L)]); MODELOS[f'Via_{t}_{s}'] = (tramo(t, L), fv(f'Vía recta de {str(L).replace(".", ",")} m, {NT[t]}', 'via', L, [ln('via', 'A', 'B', R)], [con('A', 0, 0, 180), con('B', 0, L, 0)], 'Módulo que se repite y se dobla a lo largo de cualquier línea. Se puede estirar hasta un 7 %.', traviesa=t.lower(), traviesas=round(L/TRAVIESA), doblable=True))
     for sg, l, n in ((1, 'D', 'derecha'), (-1, 'I', 'izquierda')):
         C = Linea([('curva', RA, sg*GA)]); x, y, a = C.en(C.L); MODELOS[f'Curva_{t}_R190_{l}'] = (tramo(t, C.L, C), fv(f'Curva a la {n} de radio 190 m, {NT[t]}', 'curva', C.L, [ln('via', 'A', 'B', C)], [con('A', 0, 0, 180), con('B', x, y, degrees(a))], 'Deshace el giro de un desvío: después de ella la vía vuelve a ser paralela.', traviesa=t.lower()))
         D = Linea([('recta', PUNTA), ('curva', RA, sg*GA), ('recta', RAMA-TG)]); R = Linea([('recta', ENT+SAL_)]); x, y, a = D.en(D.L)

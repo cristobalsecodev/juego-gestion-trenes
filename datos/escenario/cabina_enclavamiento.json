@@ -1,0 +1,12 @@
+{
+  "id": "cabina_enclavamiento",
+  "nombre": "Cabina de enclavamiento",
+  "tipo": "edificio",
+  "lado": "derecha",
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Con el mirador acristalado y las palancas dentro. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Cabina_Enclavamiento"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "paso_vias",
+  "nombre": "Paso de tablones entre andenes",
+  "tipo": "anden",
+  "largo_m": 3.0,
+  "notas": "A la altura del carril. Se pone encima de un módulo de vía recta. Mide 3 m.",
+  "modelo": "modelos/escenario/estacion/Paso_Vias"
+}

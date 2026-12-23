@@ -176,7 +176,7 @@ El brazo de un cargadero, la pluma de una grúa o la manga de una aguada pueden 
 **Una vía es un módulo recto que se repite y se dobla.** `Via_Madera_6` y `Via_Hormigon_6` (6 m, 10 traviesas) y sus hermanos de 1,2 m (2 traviesas) son una sola malla con todo: balasto, traviesas y carriles. Para construir cualquier vía:
 
 1. Se parte la línea en módulos de 6 m y, para el resto, de 1,2 m.
-2. Se estiran un poco para que cierren justo. Con 6 y 1,2 m nunca hace falta más del 6 % a partir de 9 m.
+2. Se estiran un poco para que cierren justo. Con 6 y 1,2 m nunca hace falta más de un 7 % a partir de 9 m.
 3. En una curva se dobla la malla: cada vértice `(x, y, z)` va al punto de la línea central que está a la distancia `z`, desplazado `x` hacia la derecha. La malla tiene cortes cada 0,60 m (LOD0) o 1,5 m (LOD1), así que el carril no hace esquinas.
 
 Se ha elegido así y no con piezas curvas fijas porque en el modo ciudad la vía irá por donde quiera el jugador. Tampoco se repiten la traviesa y el carril por separado: serían miles de objetos, y con el módulo entero hay uno cada 6 m. En recta, todos los módulos son la misma malla y Unity los dibuja de una vez (GPU instancing). La malla doblada se calcula una sola vez, al construir.

@@ -1,0 +1,7 @@
+{
+  "id": "panel_horarios",
+  "nombre": "Panel de horarios y plano",
+  "tipo": "mobiliario",
+  "notas": "Mueble de andén: origen en su centro, a la altura del suelo donde se pone. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Panel_Horarios"
+}

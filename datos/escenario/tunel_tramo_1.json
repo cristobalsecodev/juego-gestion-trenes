@@ -1,0 +1,13 @@
+{
+  "id": "tunel_tramo_1",
+  "nombre": "Interior de túnel, vía única, 6 m",
+  "tipo": "tunel",
+  "vias": 1,
+  "largo_m": 6.0,
+  "doblable": true,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Se repite y se dobla igual que la vía. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Tunel_Tramo_1"
+}

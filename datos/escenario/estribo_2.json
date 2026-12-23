@@ -1,0 +1,8 @@
+{
+  "id": "estribo_2",
+  "nombre": "Estribo de puente, vía doble",
+  "tipo": "puente",
+  "vias": 2,
+  "notas": "Para los dos extremos de un puente de celosía; el del final se gira 180°. Baja 9 m; se hunde en el terreno lo que haga falta. Medidas supuestas.",
+  "modelo": "modelos/escenario/estacion/Estribo_2"
+}
