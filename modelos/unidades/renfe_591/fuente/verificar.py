@@ -15,6 +15,7 @@ for k, c in FICHA['coches'].items():
         r = O[f'Renfe_591_{k}{q}']; assert {o.name for o in O if o.parent == r} == {a+q for a in ('Caja', 'Detalles', 'Eje_1', 'Eje_2', 'Enganche_1', 'Enganche_2', *(('Cristales', *PU) if lv < 2 else ()))}, 'piezas'
         for i, s in ((1, -1), (2, 1)): e = O[f'Eje_{i}{q}'].matrix_world.translation; g = O[f'Enganche_{i}{q}'].matrix_world.translation; assert abs(e.y-s*c['distancia_ejes_m']/2) < .001 and abs(e.z-c['radio_rueda_m']) < .001 and abs(g.y-s*c[f'enganche_{i}_m']) < .001, 'ejes o enganches'
         assert pistas == ({'Ruedas_avance', *(x+'_abrir' for x in PU)} if lv == 0 else set()), 'animaciones'
+        pl.co.comprobar_abrir(f'{AQUI}/salida/Renfe_591_{k}_LOD{lv}.glb')
         if lv > 1: continue
         sc = bpy.context.scene; O['Cristales'+q].hide_viewport = True; L = m.L
         def dentro(s, d, z=2.3): h = sc.ray_cast(bpy.context.evaluated_depsgraph_get(), V((s*5, d-L, z)), V((-s, 0, 0))); return h[1].x*s < m.W-.10

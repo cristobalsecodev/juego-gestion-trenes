@@ -1,0 +1,10 @@
+{
+	"name": "com.trenes.logica",
+	"version": "0.1.0",
+	"displayName": "Trenes: lógica del juego",
+	"description": "Reglas del juego, sin nada de Unity: catálogo, vías, maniobras, pedidos y partida guardada.",
+	"unity": "6000.0",
+	"dependencies": {
+		"com.unity.nuget.newtonsoft-json": "3.2.1"
+	}
+}

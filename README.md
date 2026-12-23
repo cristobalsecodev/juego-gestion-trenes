@@ -4,7 +4,7 @@ Juego de gestión de mercancías y viajeros, con una vista parecida a la de Citi
 
 ## Modos de juego
 
-1. **Formar trenes.** El juego pide una composición, por ejemplo 3 vagones de carbón, 2 de grano, 5 de madera y 2 militares con tanques. Se monta en una zona de maniobras, el tren sale del mapa y llega el siguiente pedido. Es el primero que se va a hacer.
+1. **Formar trenes.** El juego pide una composición, por ejemplo 3 vagones de carbón, 2 de grano, 5 de madera y 2 militares con tanques. Se monta en una zona de maniobras, el tren sale del mapa y llega el siguiente pedido. Es el primero que se va a hacer: [cómo se juega](docs/formar_trenes.md).
 2. **Ciudad.** Una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyendo infraestructura y líneas.
 
 ## Tecnología
@@ -12,9 +12,10 @@ Juego de gestión de mercancías y viajeros, con una vista parecida a la de Citi
 | Parte | Herramienta |
 |---|---|
 | Motor del juego | Unity, con C# |
+| Reglas del juego | C# sin Unity, en [`logica/`](logica/README.md) |
 | Modelos 3D | Scripts de Python para Blender, exportados a `.glb` |
 
-El proyecto de Unity **todavía no está creado**: hace falta un ordenador con el editor. Mientras tanto se avanza con los modelos.
+El proyecto de Unity **todavía no está creado**: hace falta un ordenador con el editor. Mientras tanto se avanza con los modelos y con las reglas del juego.
 
 Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast) para que Unity pueda leer los `.glb`.
 
@@ -27,8 +28,9 @@ modelos/coches/<coche>/       lo mismo, para coches de viajeros que lleva una lo
 modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
-datos/                        ficha técnica de cada vehículo, carga y objeto del escenario (.json)
-docs/                         contrato que cumplen todos los modelos
+datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, mercancías y playas de vías (.json)
+logica/                       reglas del juego en C#, con sus pruebas
+docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
 assets/, herramientas/        primera versión de la 252, sustituida por la de modelos/
 ```
 

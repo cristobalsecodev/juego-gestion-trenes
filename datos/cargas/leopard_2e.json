@@ -2,6 +2,7 @@
 	"id": "leopard_2e",
 	"nombre": "Carro de combate Leopardo 2E",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "carro_combate",
 	"masa_t": 63.0,
 	"longitud_m": 9.91,
 	"anchura_m": 3.75,

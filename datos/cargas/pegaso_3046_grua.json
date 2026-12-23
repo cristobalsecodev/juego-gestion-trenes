@@ -2,6 +2,7 @@
 	"id": "pegaso_3046_grua",
 	"nombre": "Pegaso 3046 grúa",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "vehiculo_ligero",
 	"masa_t": 12.0,
 	"longitud_m": 6.97,
 	"anchura_m": 2.98,

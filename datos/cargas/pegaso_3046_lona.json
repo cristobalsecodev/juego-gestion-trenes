@@ -2,6 +2,7 @@
 	"id": "pegaso_3046_lona",
 	"nombre": "Pegaso 3046 con lona",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "vehiculo_ligero",
 	"masa_t": 7.5,
 	"longitud_m": 6.38,
 	"anchura_m": 2.98,

@@ -1,6 +1,6 @@
 """Lo que comparten la plataforma MM1 y sus cargas: pintura envejecida, material, niveles de detalle y exportacion.
 El constructor de mallas (P3), las UV y la oclusion son los de la tolva TT4."""
-import bpy, cv2, importlib.util, os, numpy as np
+import bpy, cv2, importlib.util, json, os, numpy as np
 from mathutils import Matrix, Vector as V
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(AQUI, '../../..')
 
@@ -46,7 +46,24 @@ def nivel(objs, nombre, lv):
     print(nombre, n, {o.name: len(o.data.loop_triangles) for o in objs if o.type == 'MESH'}); return c
 def exportar(col, ruta, anim=False):
     for o in bpy.data.objects: o.select_set(o.name in col.objects)
+    # Blender no rehace su grafo al quitar el silencio a una pista: hay que tocar la accion. El exportador lo hace con los objetos, pero no con las claves de forma, y las muestrea quietas si llegan silenciadas
+    ad = [k.animation_data for k in {o.data.shape_keys for o in col.objects if o.type == 'MESH'} if k and k.animation_data] if anim else []; mudas = [t for a in ad for t in a.nla_tracks if t.mute]
+    for t in mudas: t.mute = False
+    for a in ad: a.action = None
+    bpy.context.view_layer.update()
     bpy.ops.export_scene.gltf(filepath=ruta, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='JPEG', export_jpeg_quality=90, export_animations=anim, export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False)
+    for t in mudas: t.mute = True
+def comprobar_abrir(ruta):
+    """lee en el GLB los valores de cada animacion _abrir, sin pasar por Blender: una clave de forma tiene que ir de 0 a 1 sin retroceder, y una pieza que se desplaza o gira, moverse"""
+    b = open(ruta, 'rb').read(); n = int.from_bytes(b[12:16], 'little'); j = json.loads(b[20:20+n]); dat = b[28+n:]
+    def valores(i): a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; return np.frombuffer(dat, np.float32, a['count']*{'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']], v.get('byteOffset', 0)+a.get('byteOffset', 0))
+    for a in j.get('animations', []):
+        if not a['name'].endswith('_abrir'): continue
+        mueve = False
+        for c in a['channels']:
+            s = a['samplers'][c['sampler']]; v = valores(s['output']).reshape(j['accessors'][s['input']]['count'], -1); mueve |= np.ptp(v, axis=0).max() > 1e-3
+            if c['target']['path'] == 'weights': assert np.abs(v[0]).max() < 1e-3 and np.abs(v[-1]-1).max() < 1e-3 and np.diff(v, axis=0).min() > -1e-4, f'{a["name"]}: la clave de forma va de {v[0]} a {v[-1]}, no de 0 a 1'
+        assert mueve, f'{a["name"]}: la animacion no mueve nada'
 def mitad():
     for i in bpy.data.images: i.scale(max(256, i.size[0]//2), max(256, i.size[1]//2))
 def guardar_blend(ruta, ocultas):

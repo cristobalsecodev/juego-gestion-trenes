@@ -216,4 +216,5 @@ def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalle
         v = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)] if not dos else [O[f'Eje_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((v[1]-v[0]).length-f['distancia_ejes_m' if dos else 'distancia_pivotes_m']) < .001 and v[0].y < 0, 'pivotes'
         ej = [O[f'Eje_{i}{q}'] for i in range(1, ne+1)]; ys = [e.matrix_world.translation.y for e in ej]; assert (dos or [e.parent.name for e in ej] == [f'Bogie_{i}{q}' for i in (1, 1, 2, 2)]) and ys == sorted(ys) and all(abs(e.matrix_world.translation.z-f['radio_rueda_m']) < .001 for e in ej), 'ejes'
         assert pistas == ({'Ruedas_avance'} | extra if k == 0 else set()), 'animaciones'
+        co.comprobar_abrir(f'{sal}/{nombre}_LOD{k}.glb')
     return T
