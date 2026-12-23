@@ -1,0 +1,49 @@
+{
+  "id": "renfe_592",
+  "nombre": "Renfe 592 «Camello»",
+  "tipo": "unidad_diesel",
+  "servicio": ["regional", "media_distancia"],
+  "potencia_kw": 460,
+  "esfuerzo_arranque_kn": 103,
+  "velocidad_max_kmh": 120,
+  "unidades_acoplables_max": 3,
+  "coches": {
+    "Mc": {
+      "nombre": "Motor con cabina",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 46,
+      "plazas": 72,
+      "longitud_m": 23.542,
+      "distancia_pivotes_m": 16.75,
+      "radio_rueda_m": 0.455,
+      "enganche_1_m": 11.862,
+      "enganche_2_m": 11.68,
+      "modelo": "modelos/unidades/renfe_592/Renfe_592_Mc"
+    },
+    "R": {
+      "nombre": "Remolque intermedio",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 39,
+      "plazas": 84,
+      "longitud_m": 23.13,
+      "distancia_pivotes_m": 16.52,
+      "radio_rueda_m": 0.455,
+      "enganche_1_m": 11.565,
+      "enganche_2_m": 11.565,
+      "modelo": "modelos/unidades/renfe_592/Renfe_592_R"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Mc + R + Mc",
+      "coches": [
+        { "coche": "Mc", "girado": false },
+        { "coche": "R", "girado": false },
+        { "coche": "Mc", "girado": true }
+      ]
+    }
+  ],
+  "notas": "Datos de la ficha de Renfe de 1984: 70 trenes entregados entre 1981 y 1984, 131 t vacío y 153 t cargado, cuatro motores MAN de 213 kW nominales (460 kW en llanta) y 60 kN de esfuerzo continuo a 24 km/h. Mc gira 180° en cola."
+}
