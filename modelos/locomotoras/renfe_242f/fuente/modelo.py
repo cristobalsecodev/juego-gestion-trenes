@@ -314,7 +314,7 @@ def bajos(P, G):
 def llanta(P, s, r, ri, col='rueda'):
     """aro con pestana y perfil de rodadura, cerrado"""
     q = [(ri, .775), (ri, .895), (ri+.045, .900), (ri+.05, .912), (r-.012, .914), (r-.002, .905), (r, .845), (r+.012, .815), (r+.030, .806), (r+.030, .790), (r+.014, .778), (ri, .775)] if P.lv == 0 else [(ri, .775), (ri, .90), (ri+.05, .912), (r-.002, .905), (r, .845), (r+.030, .806), (r+.028, .79), (r-.01, .778), (ri, .775)] if P.lv == 1 else [(ri, .905), (r, .905), (r+.03, .80), (ri, .905)]
-    k = len(P.c); n = P.sg(56 if r > .8 else 40); P.lathe((0, 0, 0), (1, 0, 0), [(a, b*s) for a, b in q], 56 if r > .8 else 40, col, False)
+    k = len(P.c); n = P.sg(56 if r > .7 else 40); P.lathe((0, 0, 0), (1, 0, 0), [(a, b*s) for a, b in q], 56 if r > .7 else 40, col, False)
     a, b, c = ((3, 5, 8), (2, 3, 5), (0, 1, 2))[P.lv]; P.c[k+a*n:k+b*n] = ['llanta']*((b-a)*n); P.c[k+b*n:k+c*n] = ['pulido']*((c-b)*n)
 def radios(P, s, n, r0, r1, w0, w1, ph=0):
     for i in range(n):
