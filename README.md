@@ -48,6 +48,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
+| [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
 | [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |

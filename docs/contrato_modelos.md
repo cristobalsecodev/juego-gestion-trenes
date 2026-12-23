@@ -39,6 +39,7 @@ En un tren articulado, como la Civia, dos coches seguidos se apoyan en un mismo 
 
 - El bogie compartido **pertenece al coche de delante**, como su `Bogie_2`. El de detrás no lo trae, así que ningún bogie sale repetido.
 - `bogies`, en la ficha de cada coche, dice cuáles trae su modelo. Si falta uno, el coche se apoya en ese extremo en el bogie de su vecino.
+- Si un tren lleva coches **girados**, como el AVE 100, en ellos el `Bogie_2` queda delante. El coche donde cambia el sentido puede no traer ningún bogie: `bogies` va vacío y se apoya en los dos vecinos. En la composición, cada articulación sigue teniendo uno solo.
 - En las articulaciones, el pivote del bogie y el punto de enganche están en el mismo sitio. `distancia_pivotes_m` cuenta también el pivote que está en el vecino, y el origen sigue en el centro de los dos.
 - En una curva, cada coche une sus dos pivotes y cada bogie sigue la tangente de la vía.
 

@@ -1,0 +1,120 @@
+{
+  "id": "renfe_100",
+  "nombre": "AVE serie 100",
+  "tipo": "unidad_electrica",
+  "articulada": true,
+  "servicio": ["alta_velocidad"],
+  "potencia_kw": 8800,
+  "esfuerzo_arranque_kn": 220,
+  "velocidad_max_kmh": 300,
+  "unidades_acoplables_max": 2,
+  "coches": {
+    "M": {
+      "nombre": "Cabeza motriz, con dos pantógrafos",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 68,
+      "plazas": 0,
+      "longitud_m": 22.13,
+      "distancia_pivotes_m": 14.0,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.065,
+      "enganche_2_m": 10.065,
+      "bogies": [1, 2],
+      "pantografos": true,
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_M"
+    },
+    "R1": {
+      "nombre": "Remolque extremo, preferente y club",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 40,
+      "plazas": 41,
+      "longitud_m": 21.845,
+      "distancia_pivotes_m": 18.7,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.495,
+      "enganche_2_m": 9.35,
+      "bogies": [1, 2],
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_R1"
+    },
+    "RP": {
+      "nombre": "Remolque intermedio, preferente",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 31,
+      "plazas": 39,
+      "longitud_m": 18.7,
+      "distancia_pivotes_m": 18.7,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 9.35,
+      "enganche_2_m": 9.35,
+      "bogies": [2],
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_RP"
+    },
+    "RT": {
+      "nombre": "Remolque intermedio, turista",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 31,
+      "plazas": 56,
+      "longitud_m": 18.7,
+      "distancia_pivotes_m": 18.7,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 9.35,
+      "enganche_2_m": 9.35,
+      "bogies": [2],
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_RT"
+    },
+    "RC": {
+      "nombre": "Cafetería",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 21,
+      "plazas": 0,
+      "longitud_m": 18.7,
+      "distancia_pivotes_m": 18.7,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 9.35,
+      "enganche_2_m": 9.35,
+      "bogies": [],
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_RC"
+    },
+    "R8": {
+      "nombre": "Remolque extremo, turista",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 40,
+      "plazas": 45,
+      "longitud_m": 21.845,
+      "distancia_pivotes_m": 18.7,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.495,
+      "enganche_2_m": 9.35,
+      "bogies": [1, 2],
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_R8"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "M + 8R + M",
+      "longitud_m": 200.15,
+      "masa_t": 392,
+      "potencia_kw": 8800,
+      "plazas_totales": 347,
+      "coches": [
+        { "coche": "M", "girado": false },
+        { "coche": "R1", "girado": false },
+        { "coche": "RP", "girado": false },
+        { "coche": "RT", "girado": false },
+        { "coche": "RC", "girado": false },
+        { "coche": "RT", "girado": true },
+        { "coche": "RT", "girado": true },
+        { "coche": "RT", "girado": true },
+        { "coche": "R8", "girado": true },
+        { "coche": "M", "girado": true }
+      ]
+    }
+  ],
+  "notas": "Tren articulado: entre dos remolques hay un solo bogie. 'bogies' dice cuáles trae cada modelo; la cafetería no trae ninguno, porque se apoya en los de sus dos vecinos. Desde la cafetería hacia atrás los remolques van girados 180°, y el bogie compartido es el del coche de atrás. Publicado: 200,15 m, longitudes de cada coche, 392 t en vacío, 8 800 kW a 25 kV (5 400 kW a 3 kV), 220 kN y 300 km/h. El reparto de la masa entre coches es estimado. Hay cuatro coches de turista con el modelo RT: tres tienen 56 plazas y el otro, 54, por eso el total es 347 y no 349."
+}
