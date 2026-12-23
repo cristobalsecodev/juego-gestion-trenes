@@ -65,6 +65,19 @@ namespace Trenes.Logica
             return (camino[camino.Count - 1], s);
         }
 
+        /// <summary>Las piezas que pisa, de la cola a la cabeza, y los metros que hay de vía libre en la primera.</summary>
+        internal (List<Pieza> piezas, double metros, bool directo) Pisadas()
+        {
+            var r = new List<Pieza>(); double s = 0, primero = 0;
+            foreach (var p in camino)
+                foreach (var z in p.Directo ? p.Tramo.Piezas : p.Tramo.Piezas.Reverse())
+                {
+                    if (s + z.LargoM > InicioM + Eps && s < InicioM + LongitudM - Eps) { if (r.Count == 0) primero = InicioM - s; r.Add(z); }
+                    s += z.LargoM;
+                }
+            return (r, primero, camino[0].Directo);
+        }
+
         /// <summary>Metros desde la cola hasta el principio de un vehículo.</summary>
         public double InicioDe(Vehiculo v) => lista.TakeWhile(x => x != v).Sum(x => x.LongitudM);
 

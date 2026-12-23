@@ -10,7 +10,8 @@ namespace Trenes.Logica.Pruebas
     {
         public static readonly string Carpeta = Buscar();
         public static readonly Catalogo Catalogo = Catalogo.DesdeCarpeta(Carpeta);
-        public static Red Red() => Trenes.Logica.Red.DesdeJson(File.ReadAllText(Path.Combine(Carpeta, "patios", "patio_1.json")));
+        public static Trazado Trazado() => Trenes.Logica.Trazado.DesdeJson(File.ReadAllText(Path.Combine(Carpeta, "patios", "patio_1.json")));
+        public static Red Red() => new Red(Trazado().Compilar());
 
         // Sube desde donde se ejecuten las pruebas hasta encontrar la carpeta «datos» del repositorio.
         static string Buscar()
@@ -74,7 +75,7 @@ namespace Trenes.Logica.Pruebas
     public class PruebasPatio
     {
         Patio patio; Vehiculo loco;
-        double Piquete => patio.Red.Nodos["d1"].PiqueteM;
+        double Mango => patio.Red.Tramos["mango"].LongitudM;
 
         [SetUp]
         public void Preparar()
@@ -103,69 +104,42 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void No_se_mueve_una_aguja_ocupada()
         {
-            patio.Desplazar(260 - 100 - 5);
+            patio.Desplazar(Mango - 100 - 5);
             Assert.That(patio.PonerAguja("d1", true), Is.False);
             patio.Desplazar(-10);
             Assert.That(patio.PonerAguja("d1", true), Is.True);
         }
 
         [Test]
-        public void Con_la_aguja_en_contra_espera_en_el_piquete()
+        public void Con_la_aguja_en_contra_se_para_en_el_desvio()
         {
             patio.Desplazar(300); patio.PonerAguja("d1", true);
             var e = new List<Evento>(); patio.Desplazar(-400, e);
             Assert.That(e.Single().Motivo, Is.EqualTo(Motivo.AgujaEnContra));
-            Assert.That(patio.CorteDe(loco).Ocupacion().Single().desde, Is.EqualTo(Piquete).Within(1e-6));
+            Assert.That(patio.CorteDe(loco).Ocupacion().Single().desde, Is.EqualTo(0).Within(1e-6));
         }
 
         [Test]
-        public void Un_vagon_mal_apartado_cierra_la_otra_via()
+        public void Un_vagon_cerca_del_desvio_no_cierra_la_otra_via()
         {
-            patio.Colocar(new[] { Datos.Vagon("a") }, "v1", 10); patio.PonerAguja("d1", true);
-            var e = new List<Evento>(); patio.Desplazar(300, e);
-            Assert.That(e.Single().Motivo, Is.EqualTo(Motivo.PiqueteOcupado));
-            Assert.That(patio.CorteDe(loco).Ocupacion().Single().hasta, Is.EqualTo(260).Within(1e-6));
-        }
-
-        [TestCase("v2", true)]
-        [TestCase("v3", false)]
-        public void Un_vagon_pasado_el_segundo_desvio_aun_cierra_la_via_1(string via, bool aDesviada)
-        {
-            // Entre D1 y D2 hay menos metros que hasta el piquete de D1, así que lo que quede justo detrás de D2 estorba.
-            double pasado = Piquete - patio.Red.Tramos["e1"].LongitudM; Assert.That(pasado, Is.GreaterThan(1));
-            string tramo = via == "v2" ? "v2" : "e2";
-            foreach (var (desde, motivo) in new[] { (pasado - 1, Motivo.PiqueteOcupado), (pasado + 0.1, Motivo.Ninguno) })
-            {
-                Preparar(); patio.Colocar(new[] { Datos.Vagon("a") }, tramo, desde); patio.PonerAguja("d2", !aDesviada);
-                patio.CambiarSentido(1); Assert.That(patio.Visibilidad(300).motivo, Is.EqualTo(motivo), $"{tramo} {desde}");
-                for (int i = 0; i < 300; i++) patio.Desplazar(1);       // a pasos cortos, como al jugar
-                Assert.That(patio.CorteDe(loco).Camino.Last().Tramo.Id, Is.EqualTo(motivo == Motivo.Ninguno ? "v1" : "mango"));
-            }
+            patio.Colocar(new[] { Datos.Vagon("a") }, "v1", 1); patio.PonerAguja("d1", true);
+            var e = new List<Evento>(); patio.Desplazar(Mango - 100 + 20, e);
+            Assert.That(e, Is.Empty);
+            Assert.That(patio.CorteDe(loco).Camino.Last().Tramo.Id, Is.Not.EqualTo("mango"));
         }
 
         [Test]
-        public void Con_la_via_1_ocupada_espera_antes_del_segundo_desvio()
+        public void Las_medidas_de_la_cuadricula_salen_de_las_piezas_de_via()
         {
-            patio.PonerAguja("d1", true); patio.PonerAguja("d2", true);
-            for (int i = 0; i < 350; i++) patio.Desplazar(1);
-            Assert.That(patio.CorteDe(loco).Camino.Single().Tramo.Id, Is.EqualTo("v2"));
-            patio.Colocar(new[] { Datos.Vagon("a") }, "v1", 20);
-            var e = new List<Evento>(); for (int i = 0; i < 300; i++) patio.Desplazar(-1, e);
-            Assert.That(e.First().Motivo, Is.EqualTo(Motivo.PiqueteOcupado));
-            Assert.That(patio.CorteDe(loco).Ocupacion().Single().desde, Is.EqualTo(Piquete - patio.Red.Tramos["e1"].LongitudM).Within(1e-6));
-        }
-
-        [Test]
-        public void Las_medidas_de_la_playa_salen_de_las_piezas_de_via()
-        {
-            double Linea(string pieza, string linea) => (double)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Datos.Carpeta, "escenario", pieza + ".json")))["lineas"].First(l => (string)l["id"] == linea)["largo_m"];
-            double Largo(string t) => patio.Red.Tramos[t].LongitudM;
-            double directa = Linea("desvio_hormigon_d", "directa"), desviada = Linea("desvio_hormigon_d", "desviada"), curva = Linea("curva_hormigon_r190_d", "via");
-            // Lo que queda entre piezas se llena con módulos rectos de 6 m, que se pueden estirar hasta un 7 %.
-            void Cierra(string t, double piezas) { double r = Largo(t) - piezas, n = Math.Max(1, Math.Round(r / 6)); Assert.That(r / n, Is.InRange(5.58, 6.42), $"{t}: sobran {r:0.00} m"); }
-            Cierra("e1", desviada); Cierra("e2", directa); Cierra("e3", directa); Cierra("cabecera", directa);
-            Cierra("v1", 2 * directa); Cierra("v3", desviada); Cierra("v4", desviada);
-            Cierra("v2", 2 * desviada + 9.85 + curva); Cierra("v5", directa + 9.98 + curva); Cierra("apartadero", desviada + 9.85 + curva);
+            Newtonsoft.Json.Linq.JObject Ficha(string pieza) => Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Datos.Carpeta, "escenario", pieza + ".json")));
+            double Linea(string pieza, string linea) => (double)Ficha(pieza)["lineas"].First(l => (string)l["id"] == linea)["largo_m"];
+            var c = Ficha("desvio_hormigon_d")["conexiones"].First(x => (string)x["id"] == "C");
+            double directa = Linea("desvio_hormigon_d", "directa"), punta = directa - (double)c["posicion_m"][0] / Math.Tan((double)c["giro_grados"] * Math.PI / 180);
+            // Dos desvíos iguales unidos por la rama cambian de una vía a la de al lado.
+            Assert.That(2 * (double)c["posicion_m"][0], Is.EqualTo(Trazado.SeparacionM).Within(1e-3));
+            Assert.That(2 * (directa - punta), Is.EqualTo(Trazado.CeldasPorFila * Trazado.CeldaM).Within(0.01));
+            Assert.That(2 * (Linea("desvio_hormigon_d", "desviada") - punta), Is.EqualTo(Trazado.DiagonalM).Within(0.05));
+            Assert.That(Linea("travesia_hormigon_d", "recta"), Is.EqualTo(40.5).Within(1e-3)); Assert.That(Linea("travesia_hormigon_d", "diagonal"), Is.EqualTo(Trazado.DiagonalM).Within(1e-3));
         }
 
         [Test]
@@ -198,13 +172,26 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void La_electrica_no_pasa_de_donde_acaba_el_hilo()
         {
-            var e = Datos.Loco("E", "renfe_269", false);
-            var ev = new List<Evento>();
-            patio.Colocar(new[] { Datos.Vagon("a"), e }, "v1", 100); patio.Conducir(e);
-            patio.Desplazar(-300, ev);
+            var e = Datos.Loco("E", "renfe_269", false); var ev = new List<Evento>();
+            patio.Colocar(new[] { Datos.Vagon("a"), e }, "v2", 100); patio.Conducir(e); patio.PonerAguja("d2", true); patio.PonerAguja("d1", true);
+            patio.Desplazar(-120); patio.PonerAguja("d2", false);           // todo en la primera diagonal o antes
+            patio.Desplazar(-60); patio.PonerAguja("d2", false);
+            var a = patio.CorteDe(e).Vehiculos.First(v => v.Id == "a"); Assert.That(patio.Desenganchar(e, a), Is.True);
+            patio.Desplazar(500, ev);
+            Assert.That(ev.Single().Motivo, Is.EqualTo(Motivo.SinCatenaria));
+            Assert.That(patio.CorteDe(e).Ocupacion().Last().tramo.Id, Is.Not.EqualTo("t3_1_1"));
+        }
+
+        [Test]
+        public void El_vagon_que_empuja_una_electrica_si_puede_salirse_del_hilo()
+        {
+            var e = Datos.Loco("E", "renfe_269", false); var ev = new List<Evento>();
+            patio.Quitar(patio.CorteDe(loco));
+            patio.Colocar(new[] { e, Datos.Vagon("a") }, "mango", 100); patio.Conducir(e); patio.PonerAguja("d1", true);
+            patio.Desplazar(500, ev);
             Assert.That(ev.Single().Motivo, Is.EqualTo(Motivo.SinCatenaria));
             var o = patio.CorteDe(e).Ocupacion().ToList();
-            Assert.That(o.Single(x => x.tramo.Id == "mango").desde, Is.EqualTo(260 - 18).Within(1e-6), "el vagón pasa y la locomotora no");
+            Assert.That(o.Single(x => x.tramo.Id == "t3_1_1").hasta, Is.EqualTo(Datos.Vagon("z").LongitudM).Within(1e-6), "el vagón pasa y la locomotora no");
         }
 
         [Test]
@@ -238,7 +225,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Rechaza_un_patio_mal_unido()
         {
-            var d = Json.Leer<DefinicionPatio>(File.ReadAllText(Path.Combine(Datos.Carpeta, "patios", "patio_1.json")));
+            var d = Datos.Trazado().Compilar();
             d.Nodos.RemoveAt(0);
             Assert.That(() => new Red(d), Throws.TypeOf<FormatException>());
         }
@@ -248,7 +235,7 @@ namespace Trenes.Logica.Pruebas
     {
         static Pedido Ejemplo(OrdenPedido orden) => new Pedido
         {
-            Orden = orden, Locomotora = "E",
+            Orden = orden, RampaMilesimas = 15,
             Lineas = { new LineaPedido { Mercancia = "carbon", Cantidad = 2 }, new LineaPedido { Mercancia = "vehiculos_militares", Subtipo = "carro_combate", Cantidad = 1 } },
         };
         static readonly Vehiculo E = Datos.Loco("E", "renfe_269", false), C1 = Datos.Vagon("c1"), C2 = Datos.Vagon("c2"), T = Datos.Vagon("t", "vehiculos_militares", "renfe_pmm", "carro_combate"), J = Datos.Vagon("j", "vehiculos_militares", "renfe_pmm", "vehiculo_ligero");
@@ -272,6 +259,7 @@ namespace Trenes.Logica.Pruebas
             Assert.That(Revisar(OrdenPedido.Libre, C1, C2, T).Single(), Does.Contain("locomotora de línea"));
             Assert.That(Revisar(OrdenPedido.Libre, C1, C2, T, E).Single(), Does.Contain("delante"));
             Assert.That(Revisar(OrdenPedido.Libre, E, C1, C2, T, Datos.Loco("L")).Single(), Does.Contain("maniobras"));
+            Assert.That(Revisar(OrdenPedido.Libre, E, Datos.Loco("E2", "renfe_269", false), C1, C2, T), Is.Empty, "dos locomotoras también valen");
         }
     }
 }

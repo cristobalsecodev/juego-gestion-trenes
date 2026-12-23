@@ -9,9 +9,11 @@ namespace Trenes.Logica
     /// <summary>Un trozo de vía sin desvíos, con dos extremos: A y B.</summary>
     public sealed class Tramo
     {
-        public string Id, Nombre, Uso;
+        public string Id, Nombre;
         public double LongitudM;
         public bool Electrificado;
+        /// <summary>Las piezas de la cuadrícula que lo forman, de A a B. Sirven para dibujarlo.</summary>
+        public IReadOnlyList<Pieza> Piezas = Array.Empty<Pieza>();
         internal Nodo NodoA, NodoB;
     }
 
@@ -21,8 +23,8 @@ namespace Trenes.Logica
         public string Id;
         public TipoNodo Tipo;
         public string Tronco, Recta, Desviada;
-        /// <summary>Desde la punta del desvío hasta donde un vehículo ya no estorba a la otra vía. Puede caer más allá del desvío siguiente.</summary>
-        public double PiqueteM;
+        /// <summary>Su punto de la cuadrícula.</summary>
+        public int X, Fila;
         /// <summary>Posición de las agujas. Una unión sin agujas está siempre a la recta.</summary>
         public bool ADesviada { get; internal set; }
     }
@@ -53,16 +55,12 @@ namespace Trenes.Logica
         public readonly DefinicionPatio Definicion;
         public readonly Dictionary<string, Tramo> Tramos;
         public readonly Dictionary<string, Nodo> Nodos;
-        internal readonly double PiqueteMayorM;
-
-        public static Red DesdeJson(string json) => new Red(Json.Leer<DefinicionPatio>(json));
 
         public Red(DefinicionPatio d)
         {
             Definicion = d;
             Tramos = d.Tramos.ToDictionary(t => t.Id);
             Nodos = d.Nodos.ToDictionary(n => n.Id);
-            PiqueteMayorM = d.Nodos.Select(n => n.PiqueteM).DefaultIfEmpty(0).Max();
             foreach (var t in d.Tramos) if (!(t.LongitudM > 0)) throw new FormatException($"El tramo {t.Id} no tiene longitud");
             foreach (var n in d.Nodos)
             {
@@ -110,14 +108,10 @@ namespace Trenes.Logica
             if (n.Tipo == TipoNodo.Desvio) yield return Entrar(n.Desviada);
         }
 
-        /// <summary>La otra vía del desvío, saliendo de él, si el paso entra o sale por una de las dos.</summary>
-        internal Paso OtraVia(Nodo n, Paso porEstaVia)
-        {
-            bool esRecta = Entrar(n.Recta).Tramo == porEstaVia.Tramo;
-            return Entrar(esRecta ? n.Desviada : n.Recta);
-        }
+        /// <summary>Cómo tiene que estar un desvío para pasar de un tramo al otro.</summary>
+        internal bool EsDesviada(Nodo n, Paso antes, Paso despues) => Entrar(n.Desviada).Tramo == (antes.Llegada == n.Tronco ? despues : antes).Tramo;
     }
 
     /// <summary>Por qué se para un movimiento.</summary>
-    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, PiqueteOcupado, SinCatenaria, Vehiculos }
+    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos }
 }
