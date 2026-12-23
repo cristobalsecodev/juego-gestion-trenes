@@ -1,0 +1,15 @@
+{
+	"id": "renfe_tt8",
+	"nombre": "Tolva de cereales y graneles TT8 (Uagps)",
+	"tipo": "tolva",
+	"mercancias": ["grano", "abono"],
+	"tara_t": 25.5,
+	"carga_max_t": 54.5,
+	"volumen_m3": 88.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 15.74,
+	"distancia_pivotes_m": 9.5,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/vagones/renfe_tt8/Renfe_TT8",
+	"notas": "Datos de la ficha de Renfe Mercancías, que la da para cereales y graneles. El radio de rueda es supuesto. El modelo trae grano; otro granel necesitaría otro material."
+}
