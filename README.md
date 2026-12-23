@@ -44,12 +44,14 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 354](modelos/locomotoras/renfe_354/README.md) | Terminado. Diésel de los Talgo, «Virgen del Pilar» |
 | [Renfe serie 276](modelos/locomotoras/renfe_276/README.md) | Terminado. Eléctrica clásica de los años cincuenta, con pantógrafos de rombo |
 | [Renfe serie 251](modelos/locomotoras/renfe_251/README.md) | Terminado. Eléctrica de tres bogies para trenes pesados |
+| [Renfe serie 278 «Panchorga»](modelos/locomotoras/renfe_278/README.md) | Terminado. Eléctrica de los años cincuenta con tres bogies y morro largo |
 | [Renfe serie 253](modelos/locomotoras/renfe_253/README.md) | Terminado. Eléctrica actual de mercancías |
 | [Renfe serie 256](modelos/locomotoras/renfe_256/README.md) | Terminado. Euro 6000: eléctrica de seis ejes, la más potente para mercancías |
 | [Renfe serie 242F, «Confederación»](modelos/locomotoras/renfe_242f/README.md) | Terminado. Primera de vapor, con su ténder y todo el mecanismo en movimiento |
 | [Renfe serie 141F, «Mikado»](modelos/locomotoras/renfe_141f/README.md) | Terminado. Vapor para todo tipo de trenes, con su ténder y el mecanismo en movimiento |
 | [Renfe serie 282F, «Garrafeta»](modelos/locomotoras/renfe_282f/README.md) | Terminado. Garratt: vapor articulada, con dos grupos motores que giran en las curvas |
 | [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
+| [Renfe serie 303](modelos/locomotoras/renfe_303/README.md) | Terminado. Diésel pequeña de maniobras, con tres ejes unidos por bielas |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
@@ -75,6 +77,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Cerrado de madera J-300.000](modelos/vagones/renfe_j300000/README.md) | Terminado |
 | [Cisterna RR92](modelos/vagones/renfe_rr92/README.md) | Terminado. Primera cisterna |
 | [Tolva TT8](modelos/vagones/renfe_tt8/README.md) | Terminado. De cereales y graneles |
+| [Tolva TTC9](modelos/vagones/renfe_ttc9/README.md) | Terminado. De cemento y cenizas; se descarga con aire a presión |
 | [Tolva de balasto T3](modelos/vagones/renfe_t3/README.md) | Terminado. Dos mitades unidas |
 | [Portabobinas con toldo JJ5](modelos/vagones/renfe_jj5/README.md) | Terminado. El toldo se recoge |
 | [Furgón DV](modelos/vagones/renfe_dv/README.md) | Terminado. Para el jefe de tren, con puertas correderas |

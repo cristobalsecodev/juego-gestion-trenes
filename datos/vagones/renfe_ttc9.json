@@ -1,0 +1,19 @@
+{
+	"id": "renfe_ttc9",
+	"nombre": "Tolva de cemento y cenizas TTC9 (Uacns)",
+	"tipo": "tolva",
+	"mercancias": [
+		"cemento",
+		"ceniza"
+	],
+	"tara_t": 23.1,
+	"carga_max_t": 66.9,
+	"volumen_m3": 67.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 14.24,
+	"distancia_pivotes_m": 9.2,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 0.59,
+	"modelo": "modelos/vagones/renfe_ttc9/Renfe_TTC9",
+	"notas": "Datos de la ficha de Renfe Mercancías. altura_piso_m es el fondo de los conos de descarga, donde está el nodo Carga: el cemento no se ve, así que el modelo no lleva malla de carga. El radio de rueda es supuesto."
+}

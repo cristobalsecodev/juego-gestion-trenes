@@ -1,0 +1,17 @@
+{
+	"id": "renfe_303",
+	"nombre": "Renfe serie 303",
+	"tipo": "diesel",
+	"potencia_kw": 257,
+	"esfuerzo_arranque_kn": 130,
+	"velocidad_max_kmh": 45,
+	"masa_t": 48,
+	"longitud_m": 9.80,
+	"distancia_pivotes_m": 4.20,
+	"radio_rueda_m": 0.60,
+	"modelo": "modelos/locomotoras/renfe_303/Renfe_303",
+	"precio_compra": 260000,
+	"alquiler_mensual": 4000,
+	"mantenimiento_km": 1.5,
+	"notas": "Locomotora de maniobras: la 10332, después 303-032. Potencia del motor, 350 CV. No tiene bogies: distancia_pivotes_m es la que hay entre el primero y el último de sus tres ejes acoplados. Longitud del plano; otras fuentes dan 9,73 m. Los precios son provisionales para el juego."
+}
