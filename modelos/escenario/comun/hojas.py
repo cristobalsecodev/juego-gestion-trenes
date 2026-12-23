@@ -1,7 +1,7 @@
 """Texturas compartidas por todo el escenario: dos hojas de tiras que se repiten y una de rotulos.
 Cada tira se repite a lo largo (U) y a lo ancho (V), asi que una pared o una via de cualquier tamano sale de la misma textura.
 Las tiras claras (metal, chapa, revoco...) se pintan del color que haga falta con el color de vertice.
-Uso: python hojas.py   -> ../texturas/{Via,Escenario,Rotulos}_{Color,Normal,ORM}.jpg"""
+Uso: python hojas.py [rotulos]   (con rotulos, solo esa hoja)   -> ../texturas/{Via,Escenario,Rotulos}_{Color,Normal,ORM}.jpg"""
 import os, sys, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(AQUI, '..', 'texturas'); BORDE = 8
 
@@ -26,8 +26,8 @@ def _pon(n, w, h):
     global _x, _y, _f
     if _x+w > 2048: _x = 0; _y += _f+4; _f = 0
     ROT[n] = (_x, _y, w, h); _x += w+4; _f = max(_f, h); assert _y+h <= 2048, n
-CARTELES = [('reloj', 400, 400), ('tronco', 256, 256), ('cruz_andres', 400, 200), ('piquete', 100, 200), ('silbar', 256, 256), ('v30', 256, 256), ('v60', 256, 256), ('v100', 256, 256), ('anuncio60', 256, 256), ('km', 200, 256), ('hm', 128, 128), ('stop', 256, 256),
- ('placa_m', 128, 256), ('placa_s', 128, 256), ('placa_e', 128, 256), ('anden1', 200, 200), ('anden2', 200, 200), ('salida', 400, 130), ('nombre', 1200, 200), ('bascula', 800, 130), ('gasoleo', 500, 130), ('cemento', 800, 200), ('cereales', 800, 160), ('mercancias', 800, 130), ('deposito', 800, 130), ('riesgo', 200, 200), ('franjas', 512, 64), ('horario', 300, 400), ('mapa', 400, 300), ('enclavamiento', 800, 130), ('subestacion', 800, 130), ('noparar', 256, 256), ('banda', 512, 64), ('tunel', 400, 130), ('esfera_bascula', 256, 256), ('peligro_agua', 200, 200), ('ascensor', 200, 200), ('paso', 400, 130), ('dado', 128, 128), ('talla', 64, 512), ('fin', 256, 256), ('caballete', 256, 128)]
+CARTELES = [('reloj', 400, 400), ('tronco', 256, 256), ('cruz_andres', 400, 200), ('piquete', 100, 200), ('silbar', 256, 256), ('v30', 256, 256), ('v60', 256, 256), ('v100', 256, 256), ('anuncio60', 256, 256), ('km', 200, 256), ('hm', 128, 128), ('limite', 128, 128), ('fin_via', 256, 160), ('prox1', 110, 340), ('prox2', 110, 340), ('prox3', 110, 340), ('panto', 200, 200),
+ ('placa_m', 128, 256), ('placa_s', 128, 256), ('placa_e', 128, 256), ('anden1', 200, 200), ('anden2', 200, 200), ('salida', 400, 130), ('nombre', 1200, 200), ('bascula', 800, 130), ('gasoleo', 500, 130), ('cemento', 800, 200), ('cereales', 800, 160), ('mercancias', 800, 130), ('deposito', 800, 130), ('riesgo', 200, 200), ('franjas', 512, 64), ('horario', 300, 400), ('mapa', 400, 300), ('enclavamiento', 800, 130), ('subestacion', 800, 130), ('banda', 512, 64), ('tunel', 400, 130), ('esfera_bascula', 256, 256), ('ascensor', 200, 200), ('paso', 400, 130), ('dado', 128, 128), ('fin', 256, 256), ('caballete', 256, 128)]
 for _c in sorted(CARTELES, key=lambda c: (-c[2], -c[1])): _pon(*_c)
 def uv_rot(n, a, b): x, y, w, h = ROT[n]; return ((x+1.5+a*(w-3))/2048, 1-(y+1.5+(1-b)*(h-3))/2048)      # a, b de 0 a 1, desde abajo a la izquierda
 
@@ -83,7 +83,7 @@ def main():
     def guardar(n, C, R, M, H, fuerza=1.5):
         gx = cv2.Sobel(H, cv2.CV_32F, 1, 0, ksize=3)/8; gy = cv2.Sobel(H, cv2.CV_32F, 0, 1, ksize=3)/8; v = np.dstack([-gx*fuerza, gy*fuerza, np.ones_like(gx)]); v = np.uint8(np.round((v/np.linalg.norm(v, axis=2, keepdims=True)*.5+.5)*255))
         J = [cv2.IMWRITE_JPEG_QUALITY, 88]; cv2.imwrite(f'{TEX}/{n}_Color.jpg', np.uint8(np.clip(C, 0, 255))[..., ::-1], J); cv2.imwrite(f'{TEX}/{n}_Normal.jpg', cv2.resize(v, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)[..., ::-1], J); o = np.dstack([np.ones_like(R), np.clip(R, .05, 1), np.clip(M, 0, 1)]); cv2.imwrite(f'{TEX}/{n}_ORM.jpg', np.uint8(cv2.resize(o, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)*255)[..., ::-1], J)
-    for hoja, (w, a, t) in HOJAS.items():
+    for hoja, (w, a, t) in HOJAS.items() if 'rotulos' not in sys.argv else ():
         C = np.zeros((a, w, 3), np.float32)+128; R = np.ones((a, w), np.float32)*.8; M = np.zeros((a, w), np.float32); H = np.zeros((a, w), np.float32)
         for n, (p, _) in t.items():
             y = TIRAS[n][1]; q = [np.concatenate([x[-BORDE:], x, x[:BORDE]]) for x in map(np.asarray, F[n](p, w))]; s = slice(y-BORDE, y+p+BORDE); C[s], R[s], M[s], H[s] = q
@@ -100,13 +100,22 @@ def main():
     for i in range(24): r = 126-i*5; D.ellipse((x+w/2-r, y+h/2-r*.98, x+w/2+r, y+h/2+r*.98), fill=['#4a382b', '#c39a68', '#b4895a'][0 if i < 2 else 1+i % 2])
     for a in (.4, 2.3, 3.9): D.line((x+w/2, y+h/2, x+w/2+85*np.cos(a), y+h/2+85*np.sin(a)), fill='#6d4f35', width=3)
     x, y, w, h = hoja('cruz_andres', BL); D.rectangle((x, y, x+w-1, y+h-1), outline=RO, width=34)
-    x, y, w, h = hoja('piquete', BL); D.rectangle((x, y+70, x+w-1, y+130), fill=RO)
-    texto('silbar', 'S', BL, NE, 210, NE)
-    for n, t in (('v30', '30'), ('v60', '60'), ('v100', '100')): texto(n, t, BL, NE, 150 if len(t) < 3 else 118, NE)
-    texto('anuncio60', '60', AM, NE, 150, NE); texto('km', '247\n3', BL, NE, 96, NE); texto('hm', '3', BL, NE, 100); texto('stop', 'ALTO', RO, BL, 88, BL); texto('fin', 'FIN\nDE VÍA', RO, BL, 62, BL)
-    texto('placa_m', 'M\n3', BL, NE, 96, NE); texto('placa_s', 'S1\n2', BL, NE, 84, NE); texto('placa_e', "E'\n1", BL, NE, 84, NE); texto('anden1', '1', AZ, BL, 150, BL); texto('anden2', '2', AZ, BL, 150, BL); texto('salida', 'SALIDA', AZ, BL, 88); texto('nombre', 'VALDERRÍO', AZ, BL, 150, BL)
+    x, y, w, h = hoja('piquete', BL); [D.rectangle((x, y+22+i*62, x+w-1, y+52+i*62), fill=NE) for i in range(3)]
+    texto('silbar', 'S', NE, BL, 210)
+    def velocidad(n, v, rombo):                                  # disco (anuncio) o rombo (inicio), con orla negra de la novena parte
+        x, y, w, h = hoja(n, NE); m, k = (x+w/2, y+h/2), w/2
+        for r, c in ((1, NE), (7/9, BL)): D.polygon([(m[0], m[1]-k*r), (m[0]+k*r, m[1]), (m[0], m[1]+k*r), (m[0]-k*r, m[1])], fill=c) if rombo else D.ellipse((m[0]-k*r, m[1]-k*r, m[0]+k*r-1, m[1]+k*r-1), fill=c)
+        D.text(m, v, font=letra((92 if len(v) < 3 else 70) if rombo else 128), fill=NE, anchor='mm')
+    velocidad('v30', '30', 1); velocidad('v60', '60', 1); velocidad('v100', '100', 1); velocidad('anuncio60', '60', 0)
+    texto('km', '247\n3', BL, NE, 96); texto('hm', '3', BL, NE, 100); texto('fin', 'FIN\nDE VÍA', RO, BL, 62, BL); texto('limite', 'M', BL, NE, 104)
+    x, y, w, h = hoja('fin_via', NE); [D.ellipse((x+w/2+s*62-40, y+18, x+w/2+s*62+40, y+98), fill=BL) for s in (-1, 1)]; D.text((x+w/2, y+128), 'A 20 m', font=letra(40), fill=BL, anchor='mm')
+    for n in (1, 2, 3):                                          # pantallas de proximidad
+        x, y, w, h = hoja(f'prox{n}', BL)
+        for i in range(n): b = y+h/2+(i-(n-1)/2)*84; D.polygon([(x, b+30), (x+w-1, b-34), (x+w-1, b-2), (x, b+62)], fill=NE)
+    x, y, w, h = hoja('panto', AZ); D.rectangle((x+24, y+h/2-20, x+w-25, y+h/2+20), fill=BL)
+    texto('placa_m', 'M\n3', NE, BL, 96); texto('placa_s', 'S1\n2', NE, BL, 84); texto('placa_e', "E'\n1", NE, BL, 84); texto('anden1', '1', AZ, BL, 150, BL); texto('anden2', '2', AZ, BL, 150, BL); texto('salida', 'SALIDA', AZ, BL, 88); texto('nombre', 'VALDERRÍO', AZ, BL, 150, BL)
     texto('bascula', 'BÁSCULA · 100 t', BL, NE, 84, NE); texto('gasoleo', 'GASÓLEO', BL, RO, 90, RO); texto('cemento', 'CEMENTO', BL, '#33475c', 160); texto('cereales', 'CEREALES', BL, '#6a4c1e', 130); texto('mercancias', 'MERCANCÍAS', BL, NE, 100, NE); texto('deposito', 'DEPÓSITO', BL, NE, 100, NE); texto('enclavamiento', 'VALDERRÍO', BL, NE, 100, NE); texto('subestacion', 'SUBESTACIÓN', BL, NE, 96, NE); texto('tunel', '1957', '#a89c86', '#4b463c', 100); texto('paso', 'PASO ENTRE VÍAS', BL, NE, 44, NE); texto('dado', 'A', BL, NE, 100, NE)
-    for n in ('riesgo', 'peligro_agua'): x, y, w, h = hoja(n, AM, NE); D.polygon([(x+w/2+14, y+26), (x+62, y+110), (x+96, y+110), (x+80, y+176), (x+140, y+86), (x+104, y+86)], fill=NE)
+    for n in ('riesgo',): x, y, w, h = hoja(n, AM, NE); D.polygon([(x+w/2+14, y+26), (x+62, y+110), (x+96, y+110), (x+80, y+176), (x+140, y+86), (x+104, y+86)], fill=NE)
     for n, a, b in (('franjas', AM, NE), ('banda', BL, RO)):
         x, y, w, h = hoja(n, a)
         for i in range(-1, 9): D.polygon([(max(x, min(x+w-1, x+i*64+q)), y+z) for q, z in ((0, h-1), (32, h-1), (32+(64 if n == 'franjas' else 0), 0), ((64 if n == 'franjas' else 0), 0))], fill=b)
@@ -114,12 +123,9 @@ def main():
     for i in range(16): yy = y+76+i*19; D.text((x+16, yy), f'{6+i:02d}:{r.integers(60):02d}', font=letra(15, False), fill=NE); D.text((x+80, yy), ['Cercanías', 'Regional', 'Expreso', 'Rápido'][r.integers(4)], font=letra(15, False), fill=NE); D.text((x+w-50, yy), str(r.integers(1, 4)), font=letra(15, False), fill=NE)
     x, y, w, h = hoja('mapa', BL, NE, 4)
     for c, p in ((RO, ((30, 60), (150, 150), (370, 170))), (AZ, ((40, 250), (150, 150), (250, 60), (370, 50))), ('#2f7d45', ((150, 280), (150, 150), (100, 40)))): D.line([(x+a, y+b) for a, b in p], fill=c, width=9); [D.ellipse((x+a-9, y+b-9, x+a+9, y+b+9), fill=BL, outline=NE, width=3) for a, b in p]
-    x, y, w, h = hoja('noparar', BL, NE); D.line((x+50, y+50, x+w-50, y+h-50), fill=NE, width=26); D.line((x+w-50, y+50, x+50, y+h-50), fill=NE, width=26)
     x, y, w, h = hoja('esfera_bascula', '#26282b'); D.ellipse((x+4, y+4, x+w-5, y+h-5), fill=BL)
     for i in range(41): a = (-150+i*7.5)*np.pi/180; r0 = 96 if i % 5 == 0 else 106; D.line((x+128+r0*np.sin(a), y+128-r0*np.cos(a), x+128+116*np.sin(a), y+128-116*np.cos(a)), fill=NE, width=4 if i % 5 == 0 else 2)
     D.line((x+128, y+128, x+70, y+60), fill=RO, width=5)
-    texto('ascensor', '↑↓', AZ, BL, 110, BL); x, y, w, h = hoja('talla', BL)
-    for i in range(16): D.rectangle((x, y+i*32, x+(64 if i % 2 else 32), y+i*32+15), fill=NE)
-    x, y, w, h = hoja('caballete', RO); D.rectangle((x+20, y+40, x+w-21, y+h-41), fill=BL)
+    texto('ascensor', '↑↓', AZ, BL, 110, BL); x, y, w, h = hoja('caballete', RO); D.rectangle((x+20, y+40, x+w-21, y+h-41), fill=BL)
     a = np.asarray(im, np.float32); z = ruido(2048, 2048, 60, 40, 200); f = ruido(2048, 2048, 2, 30, 201); a = a*(1-.03*z-.025*np.clip(f, 0, 3))[..., None]; guardar('Rotulos', a, np.full((2048, 2048), .5, np.float32), np.zeros((2048, 2048), np.float32), np.zeros((2048, 2048), np.float32))
 if __name__ == '__main__': main()

@@ -1,0 +1,7 @@
+{
+  "id": "galibo_carga",
+  "nombre": "Gálibo de carga",
+  "tipo": "servicio",
+  "notas": "Arco colgado por donde pasa el tren para comprobar que la carga no sobresale. Es el único objeto que entra en el gálibo de la vía: deja 1,88 m a cada lado y 4,75 m de altura. No vale en vías con catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Galibo_Carga"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "rampa_testera",
+  "nombre": "Rampa de testero para vehículos",
+  "tipo": "cargadero",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180
+    }
+  ],
+  "operacion": "ambas",
+  "mercancias": [
+    "vehiculos_militares"
+  ],
+  "punto_carga_m": [
+    0,
+    1.2,
+    0.35
+  ],
+  "animaciones": {
+    "Planchas_poner": 2.0
+  },
+  "notas": "Al final de una vía. Los vehículos suben por el testero y pasan de un vagón a otro. Las planchas cubren el hueco entre la rampa y el primer vagón. Medidas supuestas; la altura es la del piso de la PMM.",
+  "modelo": "modelos/escenario/mercancias/Rampa_Testera"
+}

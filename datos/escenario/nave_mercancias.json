@@ -1,0 +1,32 @@
+{
+  "id": "nave_mercancias",
+  "nombre": "Muelle cubierto de mercancías",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "ambas",
+  "mercancias": [
+    "paletizada",
+    "paqueteria"
+  ],
+  "punto_carga_m": [
+    0,
+    1.2,
+    0
+  ],
+  "puertas_m": [
+    -7.6,
+    0,
+    7.6
+  ],
+  "borde_m": 1.75,
+  "altura_m": 1.2,
+  "animaciones": {
+    "Puertas_abrir": 3.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Almacén con tres portones y marquesina sobre la vía, de 5,3 m de altura libre. No vale en vías con catenaria. Medidas supuestas, como los almacenes de las estaciones de los años cincuenta.",
+  "modelo": "modelos/escenario/mercancias/Nave_Mercancias"
+}

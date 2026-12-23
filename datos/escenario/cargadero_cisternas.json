@@ -1,0 +1,24 @@
+{
+  "id": "cargadero_cisternas",
+  "nombre": "Cargadero de cisternas",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "ambas",
+  "mercancias": [
+    "combustible"
+  ],
+  "punto_carga_m": [
+    0,
+    4.3,
+    0
+  ],
+  "animaciones": {
+    "Brazo_girar": 4.0,
+    "Pasarela_bajar": 3.0
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "El brazo gira 90° hasta la boca de la RR92, que está a 0,32 m del centro del vagón. La pasarela baja para llegar a ella. No vale en vías con catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Cargadero_Cisternas"
+}

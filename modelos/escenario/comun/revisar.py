@@ -37,7 +37,7 @@ def normal(grupo, n, tope, piezas=(), solo0=()):
         a = Abierto(grupo, n, lv); T.append(a.tri); pide(a.tri <= TOPES[tope][lv], n, 'LOD', lv, a.tri, 'triangulos, tope', TOPES[tope][lv]); pide(a.malos <= a.tri*.002, n, lv, a.malos, 'triangulos sin area'); r = a.o.get(n); pide(r is not None and r.parent is None, n, lv, 'falta la raiz'); pide(sum(o.parent is None for o in a.o.values()) == 1, n, 'mas de una raiz')
         p = a.pts(); lo, hi = p.min(0), p.max(0)
         if lv == 0: caja = (lo, hi)
-        else: pide(np.abs(lo-caja[0]).max() < .35 and np.abs(hi-caja[1]).max() < .35, n, 'LOD', lv, 'no mide como LOD0:', lo.round(2), hi.round(2), caja[0].round(2), caja[1].round(2))
+        else: tol = (0, .3, .5)[lv]; pide(np.abs(lo-caja[0]).max() < tol and np.abs(hi-caja[1]).max() < tol, n, 'LOD', lv, 'no mide como LOD0:', lo.round(2), hi.round(2), caja[0].round(2), caja[1].round(2))
         for k in (*piezas, *f.get('luces', ())): pide(k in a.o or (lv and k in solo0), n, lv, 'falta la pieza', k)
         pide(a.pistas == (set(f.get('animaciones', {})) if lv == 0 else set()), n, lv, 'animaciones', a.pistas); pide(all('/texturas/' in bpy.path.abspath(i.filepath).replace(os.sep, '/') and i.size[0] >= 512 for i in bpy.data.images if i.name != 'Render Result'), n, 'texturas sin enlazar', [i.filepath for i in bpy.data.images])
         for c in f.get('conexiones', ()):

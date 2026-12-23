@@ -7,7 +7,7 @@ ESC = os.path.abspath(os.path.join(AQUI, '..')); RAIZ = os.path.abspath(os.path.
 GIRO = Matrix.Rotation(pi, 4, 'Z')
 
 # ----- medidas del sistema de vias (contrato) -----
-ANCHO = 1.668; EJE_CARRIL = .869; ALTO_CARRIL = .159; ENTREVIA = 4.5; ALFA = math.atan(1/9); R_DESVIO = 190.; TIERRA = -.70; TRAVIESA = .60; HILO = 5.72; ANDEN_X = 1.75; LIBRE_X = 2.15
+ANCHO = 1.668; EJE_CARRIL = .869; ALTO_CARRIL = .159; ENTREVIA = 4.5; ALFA = math.atan(1/9); R_DESVIO = 190.; TIERRA = -.70; TRAVIESA = .60; HILO = 5.30; ANDEN_X = 1.75; LIBRE_X = 2.15
 
 # ----- colores de pintura (multiplican a las tiras claras) -----
 COL = dict(blanco='#ffffff', gris='#8d9296', grisc='#b9bdbf', griso='#4c5054', negro='#1f2022', verde='#2f5a40', verdec='#6f9a7c', azul='#2d5580', azulc='#7fa3bf', rojo='#a5281e', amarillo='#dca21a', naranja='#c9601d', crema='#e6d8b4', ocre='#c99a55', marron='#5a4030', aluminio='#c8ccce', galva='#a9afb2', carbon='#2b2a2b', trigo='#c79a4e', arena='#b9a078', cemento='#c9c6be', madera='#a08466', gomma='#26262a', teja='#a55c3c', tierra='#8a7556', cobre='#9a6a45', vidrio='#9fc4bd', terrazo='#c4bdb0', granate='#6d2a26')
@@ -39,7 +39,7 @@ class Malla:
         else: b0 = min(b); a0 = min(a); d = des if des is not None else (float(s.az.random())*4 if max(a)-a0 < 3 else 0); a = [x-a0+d for x in a]
         b = [x-b0 for x in b]; lo, hi = min(b), max(b)
         if s.lv == 2 and hi-lo < 3.5*H and not mundo: k = min(1, H/max(hi-lo, 1e-6)); return s._cara(p, [uv(tira, x*k, y*k) for x, y in zip(a, b)], tira, c)
-        k0, k1 = math.floor(lo/H+1e-6), math.ceil(hi/H-1e-6)
+        k0, k1 = math.floor(lo/H+3e-3), math.ceil(hi/H-3e-3)
         if k1-k0 <= 1: return s._cara(p, [uv(tira, x, y-k0*H) for x, y in zip(a, b)], tira, c)
         q = [(p[i], a[i], b[i]) for i in range(len(p))]
         for k in range(k0, k1):
@@ -51,8 +51,13 @@ class Malla:
         s.n += 1
         for f in geometry.tessellate_polygon(L):
             q = [t[i] for i in f]; e = (q[1]-q[0]).cross(q[2]-q[0])
-            if e.length > 1e-9: s.cara(q if e.dot(n) > 0 else q[::-1], tira, c, nuevo=False, **{'mundo': True, **k})
+            if e.length > 3e-7: s.cara(q if e.dot(n) > 0 else q[::-1], tira, c, nuevo=False, **{'mundo': True, **k})
     def rot(s, p, nombre, c=None): s._cara(p, [uv_rot(nombre, *q) for q in ((0, 0), (1, 0), (1, 1), (0, 1))], 'rot', c, True)      # cartel: esquinas desde abajo a la izquierda, segun se mira
+    def placa(s, c, w, nombre, forma='cuadro', h=None, dorso='grisc', e=.004):
+        """cartel plano que se mira desde -y, con su dorso. forma: cuadro, disco o rombo; en el rombo w es la diagonal"""
+        c = V(c); h = h or w; q = {'cuadro': [(0, 0), (1, 0), (1, 1), (0, 1)], 'rombo': [(.5, 0), (1, .5), (.5, 1), (0, .5)], 'disco': [(.5+.5*cos(2*pi*(i+.5)/n), .5+.5*sin(2*pi*(i+.5)/n)) for n in (s.lados(22),) for i in range(n)]}[forma]; p = [c+V(((a-.5)*w, 0, (b-.5)*h)) for a, b in q]; s._cara(p, [uv_rot(nombre, *x) for x in q], 'rot', None, True); s.cara([v+V((0, e, 0)) for v in p[::-1]], 'metal', dorso)
+        s.n += 1
+        for i in range(len(p)): a, b = p[i-1], p[i]; s.cara([b, a, a+V((0, e, 0)), b+V((0, e, 0))], 'metal', dorso, nuevo=False)
     def caja(s, a, b, tira, c=None, bis=0, caras='xXyYzZ', eje=None, mundo=False):
         """bis: chaflan, solo de cerca. caras: cuales se dibujan (minuscula, la del lado menor)"""
         x0, y0, z0 = (min(q) for q in zip(a, b)); x1, y1, z1 = (max(q) for q in zip(a, b))
@@ -147,7 +152,7 @@ class Malla:
         p = list(p) if ar(p)*g > 0 else list(p)[::-1]; hs = [list(h) if ar(h)*g > 0 else list(h)[::-1] for h in huecos]; s.poli([f(q, b) for q in p], tira, c, [[f(q, b) for q in h] for h in hs]); s.poli([f(q, a) for q in p[::-1]], tira, c, [[f(q, a) for q in h] for h in hs]); s.n += 1
         for P, r in [(p, 0)]+[(h, 1) for h in hs]:
             for i in range(len(P)): q = [f(P[i-1], a), f(P[i], a), f(P[i], b), f(P[i-1], b)]; s.cara(q[::-1] if r else q, tira, c, nuevo=False)
-    def muro(s, a, b, z0, z1, e, tira, c=None, huecos=(), dentro=None, cd=None, remate=True, jamba=None):
+    def muro(s, a, b, z0, z1, e, tira, c=None, huecos=(), dentro=None, cd=None, remate=True, jamba=None, puntas=True):
         """pared recta de a a b (x, y) con la cara de fuera a la derecha segun se avanza y el grosor hacia la izquierda. huecos: (u0, u1, z0, z1), medidos desde a"""
         a, b = V((*a, 0)), V((*b, 0)); d = (b-a); L = d.length; d.normalize(); n = V((d.y, -d.x, 0)); us = sorted({0, L, *[q for h in huecos for q in h[:2]]}); P = lambda u, z, k: a+d*u+Z*z-n*(e*k); dentro = dentro or tira; cd = cd if cd is not None else c; s.n += 1
         for u0, u1 in zip(us, us[1:]):
@@ -161,17 +166,20 @@ class Malla:
             s.n += 1; s.cara([P(u0, h0, 0), P(u0, h1, 0), P(u0, h1, 1), P(u0, h0, 1)][::-1], j, c, nuevo=False); s.cara([P(u1, h0, 0), P(u1, h1, 0), P(u1, h1, 1), P(u1, h0, 1)], j, c, nuevo=False); s.cara([P(u0, h1, 0), P(u1, h1, 0), P(u1, h1, 1), P(u0, h1, 1)][::-1], j, c, nuevo=False)
             if h0 > z0+1e-4: s.cara([P(u0, h0, 0), P(u1, h0, 0), P(u1, h0, 1), P(u0, h0, 1)], j, c, nuevo=False)
         if remate and e:
-            s.cara([P(0, z1, 0), P(L, z1, 0), P(L, z1, 1), P(0, z1, 1)], tira, c); s.cara([P(0, z0, 1), P(0, z0, 0), P(0, z1, 0), P(0, z1, 1)], tira, c); s.cara([P(L, z0, 0), P(L, z0, 1), P(L, z1, 1), P(L, z1, 0)], tira, c); s.cara([P(0, z0, 1), P(L, z0, 1), P(L, z0, 0), P(0, z0, 0)], tira, c)
+            s.cara([P(0, z1, 0), P(L, z1, 0), P(L, z1, 1), P(0, z1, 1)], tira, c); s.cara([P(0, z0, 1), P(L, z0, 1), P(L, z0, 0), P(0, z0, 0)], tira, c)
+            if puntas: s.cara([P(0, z0, 1), P(0, z0, 0), P(0, z1, 0), P(0, z1, 1)], tira, c); s.cara([P(L, z0, 0), P(L, z0, 1), P(L, z1, 1), P(L, z1, 0)], tira, c)
     def suelo(s, xs, ys, f, tira, c=None):                       # superficie z = f(x, y) con la textura en coordenadas absolutas
         s.n += 1
         for x0, x1 in zip(xs, xs[1:]):
             for y0, y1 in zip(ys, ys[1:]): s.cara([(x0, y0, f(x0, y0)), (x1, y0, f(x1, y0)), (x1, y1, f(x1, y1)), (x0, y1, f(x0, y1))], tira, c, eje=(0, 1, 0), mundo=True, nuevo=False)
     def monton(s, rx, ry, h, tira, c=None, n=20, m=4, sem=1, ruido=.10, exp=1.):
         """monton de granel apoyado en z = 0"""
-        n, m = s.lados(n), max(2, m-s.lv); r = np.random.default_rng(sem); A = r.normal(size=(m+1, n))*ruido*(1 if s.lv < 2 else .3); g = lambda i, j: V((rx*(i/m)*cos(2*pi*j/n)*(1+A[i, j % n]*.6), ry*(i/m)*sin(2*pi*j/n)*(1+A[i, j % n]*.6), h*(1-(i/m)**1.15)**exp*(1+A[i, j % n]*(0 if i in (0, m) else 1)))); s.n += 1
+        n, m = s.lados(n), max(2, m-s.lv); on = lambda q, a: ruido*(sin(3*a+sem)+.7*sin(5*a+2*sem+5*q)+.5*sin(8*a+3*sem-7*q))      # el mismo bulto en los tres niveles
+        def g(i, j): q, a = i/m, 2*pi*(j % n)/n; e = on(q, a); return V((rx*q*cos(a)*(1+e*.5), ry*q*sin(a)*(1+e*.5), h*(1-q**1.15)**exp*(1+(e if 0 < i < m else 0))))
+        s.n += 1; s.poli([g(m, j) for j in range(n)][::-1], tira, c)
         for i in range(m):
             for j in range(n):
-                q = [g(i, j), g(i+1, j), g(i+1, j+1), g(i, j+1)]; s.cara(q if i else q[:3], tira, c, eje=(0, 1, 0), mundo=True, nuevo=False)
+                q = [g(i, j), g(i+1, j), g(i+1, j+1), g(i, j+1)]; [s.cara(f, tira, c, eje=(0, 1, 0), mundo=True, nuevo=False) for f in ((q[:3], (q[0], q[2], q[3])) if i else (q[:3],))]
     def tornillo(s, p, d, r=.018, h=.02, tira='v_oxido', c=None):
         if s.lv == 0: p, d = V(p), V(d).normalized(); s.cil(p-d*.004, p+d*h, r, tira, c, n=6)
     def escalera(s, x, y, z0, z1, d=(0, -1), an=.42, tira='metal', c='gris', aros=False):
@@ -235,14 +243,14 @@ def material(n):
 def _objeto(M, nombre, origen, sombra=None):
     """de Malla a objeto: suelda los vertices de cada pieza, suaviza por angulo y pone color por esquina"""
     d = {}; vs = []; F = []
-    for f, p in zip(M.f, M.pr):
-        r = []
-        for i in f:
+    for c, (f, p) in enumerate(zip(M.f, M.pr)):
+        r = []; u = []
+        for i, w in zip(f, M.uv[c]):
             v = M.v[i]; k = (p, round(v.x, 4), round(v.y, 4), round(v.z, 4))
             if k not in d: d[k] = len(vs); vs.append(GIRO @ (v-origen))
-            r.append(d[k])
-        F.append(r)
-    bien = [i for i, r in enumerate(F) if len(set(r)) == len(r)]; ma = sorted({M.m[i] for i in bien}); me = bpy.data.meshes.new(nombre); me.from_pydata(vs, [], [F[i] for i in bien]); [me.materials.append(material(m)) for m in ma]
+            if d[k] not in r: r.append(d[k]); u.append(w)
+        F.append(r); M.uv[c] = u
+    bien = [i for i, r in enumerate(F) if len(r) > 2]; ma = sorted({M.m[i] for i in bien}); me = bpy.data.meshes.new(nombre); me.from_pydata(vs, [], [F[i] for i in bien]); [me.materials.append(material(m)) for m in ma]
     me.polygons.foreach_set('material_index', [ma.index(M.m[i]) for i in bien]); me.polygons.foreach_set('use_smooth', [True]*len(bien)); u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.array([x for i in bien for q in M.uv[i] for x in q], np.float32)); at = me.color_attributes.new('Color', 'BYTE_COLOR', 'CORNER')
     c = np.array([(*M.c[i], 1) for i in bien for _ in M.uv[i]], np.float32); at.data.foreach_set('color', c.ravel()); me.color_attributes.active_color = at; me.set_sharp_from_angle(angle=math.radians(M.ang)); me.update(); o = bpy.data.objects.new(nombre, me); bpy.context.scene.collection.objects.link(o); return o
 

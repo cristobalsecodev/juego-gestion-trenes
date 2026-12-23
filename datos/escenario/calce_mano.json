@@ -1,0 +1,7 @@
+{
+  "id": "calce_mano",
+  "nombre": "Calce de mano",
+  "tipo": "servicio",
+  "notas": "Se deja sobre un carril, a 0,869 m del eje. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Calce_Mano"
+}

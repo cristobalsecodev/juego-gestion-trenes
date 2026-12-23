@@ -1,0 +1,25 @@
+{
+  "id": "silo_grano",
+  "nombre": "Silo de cereal y abono",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "carga",
+  "mercancias": [
+    "grano",
+    "abono"
+  ],
+  "punto_carga_m": [
+    0,
+    4.4,
+    0
+  ],
+  "animaciones": {
+    "Tubo_bajar": 4.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "El tubo baja hasta 15 cm por encima de la boca de las tolvas TT5 y TT8. No vale en vías con catenaria. Medidas supuestas, inspiradas en los silos de la red nacional.",
+  "modelo": "modelos/escenario/mercancias/Silo_Grano"
+}

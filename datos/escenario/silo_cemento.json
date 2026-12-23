@@ -1,0 +1,25 @@
+{
+  "id": "silo_cemento",
+  "nombre": "Silos de cemento y cenizas",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "carga",
+  "mercancias": [
+    "cemento",
+    "ceniza"
+  ],
+  "punto_carga_m": [
+    0,
+    4.3,
+    0
+  ],
+  "animaciones": {
+    "Manga_bajar": 3.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "La manga baja a la boca de la TTC9, que tiene dos: el tren se para dos veces, con cada boca bajo el punto de carga. No vale en vías con catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Silo_Cemento"
+}

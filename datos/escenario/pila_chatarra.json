@@ -1,0 +1,10 @@
+{
+  "id": "pila_chatarra",
+  "nombre": "Montón de chatarra",
+  "tipo": "acopio",
+  "mercancias": [
+    "chatarra"
+  ],
+  "notas": "",
+  "modelo": "modelos/escenario/mercancias/Pila_Chatarra"
+}

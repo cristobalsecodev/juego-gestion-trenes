@@ -1,0 +1,20 @@
+{
+  "id": "foso_descarga",
+  "nombre": "Foso de descarga",
+  "tipo": "cargadero",
+  "operacion": "descarga",
+  "mercancias": [
+    "carbon",
+    "grano",
+    "abono",
+    "balasto"
+  ],
+  "punto_carga_m": [
+    0,
+    -0.05,
+    3
+  ],
+  "largo_m": 6.0,
+  "notas": "Parrilla para vaciar tolvas por abajo. Mide 6 m y se pone encima de un módulo de vía recta. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Foso_Descarga"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "caseta_maniobras",
+  "nombre": "Caseta de maniobras",
+  "tipo": "edificio",
+  "lado": "derecha",
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Caseta_Maniobras"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "farola_playa",
+  "nombre": "Farola de playa de vías",
+  "tipo": "alumbrado",
+  "altura_m": 8.5,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Origen en su centro, a la altura del carril. Cabe entre dos vías a 4,50 m. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Farola_Playa"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "descarrilador",
+  "nombre": "Calce descarrilador",
+  "tipo": "servicio",
+  "animaciones": {
+    "Quitar": 1.2
+  },
+  "notas": "Protege una vía principal de un vagón que se escape. En reposo está puesto, sobre el carril derecho. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Descarrilador"
+}

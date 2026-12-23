@@ -165,7 +165,7 @@ Medido en los 75 vehículos que hay: el más ancho por debajo de 1,20 m llega a 
 | Zona | Nada fijo a menos de |
 |---|---|
 | Hasta 1,20 m de altura (andenes, muelles, señales enanas) | 1,75 m del eje |
-| De 1,20 m a 5,72 m | 2,15 m del eje |
+| De 1,20 m a 5,30 m | 2,15 m del eje |
 | Puertas, puentes y túneles en vías sin catenaria | 5,00 m de altura |
 | Lo mismo en vías con catenaria | 6,20 m de altura |
 
@@ -220,7 +220,20 @@ Todo sale de que con tangente 1:9 dos vías a 4,50 m se unen en 40,5 m justos.
 
 ### Catenaria
 
-El hilo de contacto está a **5,72 m**. Los pantógrafos de los modelos suben hasta entre 5,58 y 5,85 m y, plegados, la 278 llega a 5,70 m: es la única altura que vale para casi todos. En la realidad lo normal son unos 5,30 m. El juego sube cada pantógrafo solo hasta el hilo, parando su animación en el punto justo. El del Avlo 106 se queda 14 cm corto y habría que alargarlo; los de la 253 y la 130 se quedan a 3 o 4 cm, que no se nota.
+El hilo de contacto está a **5,30 m**, la altura habitual en España. Los pantógrafos de los modelos, plegados, no pasan de 4,60 m, y arriba del todo llegan a entre 5,58 y 5,85 m, así que todos alcanzan el hilo.
+
+- El juego sube cada pantógrafo **solo hasta el hilo**: para la animación `Pantografo_1_subir` en el momento en que la mesilla está a 5,30 m. Al importar el tren, el pantógrafo viene a medio subir; hay que ponerlo al principio de la animación para verlo plegado.
+- Cada soporte lleva dos puntos vacíos: `Hilo` y `Sustentador`, este 1,40 m más arriba. Un **vano** es un modelo de cable recto que se coloca del `Hilo` de un soporte al del siguiente y se estira a lo largo.
+- Los cables **no se doblan en las curvas**: van rectos de poste a poste, como en la realidad, y en la curva se ponen los postes más juntos. En recta, el hilo va en zigzag, 20 cm a cada lado; en curva, siempre 20 cm hacia fuera.
+
+| Radio de la curva | Distancia máxima entre postes |
+|---|---|
+| Recta, o más de 1200 m | 60 m |
+| 1000 m | 57 m |
+| 600 m | 44 m |
+| 400 m | 36 m |
+| 300 m | 31 m |
+| 190 m | 25 m |
 
 ### Triángulos
 

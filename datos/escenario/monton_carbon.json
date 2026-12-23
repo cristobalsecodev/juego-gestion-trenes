@@ -1,0 +1,10 @@
+{
+  "id": "monton_carbon",
+  "nombre": "Montón de carbón",
+  "tipo": "acopio",
+  "mercancias": [
+    "carbon"
+  ],
+  "notas": "Con otro color de vértice sirve para otro granel.",
+  "modelo": "modelos/escenario/mercancias/Monton_Carbon"
+}

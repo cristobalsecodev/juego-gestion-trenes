@@ -5,6 +5,8 @@ Todo lo que es ferroviario y no es un tren. Hecho desde cero con scripts de Blen
 | Grupo | Qué tiene |
 |---|---|
 | [`via/`](via/README.md) | Vías rectas y curvas, desvíos, travesías, toperas y paso a nivel |
+| [`mercancias/`](mercancias/README.md) | Cargaderos para cada mercancía, muelles, grúas, báscula, calces y alumbrado |
+| [`senales/`](senales/README.md) | Señales luminosas y de brazo, carteles y piquetes |
 
 ## Carpetas comunes
 
@@ -20,6 +22,8 @@ Todo lo que es ferroviario y no es un tren. Hecho desde cero con scripts de Blen
 | `trazado.py` | Línea central de una vía: tramos rectos y curvos |
 | `revisar.py` | Comprobaciones comunes de los `verificar.py` |
 | `vista.py` | Coloca modelos ya exportados y los fotografía |
+| `obra.py` | Naves, ventanas, tejados, celosías, escaleras y luces |
+| `previa.py`, `tabla.py` | Vistas rápidas y tablas para los README |
 | `caras.sh` | Busca caras del revés en muchos archivos a la vez |
 
 ## Volver a generarlo
