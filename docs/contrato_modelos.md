@@ -363,7 +363,7 @@ En las fichas, `alpino_invierno` no aparece: sus modelos son los `_Nevado` y `_N
 
 ### Montañas de fondo
 
-Las ocho son montañas enteras, de 1 a 3,6 km de lado, para el horizonte. De cerca se nota que la textura es grande: van bien a partir de 1 km. La base queda a la altura 0 y conviene hundirla unos metros. El relieve donde se juega es el terreno de Unity, no un modelo.
+Las ocho son montañas enteras, de 2,2 a 3,6 km de lado, para el horizonte. De cerca se nota que la textura es grande: van bien a partir de 1 km. La base queda a la altura 0 y conviene hundirla unos metros. El relieve donde se juega es el terreno de Unity, no un modelo.
 
 ### Piezas que se mueven
 
