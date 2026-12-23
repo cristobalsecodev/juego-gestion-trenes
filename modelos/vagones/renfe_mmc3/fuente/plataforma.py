@@ -5,7 +5,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import comun as co; from mathutils import Vector as V, Matrix; from PIL import Image, ImageDraw, ImageFont
 P3, geo = co.P3, co.geo; sin, cos, pi = math.sin, math.cos, math.pi; ROT = Matrix.Rotation(pi, 4, 'Z'); EMPATE, RR = 2.0, co.tt4.RR; FT = '/usr/share/fonts/truetype/liberation/LiberationSans-'
 PAL = {'negro':('#141312',.7,0),'acero':('#85827d',.38,.9),'pulido':('#c3c4c4',.2,1),'rueda':('#3a2c25',.75,.25),'muelle':('#3d2b24',.62,.2),'goma':('#121212',.85,0),'hierro':('#4c443d',.6,.5),'naranja':('#7e4329',.7,.1),
- 'blanco':('#d9d6cc',.5,0),'tope':('#2b2a29',.42,.5),'grasa':('#1a1714',.35,.1),'amarillo':('#d9a514',.5,0),'polvo':('#33291f',.85,0),'zapata':('#4a3a30',.8,.3),'rojo':('#a3271f',.5,0),'azul':('#2c5f9c',.5,0)}
+ 'blanco':('#d9d6cc',.5,0),'tope':('#2b2a29',.42,.5),'grasa':('#1a1714',.35,.1),'amarillo':('#d9a514',.5,0),'polvo':('#33291f',.85,0),'zapata':('#4a3a30',.8,.3),'rojo':('#a3271f',.5,0),'azul':('#2c5f9c',.5,0),'cristal':('#1c2629',.08,0)}
 
 def digito(n):                                                     # digito de control UIC
     t = 0
@@ -15,7 +15,7 @@ def digito(n):                                                     # digito de c
 class Atlas:
     """4096 px: cada costado en dos tiras (mitad izquierda y mitad derecha, segun se mira), pintura principal, bajos, piso y paleta.
     entero: el costado cabe en una sola tira de 9,6 m. relieve(r, z): estampado de la chapa, para las normales. frente: (semiancho, z0, z1, rotulos) del testero, en su propia zona (uv_frente).
-    largo: metros de cada tira. iguales: los dos costados comparten textura. lado: [(z, tonos)], pintura del costado por encima de cada altura. zonas: {nombre: (alto, tonos)}, otras pinturas (uv_zona(tex.Z[nombre], ...))"""
+    largo: metros de cada tira. iguales: los dos costados comparten textura. lado: [(z, tonos)], pintura del costado por encima de cada altura. zonas: {nombre: (alto, tonos o funcion como piso)}, otras pinturas (uv_zona(tex.Z[nombre], ...))"""
     N = 4096; LM = 9.6; K = N/LM; PC = 60; relieve_frente = None                 # relieve_frente: como relieve, para el testero
     def __init__(s, z0, z1, piso=420, entero=False, relieve=None, frente=None, largo=9.6, iguales=False, lado=None, zonas=None, altos=(420, 360)):
         s.LM, s.K, s.ig, s.lado = largo, s.N/largo, iguales, lado; s.Z0, s.Z1 = z0, z1; s.HS = int((z1-z0)*s.K); s.ent, s.relieve, s.frente = entero, relieve, frente; y = (2 if entero else 4)//(2 if iguales else 1)*(s.HS+8); a, b = altos; s.ROJO = (y, a); s.SUCIO = (y+a+8, b); s.INT = (y+a+b+16, piso); y += a+b+24+piso; s.Z = {}; s.zonas = zonas or {}
@@ -55,7 +55,7 @@ class Atlas:
         for (y, h), t, seed, mu, k in ((s.ROJO, TO, 200, mugre+.03, dano), (s.SUCIO, BA, 300, .42, .8)):
             c, r, R, n, st = zona(h, t, seed, mu, k); q = slice(y, y+h); col[q], rough[q], hgt[q] = c, r+(.1 if seed > 250 else 0), R+(.12*ruido(h, N, 2.2, 2.2, seed+20) if seed > 250 else 0)
         y, h = s.INT; q = slice(y, y+h); col[q], rough[q], hgt[q] = piso(h) if piso else zona(h, TO, 500, .3, 1.)[:3]
-        for i, (k, (_, t)) in enumerate(s.zonas.items()): y, h = s.Z[k]; q = slice(y, y+h); col[q], rough[q], hgt[q] = zona(h, [rgb(x) for x in t], 700+40*i, mugre+.03, dano)[:3]
+        for i, (k, (_, t)) in enumerate(s.zonas.items()): y, h = s.Z[k]; q = slice(y, y+h); col[q], rough[q], hgt[q] = t(h) if callable(t) else zona(h, [rgb(x) for x in t], 700+40*i, mugre+.03, dano)[:3]
         for i, k in enumerate(s.names): hx, r_, m_ = PAL[k]; q = (slice(s.PY, s.PY+s.PC), slice(i*s.PC, (i+1)*s.PC)); col[q] = rgb(hx); rough[q] = r_; metal[q] = m_
         if s.frente:                                                   # testero con sus rotulos: f(T), con x hacia la derecha de quien mira
             A, z0, z1, f = s.frente; x0, y0, w, h = s.FR; c, r, R, st, m = co.pintura(h, w, TO, OX, 620, .5); n = ruido(h, w, 30, 30, 630); c = mix(c, CB, np.clip(mugre+.03+.10*n+.06*st, 0, .6)); g = sm(1.7, 2.05, ruido(h, w, 6, 9, 640)*.8+ruido(h, w, 90, 50, 641)*.6)*dano; c = mix(c, OX2, g*.85); im = Image.fromarray(np.uint8(np.clip(c, 0, 255))); d = ImageDraw.Draw(im); k = h/(z1-z0)
@@ -146,15 +146,25 @@ def malla(P, n, mat, tex, angulo=32):
     for i, c in enumerate(P.c):
         if c == '@lado' and i not in P.uvq: q = [P.v[j] for j in P.f[i]]; m = sum((V(v) for v in q), V())/len(q); sd = 1 if m.x > 0 else -1; P.uvq[i] = [tex.uv_lado(v[1], v[2], sd, int(sd*m.y > 0)) for v in q]
     co.tt4.tex = tex; return co.tt4.objeto(P, n, {'tt4': mat}, angulo)
-def montar(nombre, lv, mat, tex, pivotes, partes, carga, radio=None, pistas=None):
-    """partes: {pieza: funcion(P)}. carga: altura del nodo vacio Carga, o funcion(lv) que devuelve su malla. pistas: funcion({pieza: objeto}) que anade animaciones a LOD0. Con radio, el vagon es de dos ejes: pivotes es la distancia entre ellos y no hay bogies"""
+def vidrio():
+    """cristal transparente, el mismo de las unidades de tren"""
+    m = bpy.data.materials.get('M_Cristal')
+    if not m: m = bpy.data.materials.new('M_Cristal'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.02, .028, .032, 1); b.inputs['Roughness'].default_value = .05; b.inputs['Alpha'].default_value = .50; m.surface_render_method = 'BLENDED'
+    return m
+def montar(nombre, lv, mat, tex, pivotes, partes, carga, radio=None, pistas=None, giros=None, puntos=None):
+    """puntos: {nodo vacio: (x, y, z)}, por ejemplo los enganches de media tolva. partes: {pieza: funcion(P)}; si devuelve otra funcion, se llama con el objeto ya hecho, y si esta le pone la propiedad 'liso' (v0, v1, v0, v1...), lo que en la textura quede entre esas v no lleva sombra de contacto. giros: {pieza: (x, y, z)}, el origen de las piezas que giran, en su bisagra; se dibujan como las demas, en su sitio. La pieza Cristales lleva su propio material, transparente. carga: altura del nodo vacio Carga, None si no lo hay, o funcion(lv) que devuelve su malla. pistas: funcion({pieza: objeto}) que anade animaciones a LOD0. Con radio, el vagon es de dos ejes: pivotes es la distancia entre ellos y no hay bogies"""
     sc = bpy.context.scene; antes = set(bpy.data.objects); root = co.nodo(nombre); root.empty_display_size = 2; YB = pivotes/2
+    for n, p in (puntos or {}).items(): co.nodo(n, root, p).empty_display_size = .5
     for n, f in partes.items():
-        P = P3(lv); f(P)
-        if P.f: malla(P, n, mat, tex).parent = root
+        P = P3(lv); fin = f(P)
+        if P.f:
+            o = malla(P, n, mat, tex); o.parent = root
+            if n == 'Cristales': o.data.materials[0] = vidrio()
+            if n in (giros or {}): o.data.transform(Matrix.Translation(-V(giros[n]))); o.location = giros[n]
+            if fin: fin(o)
     ca = carga(lv) if callable(carga) else None
     if ca: ca.parent = root; A = P3(2); partes['Caja'](A); ca = (ca, lambda: malla(A, 'aux', mat, tex))
-    else: co.nodo('Carga', root, (0, 0, carga)).empty_display_size = .5
+    elif carga is not None: co.nodo('Carga', root, (0, 0, carga)).empty_display_size = .5
     if radio:
         P = P3(lv); P.M = Matrix.Diagonal((1, radio/RR, radio/RR, 1)); co.tt4.eje(P); ejes = [malla(P, 'Eje_1', mat, tex)]; ejes.append(bpy.data.objects.new('Eje_2', ejes[0].data)); sc.collection.objects.link(ejes[1])
         for e, y in zip(ejes, (-YB, YB)): e.parent = root; e.location = (0, y, radio)
@@ -166,16 +176,20 @@ def montar(nombre, lv, mat, tex, pivotes, partes, carga, radio=None, pistas=None
     for e, b, y in zip(ejes, (b1, b1, b2, b2), (-EMPATE/2, EMPATE/2, EMPATE/2, -EMPATE/2)): e.parent = b; e.location = (0, y, 0)
     return acabar(lv, antes, ejes, ca, pistas)
 def acabar(lv, antes, ejes, ca=None, pistas=None):
-    sc = bpy.context.scene; objs = [o for o in bpy.data.objects if o not in antes]; co.tt4.oclusion(objs, ca and ca[0])          # el vagon, como si fuera vacio
+    sc = bpy.context.scene; objs = [o for o in bpy.data.objects if o not in antes]; co.tt4.oclusion([o for o in objs if not o.name.startswith('Cristales')], ca and ca[0])          # el vagon, como si fuera vacio
+    for o in objs:                                                             # chapa pintada con huecos: sin sombra de contacto, que se notaria a parches
+        if 'liso' in o: u = np.empty(len(o.data.loops)*2, np.float32); o.data.uv_layers[0].data.foreach_get('uv', u); c = o.data.color_attributes['AO'].data; [setattr(c[i], 'color', (1, 1, 1, 1)) for i in np.nonzero(sum((u[1::2] > a) & (u[1::2] < b) for a, b in np.reshape(o['liso'], (-1, 2))))[0]]; del o['liso']
     if ca: aux = ca[1](); co.tt4.oclusion([aux, ca[0]], None); bpy.data.objects.remove(aux)          # y la carga, dentro de una caja sencilla
     if lv == 0:
         sc.render.fps = 30; sc.frame_end = 31
         for i, e in enumerate(ejes): animar(e, 'Ruedas_avance', [(t, (1 if i < 2 else -1)*2*pi*(t-1)/30) for t in range(1, 32, 5)], 0)
         if pistas: pistas({o.name: o for o in objs})
     return co.nivel(objs, f'LOD{lv}', lv)
-def generar(nombre, sigla, sal, tex, pivotes, partes, carga, radio=None, pistas=None):
+def generar(nombre, sigla, sal, tex, pivotes, partes, carga, radio=None, pistas=None, giros=None, puntos=None):
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mat = co.material(sal, sigla)
-    for lv in (0, 1, 2): c = montar(nombre, lv, mat, tex, pivotes, partes, carga, radio, pistas); co.mitad() if lv else None; co.exportar(c, f'{sal}/{nombre}_LOD{lv}.glb', lv == 0)
+    for lv in (0, 1, 2): c = montar(nombre, lv, mat, tex, pivotes, partes, carga, radio, pistas, giros, puntos); co.mitad() if lv else None; co.exportar(c, f'{sal}/{nombre}_LOD{lv}.glb', lv == 0)
+    for k in bpy.data.shape_keys:                                              # el exportador deja las claves donde acabo su animacion
+        for b in k.key_blocks[1:]: b.value = 0
     co.guardar_blend(f'{sal}/{nombre}.blend', ('LOD1', 'LOD2')); print('s', round(time.time()-t0, 1))
 
 # ================= COMPROBACION =================
@@ -185,20 +199,20 @@ def posar(o, pista, t):
     if tr: d.action_slot = tr.strips[0].action_slot
     else: o.location = (0, 0, 0)
     o.update_tag(); bpy.context.scene.frame_set(t); bpy.context.view_layer.update()
-def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalles'), apoyo='altura_piso_m', suelta=True, extra=set()):
-    """reimporta los GLB y los compara con la ficha de datos. suelta: Carga es un nodo vacio; si no, es una malla que no cuenta para las medidas. piezas puede ser funcion(nivel); extra: otras animaciones de LOD0. Devuelve los triangulos de cada nivel"""
+def verificar(nombre, ficha, sal, maximos, ancho, alto, piezas=('Caja', 'Detalles'), apoyo='altura_piso_m', suelta=True, extra=set(), repite=False):
+    """reimporta los GLB y los compara con la ficha de datos. ancho: uno, o una terna con el de cada nivel. suelta: Carga es un nodo vacio; si no, es una malla que no cuenta para las medidas. apoyo: dato de la ficha con su altura; None, si no hay Carga. ficha: dentro de datos/vagones (vale '../coches/...'). piezas puede ser funcion(nivel); extra: otras animaciones de LOD0; repite: la carga lleva una textura que se repite. Devuelve los triangulos de cada nivel"""
     import json; f = json.load(open(f'{co.RAIZ}/../datos/vagones/{ficha}.json')); T = []
     for k in (0, 1, 2):
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{sal}/{nombre}_LOD{k}.glb'); bpy.context.view_layer.update(); O = bpy.data.objects; q = f'_LOD{k}' if k else ''; n = malas = 0; ps = []
         for o in O:
             if o.type != 'MESH' or o.name.startswith('Ico'): continue
-            o.data.calc_loop_triangles(); n += len(o.data.loop_triangles); malas += sum(t.area < 1e-10 for t in o.data.loop_triangles); ps += [np.array([o.matrix_world @ v.co for v in o.data.vertices])] if o.name != 'Carga'+q else []; u = np.array([l.uv[:] for l in o.data.uv_layers[0].data]); assert u.min() > -.001 and u.max() < 1.001, 'UV fuera de la textura'
-        p = np.vstack(ps); lo, hi = p.min(0), p.max(0); d = hi-lo; pistas = {t.name.split('.')[0] for o in O if o.animation_data for t in o.animation_data.nla_tracks}; T.append(n)
+            o.data.calc_loop_triangles(); n += len(o.data.loop_triangles); malas += sum(t.area < 1e-10 for t in o.data.loop_triangles); ps += [np.array([o.matrix_world @ v.co for v in o.data.vertices])] if o.name != 'Carga'+q else []; u = np.array([l.uv[:] for l in o.data.uv_layers[0].data]); assert (repite and o.name == 'Carga'+q) or u.min() > -.001 and u.max() < 1.001, 'UV fuera de la textura'
+        p = np.vstack(ps); lo, hi = p.min(0), p.max(0); d = hi-lo; an = [d.animation_data for d in [*O, *bpy.data.shape_keys] if d.animation_data]; pistas = {t.name.split('.')[0] for d in an for t in d.nla_tracks}; T.append(n)
         print(f'LOD{k}: {n} triangulos ({malas} sin area), {d[0]:.2f} x {d[1]:.2f} x {hi[2]:.2f} m, pestana {lo[2]:.3f}, texturas {[tuple(i.size) for i in bpy.data.images if i.size[0]]}, pistas {pistas}, {os.path.getsize(f"{sal}/{nombre}_LOD{k}.glb")/1e6:.1f} MB')
         assert n <= maximos[k] and abs(d[1]-f['longitud_m']) < .01 and abs(lo[1]+hi[1]) < .01 and -.04 < lo[2] < 0, 'triangulos, largo o altura de rueda'
-        assert abs(d[0]-ancho) < .03 and abs(hi[2]-alto) < .03, f'ancho o alto: {d[0]:.3f} {hi[2]:.3f}'
+        an = ancho[k] if isinstance(ancho, tuple) else ancho; assert abs(d[0]-an) < .03 and abs(hi[2]-alto) < .03, f'ancho o alto: {d[0]:.3f} {hi[2]:.3f}'
         dos = 'distancia_pivotes_m' not in f; ne = 2 if dos else 4
-        r = O[nombre+q]; assert r.parent is None and {o.name for o in O if o.parent == r} == {a+q for a in (*(piezas(k) if callable(piezas) else piezas), 'Carga', *(('Eje_1', 'Eje_2') if dos else ('Bogie_1', 'Bogie_2')))} and O['Carga'+q].type == ('EMPTY' if suelta else 'MESH') and (not suelta or abs(O['Carga'+q].matrix_world.translation.z-f[apoyo]) < .001), 'piezas o nodo de la carga'
+        r = O[nombre+q]; assert r.parent is None and {o.name for o in O if o.parent == r} == {a+q for a in (*(piezas(k) if callable(piezas) else piezas), *(('Carga',) if apoyo else ()), *(('Eje_1', 'Eje_2') if dos else ('Bogie_1', 'Bogie_2')))} and (not apoyo or O['Carga'+q].type == ('EMPTY' if suelta else 'MESH') and (not suelta or abs(O['Carga'+q].matrix_world.translation.z-f[apoyo]) < .001)), 'piezas o nodo de la carga'
         v = [O[f'Bogie_{i}{q}'].matrix_world.translation for i in (1, 2)] if not dos else [O[f'Eje_{i}{q}'].matrix_world.translation for i in (1, 2)]; assert abs((v[1]-v[0]).length-f['distancia_ejes_m' if dos else 'distancia_pivotes_m']) < .001 and v[0].y < 0, 'pivotes'
         ej = [O[f'Eje_{i}{q}'] for i in range(1, ne+1)]; ys = [e.matrix_world.translation.y for e in ej]; assert (dos or [e.parent.name for e in ej] == [f'Bogie_{i}{q}' for i in (1, 1, 2, 2)]) and ys == sorted(ys) and all(abs(e.matrix_world.translation.z-f['radio_rueda_m']) < .001 for e in ej), 'ejes'
         assert pistas == ({'Ruedas_avance'} | extra if k == 0 else set()), 'animaciones'

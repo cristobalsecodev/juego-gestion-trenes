@@ -23,6 +23,7 @@ Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast)
 ```
 modelos/locomotoras/<tren>/   modelo .glb en tres niveles de detalle, renders y scripts
 modelos/vagones/<vagon>/      lo mismo, para vagones
+modelos/coches/<coche>/       lo mismo, para coches de viajeros que lleva una locomotora
 modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 datos/                        ficha técnica de cada vehículo y de cada carga (.json)
@@ -56,6 +57,8 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Avlo serie 106](modelos/unidades/renfe_106/README.md) | Terminado. Talgo Avril: siete coches con rodales Talgo que forman el tren de catorce, de 201,8 m |
 | [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
+| [Ferrobús, serie 591](modelos/unidades/renfe_591/README.md) | Terminado. Dos coches de dos ejes, con puertas de fuelle |
+| [Coches de viajeros serie 8000](modelos/coches/renfe_8000/README.md) | Terminado. Uno de primera y otro de segunda, en verde. Primeros coches para llevar con locomotora |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
 | [Vagón abierto XX, para madera](modelos/vagones/renfe_xx/README.md) | Terminado |
@@ -70,6 +73,11 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Cerrado de paredes deslizantes JJ2](modelos/vagones/renfe_jj2/README.md) | Terminado |
 | [Portaautomóviles MA5](modelos/vagones/renfe_ma5/README.md) | Terminado |
 | [Cerrado de madera J-300.000](modelos/vagones/renfe_j300000/README.md) | Terminado |
+| [Cisterna RR92](modelos/vagones/renfe_rr92/README.md) | Terminado. Primera cisterna |
+| [Tolva TT8](modelos/vagones/renfe_tt8/README.md) | Terminado. De cereales y graneles |
+| [Tolva de balasto T3](modelos/vagones/renfe_t3/README.md) | Terminado. Dos mitades unidas |
+| [Portabobinas con toldo JJ5](modelos/vagones/renfe_jj5/README.md) | Terminado. El toldo se recoge |
+| [Furgón DV](modelos/vagones/renfe_dv/README.md) | Terminado. Para el jefe de tren, con puertas correderas |
 
 ## Cargas
 

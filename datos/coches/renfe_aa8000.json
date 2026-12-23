@@ -1,0 +1,18 @@
+{
+	"id": "renfe_aa8000",
+	"nombre": "Coche AA-8000, de primera",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 60,
+	"departamentos": 10,
+	"tara_t": 38,
+	"velocidad_max_kmh": 120,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 19.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/renfe_8000/Renfe_AA8000",
+	"notas": "Coche de la serie 8000, para llevar detrás de una locomotora. Las 60 plazas y los 10 departamentos son los publicados. Longitud entre topes y distancia entre pivotes, publicadas. Los 120 km/h son los de después de mejorar el freno: al principio eran 100. Lo publicado sobre la tara va de 36 a 44,5 t; los 38 t son un valor intermedio, supuesto. El radio de rueda es supuesto."
+}

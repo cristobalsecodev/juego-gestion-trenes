@@ -1,0 +1,16 @@
+{
+	"id": "renfe_rr92",
+	"nombre": "Cisterna de combustibles RR92 (Zans)",
+	"tipo": "cisterna",
+	"mercancias": ["combustible"],
+	"tara_t": 24.5,
+	"carga_max_t": 65.5,
+	"volumen_m3": 85.0,
+	"velocidad_max_kmh": 120,
+	"longitud_m": 16.74,
+	"distancia_pivotes_m": 11.7,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 1.2,
+	"modelo": "modelos/vagones/renfe_rr92/Renfe_RR92",
+	"notas": "Datos de la ficha de Renfe Mercancías. altura_piso_m es el punto más bajo del interior del tanque, donde está el nodo Carga: el líquido no se ve, así que el modelo no lleva malla de carga. El radio de rueda es supuesto."
+}

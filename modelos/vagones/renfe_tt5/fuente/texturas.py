@@ -78,8 +78,9 @@ def main(c_):
         T(-1.36, 3.42, f'TT {NAC}', .115); T(.62, 3.50, 'RENFE', .12); T(.62, 3.34, NUM[6:], .10); T(.62, 3.20, 'Tagpp', .085)
     for x in (-.8, 0, .8): cv2.line(H, (int((x+FX)*mp), 0), (int((x+FX)*mp), gh), .8, 2, cv2.LINE_AA)
     q = (slice(gy, gy+gh), slice(gx, gx+gw)); col[q] = rotular(c, df, n, st); rough[q] = r; hgt[q] = H
-    c_.guardar(SAL, 'TT5', col, rough, metal, hgt)
-    # ---- grano: granos alargados sueltos, repetible (0,6 m por lado)
+    c_.guardar(SAL, 'TT5', col, rough, metal, hgt); grano(rgb, SAL)
+def grano(rgb, sal):
+    """granos alargados sueltos, repetible (0,6 m por lado)"""
     M = 1024; rng = np.random.default_rng(11); Hg = np.zeros((M, M), np.float32); C = np.full((M, M, 3), rgb('#7a5a2c'), np.float32); tonos = [rgb(h_) for h_ in ('#c79a4e', '#d6ae66', '#b8873c', '#e0c080', '#a87632')]
     for i in range(17000):
         x, y = rng.integers(0, M, 2); an = rng.uniform(0, 180); t = tonos[rng.integers(5)]*rng.uniform(.82, 1.08); z_ = i/17000
@@ -88,6 +89,6 @@ def main(c_):
                 p = (int(x+dx), int(y+dy)); cv2.ellipse(C, p, (8, 4), an, 0, 360, (t*.62).tolist(), -1, cv2.LINE_AA); cv2.ellipse(C, p, (6, 3), an, 0, 360, t.tolist(), -1, cv2.LINE_AA)
                 cv2.ellipse(Hg, p, (8, 4), an, 0, 360, z_*.5, -1); cv2.ellipse(Hg, p, (5, 2), an, 0, 360, z_*.5+.5, -1)
     Hg = cv2.GaussianBlur(np.tile(Hg, (3, 3)), (0, 0), 1.2)[M:2*M, M:2*M]*7; gx_ = (np.roll(Hg, -1, 1)-np.roll(Hg, 1, 1))/2; gy_ = (np.roll(Hg, -1, 0)-np.roll(Hg, 1, 0))/2; n = np.dstack([-gx_, gy_, np.ones_like(gx_)*1.4]); n = np.uint8(np.round((n/np.linalg.norm(n, axis=2, keepdims=True)*.5+.5)*255))
-    cv2.imwrite(SAL+'/T_Grano_Color.png', np.uint8(np.clip(C, 0, 255))[..., ::-1]); cv2.imwrite(SAL+'/T_Grano_Normal.png', n[..., ::-1])
+    cv2.imwrite(sal+'/T_Grano_Color.png', np.uint8(np.clip(C, 0, 255))[..., ::-1]); cv2.imwrite(sal+'/T_Grano_Normal.png', n[..., ::-1])
 if __name__ == '__main__':
     sys.path.insert(0, os.path.join(AQUI, '../../renfe_mm1/fuente')); import comun; main(comun)

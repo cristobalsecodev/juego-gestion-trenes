@@ -1,0 +1,21 @@
+{
+	"id": "renfe_t3",
+	"nombre": "Tolva de balasto T3 (U)",
+	"tipo": "tolva",
+	"mercancias": ["balasto"],
+	"tara_t": 26.4,
+	"carga_max_t": 46.0,
+	"volumen_m3": 30.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 15.94,
+	"distancia_ejes_m": 4.73,
+	"radio_rueda_m": 0.5,
+	"mitades": [
+		{"centro_m": -3.86, "girado": false},
+		{"centro_m": 3.86, "girado": true}
+	],
+	"enganche_1_m": 4.11,
+	"enganche_2_m": 3.86,
+	"modelo": "modelos/vagones/renfe_t3/Renfe_T3",
+	"notas": "Datos de la ficha de Renfe Mercancías, que da 15,60 y 15,94 m según la partida. El modelo es uno de los dos vagones y la tolva se forma con dos: distancia_ejes_m y los enganches son de cada mitad; tara, carga, volumen y longitud, del conjunto. El radio de rueda es supuesto."
+}

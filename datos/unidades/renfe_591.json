@@ -1,0 +1,56 @@
+{
+  "id": "renfe_591",
+  "nombre": "Renfe 591 «Ferrobús»",
+  "tipo": "unidad_diesel",
+  "servicio": [
+    "regional"
+  ],
+  "potencia_kw": 220,
+  "esfuerzo_arranque_kn": 40,
+  "velocidad_max_kmh": 90,
+  "unidades_acoplables_max": 3,
+  "coches": {
+    "Mc": {
+      "nombre": "Motor con cabina",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 21,
+      "plazas": 56,
+      "longitud_m": 13.75,
+      "distancia_ejes_m": 6.0,
+      "radio_rueda_m": 0.45,
+      "enganche_1_m": 6.975,
+      "enganche_2_m": 6.775,
+      "modelo": "modelos/unidades/renfe_591/Renfe_591_Mc"
+    },
+    "Rc": {
+      "nombre": "Remolque con cabina",
+      "motor": false,
+      "cabina": true,
+      "masa_t": 11,
+      "plazas": 55,
+      "longitud_m": 13.75,
+      "distancia_ejes_m": 6.0,
+      "radio_rueda_m": 0.45,
+      "enganche_1_m": 6.975,
+      "enganche_2_m": 6.775,
+      "modelo": "modelos/unidades/renfe_591/Renfe_591_Rc"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Mc + Rc",
+      "coches": [
+        {
+          "coche": "Mc",
+          "girado": false
+        },
+        {
+          "coche": "Rc",
+          "girado": true
+        }
+      ]
+    }
+  ],
+  "notas": "Subserie 400/500. No tiene bogies: cada coche va sobre dos ejes, y distancia_ejes_m es la distancia entre ellos. Potencia (dos motores de 150 CV), velocidad, masas, plazas y medidas, publicadas. El esfuerzo de arranque y el máximo de unidades acopladas son supuestos. El Rc va girado 180° en la cola. Por el extremo de la cabina se engancha con topes, como un vagón."
+}

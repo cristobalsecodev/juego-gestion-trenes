@@ -1,0 +1,22 @@
+{
+	"id": "renfe_jj5",
+	"nombre": "Portabobinas con toldo JJ5 (Shimms)",
+	"tipo": "portabobinas",
+	"mercancias": ["bobinas"],
+	"tara_t": 23.4,
+	"carga_max_t": 56.6,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 12.04,
+	"distancia_pivotes_m": 7.0,
+	"radio_rueda_m": 0.46,
+	"altura_apoyo_m": 1.2,
+	"cunas": [
+		{"cuna": 1, "posicion_m": -4.185, "altura_m": {"bobina_15": 0.235, "bobina_28": 0.33}, "carga_max_t": 28.5},
+		{"cuna": 2, "posicion_m": -2.33, "altura_m": {"bobina_15": 0.306}, "carga_max_t": 15},
+		{"cuna": 3, "posicion_m": 0, "altura_m": {"bobina_15": -0.214, "bobina_28": -0.113}, "carga_max_t": 45},
+		{"cuna": 4, "posicion_m": 2.33, "altura_m": {"bobina_15": 0.306}, "carga_max_t": 15},
+		{"cuna": 5, "posicion_m": 4.185, "altura_m": {"bobina_15": 0.235, "bobina_28": 0.33}, "carga_max_t": 28.3}
+	],
+	"modelo": "modelos/vagones/renfe_jj5/Renfe_JJ5",
+	"notas": "Datos de la ficha de Renfe Mercancías, de los que se hicieron con vagones MMB. En cada cuna, posicion_m y altura_m son el desplazamiento de la bobina respecto al nodo Carga. El radio de rueda es supuesto."
+}
