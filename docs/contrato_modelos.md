@@ -42,6 +42,28 @@ En un tren articulado, como la Civia, dos coches seguidos se apoyan en un mismo 
 - En las articulaciones, el pivote del bogie y el punto de enganche están en el mismo sitio. `distancia_pivotes_m` cuenta también el pivote que está en el vecino, y el origen sigue en el centro de los dos.
 - En una curva, cada coche une sus dos pivotes y cada bogie sigue la tangente de la vía.
 
+## Locomotoras de vapor
+
+La máquina y el ténder son **dos modelos**, `<Loco>_Maquina` y `<Loco>_Tender`, con una sola ficha. El juego los compra y los mueve juntos, y los une haciendo coincidir el `Enganche_2` de la máquina con el `Enganche_1` del ténder. El ténder es como un vagón: dos bogies y, en la ficha, su propio bloque `tender`. Su presupuesto de triángulos es el de un vagón.
+
+En la máquina cambia esto:
+
+- Los **ejes acoplados** son hijos de la raíz, no de un bogie, y no giran en las curvas. El origen está en su centro, y `distancia_pivotes_m` es la distancia entre el primero y el último: por esos dos puntos se apoya la máquina en la vía.
+- `Bogie_1` y `Bogie_2`, los de delante y detrás, van **más allá de esos puntos**. En una curva giran y además se desplazan hacia un lado para seguir la vía. Si la máquina no tiene alguno, no aparece.
+- Los ejes se numeran seguidos desde delante, sean de un bogie o acoplados.
+- La masa y la longitud de la ficha son del conjunto. `radio_rueda_m` es el de las ruedas acopladas y `radio_rueda_libre_m` el de las demás.
+
+Las bielas y la distribución son piezas sueltas, hijas de la raíz, con el sufijo `_izq` o `_der`: `Acople` (une los ejes acoplados), `Motriz`, `Cruceta` (con el vástago del pistón), `Excentrica`, `Corredera`, `Radio`, `Palanca`, `Bieleta` y `Vastago`. LOD1 las lleva todas; LOD2, solo las tres primeras.
+
+Se mueven con dos animaciones, que solo están en LOD0:
+
+| Animación | Qué mueve | Una vuelta |
+|---|---|---|
+| `Ruedas_avance` | Los ejes acoplados con todas las bielas | 1 segundo |
+| `Ruedas_libres_avance` | Los ejes de los bogies, que giran más deprisa | 1 segundo |
+
+El juego las repite en bucle, a `velocidad / (2π · radio)` vueltas por segundo, cada una con su radio. Hacia atrás se reproducen al revés. En LOD1 las piezas tienen los mismos nombres más el sufijo, así que se les puede copiar la posición de las de LOD0.
+
 ## Piezas
 
 El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y LOD2 cada nombre lleva el sufijo `_LOD1` o `_LOD2`.

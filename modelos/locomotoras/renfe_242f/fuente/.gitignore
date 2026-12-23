@@ -1,0 +1,5 @@
+salida/
+__pycache__/
+# El .gitignore general descarta los .blend; estos se guardan a proposito
+!Renfe_242F_Maquina.blend
+!Renfe_242F_Tender.blend
