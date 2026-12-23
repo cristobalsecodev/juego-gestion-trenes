@@ -44,6 +44,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 354](modelos/locomotoras/renfe_354/README.md) | Terminado. Diésel de los Talgo, «Virgen del Pilar» |
 | [Renfe serie 276](modelos/locomotoras/renfe_276/README.md) | Terminado. Eléctrica clásica de los años cincuenta, con pantógrafos de rombo |
 | [Renfe serie 251](modelos/locomotoras/renfe_251/README.md) | Terminado. Eléctrica de tres bogies para trenes pesados |
+| [Renfe serie 278 «Panchorga»](modelos/locomotoras/renfe_278/README.md) | Terminado. Eléctrica de los años cincuenta con tres bogies y morro largo |
 | [Renfe serie 253](modelos/locomotoras/renfe_253/README.md) | Terminado. Eléctrica actual de mercancías |
 | [Renfe serie 256](modelos/locomotoras/renfe_256/README.md) | Terminado. Euro 6000: eléctrica de seis ejes, la más potente para mercancías |
 | [Renfe serie 242F, «Confederación»](modelos/locomotoras/renfe_242f/README.md) | Terminado. Primera de vapor, con su ténder y todo el mecanismo en movimiento |

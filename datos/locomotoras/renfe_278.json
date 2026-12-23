@@ -1,0 +1,17 @@
+{
+	"id": "renfe_278",
+	"nombre": "Renfe serie 278 «Panchorga»",
+	"tipo": "electrica",
+	"potencia_kw": 2200,
+	"esfuerzo_arranque_kn": 265,
+	"velocidad_max_kmh": 110,
+	"masa_t": 120,
+	"longitud_m": 20.193,
+	"distancia_pivotes_m": 11.634,
+	"radio_rueda_m": 0.559,
+	"modelo": "modelos/locomotoras/renfe_278/Renfe_278",
+	"precio_compra": 850000,
+	"alquiler_mensual": 13000,
+	"mantenimiento_km": 3.4,
+	"notas": "La 7807, después 278-007. Lleva tres bogies de dos ejes: distancia_pivotes_m es la que hay entre el primero y el tercero, y el segundo va en el centro. El esfuerzo de arranque está calculado con una adherencia de 0,225, un valor prudente, porque no se ha encontrado publicado. La única cifra encontrada, 16.800 kgf (165 kN), no dice si es continuo o de arranque. El radio de rueda está medido en el plano. Los precios son provisionales para el juego."
+}

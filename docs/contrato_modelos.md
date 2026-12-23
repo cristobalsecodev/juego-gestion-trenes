@@ -84,7 +84,7 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | Pieza | Para qué la usa el juego |
 |---|---|
 | `Caja`, `Detalles` | Partes fijas |
-| `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes. Una locomotora de tres bogies (la 251) lleva también `Bogie_3`: el del centro es el 2, y `distancia_pivotes_m` va del 1 al 3. En las curvas el central, además de girar, se desplaza hacia un lado para seguir la vía |
+| `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes. Una locomotora de tres bogies (la 251 y la 278) lleva también `Bogie_3`: el del centro es el 2, y `distancia_pivotes_m` va del 1 al 3. En las curvas el central, además de girar, se desplaza hacia un lado para seguir la vía |
 | `Eje_1`, `Eje_2`… | Hijos de su bogie (en un vagón de dos ejes, sin bogies, de la raíz), numerados desde el extremo 1. Giran según la velocidad. Origen en el centro del eje |
 | `Cristales` | En coches de viajeros: los cristales, con su propio material transparente. En LOD2 no está, porque los cristales son opacos y van en `Caja` |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
