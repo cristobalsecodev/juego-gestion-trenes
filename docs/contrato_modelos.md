@@ -86,6 +86,7 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Caja`, `Detalles` | Partes fijas |
 | `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes. Una locomotora de tres bogies (la 251 y la 278) lleva también `Bogie_3`: el del centro es el 2, y `distancia_pivotes_m` va del 1 al 3. En las curvas el central, además de girar, se desplaza hacia un lado para seguir la vía |
 | `Eje_1`, `Eje_2`… | Hijos de su bogie (en un vagón de dos ejes, sin bogies, de la raíz), numerados desde el extremo 1. Giran según la velocidad. Origen en el centro del eje |
+| `Acople_izq`, `Acople_der` | Bielas que unen los ejes. Las llevan las [locomotoras de vapor](#locomotoras-de-vapor) y también la diésel 303, que no tiene bogies: sus tres ejes son hijos de la raíz y `distancia_pivotes_m` va del primero al último. `Ruedas_avance` mueve los ejes y las bielas a la vez |
 | `Cristales` | En coches de viajeros: los cristales, con su propio material transparente. En LOD2 no está, porque los cristales son opacos y van en `Caja` |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
