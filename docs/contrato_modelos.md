@@ -66,6 +66,16 @@ Se mueven con dos animaciones, que solo están en LOD0:
 
 El juego las repite en bucle, a `velocidad / (2π · radio)` vueltas por segundo, cada una con su radio. Hacia atrás se reproducen al revés. En LOD1 las piezas tienen los mismos nombres más el sufijo, así que se les puede copiar la posición de las de LOD0.
 
+### Garratt
+
+Una Garratt es **un solo modelo**, sin ténder: la caldera y la cabina van sobre un bastidor central, apoyado en dos grupos motores que giran.
+
+- Cada grupo motor es un `Bogie_i` completo: lleva como hijos sus ejes, acoplados y libres, y todas sus bielas. Su malla incluye el bastidor, los cilindros y el depósito de encima, que gira con él.
+- `Caja` y `Detalles` son el cuerpo central. El origen está en el centro de los dos pivotes y `distancia_pivotes_m` es la distancia entre ellos.
+- El pivote no está en el centro del grupo, así que **no basta con seguir la tangente de la vía** en ese punto. Cada grupo se coloca por su primer y su último eje acoplado, y el cuerpo central une los dos pivotes. `apoyos_grupo_m`, en la ficha, da la posición de esos dos ejes respecto al pivote, positiva hacia el extremo de la máquina.
+- Los ejes se numeran seguidos desde delante. Las bielas añaden el número del grupo: `Motriz_izq_1`, `Motriz_izq_2`.
+- Las dos animaciones son las mismas y mueven los dos grupos a la vez.
+
 ## Piezas
 
 El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y LOD2 cada nombre lleva el sufijo `_LOD1` o `_LOD2`.
