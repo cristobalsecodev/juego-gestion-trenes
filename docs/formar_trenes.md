@@ -12,7 +12,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
-- El jugador construye sus propias vías de maniobra.
+- El jugador construye sus propias vías de maniobra, y es gratis.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
 ## Una vuelta completa
@@ -60,7 +60,9 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 - **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
 
-**Propuesto:** construir es gratis, se hace con todo parado y se puede deshacer.
+**Decidido:** construir es gratis.
+
+**Propuesto:** se hace con todo parado y se puede deshacer.
 
 ## Reglas de las maniobras
 
@@ -107,5 +109,5 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 - **Ayuda para mover la locomotora:** tocar una vía y que vaya sola, parando sola donde toca. Ahora un botón por vía pone las agujas, pero conduce el jugador. Sería opcional.
 - **Cargar los vagones:** ahora llegan ya cargados. Podrían llegar vacíos y haber que ponerlos bajo la tolva o la grúa.
-- **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Si lo hubiera, construir vías podría costar.
+- **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
 - **Viajeros:** de momento, solo mercancías.
