@@ -23,7 +23,7 @@ def peldanos(M, a, b, w, t='metal', c='gris', piso='rejilla', baranda='amarillo'
     a, b = V(a), V(b); d = V((b.x-a.x, b.y-a.y, 0)); L = d.length; d.normalize(); x = V((d.y, -d.x, 0)); n = max(2, round((b.z-a.z)/.19))
     for s in (1, -1): M.viga(a+x*s*w/2, b+x*s*w/2, .05, .24, t, c)
     if M.lv < 2:
-        for i in range(1, n+1): p = a+(b-a)*(i/n)-d*(L/n/2); p = V((p.x, p.y, a.z+(b.z-a.z)*i/n)); q = [p-d*.13-x*w/2, p+d*.13-x*w/2, p+d*.13+x*w/2, p-d*.13+x*w/2]; q = q if (q[1]-q[0]).cross(q[2]-q[1]).z > 0 else q[::-1]; M.cara(q, piso, eje=x); M.cara([r-Z*.03 for r in q[::-1]], t, c); M.cara([p-d*.13-x*w/2, p-d*.13+x*w/2, p-d*.13+x*w/2-Z*.03, p-d*.13-x*w/2-Z*.03], t, c); M.cara([p-d*.13-x*w/2, p-d*.13-x*w/2-Z*.03, p-d*.13+x*w/2-Z*.03, p-d*.13+x*w/2], t, c)
+        for i in range(1, n+1): p = a+(b-a)*(i/n)-d*(L/n/2); p = V((p.x, p.y, a.z+(b.z-a.z)*i/n)); q = [p-d*.13-x*w/2, p+d*.13-x*w/2, p+d*.13+x*w/2, p-d*.13+x*w/2]; q = q if (q[1]-q[0]).cross(q[2]-q[1]).z > 0 else q[::-1]; M.cara(q, piso, eje=x); M.cara([r-Z*.03 for r in q[::-1]], t, c); M.cara([p-d*.13-x*w/2-Z*.03, p-d*.13+x*w/2-Z*.03, p-d*.13+x*w/2, p-d*.13-x*w/2], t, c); M.cara([p+d*.13+x*w/2-Z*.03, p+d*.13-x*w/2-Z*.03, p+d*.13-x*w/2, p+d*.13+x*w/2], t, c)
     else: q = [a-x*w/2, a+x*w/2, b+x*w/2, b-x*w/2]; M.cara(q if (q[1]-q[0]).cross(q[2]-q[1]).z > 0 else q[::-1], piso); M.cara([r-Z*.05 for r in (q[::-1] if (q[1]-q[0]).cross(q[2]-q[1]).z > 0 else q)], t, c)
     for s in lados: M.barandilla([a+x*s*w/2+Z*.1, b+x*s*w/2+Z*.1], 1.0, t, baranda)
 def pasarela(M, x0, x1, y0, y1, z, t='metal', c='gris', baranda='xXyY', cb='amarillo', e=.14, piso='rejilla'):

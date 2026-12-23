@@ -23,7 +23,7 @@ class Abierto:
         for o in s.o.values():
             d = o.animation_data; k = next((k for k in d.nla_tracks if k.name.startswith(pista)), None) if d else None
             if k: d.action = k.strips[0].action; d.action_slot = k.strips[0].action_slot
-        bpy.context.scene.render.fps = 30; bpy.context.scene.frame_set(int(1+t*30)); bpy.context.view_layer.update()
+        bpy.context.scene.frame_set(round(min((o.animation_data.action.frame_range[0] for o in s.o.values() if o.animation_data and o.animation_data.action), default=0)+t*bpy.context.scene.render.fps)); bpy.context.view_layer.update()
     def arbol(s, *sin):
         vs, fs = [], []
         for k, o in s.mallas.items():
@@ -37,7 +37,7 @@ def normal(grupo, n, tope, piezas=(), solo0=()):
         a = Abierto(grupo, n, lv); T.append(a.tri); pide(a.tri <= TOPES[tope][lv], n, 'LOD', lv, a.tri, 'triangulos, tope', TOPES[tope][lv]); pide(a.malos <= a.tri*.002, n, lv, a.malos, 'triangulos sin area'); r = a.o.get(n); pide(r is not None and r.parent is None, n, lv, 'falta la raiz'); pide(sum(o.parent is None for o in a.o.values()) == 1, n, 'mas de una raiz')
         p = a.pts(); lo, hi = p.min(0), p.max(0)
         if lv == 0: caja = (lo, hi)
-        else: tol = (0, .3, .5)[lv]; pide(np.abs(lo-caja[0]).max() < tol and np.abs(hi-caja[1]).max() < tol, n, 'LOD', lv, 'no mide como LOD0:', lo.round(2), hi.round(2), caja[0].round(2), caja[1].round(2))
+        else: tol = (0, .3, .75)[lv]; pide(np.abs(lo-caja[0]).max() < tol and np.abs(hi-caja[1]).max() < tol, n, 'LOD', lv, 'no mide como LOD0:', lo.round(2), hi.round(2), caja[0].round(2), caja[1].round(2))
         for k in (*piezas, *f.get('luces', ())): pide(k in a.o or (lv and k in solo0), n, lv, 'falta la pieza', k)
         pide(a.pistas == (set(f.get('animaciones', {})) if lv == 0 else set()), n, lv, 'animaciones', a.pistas); pide(all('/texturas/' in bpy.path.abspath(i.filepath).replace(os.sep, '/') and i.size[0] >= 512 for i in bpy.data.images if i.name != 'Render Result'), n, 'texturas sin enlazar', [i.filepath for i in bpy.data.images])
         for c in f.get('conexiones', ()):

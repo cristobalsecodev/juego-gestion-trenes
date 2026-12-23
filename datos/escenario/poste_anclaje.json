@@ -1,0 +1,20 @@
+{
+  "id": "poste_anclaje",
+  "nombre": "Poste de anclaje con pesas",
+  "tipo": "poste_catenaria",
+  "lado": "derecha",
+  "poste_m": 3.1,
+  "altura_hilo_m": 5.3,
+  "hilo_m": [
+    2.68,
+    5.3,
+    -1.25
+  ],
+  "sustentador_m": [
+    2.68,
+    6.7,
+    -1.25
+  ],
+  "notas": "Al principio y al final de cada tramo de cable. La línea llega desde atrás; para el otro extremo se gira 180°. Medidas supuestas.",
+  "modelo": "modelos/escenario/catenaria/Poste_Anclaje"
+}

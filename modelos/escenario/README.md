@@ -7,6 +7,9 @@ Todo lo que es ferroviario y no es un tren. Hecho desde cero con scripts de Blen
 | [`via/`](via/README.md) | Vías rectas y curvas, desvíos, travesías, toperas y paso a nivel |
 | [`mercancias/`](mercancias/README.md) | Cargaderos para cada mercancía, muelles, grúas, báscula, calces y alumbrado |
 | [`senales/`](senales/README.md) | Señales luminosas y de brazo, carteles y piquetes |
+| [`catenaria/`](catenaria/README.md) | Postes, pórticos, soportes y cables |
+| [`deposito/`](deposito/README.md) | Cochera, puente giratorio, surtidor, aguada, depósito de agua y carbonera |
+| [`estacion/`](estacion/README.md) | Andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles |
 
 ## Carpetas comunes
 

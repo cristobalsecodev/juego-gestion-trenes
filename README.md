@@ -103,3 +103,6 @@ Lo ferroviario que no es un tren. Reglas, medidas y cómo encajan las piezas: [c
 | [Vías](modelos/escenario/via/README.md): rectas, curvas, desvíos con agujas móviles, travesías, toperas y paso a nivel | Terminado |
 | [Playa y mercancías](modelos/escenario/mercancias/README.md): cargadero de carbón, silos de grano y cemento, cisternas, grúas, muelles, rampas, báscula y alumbrado | Terminado |
 | [Señales](modelos/escenario/senales/README.md): luminosas, de brazo, carteles y piquetes | Terminado |
+| [Catenaria](modelos/escenario/catenaria/README.md): postes, pórticos y cables | Terminado |
+| [Depósito](modelos/escenario/deposito/README.md): cochera, puente giratorio, surtidor, aguada, fuel, agua y carbonera | Terminado |
+| [Estación e infraestructura](modelos/escenario/estacion/README.md): andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles | Terminado |

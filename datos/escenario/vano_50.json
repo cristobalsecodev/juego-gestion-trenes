@@ -1,0 +1,10 @@
+{
+  "id": "vano_50",
+  "nombre": "Cables de un vano de 50 m",
+  "tipo": "vano_catenaria",
+  "largo_m": 50.0,
+  "vano_min_m": 40,
+  "vano_max_m": 60,
+  "notas": "Se estira a lo largo para vanos de 40 a 60 m.",
+  "modelo": "modelos/escenario/catenaria/Vano_50"
+}

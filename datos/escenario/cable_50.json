@@ -1,0 +1,10 @@
+{
+  "id": "cable_50",
+  "nombre": "Cable de tierra de 50 m",
+  "tipo": "vano_catenaria",
+  "largo_m": 50.0,
+  "vano_min_m": 20,
+  "vano_max_m": 60,
+  "notas": "Une los nodos Cable_Tierra de los postes.",
+  "modelo": "modelos/escenario/catenaria/Cable_50"
+}

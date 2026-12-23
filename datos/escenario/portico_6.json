@@ -1,0 +1,40 @@
+{
+  "id": "portico_6",
+  "nombre": "Pórtico rígido para 6 vías",
+  "tipo": "portico_catenaria",
+  "vias": 6,
+  "soportes_m": [
+    [
+      0.0,
+      0,
+      0
+    ],
+    [
+      4.5,
+      0,
+      0
+    ],
+    [
+      9.0,
+      0,
+      0
+    ],
+    [
+      13.5,
+      0,
+      0
+    ],
+    [
+      18.0,
+      0,
+      0
+    ],
+    [
+      22.5,
+      0,
+      0
+    ]
+  ],
+  "notas": "Origen en el eje de la primera vía, la de la izquierda; las demás, a 4,50 m. Medidas supuestas.",
+  "modelo": "modelos/escenario/catenaria/Portico_6"
+}

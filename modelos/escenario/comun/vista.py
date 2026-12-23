@@ -4,10 +4,14 @@ from kit import GIRO, ESC, RAIZ, TIERRA, HILO
 def _padres(o):
     while o: yield o; o = o.parent
 class Vista:
-    def __init__(s, suelo=TIERRA, color=(.17, .15, .095)):
+    def __init__(s, suelo=TIERRA, color=(.17, .15, .095), hueco=None):
+        """hueco: (x, y, radio) de un agujero redondo en el terreno"""
         bpy.ops.wm.read_factory_settings(use_empty=True); s.sc = bpy.context.scene; s.cache = {}; s.n = 0
         if suelo is not None:
-            me = bpy.data.meshes.new('suelo'); me.from_pydata([(-900, -900, suelo), (900, -900, suelo), (900, 900, suelo), (-900, 900, suelo)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('suelo', me); s.sc.collection.objects.link(o); m = bpy.data.materials.new('suelo'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 1; me.materials.append(m)
+            me = bpy.data.meshes.new('suelo'); me.from_pydata([(-900, -900, suelo), (900, -900, suelo), (900, 900, suelo), (-900, 900, suelo)], [], [(0, 1, 2, 3)])
+            if hueco:
+                from mathutils.geometry import tessellate_polygon; hx, hy, hr = hueco; P = [V((a, b, suelo)) for a, b in ((-900, -900), (900, -900), (900, 900), (-900, 900))]; Q = [V((-hx+hr*math.cos(k*math.pi/36), -hy-hr*math.sin(k*math.pi/36), suelo)) for k in range(72)]; me.clear_geometry(); T = [t if ((P+Q)[t[1]]-(P+Q)[t[0]]).cross((P+Q)[t[2]]-(P+Q)[t[0]]).z > 0 else t[::-1] for t in tessellate_polygon([P, Q])]; me.from_pydata(P+Q, [], T)
+            o = bpy.data.objects.new('suelo', me); s.sc.collection.objects.link(o); m = bpy.data.materials.new('suelo'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 1; me.materials.append(m)
             N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1.2; t.inputs['Detail'].default_value = 8; r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7; r.color_ramp.elements[0].color = (*[c*.65 for c in color], 1); r.color_ramp.elements[1].color = (*[c*1.25 for c in color], 1); g = N.new('ShaderNodeNewGeometry'); L.new(g.outputs['Position'], t.inputs['Vector']); L.new(t.outputs[0], r.inputs[0]); L.new(r.outputs[0], b.inputs['Base Color'])
     def pon(s, ruta, x=0, y=0, giro=0, z=0, padre=None, pose=None):
         """ruta: 'via/Via_Madera_6' (nivel 0), con _LOD1, o la de un tren desde la raiz del repositorio. giro: grados a la derecha. pose: {pieza: (eje, grados) o (dx, dy, dz)}"""
