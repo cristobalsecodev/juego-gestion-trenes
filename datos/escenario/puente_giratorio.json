@@ -1,0 +1,49 @@
+{
+  "id": "puente_giratorio",
+  "nombre": "Puente giratorio de 27 m",
+  "tipo": "puente_giratorio",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        -13.92
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        13.92
+      ],
+      "giro_grados": 0
+    }
+  ],
+  "lineas": [
+    {
+      "id": "puente",
+      "de": "A",
+      "a": "B",
+      "largo_m": 27.84,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 27.84
+        }
+      ]
+    }
+  ],
+  "radio_m": 13.92,
+  "largo_puente_m": 27.7,
+  "animaciones": {
+    "Puente_girar": 20.0
+  },
+  "luces": [
+    "Ventanas"
+  ],
+  "notas": "La pieza Puente gira sobre su centro. La animación da media vuelta en 20 s; para pararse en una vía, el juego gira la pieza a ese ángulo. Las vías pueden llegar desde cualquier dirección, y empiezan a 13,92 m del centro. El foso baja a 1,95 m por debajo del carril: hay que hacer un hueco en el terreno. Medidas supuestas; el largo sale de la 242F, de 26,83 m.",
+  "modelo": "modelos/escenario/deposito/Puente_Giratorio"
+}

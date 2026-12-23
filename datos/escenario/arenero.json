@@ -1,0 +1,11 @@
+{
+  "id": "arenero",
+  "nombre": "Torre de arena",
+  "tipo": "servicio",
+  "lado": "derecha",
+  "suministra": [
+    "arena"
+  ],
+  "notas": "La arena se echa delante de las ruedas para que no patinen. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Arenero"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "cochera",
+  "nombre": "Cochera de locomotoras de dos vías",
+  "tipo": "edificio",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        -0.9
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        4.5,
+        0,
+        -0.9
+      ],
+      "giro_grados": 180
+    }
+  ],
+  "largo_util_m": 27.8,
+  "animaciones": {
+    "Puertas_abrir": 5.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Dos vías a 4,50 m y 29 m útiles: cabe la 242F con su ténder. Las vías siguen por dentro, con los módulos normales. Puertas de 5,3 m de alto: no entra la catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Cochera"
+}

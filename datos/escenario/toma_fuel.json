@@ -1,0 +1,19 @@
+{
+  "id": "toma_fuel",
+  "nombre": "Toma de fuel",
+  "tipo": "servicio",
+  "lado": "derecha",
+  "suministra": [
+    "fuel"
+  ],
+  "punto_carga_m": [
+    0,
+    4.3,
+    0
+  ],
+  "animaciones": {
+    "Brazo_girar": 4.0
+  },
+  "notas": "Las tres locomotoras de vapor del juego queman fuel, no carbón. Misma forma de uso que la aguada. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Toma_Fuel"
+}

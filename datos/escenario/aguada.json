@@ -1,0 +1,22 @@
+{
+  "id": "aguada",
+  "nombre": "Aguada",
+  "tipo": "servicio",
+  "lado": "derecha",
+  "suministra": [
+    "agua"
+  ],
+  "punto_carga_m": [
+    0,
+    4.3,
+    0
+  ],
+  "animaciones": {
+    "Brazo_girar": 4.0
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Llena de agua el ténder. En reposo, el brazo está paralelo a la vía. Boca a 4,30 m, por encima del ténder más alto. Medidas supuestas.",
+  "modelo": "modelos/escenario/deposito/Aguada"
+}
