@@ -47,6 +47,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 141F, «Mikado»](modelos/locomotoras/renfe_141f/README.md) | Terminado. Vapor para todo tipo de trenes, con su ténder y el mecanismo en movimiento |
 | [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
+| [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
