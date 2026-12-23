@@ -1,0 +1,18 @@
+[
+	{"id": "carbon", "nombre": "carbón", "densidad_t_m3": 0.85},
+	{"id": "grano", "nombre": "grano", "densidad_t_m3": 0.75},
+	{"id": "abono", "nombre": "abono", "densidad_t_m3": 0.95},
+	{"id": "madera", "nombre": "madera", "densidad_t_m3": 0.55},
+	{"id": "chatarra", "nombre": "chatarra", "densidad_t_m3": 0.8},
+	{"id": "balasto", "nombre": "balasto", "densidad_t_m3": 1.5},
+	{"id": "cemento", "nombre": "cemento", "densidad_t_m3": 1.2},
+	{"id": "ceniza", "nombre": "ceniza", "densidad_t_m3": 0.9},
+	{"id": "combustible", "nombre": "combustible", "densidad_t_m3": 0.8},
+	{"id": "paqueteria", "nombre": "paquetería"},
+	{"id": "acero", "nombre": "acero"},
+	{"id": "bobinas", "nombre": "bobinas de acero"},
+	{"id": "paletizada", "nombre": "mercancía en palés"},
+	{"id": "automoviles", "nombre": "automóviles"},
+	{"id": "contenedores", "nombre": "contenedores"},
+	{"id": "vehiculos_militares", "nombre": "vehículos militares", "subtipos": {"carro_combate": "carros de combate", "vehiculo_ligero": "camiones y todoterrenos militares"}}
+]

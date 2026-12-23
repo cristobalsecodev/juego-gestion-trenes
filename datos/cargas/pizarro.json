@@ -2,6 +2,7 @@
 	"id": "pizarro",
 	"nombre": "Vehículo de combate de infantería Pizarro (Fase II)",
 	"mercancia": "vehiculos_militares",
+	"subtipo": "carro_combate",
 	"masa_t": 30.8,
 	"longitud_m": 7.13,
 	"anchura_m": 3.27,

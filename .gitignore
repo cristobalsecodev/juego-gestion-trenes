@@ -24,3 +24,7 @@ salida/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Lógica del juego: sus proyectos de .NET se escriben a mano, no los genera Unity
+!logica/dotnet~/**/*.csproj
+logica/dotnet~/**/bin/

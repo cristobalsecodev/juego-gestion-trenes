@@ -1,0 +1,9 @@
+{
+	"name": "Trenes.Logica",
+	"rootNamespace": "Trenes.Logica",
+	"references": [],
+	"overrideReferences": true,
+	"precompiledReferences": ["Newtonsoft.Json.dll"],
+	"autoReferenced": true,
+	"noEngineReferences": true
+}
