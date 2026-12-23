@@ -1,0 +1,17 @@
+{
+	"id": "renfe_333_3",
+	"nombre": "Renfe serie 333.3",
+	"tipo": "diesel",
+	"potencia_kw": 2460,
+	"esfuerzo_arranque_kn": 341,
+	"velocidad_max_kmh": 120,
+	"masa_t": 120,
+	"longitud_m": 22.33,
+	"distancia_pivotes_m": 14.4,
+	"radio_rueda_m": 0.508,
+	"modelo": "modelos/locomotoras/renfe_333_3/Renfe_333_3",
+	"precio_compra": 2300000,
+	"alquiler_mensual": 32000,
+	"mantenimiento_km": 2.9,
+	"notas": "Potencia del motor, velocidad, masa y longitud, publicadas. El esfuerzo de arranque es el de loco-info; otra fuente da 320 kN. La distancia entre pivotes está medida en fotografías. Los precios son provisionales para el juego."
+}
