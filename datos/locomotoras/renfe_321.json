@@ -1,0 +1,17 @@
+{
+  "id": "renfe_321",
+  "nombre": "Renfe serie 321",
+  "tipo": "diesel",
+  "potencia_kw": 1590,
+  "esfuerzo_arranque_kn": 258,
+  "velocidad_max_kmh": 120,
+  "masa_t": 111,
+  "longitud_m": 18.567,
+  "distancia_pivotes_m": 9.71,
+  "radio_rueda_m": 0.508,
+  "precio_compra": 950000,
+  "alquiler_mensual": 15000,
+  "mantenimiento_km": 2.6,
+  "notas": "Alco DL-500S, antes serie 2100; 80 unidades entre 1965 y 1971. Publicado: 18,567 m, 111 t, 1 590 kW, 120 km/h y ruedas de 1 016 mm. El esfuerzo de arranque es el publicado para la DL-500 de exportación (58 025 libras). La distancia entre pivotes está medida en una foto. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/renfe_321/Renfe_321"
+}
