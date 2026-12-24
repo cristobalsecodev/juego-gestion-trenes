@@ -148,9 +148,10 @@ def pon_morro(C, G, P, c, M, vidrios, zona='morro'):
 # ================= COCHE =================
 class Coche:
     """t: clave; E1, E2: del centro entre pivotes a los planos de enganche; piv: posicion Y de los dos pivotes; bogies: los que trae; sec(lv): medio perfil [(x, z)] de abajo al eje, con za y zb como puntos suyos (zona recta de ventanas y puertas); zt: altura en que empieza el techo.
-    ini, fin: distancias donde empieza y acaba la chapa. ven: ventanas (d0, d1, z0, z1) de cada costado; pu: puertas (centro, media hoja, bajo, alto, sentido). cortes: tramos de textura, entre huecos. gap: medio hueco del faldon en cada bogie"""
-    def __init__(s, t, **k): s.__dict__.update(dict(motor=False, cabina=False, ven=([], []), pu=[], cortes=[], gap=1.95, zgap=.98, unico=False, banda=None, mando=None, int0=None, emp=None, eje=None, ze=1.0, zs=1.25, zc=3.2, filas=[], mamparas=[], muebles=[], techos=[], pantos=[], rotulos=[], extra=None, morro=None, morro0=0., morro_zona='morro', forro=True, vidrios={}, zcab=1.8, punta='negro', bogies=(1, 2), r_ven=.10, r_pu=.08, marco='goma', onda=1, corre=1.1, sale=.075, fondo=.30, col_int='interior', cristal_corrido=None, simple=True, dibuja_puertas=True), **k); s.t = t; s.L = s.E1+s.E2
+    ini, fin: distancias donde empieza y acaba la chapa. ven: ventanas (d0, d1, z0, z1) de cada costado; pu: puertas (centro, media hoja, bajo, alto, sentido). cortes: tramos de textura, entre huecos. loco: locomotora de dos cabinas iguales (sin letra de coche; la comprueba locomotora.py). ejes: posicion de los ejes respecto al pivote, el exterior primero, si no son dos y centrados. paredes: si el hueco de un bogie compartido se cierra en el extremo de la chapa. gap: medio hueco del faldon en cada bogie; bogie y emp admiten una pareja, si los dos bogies no son iguales"""
+    def __init__(s, t, **k): s.__dict__.update(dict(motor=False, cabina=False, ven=([], []), pu=[], cortes=[], gap=1.95, zgap=.98, unico=False, banda=None, mando=None, int0=None, emp=None, eje=None, ze=1.0, zs=1.25, zc=3.2, filas=[], mamparas=[], muebles=[], techos=[], pantos=[], rotulos=[], extra=None, morro=None, morro0=0., morro_zona='morro', forro=True, vidrios={}, zcab=1.8, punta='negro', bogies=(1, 2), r_ven=.10, r_pu=.08, marco='goma', onda=1, corre=1.1, sale=.075, fondo=.30, col_int='interior', cristal_corrido=None, simple=True, dibuja_puertas=True, paredes=True, loco=False, ejes=None), **k); s.t = t; s.L = s.E1+s.E2
     def x(s, z, lv=0): q = s.sec(0); return float(np.interp(z, [a[1] for a in q], [a[0] for a in q]))
+de = lambda v, i: v[i-1] if isinstance(v, tuple) else v              # valor del bogie i: uno para los dos, o una pareja (extremo, compartido)
 def restar(a, b, huecos):
     T = [(a, b)]
     for u, w in huecos: T = [q for g0, g1 in T for q in ((g0, min(g1, u)), (max(g0, w), g1)) if q[1]-q[0] > .01]
@@ -200,14 +201,15 @@ def caja(C, G, P, c):
             for a, b in GP:
                 a, b = max(a, c.ini if not c.morro else 0), min(b, c.fin)
                 for d, o in ((a, 1), (b, -1)):
+                    if not c.paredes and d in (c.ini, c.fin): continue
                     zz = [z for _, z in K if z < c.zgap]+[c.zgap]; canto(P, [S(d, z) for z in zz], s*.12, 'negro', (0, o, 0)); lamina(P, [(0, Y(d), zl), S(d, zl), S(d, c.zgap), (0, Y(d), c.zgap)], 'negro', (0, o, 0))
                 canto(P, [S(a, c.zgap), S(b, c.zgap)], s*.12, 'negro', (0, 0, -1))
     d0 = c.ini if not c.morro else 0
     for a, b in GP: x = xz(c.zgap)-.02; lamina(P, [(-x, Y(max(a, d0)), c.zgap+.02), (x, Y(max(a, d0)), c.zgap+.02), (x, Y(min(b, c.fin)), c.zgap+.02), (-x, Y(min(b, c.fin)), c.zgap+.02)], 'negro', (0, 0, -1))
     # ---- testeros y fuelles
-    todo = [(x, z) for x, z in K]+[(-x, z) for x, z in K[-2::-1]]; w = xz(2.); mf = [(w-.32, .95), (w-.32, 2.75), (w-.42, 3.05), (w-.65, 3.25), (0, 3.30)]
+    kt = [q for q in K if c.paredes or q[1] > c.zgap-.01]; todo = kt+[(-x, z) for x, z in kt[-2::-1]]; w = xz(2.); mf = [(w-.32, .95), (w-.32, 2.75), (w-.42, 3.05), (w-.65, 3.25), (0, 3.30)]
     for e, d, en in ((-1, c.ini, 0.), (1, c.fin, c.L)):
-        if e < 0 and c.morro: continue
+        if e < 0 and c.morro or c.loco: continue
         C.panel(todo, [], lambda a, z: (a, Y(d), z), (0, e, 0), lambda a, z: tex.sw('visor')); fuelle(P, Y(d), Y(en), [(x, min(z, c.zt+.05)) for x, z in mf], c.onda)
     # ---- techo: cajas (d0, d1, semiancho, alto, color, rejilla)
     zr = lambda x: float(np.interp(abs(x), [q[0] for q in K[it:]][::-1], [q[1] for q in K[it:]][::-1]))
@@ -294,8 +296,10 @@ def montar(U, c, lv):
     def vacio(n, d=.4): o = bpy.data.objects.new(n, None); o.empty_display_size = d; link(o); return o
     def copia(n, o): q = bpy.data.objects.new(n, o.data); link(q); return q
     def pieza(n, fn, *a, M=I4, **k): P = P3(lv); P.M = M; fn(P, *a, **k); return objeto(P, n)
-    root = vacio(f'{U.nombre}_{c.t}', 2); P = P3(lv); G = P3(lv); C = Casco()
+    root = vacio(U.nombre if c.loco else f'{U.nombre}_{c.t}', 2); P = P3(lv); G = P3(lv); C = Casco()
     if c.morro: pon_morro(C, G, P, c, c.morro, c.vidrios, c.morro_zona); puesto(P, c, c.mando, c.zcab) if c.mando else None
+    if c.loco:                                                          # locomotora: el otro frente es el mismo, girado
+        C.M = P.M = G.M = Matrix.Rotation(pi, 4, 'Z'); pon_morro(C, G, P, c, c.morro, c.vidrios, c.morro_zona); puesto(P, c, c.mando, c.zcab) if c.mando else None; C.M = P.M = G.M = I4
     caja(C, G, P, c)
     if d2 and c.int0 is not None: interior(P, c)
     me = bpy.data.meshes.new('Caja'); me.from_pydata([tuple(v) for v in C.v], [], C.f); u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.array(C.uv, np.float32).ravel())
@@ -307,8 +311,8 @@ def montar(U, c, lv):
     for i, y in ((1, -c.E1), (2, c.E2)): e = vacio(f'Enganche_{i}', .3); e.location = (0, y, c.ze); e.parent = root
     ejes = []; b0 = e0 = None; r_ = c.radio; r440.RR.update(X=r_, M=r_)
     for i in c.bogies:
-        b = copia(f'Bogie_{i}', b0) if b0 else pieza(f'Bogie_{i}', c.bogie, M=Matrix.Translation((0, 0, -r_))); b0 = b0 or b; b.location = (0, c.piv[i-1], r_); b.rotation_euler = (0, 0, 0 if i == 1 else pi); b.parent = root; g = 1 if i == 1 else -1
-        for j, y in ((i, 0.),) if c.unico else ((2*i-1, -c.emp/2*g), (2*i, c.emp/2*g)): e = copia(f'Eje_{j}', e0) if e0 else pieza(f'Eje_{j}', c.eje or (lambda P: r440.eje(P, 'M' if c.motor else 'X'))); e0 = e0 or e; e.parent = b; e.location = (0, y, 0); ejes.append((e, g))
+        fb = c.bogie[i-1] if isinstance(c.bogie, tuple) else c.bogie; b0 = None if isinstance(c.bogie, tuple) else b0; em = de(c.emp, i); b = copia(f'Bogie_{i}', b0) if b0 else pieza(f'Bogie_{i}', fb, M=Matrix.Translation((0, 0, -r_))); b0 = b0 or b; b.location = (0, c.piv[i-1], r_); b.rotation_euler = (0, 0, 0 if i == 1 else pi); b.parent = root; g = 1 if i == 1 else -1
+        for j, y in ((i, 0.),) if c.unico else [(k+1 if i == 1 else 2*len(c.ejes)-k, v) for k, v in enumerate(c.ejes)] if c.ejes else ((2*i-1, -em/2*g), (2*i, em/2*g)): e = copia(f'Eje_{j}', e0) if e0 else pieza(f'Eje_{j}', c.eje or (lambda P: r440.eje(P, 'M' if c.motor else 'X'))); e0 = e0 or e; e.parent = b; e.location = (0, y, 0); ejes.append((e, g))
     pan = []; q0 = [pieza(f'Panto_1_{n}', f) for f, n in ((r269.pbase, 'base'), (r269.plow, 'brazo_inferior'), (r269.pup, 'brazo_superior'), (r269.phead, 'mesilla'))] if c.pantos else []
     for i, (d, z, giro, toma) in enumerate(c.pantos, 1):                # d: eje del codo de abajo; giro: el codo mira hacia atras; toma: se deja subido
         rz = vacio(f'Pantografo_{i}'); rz.parent = root; q = q0 if i == 1 else [copia(o.name.replace('_1_', f'_{i}_'), o) for o in q0]; rz.location = (0, d-c.E1+(1 if giro else -1)*r269.YPB, z-r269.ALTO); rz.rotation_euler = (0, 0, pi if giro else 0); a, lo, up, hd = q
@@ -345,7 +349,7 @@ def generar(U, coches, arg=()):
         if lv: [i.scale(i.size[0]//2, i.size[1]//2) for i in bpy.data.images]
         for c in solo if lv in nv else ():
             k = montar(U, c, lv); [o.select_set(o.name in k.objects) for o in bpy.data.objects]
-            bpy.ops.export_scene.gltf(filepath=f'{U.sal}/{U.nombre}_{c.t}_LOD{lv}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='JPEG', export_jpeg_quality=90, export_animations=lv == 0, export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False); [bpy.data.objects.remove(o) for o in list(k.objects)]; print('s', round(time.time()-t0, 1), flush=True)
+            bpy.ops.export_scene.gltf(filepath=f'{U.sal}/{U.nombre}{"" if c.loco else "_"+c.t}_LOD{lv}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_image_format='JPEG', export_jpeg_quality=90, export_animations=lv == 0, export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False); [bpy.data.objects.remove(o) for o in list(k.objects)]; print('s', round(time.time()-t0, 1), flush=True)
 
 # ================= COMPROBACION =================
 def cotas(o): p = np.array([o.matrix_world @ v.co for v in o.data.vertices]); return np.c_[p.min(0), p.max(0)]
@@ -364,7 +368,7 @@ def verificar(U, coches, ficha, ancho, alto, maximo=((120000, 40000, 9000), (700
             assert {i for i in (1, 2) if f'Bogie_{i}{q}' in O} == set(c.bogies), 'bogies'
             for i in c.bogies:
                 b = O[f'Bogie_{i}{q}']; assert abs(b.matrix_world.translation.y-c.piv[i-1]) < .001, 'pivotes'
-                for j, s in ((i, 0),) if c.unico else ((2*i-1, -1), (2*i, 1)): e = O[f'Eje_{j}{q}']; w = e.matrix_world.translation; assert e.parent == b and abs(w.z-c.radio) < .001 and abs(w.y-c.piv[i-1]-s*(c.emp or 0)/2) < .001 and abs(co[e.name][2, 0]+.0285) < (.01, .012, .025)[k], 'ejes'
+                for j, s in ((i, 0),) if c.unico else ((2*i-1, -1), (2*i, 1)): e = O[f'Eje_{j}{q}']; w = e.matrix_world.translation; assert e.parent == b and abs(w.z-c.radio) < .001 and abs(w.y-c.piv[i-1]-s*(de(c.emp, i) or 0)/2) < .001 and abs(co[e.name][2, 0]+.0285) < (.01, .012, .025)[k], 'ejes'
             for i, y in ((1, -c.E1), (2, c.E2)): e = O[f'Enganche_{i}{q}'].matrix_world.translation; assert abs(e.y-y) < .001 and abs(e.z-c.ze) < .001, 'enganches'
             hojas = [o for o in co if o.startswith('Puertas')]; assert len(hojas) == (2*len(c.pu) if k < 2 else 0), 'puertas'; assert all(f'Pantografo_{i}{q}' in O for i in range(1, len(c.pantos)+1)), 'pantografos'
             for i, p in enumerate(c.pantos, 1): z = co[f'Panto_{i}_mesilla{q}'][2, 1]; assert (4.9 < z < 5.9) if p[3] else (z < 4.75), f'pose del pantografo {z:.2f}'
@@ -393,7 +397,7 @@ def vistas(U, coches, VISTAS, arg):
     for v in [a for a in arg if a in VISTAS] or VISTAS:
         p, t, fl, res, tren, ab = VISTAS[v]; bpy.ops.wm.read_factory_settings(use_empty=True); y = 0
         for k, g in tren:
-            c = K[k]; a, b = (c.E2, c.E1) if g else (c.E1, c.E2); n = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{U.sal}/{U.nombre}_{k}_{niv}.glb'); e = bpy.data.objects.new('sitio', None); bpy.context.scene.collection.objects.link(e); e.location.y = y+a; e.rotation_euler.z = pi if g else 0; y += a+b
+            c = K[k]; a, b = (c.E2, c.E1) if g else (c.E1, c.E2); n = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{U.sal}/{U.nombre}{"" if c.loco else "_"+k}_{niv}.glb'); e = bpy.data.objects.new('sitio', None); bpy.context.scene.collection.objects.link(e); e.location.y = y+a; e.rotation_euler.z = pi if g else 0; y += a+b
             for o in [o for o in bpy.data.objects if o not in n and o != e]:
                 if o.parent is None: o.parent = e
                 if o.name.startswith('Icosphere'): o.hide_render = True

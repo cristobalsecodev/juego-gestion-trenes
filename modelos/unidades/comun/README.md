@@ -6,6 +6,7 @@ Código común para los trenes de caja lisa y morro curvo. Lo estrenan el [102](
 |---|---|
 | `atlas.py` | Las texturas. Reparte la hoja, pinta costados con franjas, techo, paleta, rótulos y el morro, donde cada píxel conoce su punto del espacio |
 | `unidad.py` | La geometría: caja con ventanas y puertas, morro, interior, bogies, techo, montaje en tres niveles, exportación, ficha, verificación y vistas |
+| `locomotora.py` | El modo locomotora: dos cabinas iguales, topes, bogie Alco de tres ejes, ficha y verificación. Lo estrena la [321](../../locomotoras/renfe_321/README.md) |
 
 ## Cómo se hace un tren nuevo
 
@@ -13,7 +14,7 @@ Código común para los trenes de caja lisa y morro curvo. Lo estrenan el [102](
 2. El frente, de una de estas dos clases. Las regiones recortan lunas y faros.
    - `Morro(largo, lineas, regiones, pintura)`, para los puntiagudos: líneas que van de la punta a la caja completa. `lineas_de` las calcula para los morros redondeados.
    - `Testero(seccion, perfil, fondo, regiones, pintura)`, para los planos con las esquinas redondas o con anillo de goma. Admite rótulos pintados en la chapa.
-3. `Coche(...)` por cada coche: perfil, ventanas, puertas, filas de butacas, bogies y pantógrafos. Las distancias se toman desde el plano de enganche delantero.
+3. `Coche(...)` por cada coche: perfil, ventanas, puertas, filas de butacas, bogies y pantógrafos. Si el tren es articulado y el bogie extremo no es igual que el compartido, `emp` y `bogie` admiten una pareja. Las distancias se toman desde el plano de enganche delantero.
 4. `generar`, `ficha`, `verificar` y `vistas` hacen el resto.
 
 Las piezas pequeñas y los pantógrafos vienen de la 440 y la 269. Sigue el [contrato de modelos](../../../docs/contrato_modelos.md).

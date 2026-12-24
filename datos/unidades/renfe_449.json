@@ -1,0 +1,95 @@
+{
+  "id": "renfe_449",
+  "nombre": "Serie 449",
+  "tipo": "unidad_electrica",
+  "articulada": true,
+  "servicio": [
+    "media_distancia"
+  ],
+  "potencia_kw": 2400,
+  "esfuerzo_arranque_kn": 170,
+  "velocidad_max_kmh": 160,
+  "ancho_variable": false,
+  "unidades_acoplables_max": 3,
+  "coches": {
+    "A1": {
+      "nombre": "Coche extremo con cabina",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 38,
+      "plazas": 60,
+      "longitud_m": 22.86,
+      "distancia_pivotes_m": 17.4,
+      "radio_rueda_m": 0.445,
+      "enganche_1_m": 14.16,
+      "enganche_2_m": 8.7,
+      "bogies": [
+        1,
+        2
+      ],
+      "modelo": "modelos/unidades/renfe_449/Renfe_449_A1"
+    },
+    "A4": {
+      "nombre": "Motor intermedio con pantógrafo",
+      "motor": true,
+      "cabina": false,
+      "masa_t": 32,
+      "plazas": 56,
+      "longitud_m": 17.75,
+      "distancia_pivotes_m": 17.75,
+      "radio_rueda_m": 0.445,
+      "enganche_1_m": 8.875,
+      "enganche_2_m": 8.875,
+      "bogies": [
+        2
+      ],
+      "pantografos": true,
+      "modelo": "modelos/unidades/renfe_449/Renfe_449_A4"
+    },
+    "A3": {
+      "nombre": "Remolque intermedio de piso bajo, con aseo adaptado",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 32,
+      "plazas": 28,
+      "longitud_m": 17.75,
+      "distancia_pivotes_m": 17.75,
+      "radio_rueda_m": 0.445,
+      "enganche_1_m": 8.875,
+      "enganche_2_m": 8.875,
+      "bogies": [],
+      "modelo": "modelos/unidades/renfe_449/Renfe_449_A3"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Unidad de cinco coches",
+      "coches": [
+        {
+          "coche": "A1",
+          "girado": false
+        },
+        {
+          "coche": "A4",
+          "girado": false
+        },
+        {
+          "coche": "A3",
+          "girado": false
+        },
+        {
+          "coche": "A4",
+          "girado": true
+        },
+        {
+          "coche": "A1",
+          "girado": true
+        }
+      ],
+      "longitud_m": 98.97,
+      "masa_t": 172,
+      "plazas": 260
+    }
+  ],
+  "notas": "CAF, Media Distancia. Publicado por Renfe: 98,97 m, 172 t, 2 400 kW, 160 km/h, 260 plazas y una de silla de ruedas, coches intermedios de 17,75 m y 17,40 m entre pivotes en los extremos; la longitud del coche extremo es lo que falta hasta el total. El esfuerzo de arranque es el publicado en Vía Libre. El reparto de masas entre coches es supuesto. Los dos últimos coches van girados 180°."
+}
