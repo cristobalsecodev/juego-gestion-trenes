@@ -4,7 +4,10 @@
   "tipo": "arbol",
   "climas": [
     "alpino",
-    "boreal"
+    "boreal",
+    "nordico",
+    "nordico",
+    "nordico"
   ],
   "altura_m": 16.19,
   "niveles": 4,

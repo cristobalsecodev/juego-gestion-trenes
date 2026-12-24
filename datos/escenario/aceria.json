@@ -1,0 +1,70 @@
+{
+  "id": "aceria",
+  "nombre": "Acería y laminación",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "acero",
+    "bobinas"
+  ],
+  "consume": [
+    "chatarra",
+    "carbon"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "bobinas"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        -34
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "acero"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        10
+      ]
+    },
+    {
+      "nodo": "Carga_3",
+      "mercancias": [
+        "chatarra",
+        "carbon"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        1.2,
+        36
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      -5,
+      -50,
+      66,
+      50
+    ]
+  ],
+  "animaciones": {
+    "Puente_mover": 20.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "La vía la atraviesa de lado a lado: paso de 5,2 m de ancho y 6,3 de alto.",
+  "modelo": "modelos/escenario/industrias/Aceria"
+}

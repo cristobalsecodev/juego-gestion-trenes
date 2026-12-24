@@ -1,0 +1,18 @@
+{
+  "id": "puente_levadizo_2",
+  "nombre": "Puente levadizo, vía doble",
+  "tipo": "puente",
+  "niveles": 3,
+  "vias": 2,
+  "largo_m": 30.0,
+  "hunde_m": 9.8,
+  "luces": [
+    "Lampara"
+  ],
+  "animaciones": {
+    "Tablero_subir": 14.0
+  },
+  "notas": "El tramo central (30 m) sube 14 m con `Tablero_subir`: los módulos de vía de encima tienen que colgar de la pieza `Tablero`. Hay 4,4 m más de tablero fijo a cada lado. Medidas supuestas.",
+  "altura_m": 27.3,
+  "modelo": "modelos/escenario/obras/Puente_Levadizo_2"
+}

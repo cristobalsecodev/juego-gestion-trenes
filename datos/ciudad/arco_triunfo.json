@@ -1,0 +1,19 @@
+{
+  "id": "arco_triunfo",
+  "nombre": "Arco de triunfo",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.6,
+      -5,
+      9.6,
+      5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "El paso central tiene 5,8 m de ancho y 11,3 de alto.",
+  "altura_m": 22.84,
+  "modelo": "modelos/ciudad/monumentos/Arco_Triunfo"
+}

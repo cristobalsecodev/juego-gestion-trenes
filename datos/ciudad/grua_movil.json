@@ -1,0 +1,18 @@
+{
+  "id": "grua_movil",
+  "nombre": "Grúa móvil",
+  "tipo": "maquina",
+  "largo_m": 10.6,
+  "ancho_m": 2.76,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 36,
+  "plazas": 2,
+  "pintura": true,
+  "animaciones": {
+    "Girar": 15.0
+  },
+  "notas": "",
+  "altura_m": 3.33,
+  "modelo": "modelos/ciudad/obra/Grua_Movil"
+}

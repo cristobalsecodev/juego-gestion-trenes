@@ -1,0 +1,18 @@
+{
+  "id": "torre_pisos",
+  "nombre": "Torre de pisos",
+  "tipo": "vivienda",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10.4,
+      -10.4,
+      10.4,
+      10.4
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 54.35,
+  "modelo": "modelos/ciudad/edificios/Torre_Pisos"
+}

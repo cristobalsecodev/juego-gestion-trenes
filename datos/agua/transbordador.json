@@ -1,0 +1,18 @@
+{
+  "id": "transbordador",
+  "nombre": "Transbordador de coches y pasajeros",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 96.0,
+  "ancho_m": 17.0,
+  "calado_m": 4.4,
+  "hunde_m": 4.6000000000000005,
+  "pasajeros": 600,
+  "animaciones": {
+    "Rampa_bajar": 8.0
+  },
+  "notas": "La rampa de popa baja con `Rampa_bajar`.",
+  "altura_m": 23.0,
+  "modelo": "modelos/agua/barcos/Transbordador"
+}

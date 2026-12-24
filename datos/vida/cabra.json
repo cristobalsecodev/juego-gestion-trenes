@@ -1,0 +1,18 @@
+{
+  "id": "cabra",
+  "nombre": "Cabra",
+  "tipo": "animal",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "desierto"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.8,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 1.23,
+  "modelo": "modelos/vida/animales/Cabra"
+}

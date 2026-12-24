@@ -1,0 +1,56 @@
+{
+  "id": "fabrica_automoviles",
+  "nombre": "Fábrica de automóviles",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "automoviles"
+  ],
+  "consume": [
+    "bobinas",
+    "acero",
+    "paletizada"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "bobinas",
+        "acero",
+        "paletizada"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        1.2,
+        -22
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "automoviles"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        -0.4,
+        34
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -56,
+      116,
+      56
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Los coches se cargan con Rampa_Automoviles. Los nodos Plaza_1 a Plaza_75 son las plazas de la campa.",
+  "modelo": "modelos/escenario/industrias/Fabrica_Automoviles"
+}

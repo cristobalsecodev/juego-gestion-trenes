@@ -1,0 +1,31 @@
+{
+	"id": "renfe_151f",
+	"nombre": "Renfe serie 151F «Santa Fe»",
+	"tipo": "vapor",
+	"potencia_kw": 2913,
+	"esfuerzo_arranque_kn": 317,
+	"velocidad_max_kmh": 90,
+	"masa_t": 203,
+	"masa_adherente_t": 105,
+	"longitud_m": 25.65,
+	"distancia_pivotes_m": 7.2,
+	"bogies_m": [-6.8, 6.7],
+	"enganche_1_m": 8.3,
+	"enganche_2_m": 8.12,
+	"radio_rueda_m": 0.78,
+	"radio_rueda_libre_m": 0.45,
+	"modelo": "modelos/locomotoras/renfe_151f/Renfe_151F_Maquina",
+	"tender": {
+		"modelo": "modelos/locomotoras/renfe_151f/Renfe_151F_Tender",
+		"masa_t": 63,
+		"distancia_pivotes_m": 4.42,
+		"enganche_1_m": 4.17,
+		"radio_rueda_m": 0.5,
+		"agua_l": 28180,
+		"carbon_t": 10
+	},
+	"precio_compra": 1400000,
+	"alquiler_mensual": 19000,
+	"mantenimiento_km": 7.0,
+	"notas": "Antes 5001 a 5020 de Norte y 5021 y 5022 de Renfe: 22 máquinas de tres cilindros hechas por la Maquinista de 1942 a 1946. Masas, potencia (3960 CV), esfuerzo, velocidad y ruedas, publicados. La masa y la longitud son de la máquina con su ténder; la máquina sola pesa 140 t. La longitud entre topes está medida en foto. distancia_pivotes_m es el empate de los cinco ejes acoplados. La carga de carbón es supuesta. Los precios son provisionales para el juego."
+}

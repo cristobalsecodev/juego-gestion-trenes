@@ -1,0 +1,13 @@
+{
+  "id": "lavanda",
+  "nombre": "Lavanda",
+  "tipo": "planta",
+  "climas": [
+    "mediterraneo",
+    "meseta"
+  ],
+  "altura_m": 0.75,
+  "niveles": 3,
+  "notas": "En hileras, cada 1,5 m.",
+  "modelo": "modelos/naturaleza/plantas/Lavanda"
+}

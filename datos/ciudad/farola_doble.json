@@ -1,0 +1,13 @@
+{
+  "id": "farola_doble",
+  "nombre": "Farola doble",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 8.5,
+  "modelo": "modelos/ciudad/mobiliario/Farola_Doble"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "pala_cargadora",
+  "nombre": "Pala cargadora",
+  "tipo": "maquina",
+  "largo_m": 7.35,
+  "ancho_m": 2.84,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 14,
+  "plazas": 1,
+  "pintura": true,
+  "animaciones": {
+    "Cargar": 7.0
+  },
+  "notas": "",
+  "altura_m": 3.41,
+  "modelo": "modelos/ciudad/obra/Pala_Cargadora"
+}

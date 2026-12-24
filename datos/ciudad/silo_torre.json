@@ -1,0 +1,19 @@
+{
+  "id": "silo_torre",
+  "nombre": "Silo de forraje",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.2,
+      -3.85,
+      3.2,
+      3.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 18.45,
+  "modelo": "modelos/ciudad/granja/Silo_Torre"
+}

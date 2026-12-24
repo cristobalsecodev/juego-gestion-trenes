@@ -1,0 +1,39 @@
+{
+  "id": "canal",
+  "nombre": "Río encauzado por la ciudad",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "seccion": "canal",
+  "largo_m": 12,
+  "se_repite": true,
+  "doblable": true,
+  "ancho_m": 12.4,
+  "agua_m": -2.0,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "canal"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "canal"
+    }
+  ],
+  "notas": "Muros de piedra y barandilla. El agua queda a −2,0 m. Se repite y se dobla.",
+  "altura_m": 1.12,
+  "modelo": "modelos/agua/rios/Canal"
+}

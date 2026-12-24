@@ -1,0 +1,14 @@
+{
+  "id": "cerezo_flor",
+  "nombre": "Cerezo en flor",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "altura_m": 6.94,
+  "niveles": 4,
+  "notas": "Va bien en filas: un campo de cerezos.",
+  "modelo": "modelos/naturaleza/arboles/Cerezo_Flor"
+}

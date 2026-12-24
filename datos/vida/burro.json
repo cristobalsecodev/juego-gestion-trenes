@@ -1,0 +1,18 @@
+{
+  "id": "burro",
+  "nombre": "Burro",
+  "tipo": "animal",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "desierto"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 1.0,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 1.63,
+  "modelo": "modelos/vida/animales/Burro"
+}

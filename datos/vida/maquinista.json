@@ -1,0 +1,15 @@
+{
+  "id": "maquinista",
+  "nombre": "Maquinista",
+  "tipo": "persona",
+  "papel": "ferrocarril",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.44,
+  "notas": "",
+  "altura_m": 1.8,
+  "modelo": "modelos/vida/personas/Maquinista"
+}

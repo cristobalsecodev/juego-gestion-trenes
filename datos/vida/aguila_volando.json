@@ -1,0 +1,21 @@
+{
+  "id": "aguila_volando",
+  "nombre": "Águila, volando",
+  "tipo": "animal",
+  "climas": [
+    "alpino",
+    "meseta",
+    "atlantico",
+    "boreal",
+    "desierto"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Volar": 1.6
+  },
+  "en_suelo": false,
+  "hunde_m": 1.0,
+  "notas": "El origen está en el vientre. Aletea con `Volar`.",
+  "altura_m": 0.42,
+  "modelo": "modelos/vida/animales/Aguila_Volando"
+}

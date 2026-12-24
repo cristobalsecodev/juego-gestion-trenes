@@ -7,6 +7,7 @@ Todos los trenes siguen estas reglas. Lo que es ferroviario y no es un tren (ví
 - **glTF binario (`.glb`)** con las texturas dentro. Unity lo importa con el paquete oficial **glTFast** (`com.unity.cloud.gltfast`).
 - Un archivo por nivel de detalle: `<Tren>_LOD0.glb` (primer plano), `_LOD1` (uso general) y `_LOD2` (vista lejana).
 - Unidades en **metros**, a escala real.
+- Los modelos de naturaleza, ciudad, agua y vida guardan las normales y el color en 4 bytes (extensión `KHR_mesh_quantization`). Pesan un 40 % menos y glTFast los lee sin hacer nada.
 
 ## Orientación
 
@@ -44,6 +45,13 @@ En un tren articulado, como la Civia, dos coches seguidos se apoyan en un mismo 
 - En las articulaciones, el pivote del bogie y el punto de enganche están en el mismo sitio. `distancia_pivotes_m` cuenta también el pivote que está en el vecino, y el origen sigue en el centro de los dos.
 - Los Talgo no llevan bogies de dos ejes, sino **rodales de un solo eje**. Cada rodal es un `Bogie_i` con un único hijo, `Eje_i` del mismo número. La ficha lo indica con `ejes_por_bogie: 1` en ese coche.
 - En una curva, cada coche une sus dos pivotes y cada bogie sigue la tangente de la vía.
+
+### Ramas remolcadas
+
+El Talgo Pendular es un tren articulado **sin motor**: lo lleva una locomotora, pero sus coches no se sueltan de uno en uno. Se organiza como una unidad de tren, con dos diferencias:
+
+- Los modelos van en `modelos/coches/<rama>/` y la ficha, en `datos/coches/`, con `tipo` `rama_remolcada`. Lleva `coches` y `composiciones`, igual que una unidad.
+- En los dos coches extremos, `Enganche_1` está en el plano de los topes. Ahí se engancha la locomotora. La longitud de la ficha los incluye.
 
 ## Locomotoras de vapor
 
@@ -90,7 +98,7 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Cristales` | En coches de viajeros: los cristales, con su propio material transparente. En LOD2 no está, porque los cristales son opacos y van en `Caja` |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
-| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. Las del ferrobús son de fuelle: no se mueven enteras, se pliegan con la clave de forma `Plegada`. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
+| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. Las del Talgo Pendular giran hacia dentro. Las del ferrobús son de fuelle: no se mueven enteras, se pliegan con la clave de forma `Plegada`. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
 | `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma o un vagón cerrado es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas). En una cisterna es un nodo vacío en el fondo del depósito |
 | `Mallas` | En el portaautomóviles, solo en LOD0: la tela metálica. Tiene su propio material, con recorte por transparencia, y su textura se repite |
 | `Tapa` | Solo en vagones cerrados que se cargan por arriba. Origen en la bisagra, paralela al eje largo del vagón. Se abre girando sobre ese eje; el ángulo está en el README del vagón. Si hay dos bocas (TTC9), son `Tapa_1` y `Tapa_2` |
@@ -297,6 +305,29 @@ Un cargadero lleva un nodo `Carga` en el punto exacto por donde sale o se deja l
 - `punto_carga_m`: el punto, medido desde el origen. El tren se para con la boca o el centro del vagón debajo.
 - `operacion`: `carga`, `descarga` o `ambas`.
 
+### Industrias
+
+Una industria es un solo modelo, al lado derecho de su vía, con el origen en el eje de esa vía. Usa los topes de triángulos de los objetos grandes. En su ficha:
+
+- `produce` y `consume`: las mercancías que salen y las que llegan, con las mismas palabras que en los vagones. Toda mercancía tiene al menos una industria que la produce y otra que la recibe.
+- `puntos`: los sitios donde se para el vagón. Cada uno lleva el nombre de su nodo (`Carga`, `Carga_2`…), sus `mercancias`, la `operacion` y `posicion_m`.
+- `huella_m`: el suelo que ocupa, con el mismo formato que en `construcciones.json`.
+- `Humo`, `Humo_2`…, `Vapor` y `Llama` son nodos vacíos para los efectos. `Plaza_1`… son sitios donde el juego puede aparcar vehículos.
+
+### Grandes obras
+
+Están en `modelos/escenario/obras/` y siguen las reglas de la vía: altura 0 en la cabeza del carril y tablero a −0,70 m, para que los módulos de vía sigan por encima.
+
+- `hunde_m`: cuánto bajan las pilas de la altura 0. Se meten en el terreno lo que haga falta.
+- Viaductos: módulos que se repiten cada `largo_m`, **solo en recta**. `Galeria_Aludes` sí se dobla.
+- `Cubierta_Estacion` cubre seis vías, en las posiciones de `vias_x_m`, medidas desde la primera.
+- `Puente_Levadizo_*`: la vía de encima tiene que colgar de la pieza `Tablero`, para que suba con ella.
+- `Tunel_Montana_*` y `Galeria_Aludes` usan también los suelos de la naturaleza.
+
+| LOD0 | LOD1 | LOD2 |
+|---|---|---|
+| 80 000 | 22 000 | 9 000 |
+
 ## Naturaleza
 
 Árboles, plantas, rocas, montañas y construcciones del campo. Están en `modelos/naturaleza/<grupo>/`, con sus fichas en `datos/naturaleza/`. Siguen las reglas del escenario (metros, ejes, caras hacia fuera, texturas enlazadas) con estos cambios.
@@ -328,7 +359,7 @@ El tamaño y la silueta son los mismos en todos.
 | Planta o cultivo | 6 000 | 2 500 | 1 100 | |
 | Roca, cortado, nieve | 6 000 | 1 600 | 400 | |
 | Montaña de fondo, cárcava | 18 000 | 4 500 | 800 | |
-| Casa, molino, aerogenerador | 8 000 | 4 500 | 2 000 | |
+| Casa, molino, aerogenerador | 45 000 | 4 500 | 2 000 | |
 | Muro, valla, poste, torre eléctrica | 7 000 | 1 600 | 900 | |
 
 Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 triángulos, y a partir de unos 75 m no hace falta dibujarla.
@@ -340,7 +371,7 @@ Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 
 | `M_Hojas` | Hojas, hierba y flores | Recorte por transparencia (*Alpha Clip*, 0,5) y **dos caras** |
 | `M_Lejanos` | Último nivel de los árboles | Igual que el anterior |
 | `M_Naturaleza` | Cortezas, paja, pizarra, troncos de pared | Tiras, como `M_Escenario` |
-| `M_Suelo_<nombre>` | 17 suelos de 4 × 4 m que se repiten sin junta | Los usan las rocas y sirven también para el terreno |
+| `M_Suelo_<nombre>` | 23 suelos de 4 × 4 m (el mar, 8 × 8) que se repiten sin junta | Los usan las rocas, las calles y el agua, y sirven también para el terreno |
 | `M_Montes` | Montañas de fondo | Una sola textura para las ocho |
 | `M_Escenario`, `M_Via`, `M_Rotulos`, `M_Ventana`, `M_Agua` | Los del escenario | Las casas usan sus ladrillos, revocos, piedra y madera |
 
@@ -367,8 +398,10 @@ Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 
 | `mediterraneo` | Costa y monte bajo del sur |
 | `desierto` | Tabernas |
 | `boreal` | Siberia en invierno |
+| `atlantico_otono`, `atlantico_primavera` | El norte, en otoño y en primavera |
+| `nordico` | Escocia y Noruega |
 
-En las fichas, `alpino_invierno` no aparece: sus modelos son los `_Nevado` y `_Nevada`, marcados como `alpino` o `boreal`.
+En las fichas, `climas` solo lleva la primera palabra: `atlantico_otono` busca en los de `atlantico`. `alpino_invierno` tampoco aparece: sus modelos son los `_Nevado` y `_Nevada`, marcados como `alpino` o `boreal`.
 
 ### Montañas de fondo
 
@@ -382,3 +415,67 @@ Las ocho son montañas enteras, de 2,2 a 3,6 km de lado, para el horizonte. De c
 | `Aerogenerador` | `Rotor` | `Rotor_girar`, una vuelta en 4 s |
 
 Las dos se repiten sin salto. `Torre_Electrica` lleva los puntos vacíos `Cable_1` a `Cable_6` y `Cable_Guarda`, y `Poste_Telefono`, `Hilo_1` a `Hilo_8`, donde se cuelgan los cables.
+
+## Ciudad
+
+Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`, con sus fichas en `datos/ciudad/`. Siguen las reglas de la naturaleza (altura 0 = suelo, texturas enlazadas, tres niveles) con estos añadidos.
+
+- **Frente.** La fachada de un edificio y el morro de un vehículo miran a +Z. Las señales y los semáforos, al revés: su cara mira a −Z, hacia quien llega avanzando en +Z.
+- **`huella_m`**: el suelo que ocupa un edificio, con el mismo formato que en las industrias.
+- **`Plaza_1`…**: sitios donde el juego puede aparcar un coche. En la calle con aparcamiento también dan el giro.
+- **Alturas.** La calzada queda a 0,06 m y la acera a 0,20 m. Lo que se pone encima se sube eso.
+- **Calles.** `conexiones` funciona como en las vías, con un dato más: `seccion`. Solo se unen dos bocas de la misma sección. Los tramos con `doblable` se repiten y se doblan.
+- **Pintura.** `M_Pintura` es un color liso que cambia de un vehículo a otro. No hay que unificarlo al importar: es donde el juego pone el color.
+- **Interior.** En el LOD0 de los turismos, los cristales usan `M_Cristal` (transparente) y dentro hay asientos, volante y salpicadero. En los demás niveles son `M_Ventana`, opacos.
+- **Marcas.** Ningún coche, tienda ni cartel lleva marcas, nombres o logotipos reales.
+
+- **`epoca`**: años en que encaja un vehículo u objeto (`modelos/ciudad/epoca`).
+- **`clase_`** en la ficha dice con qué tope de triángulos se comprueba, cuando no es el de su grupo.
+- **`se_repite`** y **`largo_m`**: tramos que casan consigo mismos hacia el fondo (murallas, vallas, pasarelas, pista de aterrizaje).
+- **`colgado`**: la altura 0 no es el suelo, sino el cable del que cuelga (cabinas y sillas de telecabina).
+- **Piezas que se ocultan.** `Carga`, `Equipaje` y `Contenedor` son mallas aparte: sin ellas, el vehículo va vacío.
+- **Animaciones.** Solo en el LOD0, y la ficha dice cuántos segundos duran. Las de feria, riego, hélices y grúas se repiten sin salto.
+
+| Material nuevo | Para qué |
+|---|---|
+| `M_Letreros`, `M_Letreros2` | Tiendas, señales de tráfico, carteles y matrículas |
+| `M_Pintura`, `M_Plastico` | Carrocería y piezas negras de los vehículos |
+| `M_Faro`, `M_Piloto` | Luces de los vehículos, apagadas |
+
+| Tipo | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Edificio | 80 000 | 14 000 | 6 000 |
+| Vehículo | 32 000 | 5 500 | 2 400 |
+| Tramo de calle | 4 000 | 1 500 | 600 |
+| Cruce o rotonda | 4 500 | 3 000 | 1 500 |
+| Grande: catedral, estadio, noria, grúa torre | 80 000 | 22 000 | 9 000 |
+| Mobiliario, semáforo, señal | 8 000 | 1 500 | 700 |
+
+## Agua
+
+Están en `modelos/agua/<grupo>/`, con sus fichas en `datos/agua/`. Siguen las reglas de la naturaleza con estos añadidos.
+
+- **Alturas.** En ríos, costa y obras, 0 es el terreno de la orilla. En los barcos, 0 es la línea de flotación. `agua_m` y `mar_m` dan la altura del agua: −1,1 m en los ríos y −2,5 m en el mar.
+- **`hunde_m`**: lo que la pieza baja de la altura 0. El terreno tiene que dejar ese hueco.
+- **Cauces.** `conexiones` y `seccion` (`rio`, `arroyo`, `canal`), como en las calles. Los que llevan `se_repite` casan consigo mismos cada `largo_m`.
+- **Agua en movimiento.** `Agua`, `Espuma` y `Cascada` son piezas aparte y su dibujo va a lo largo de la corriente: basta con desplazar la textura.
+
+| Tipo | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Tramo de río o de costa | 7 000 | 2 600 | 900 |
+| Obra, faro, acantilado, cascada | 45 000 | 9 000 | 4 000 |
+| Barco | 40 000 | 7 000 | 3 200 |
+
+## Personas y animales
+
+Están en `modelos/vida/<grupo>/`, con sus fichas en `datos/vida/`. Pies en la altura 0 y la cara hacia +Z.
+
+- **Material.** Todo usa `M_Vida`, salvo algún objeto que llevan en la mano. Una multitud son muy pocos cambios de material.
+- **Animaciones.** `Andar`, `Pastar` y `Volar`, según el modelo. Aquí las tiene también el **LOD1**; el LOD2 va quieto. La postura de reposo es la de estar parado.
+- **`paso_m`**: metros que avanza una persona en un ciclo de `Andar`.
+
+| Tipo | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Persona o animal | 15 000 | 1 500 | 600 |
+
+De cerca, la cara tiene relieve, las manos tienen dedos y la ropa hace pliegues. Eso solo se carga en el LOD0.

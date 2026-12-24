@@ -1,0 +1,64 @@
+{
+  "id": "renfe_599",
+  "nombre": "Serie 599",
+  "tipo": "unidad_diesel",
+  "servicio": [
+    "media_distancia"
+  ],
+  "potencia_kw": 1528,
+  "esfuerzo_arranque_kn": 155,
+  "velocidad_max_kmh": 160,
+  "ancho_variable": false,
+  "unidades_acoplables_max": 3,
+  "coches": {
+    "M": {
+      "nombre": "Coche motor con cabina",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 54.6,
+      "plazas": 66,
+      "longitud_m": 25.85,
+      "distancia_pivotes_m": 17.734,
+      "radio_rueda_m": 0.425,
+      "enganche_1_m": 13.827,
+      "enganche_2_m": 12.023,
+      "modelo": "modelos/unidades/renfe_599/Renfe_599_M"
+    },
+    "R": {
+      "nombre": "Remolque intermedio con piso bajo, aseo adaptado y bicicletas",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 47.7,
+      "plazas": 52,
+      "longitud_m": 24.23,
+      "distancia_pivotes_m": 18.0,
+      "radio_rueda_m": 0.425,
+      "enganche_1_m": 12.115,
+      "enganche_2_m": 12.115,
+      "modelo": "modelos/unidades/renfe_599/Renfe_599_R"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Unidad de tres coches",
+      "coches": [
+        {
+          "coche": "M",
+          "girado": false
+        },
+        {
+          "coche": "R",
+          "girado": false
+        },
+        {
+          "coche": "M",
+          "girado": true
+        }
+      ],
+      "longitud_m": 75.93,
+      "masa_t": 156.9,
+      "plazas": 184
+    }
+  ],
+  "notas": "CAF, Media Distancia, hermana diésel de la 449. Del manual de conducción de Renfe: 75,93 m, 156,9 t, cuatro motores de 382 kW, 155 kN al arrancar, 160 km/h, 184 plazas y una de silla de ruedas, y 17,734 y 18 m entre pivotes. En el tren real los dos coches motores difieren un poco (68 y 64 plazas, porque uno lleva aseo); aquí son el mismo, con la media. El último coche va girado 180°."
+}

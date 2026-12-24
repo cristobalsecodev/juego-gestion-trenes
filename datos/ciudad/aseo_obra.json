@@ -1,0 +1,12 @@
+{
+  "id": "aseo_obra",
+  "nombre": "Aseo portátil",
+  "tipo": "obra",
+  "largo_m": 1.16,
+  "ancho_m": 1.16,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.6,
+  "modelo": "modelos/ciudad/obra/Aseo_Obra"
+}

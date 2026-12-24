@@ -1,0 +1,15 @@
+{
+  "id": "camion_cisterna_1938",
+  "nombre": "Camión cisterna antiguo",
+  "tipo": "mercancia",
+  "epoca": "1930-1960",
+  "largo_m": 6.75,
+  "ancho_m": 2.24,
+  "masa_t": 4.2,
+  "plazas": 3,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 2.36,
+  "modelo": "modelos/ciudad/epoca/Camion_Cisterna_1938"
+}

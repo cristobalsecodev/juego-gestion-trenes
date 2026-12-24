@@ -1,0 +1,14 @@
+{
+  "id": "cortado_esquisto",
+  "nombre": "Cortado de pizarra con musgo",
+  "tipo": "cortado",
+  "climas": [
+    "nordico",
+    "atlantico"
+  ],
+  "altura_m": 11.73,
+  "niveles": 3,
+  "ancho_m": 20.0,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Cortado_Esquisto"
+}

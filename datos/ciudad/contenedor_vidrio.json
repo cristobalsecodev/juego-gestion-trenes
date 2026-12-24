@@ -1,0 +1,10 @@
+{
+  "id": "contenedor_vidrio",
+  "nombre": "Iglú de vidrio",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.55,
+  "modelo": "modelos/ciudad/mobiliario/Contenedor_Vidrio"
+}

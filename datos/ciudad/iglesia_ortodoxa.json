@@ -1,0 +1,19 @@
+{
+  "id": "iglesia_ortodoxa",
+  "nombre": "Iglesia ortodoxa",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -7.3,
+      -14.6,
+      7.3,
+      16.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Para mapas del este de Europa y Siberia.",
+  "altura_m": 26.23,
+  "modelo": "modelos/ciudad/monumentos/Iglesia_Ortodoxa"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mirador",
+  "nombre": "Mirador",
+  "tipo": "parque",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.8,
+      -2.8,
+      3.8,
+      4.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "hunde_m": 2.5,
+  "notas": "Las vistas quedan al fondo (−Z). La base baja 2,5 m para apoyarse en una ladera.",
+  "altura_m": 1.58,
+  "modelo": "modelos/ciudad/turismo/Mirador"
+}

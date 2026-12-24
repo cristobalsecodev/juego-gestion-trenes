@@ -1,0 +1,18 @@
+{
+  "id": "cabra_montes",
+  "nombre": "Cabra montés",
+  "tipo": "animal",
+  "climas": [
+    "alpino",
+    "atlantico",
+    "meseta"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.8,
+    "Pastar": 8.0
+  },
+  "notas": "Para los riscos.",
+  "altura_m": 1.48,
+  "modelo": "modelos/vida/animales/Cabra_Montes"
+}

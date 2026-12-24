@@ -1,0 +1,19 @@
+{
+  "id": "telecabina_pilona",
+  "nombre": "Pilona de telecabina",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.2,
+      -1.4,
+      3.2,
+      1.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "Los nodos `Cable_1` y `Cable_2` dicen por dónde pasa el cable: ida y vuelta.",
+  "altura_m": 14.0,
+  "modelo": "modelos/ciudad/turismo/Telecabina_Pilona"
+}

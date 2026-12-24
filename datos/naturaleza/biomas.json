@@ -2,48 +2,689 @@
   "notas": "Receta de cada clima: que se planta y donde. arboles y plantas: peso de cada modelo (cuanto mas alto, mas sale). por_hectarea: cuantos caben en un bosque cerrado o en un monte tupido. pendiente_max_grados: mas inclinado que eso, sale la roca. suelos: capas del terreno, de la mas comun a la mas rara. Son valores de partida para afinar en el juego.",
   "climas": {
     "atlantico": {
-      "nombre": "Norte húmedo (Asturias, Galicia)", "suelos": {"base": "hierba", "bosque": "hojarasca", "camino": "tierra", "roca": "caliza", "humedo": "musgo"}, "pendiente_max_grados": 40,
-      "arboles": {"por_hectarea": 260, "pesos": {"Roble_A": 4, "Roble_B": 4, "Castano": 5, "Haya_A": 3, "Haya_B": 3, "Eucalipto_A": 3, "Eucalipto_B": 3, "Pino_Gallego_A": 2, "Pino_Gallego_B": 2, "Abedul_A": 1.5, "Acebo": 1}},
-      "plantas": {"por_hectarea": 900, "pesos": {"Helecho": 6, "Tojo": 4, "Zarza": 3, "Brezo": 3, "Arandano": 1}}, "hierba": {"Hierba": 6, "Hierba_Alta": 2, "Margaritas": 1},
-      "rocas": ["Roca_Caliza_Grande", "Roca_Caliza_Mediana", "Roca_Musgo", "Piedras_Caliza"], "cortados": ["Cortado_Caliza_A", "Cortado_Caliza_B"], "fondo": ["Montana_Caliza", "Montana_Atlantica"], "casas": ["Horreo", "Horreo_Gallego", "Casa_Norte", "Cabana_Piedra"], "cercas": ["Muro_Piedra", "Cerca_Madera"], "detalles": ["Almiar", "Cruceiro", "Portilla", "Tronco_Caido", "Tocon"]
+      "nombre": "Norte húmedo (Asturias, Galicia)",
+      "suelos": {
+        "base": "hierba",
+        "bosque": "hojarasca",
+        "camino": "tierra",
+        "roca": "caliza",
+        "humedo": "musgo"
+      },
+      "pendiente_max_grados": 40,
+      "arboles": {
+        "por_hectarea": 260,
+        "pesos": {
+          "Roble_A": 4,
+          "Roble_B": 4,
+          "Castano": 5,
+          "Haya_A": 3,
+          "Haya_B": 3,
+          "Eucalipto_A": 3,
+          "Eucalipto_B": 3,
+          "Pino_Gallego_A": 2,
+          "Pino_Gallego_B": 2,
+          "Abedul_A": 1.5,
+          "Acebo": 1
+        }
+      },
+      "plantas": {
+        "por_hectarea": 900,
+        "pesos": {
+          "Helecho": 6,
+          "Tojo": 4,
+          "Zarza": 3,
+          "Brezo": 3,
+          "Arandano": 1
+        }
+      },
+      "hierba": {
+        "Hierba": 6,
+        "Hierba_Alta": 2,
+        "Margaritas": 1
+      },
+      "rocas": [
+        "Roca_Caliza_Grande",
+        "Roca_Caliza_Mediana",
+        "Roca_Musgo",
+        "Piedras_Caliza"
+      ],
+      "cortados": [
+        "Cortado_Caliza_A",
+        "Cortado_Caliza_B"
+      ],
+      "fondo": [
+        "Montana_Caliza",
+        "Montana_Atlantica"
+      ],
+      "casas": [
+        "Horreo",
+        "Horreo_Gallego",
+        "Casa_Norte",
+        "Cabana_Piedra"
+      ],
+      "cercas": [
+        "Muro_Piedra",
+        "Cerca_Madera"
+      ],
+      "detalles": [
+        "Almiar",
+        "Cruceiro",
+        "Portilla",
+        "Tronco_Caido",
+        "Tocon"
+      ]
     },
     "alpino": {
-      "nombre": "Alta montaña (Suiza)", "suelos": {"base": "hierba", "bosque": "acicula", "camino": "tierra", "roca": "granito", "humedo": "musgo"}, "pendiente_max_grados": 42,
-      "arboles": {"por_hectarea": 380, "pesos": {"Picea_A": 6, "Picea_B": 6, "Picea_Joven": 2.5, "Alerce": 3, "Pino_Silvestre_A": 1, "Haya_B": 0.6, "Abedul_B": 0.5}},
-      "plantas": {"por_hectarea": 600, "pesos": {"Rododendro": 4, "Arandano": 4, "Helecho": 1, "Brezo": 1}}, "hierba": {"Hierba": 6, "Margaritas": 2, "Hierba_Alta": 1},
-      "rocas": ["Roca_Granito_Grande", "Roca_Granito_Mediana", "Roca_Granito_Losa", "Piedras_Granito"], "cortados": ["Cortado_Granito"], "fondo": ["Montana_Alpina_A", "Montana_Alpina_B"], "casas": ["Chalet", "Granero_Alpino", "Iglesia_Montana", "Cabana_Piedra"], "cercas": ["Cerca_Madera"], "detalles": ["Tronco_Caido", "Tocon", "Paca_Redonda", "Lenera"]
+      "nombre": "Alta montaña (Suiza)",
+      "suelos": {
+        "base": "hierba",
+        "bosque": "acicula",
+        "camino": "tierra",
+        "roca": "granito",
+        "humedo": "musgo"
+      },
+      "pendiente_max_grados": 42,
+      "arboles": {
+        "por_hectarea": 380,
+        "pesos": {
+          "Picea_A": 6,
+          "Picea_B": 6,
+          "Picea_Joven": 2.5,
+          "Alerce": 3,
+          "Pino_Silvestre_A": 1,
+          "Haya_B": 0.6,
+          "Abedul_B": 0.5
+        }
+      },
+      "plantas": {
+        "por_hectarea": 600,
+        "pesos": {
+          "Rododendro": 4,
+          "Arandano": 4,
+          "Helecho": 1,
+          "Brezo": 1
+        }
+      },
+      "hierba": {
+        "Hierba": 6,
+        "Margaritas": 2,
+        "Hierba_Alta": 1
+      },
+      "rocas": [
+        "Roca_Granito_Grande",
+        "Roca_Granito_Mediana",
+        "Roca_Granito_Losa",
+        "Piedras_Granito"
+      ],
+      "cortados": [
+        "Cortado_Granito"
+      ],
+      "fondo": [
+        "Montana_Alpina_A",
+        "Montana_Alpina_B"
+      ],
+      "casas": [
+        "Chalet",
+        "Granero_Alpino",
+        "Iglesia_Montana",
+        "Cabana_Piedra"
+      ],
+      "cercas": [
+        "Cerca_Madera"
+      ],
+      "detalles": [
+        "Tronco_Caido",
+        "Tocon",
+        "Paca_Redonda",
+        "Lenera"
+      ]
     },
     "alpino_invierno": {
-      "nombre": "Alta montaña nevada", "suelos": {"base": "nieve", "bosque": "nieve", "camino": "nieve", "roca": "granito", "humedo": "hielo"}, "pendiente_max_grados": 45,
-      "arboles": {"por_hectarea": 380, "pesos": {"Picea_A_Nevada": 6, "Picea_B_Nevada": 6, "Picea_Joven_Nevada": 2.5, "Alerce_Nevado": 2, "Arbol_Seco_Nevado": 0.6}},
-      "plantas": {"por_hectarea": 120, "pesos": {"Matorral_Nevado": 1}}, "hierba": {},
-      "rocas": ["Roca_Nevada_Grande", "Roca_Nevada_Mediana"], "cortados": ["Cortado_Nevado"], "fondo": ["Montana_Nevada", "Montana_Alpina_A"], "casas": ["Chalet_Nevado", "Granero_Alpino_Nevado", "Iglesia_Montana_Nevada", "Cabana_Piedra_Nevada"], "cercas": ["Cerca_Madera_Nevada"], "detalles": ["Monton_Nieve", "Cordon_Nieve", "Ventisquero", "Palo_Nieve", "Tronco_Caido_Nevado", "Carambanos"]
+      "nombre": "Alta montaña nevada",
+      "suelos": {
+        "base": "nieve",
+        "bosque": "nieve",
+        "camino": "nieve",
+        "roca": "granito",
+        "humedo": "hielo"
+      },
+      "pendiente_max_grados": 45,
+      "arboles": {
+        "por_hectarea": 380,
+        "pesos": {
+          "Picea_A_Nevada": 6,
+          "Picea_B_Nevada": 6,
+          "Picea_Joven_Nevada": 2.5,
+          "Alerce_Nevado": 2,
+          "Arbol_Seco_Nevado": 0.6
+        }
+      },
+      "plantas": {
+        "por_hectarea": 120,
+        "pesos": {
+          "Matorral_Nevado": 1
+        }
+      },
+      "hierba": {},
+      "rocas": [
+        "Roca_Nevada_Grande",
+        "Roca_Nevada_Mediana"
+      ],
+      "cortados": [
+        "Cortado_Nevado"
+      ],
+      "fondo": [
+        "Montana_Nevada",
+        "Montana_Alpina_A"
+      ],
+      "casas": [
+        "Chalet_Nevado",
+        "Granero_Alpino_Nevado",
+        "Iglesia_Montana_Nevada",
+        "Cabana_Piedra_Nevada"
+      ],
+      "cercas": [
+        "Cerca_Madera_Nevada"
+      ],
+      "detalles": [
+        "Monton_Nieve",
+        "Cordon_Nieve",
+        "Ventisquero",
+        "Palo_Nieve",
+        "Tronco_Caido_Nevado",
+        "Carambanos"
+      ]
     },
     "meseta": {
-      "nombre": "Llanura seca (Castilla-La Mancha)", "suelos": {"base": "hierba_seca", "bosque": "tierra", "camino": "tierra", "roca": "granito", "cultivo": "labrado"}, "pendiente_max_grados": 35,
-      "arboles": {"por_hectarea": 45, "pesos": {"Encina_A": 6, "Encina_B": 6, "Pino_Pinonero": 1, "Olivo_A": 1, "Almendro": 0.5}},
-      "plantas": {"por_hectarea": 350, "pesos": {"Retama": 3, "Tomillo": 6, "Coscoja": 2, "Zarza": 0.5}}, "hierba": {"Hierba_Seca": 6, "Amapolas": 2, "Margaritas": 0.6},
-      "cultivos": ["Trigo", "Vina", "Girasoles", "Olivo_A", "Olivo_B", "Almendro"], "ribera": ["Chopo_A", "Chopo_B", "Junco", "Canaveral"],
-      "rocas": ["Roca_Granito_Mediana", "Piedras_Granito", "Berrocal"], "cortados": ["Cortado_Arenisca", "Trinchera_Tierra"], "fondo": ["Sierra_Seca"], "casas": ["Molino_Manchego", "Casa_Manchega", "Ermita", "Chozo"], "cercas": ["Muro_Piedra"], "detalles": ["Paca_Redonda", "Pacas_Apiladas", "Pozo", "Aerogenerador"]
+      "nombre": "Llanura seca (Castilla-La Mancha)",
+      "suelos": {
+        "base": "hierba_seca",
+        "bosque": "tierra",
+        "camino": "tierra",
+        "roca": "granito",
+        "cultivo": "labrado"
+      },
+      "pendiente_max_grados": 35,
+      "arboles": {
+        "por_hectarea": 45,
+        "pesos": {
+          "Encina_A": 6,
+          "Encina_B": 6,
+          "Pino_Pinonero": 1,
+          "Olivo_A": 1,
+          "Almendro": 0.5
+        }
+      },
+      "plantas": {
+        "por_hectarea": 350,
+        "pesos": {
+          "Retama": 3,
+          "Tomillo": 6,
+          "Coscoja": 2,
+          "Zarza": 0.5
+        }
+      },
+      "hierba": {
+        "Hierba_Seca": 6,
+        "Amapolas": 2,
+        "Margaritas": 0.6
+      },
+      "cultivos": [
+        "Trigo",
+        "Vina",
+        "Girasoles",
+        "Olivo_A",
+        "Olivo_B",
+        "Almendro"
+      ],
+      "ribera": [
+        "Chopo_A",
+        "Chopo_B",
+        "Junco",
+        "Canaveral"
+      ],
+      "rocas": [
+        "Roca_Granito_Mediana",
+        "Piedras_Granito",
+        "Berrocal"
+      ],
+      "cortados": [
+        "Cortado_Arenisca",
+        "Trinchera_Tierra"
+      ],
+      "fondo": [
+        "Sierra_Seca"
+      ],
+      "casas": [
+        "Molino_Manchego",
+        "Casa_Manchega",
+        "Ermita",
+        "Chozo"
+      ],
+      "cercas": [
+        "Muro_Piedra"
+      ],
+      "detalles": [
+        "Paca_Redonda",
+        "Pacas_Apiladas",
+        "Pozo",
+        "Aerogenerador"
+      ]
     },
     "mediterraneo": {
-      "nombre": "Costa y monte bajo del sur", "suelos": {"base": "hierba_seca", "bosque": "acicula", "camino": "tierra", "roca": "caliza", "cultivo": "labrado"}, "pendiente_max_grados": 40,
-      "arboles": {"por_hectarea": 160, "pesos": {"Pino_Carrasco_A": 5, "Pino_Carrasco_B": 5, "Pino_Pinonero": 2, "Encina_B": 1, "Cipres": 0.6, "Olivo_B": 1}},
-      "plantas": {"por_hectarea": 700, "pesos": {"Coscoja": 4, "Tomillo": 5, "Retama": 2, "Adelfa": 1}}, "hierba": {"Hierba_Seca": 6, "Esparto": 2},
-      "cultivos": ["Olivo_A", "Olivo_B", "Almendro", "Vina"], "ribera": ["Canaveral", "Adelfa", "Taray"],
-      "rocas": ["Roca_Caliza_Grande", "Roca_Caliza_Mediana", "Piedras_Caliza"], "cortados": ["Cortado_Caliza_A"], "fondo": ["Sierra_Seca"], "casas": ["Cortijo", "Casa_Manchega", "Ermita"], "cercas": ["Muro_Piedra"], "detalles": ["Pozo", "Aljibe"]
+      "nombre": "Costa y monte bajo del sur",
+      "suelos": {
+        "base": "hierba_seca",
+        "bosque": "acicula",
+        "camino": "tierra",
+        "roca": "caliza",
+        "cultivo": "labrado"
+      },
+      "pendiente_max_grados": 40,
+      "arboles": {
+        "por_hectarea": 160,
+        "pesos": {
+          "Pino_Carrasco_A": 5,
+          "Pino_Carrasco_B": 5,
+          "Pino_Pinonero": 2,
+          "Encina_B": 1,
+          "Cipres": 0.6,
+          "Olivo_B": 1
+        }
+      },
+      "plantas": {
+        "por_hectarea": 700,
+        "pesos": {
+          "Coscoja": 4,
+          "Tomillo": 5,
+          "Retama": 2,
+          "Adelfa": 1,
+          "Romero": 3
+        }
+      },
+      "hierba": {
+        "Hierba_Seca": 6,
+        "Esparto": 2
+      },
+      "cultivos": [
+        "Olivo_A",
+        "Olivo_B",
+        "Almendro",
+        "Vina",
+        "Naranjo",
+        "Lavanda"
+      ],
+      "ribera": [
+        "Canaveral",
+        "Adelfa",
+        "Taray"
+      ],
+      "rocas": [
+        "Roca_Caliza_Grande",
+        "Roca_Caliza_Mediana",
+        "Piedras_Caliza"
+      ],
+      "cortados": [
+        "Cortado_Caliza_A"
+      ],
+      "fondo": [
+        "Sierra_Seca"
+      ],
+      "casas": [
+        "Cortijo",
+        "Casa_Manchega",
+        "Ermita",
+        "Casa_Blanca_Costa",
+        "Iglesia_Blanca",
+        "Masia"
+      ],
+      "cercas": [
+        "Muro_Piedra",
+        "Bancal"
+      ],
+      "detalles": [
+        "Pozo",
+        "Aljibe"
+      ],
+      "jardin": [
+        "Buganvilla",
+        "Jacaranda",
+        "Ciruelo_Flor",
+        "Platano_Sombra",
+        "Palmera_A"
+      ]
     },
     "desierto": {
-      "nombre": "Desierto de Tabernas", "suelos": {"base": "arcilla", "bosque": "rambla", "camino": "arena", "roca": "arenisca", "humedo": "barro_seco"}, "pendiente_max_grados": 50,
-      "arboles": {"por_hectarea": 4, "pesos": {"Palmera_A": 1, "Palmera_B": 1, "Taray": 3, "Arbol_Seco_A": 0.6}},
-      "plantas": {"por_hectarea": 260, "pesos": {"Esparto": 8, "Azufaifo": 3, "Matorral_Seco": 4, "Tomillo": 3, "Pita": 1.6, "Pita_Flor": 0.5, "Chumbera": 1.4}}, "hierba": {"Esparto": 2, "Hierba_Seca": 1}, "ribera": ["Taray", "Adelfa", "Canaveral"],
-      "rocas": ["Roca_Arenisca_Grande", "Roca_Arenisca_Mediana", "Roca_Arenisca_Losa", "Piedras_Arenisca", "Roca_Esquisto_Mediana"], "cortados": ["Cortado_Arenisca"], "fondo": ["Sierra_Tabernas"], "casas": ["Cortijo", "Cortijo_Ruinas"], "cercas": [], "detalles": ["Carcava_A", "Carcava_B", "Chimenea_Hadas", "Aljibe", "Pozo"]
+      "nombre": "Desierto de Tabernas",
+      "suelos": {
+        "base": "arcilla",
+        "bosque": "rambla",
+        "camino": "arena",
+        "roca": "arenisca",
+        "humedo": "barro_seco"
+      },
+      "pendiente_max_grados": 50,
+      "arboles": {
+        "por_hectarea": 4,
+        "pesos": {
+          "Palmera_A": 1,
+          "Palmera_B": 1,
+          "Taray": 3,
+          "Arbol_Seco_A": 0.6
+        }
+      },
+      "plantas": {
+        "por_hectarea": 260,
+        "pesos": {
+          "Esparto": 8,
+          "Azufaifo": 3,
+          "Matorral_Seco": 4,
+          "Tomillo": 3,
+          "Pita": 1.6,
+          "Pita_Flor": 0.5,
+          "Chumbera": 1.4
+        }
+      },
+      "hierba": {
+        "Esparto": 2,
+        "Hierba_Seca": 1
+      },
+      "ribera": [
+        "Taray",
+        "Adelfa",
+        "Canaveral"
+      ],
+      "rocas": [
+        "Roca_Arenisca_Grande",
+        "Roca_Arenisca_Mediana",
+        "Roca_Arenisca_Losa",
+        "Piedras_Arenisca",
+        "Roca_Esquisto_Mediana"
+      ],
+      "cortados": [
+        "Cortado_Arenisca"
+      ],
+      "fondo": [
+        "Sierra_Tabernas"
+      ],
+      "casas": [
+        "Cortijo",
+        "Cortijo_Ruinas"
+      ],
+      "cercas": [],
+      "detalles": [
+        "Carcava_A",
+        "Carcava_B",
+        "Chimenea_Hadas",
+        "Aljibe",
+        "Pozo"
+      ]
     },
     "boreal": {
-      "nombre": "Siberia en invierno", "suelos": {"base": "nieve", "bosque": "nieve", "camino": "nieve", "roca": "granito", "humedo": "hielo"}, "pendiente_max_grados": 45,
-      "arboles": {"por_hectarea": 340, "pesos": {"Abeto_Siberiano_Nevado": 6, "Alerce_Nevado": 4, "Abedul_Nevado": 5, "Pino_Silvestre_A_Nevado": 2, "Pino_Silvestre_B_Nevado": 2, "Picea_Joven_Nevada": 1}},
-      "plantas": {"por_hectarea": 150, "pesos": {"Matorral_Nevado": 1}}, "hierba": {},
-      "rocas": ["Roca_Nevada_Mediana", "Roca_Nevada_Grande"], "cortados": ["Cortado_Nevado"], "fondo": ["Colina_Boreal"], "casas": ["Isba_Nevada", "Granero_Alpino_Nevado"], "cercas": ["Cerca_Madera_Nevada", "Cerca_Estacas"], "detalles": ["Lenera_Nevada", "Monton_Nieve", "Cordon_Nieve", "Ventisquero", "Palo_Nieve", "Hielo_Placas", "Tronco_Caido_Nevado"]
+      "nombre": "Siberia en invierno",
+      "suelos": {
+        "base": "nieve",
+        "bosque": "nieve",
+        "camino": "nieve",
+        "roca": "granito",
+        "humedo": "hielo"
+      },
+      "pendiente_max_grados": 45,
+      "arboles": {
+        "por_hectarea": 340,
+        "pesos": {
+          "Abeto_Siberiano_Nevado": 6,
+          "Alerce_Nevado": 4,
+          "Abedul_Nevado": 5,
+          "Pino_Silvestre_A_Nevado": 2,
+          "Pino_Silvestre_B_Nevado": 2,
+          "Picea_Joven_Nevada": 1
+        }
+      },
+      "plantas": {
+        "por_hectarea": 150,
+        "pesos": {
+          "Matorral_Nevado": 1
+        }
+      },
+      "hierba": {},
+      "rocas": [
+        "Roca_Nevada_Mediana",
+        "Roca_Nevada_Grande"
+      ],
+      "cortados": [
+        "Cortado_Nevado"
+      ],
+      "fondo": [
+        "Colina_Boreal"
+      ],
+      "casas": [
+        "Isba_Nevada",
+        "Granero_Alpino_Nevado"
+      ],
+      "cercas": [
+        "Cerca_Madera_Nevada",
+        "Cerca_Estacas"
+      ],
+      "detalles": [
+        "Lenera_Nevada",
+        "Monton_Nieve",
+        "Cordon_Nieve",
+        "Ventisquero",
+        "Palo_Nieve",
+        "Hielo_Placas",
+        "Tronco_Caido_Nevado"
+      ]
+    },
+    "atlantico_otono": {
+      "nombre": "Norte húmedo en otoño",
+      "suelos": {
+        "base": "hierba",
+        "bosque": "hojarasca",
+        "camino": "tierra",
+        "roca": "caliza",
+        "humedo": "musgo"
+      },
+      "pendiente_max_grados": 40,
+      "arboles": {
+        "por_hectarea": 260,
+        "pesos": {
+          "Haya_Otono": 5,
+          "Haya_Dorada": 4,
+          "Roble_Otono": 4,
+          "Castano_Otono": 3,
+          "Arce_Otono": 1.2,
+          "Pino_Gallego_A": 1,
+          "Acebo": 1
+        }
+      },
+      "plantas": {
+        "por_hectarea": 900,
+        "pesos": {
+          "Helecho": 6,
+          "Tojo": 4,
+          "Zarza": 3,
+          "Brezo": 3,
+          "Arandano": 1
+        }
+      },
+      "hierba": {
+        "Hierba": 5,
+        "Hierba_Alta": 2
+      },
+      "rocas": [
+        "Roca_Caliza_Grande",
+        "Roca_Caliza_Mediana",
+        "Roca_Musgo",
+        "Piedras_Caliza"
+      ],
+      "cortados": [
+        "Cortado_Caliza_A",
+        "Cortado_Caliza_B"
+      ],
+      "fondo": [
+        "Montana_Caliza",
+        "Montana_Atlantica"
+      ],
+      "casas": [
+        "Horreo",
+        "Horreo_Gallego",
+        "Casa_Norte",
+        "Cabana_Piedra"
+      ],
+      "cercas": [
+        "Muro_Piedra",
+        "Cerca_Madera"
+      ],
+      "detalles": [
+        "Almiar",
+        "Cruceiro",
+        "Portilla",
+        "Tronco_Caido",
+        "Tocon"
+      ]
+    },
+    "atlantico_primavera": {
+      "nombre": "Norte húmedo en primavera",
+      "suelos": {
+        "base": "hierba",
+        "bosque": "hojarasca",
+        "camino": "tierra",
+        "roca": "caliza",
+        "humedo": "musgo"
+      },
+      "pendiente_max_grados": 40,
+      "arboles": {
+        "por_hectarea": 260,
+        "pesos": {
+          "Roble_A": 4,
+          "Roble_B": 4,
+          "Haya_A": 3,
+          "Haya_B": 3,
+          "Castano": 3,
+          "Cerezo_Flor": 1.2,
+          "Ciruelo_Flor": 0.5,
+          "Abedul_A": 1.5
+        }
+      },
+      "plantas": {
+        "por_hectarea": 900,
+        "pesos": {
+          "Helecho": 5,
+          "Tojo": 5,
+          "Zarza": 2,
+          "Brezo": 3
+        }
+      },
+      "hierba": {
+        "Hierba": 6,
+        "Margaritas": 4,
+        "Hierba_Alta": 1
+      },
+      "rocas": [
+        "Roca_Caliza_Grande",
+        "Roca_Caliza_Mediana",
+        "Roca_Musgo",
+        "Piedras_Caliza"
+      ],
+      "cortados": [
+        "Cortado_Caliza_A",
+        "Cortado_Caliza_B"
+      ],
+      "fondo": [
+        "Montana_Caliza",
+        "Montana_Atlantica"
+      ],
+      "casas": [
+        "Horreo",
+        "Horreo_Gallego",
+        "Casa_Norte",
+        "Cabana_Piedra"
+      ],
+      "cercas": [
+        "Muro_Piedra",
+        "Cerca_Madera"
+      ],
+      "detalles": [
+        "Almiar",
+        "Cruceiro",
+        "Portilla",
+        "Tronco_Caido",
+        "Tocon"
+      ],
+      "cultivos": [
+        "Cerezo_Flor",
+        "Manzano",
+        "Colza"
+      ]
+    },
+    "nordico": {
+      "nombre": "Norte de Europa (Escocia, Noruega)",
+      "suelos": {
+        "base": "hierba",
+        "bosque": "acicula",
+        "camino": "tierra",
+        "roca": "granito",
+        "humedo": "musgo"
+      },
+      "pendiente_max_grados": 44,
+      "arboles": {
+        "por_hectarea": 120,
+        "pesos": {
+          "Pino_Silvestre_A": 4,
+          "Pino_Silvestre_B": 4,
+          "Picea_B": 2,
+          "Picea_Joven": 2,
+          "Abedul_Nordico": 5,
+          "Abedul_B": 2,
+          "Serbal": 1
+        }
+      },
+      "plantas": {
+        "por_hectarea": 1100,
+        "pesos": {
+          "Brezo_Flor": 10,
+          "Brezo": 3,
+          "Helecho": 3,
+          "Arandano": 2,
+          "Tojo": 1
+        }
+      },
+      "hierba": {
+        "Hierba": 5,
+        "Hierba_Alta": 3
+      },
+      "ribera": [
+        "Junco"
+      ],
+      "rocas": [
+        "Roca_Granito_Grande",
+        "Roca_Granito_Mediana",
+        "Roca_Musgo",
+        "Piedras_Granito"
+      ],
+      "cortados": [
+        "Cortado_Esquisto"
+      ],
+      "fondo": [
+        "Pared_Fiordo"
+      ],
+      "casas": [
+        "Rorbu",
+        "Casa_Turba",
+        "Granero_Rojo",
+        "Casa_Escocesa",
+        "Iglesia_Madera",
+        "Castillo_Ruinas"
+      ],
+      "cercas": [
+        "Muro_Piedra",
+        "Cerca_Madera"
+      ],
+      "detalles": [
+        "Menhir",
+        "Circulo_Piedras"
+      ]
     }
   }
 }

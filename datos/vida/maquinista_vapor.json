@@ -1,0 +1,15 @@
+{
+  "id": "maquinista_vapor",
+  "nombre": "Maquinista de vapor",
+  "tipo": "persona",
+  "papel": "ferrocarril",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.41,
+  "notas": "",
+  "altura_m": 1.76,
+  "modelo": "modelos/vida/personas/Maquinista_Vapor"
+}

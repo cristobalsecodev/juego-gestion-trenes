@@ -1,0 +1,23 @@
+{
+  "id": "estacion_pueblo",
+  "nombre": "Estación de pueblo",
+  "tipo": "edificio",
+  "niveles": 3,
+  "lado": "derecha",
+  "fachada_m": 6.0,
+  "luces": [
+    "Lampara"
+  ],
+  "huella_m": [
+    [
+      3.4,
+      -10.9,
+      15.0,
+      8.1
+    ]
+  ],
+  "hunde_m": 1.2,
+  "notas": "Una planta de piedra, con porche hacia el andén y el retrete aparte. Se coloca como `Edificio_Viajeros`. Medidas supuestas.",
+  "altura_m": 7.78,
+  "modelo": "modelos/escenario/obras/Estacion_Pueblo"
+}

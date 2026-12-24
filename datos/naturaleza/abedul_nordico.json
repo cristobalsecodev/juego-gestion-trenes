@@ -1,0 +1,13 @@
+{
+  "id": "abedul_nordico",
+  "nombre": "Abedul bajo y torcido",
+  "tipo": "arbol",
+  "climas": [
+    "nordico",
+    "boreal"
+  ],
+  "altura_m": 7.71,
+  "niveles": 4,
+  "notas": "Como crecen donde hace mucho viento.",
+  "modelo": "modelos/naturaleza/arboles/Abedul_Nordico"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "acueducto",
+  "nombre": "Acueducto romano, 10 m",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.6,
+      0,
+      1.6,
+      10
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "se_repite": true,
+  "largo_m": 10.0,
+  "notas": "Se repite cada 10 m, hacia el fondo. Entre los pilares hay 3,1 m libres.",
+  "altura_m": 22.0,
+  "modelo": "modelos/ciudad/monumentos/Acueducto"
+}

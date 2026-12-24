@@ -1,0 +1,41 @@
+{
+  "id": "mina_carbon",
+  "nombre": "Mina de carbón",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "carbon"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "carbon"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.5,
+        -15
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -27,
+      66,
+      27
+    ]
+  ],
+  "animaciones": {
+    "Poleas_girar": 4.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Las poleas del castillete giran con Poleas_girar (4 s por vuelta).",
+  "modelo": "modelos/escenario/industrias/Mina_Carbon"
+}

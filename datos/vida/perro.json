@@ -1,0 +1,19 @@
+{
+  "id": "perro",
+  "nombre": "Perro pastor",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo",
+    "boreal"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.55
+  },
+  "notas": "",
+  "altura_m": 0.76,
+  "modelo": "modelos/vida/animales/Perro"
+}

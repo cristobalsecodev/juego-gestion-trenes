@@ -1,0 +1,37 @@
+{
+  "id": "calle_paso_cebra",
+  "nombre": "Paso de peatones",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "seccion": "calle",
+  "ancho_m": 13.0,
+  "calzada_m": 7.0,
+  "altura_calzada_m": 0.06,
+  "doblable": true,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "calle"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        6
+      ],
+      "giro_grados": 0,
+      "seccion": "calle"
+    }
+  ],
+  "notas": "Sustituye a medio módulo de calle.",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Calle_Paso_Cebra"
+}

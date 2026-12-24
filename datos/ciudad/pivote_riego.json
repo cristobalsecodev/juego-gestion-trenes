@@ -1,0 +1,22 @@
+{
+  "id": "pivote_riego",
+  "nombre": "Riego de pivote, 60 m",
+  "tipo": "riego",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.6,
+      -1.5,
+      2.6,
+      60.7
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "animaciones": {
+    "Regar": 120.0
+  },
+  "notas": "`Regar` da una vuelta en 120 s: riega un círculo de 60 m de radio, que tiene que quedar libre.",
+  "altura_m": 4.28,
+  "modelo": "modelos/ciudad/granja/Pivote_Riego"
+}

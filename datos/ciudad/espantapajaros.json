@@ -1,0 +1,19 @@
+{
+  "id": "espantapajaros",
+  "nombre": "Espantapájaros",
+  "tipo": "campo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -0.95,
+      -0.35,
+      0.95,
+      0.35
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.88,
+  "modelo": "modelos/ciudad/granja/Espantapajaros"
+}

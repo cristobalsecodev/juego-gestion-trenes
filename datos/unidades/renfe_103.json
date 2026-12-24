@@ -1,0 +1,124 @@
+{
+  "id": "renfe_103",
+  "nombre": "AVE serie 103",
+  "tipo": "unidad_electrica",
+  "servicio": [
+    "alta_velocidad"
+  ],
+  "potencia_kw": 8800,
+  "esfuerzo_arranque_kn": 283,
+  "velocidad_max_kmh": 350,
+  "ancho_variable": false,
+  "unidades_acoplables_max": 2,
+  "coches": {
+    "E": {
+      "nombre": "Coche extremo, motor, con salón tras la cabina",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 56,
+      "plazas": 50,
+      "longitud_m": 25.675,
+      "distancia_pivotes_m": 17.375,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 13.2875,
+      "enganche_2_m": 12.3875,
+      "modelo": "modelos/unidades/renfe_103/Renfe_103_E"
+    },
+    "R": {
+      "nombre": "Remolque con pantógrafo",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 52,
+      "plazas": 48,
+      "longitud_m": 24.775,
+      "distancia_pivotes_m": 17.375,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.3875,
+      "enganche_2_m": 12.3875,
+      "pantografos": true,
+      "modelo": "modelos/unidades/renfe_103/Renfe_103_R"
+    },
+    "S": {
+      "nombre": "Intermedio motor",
+      "motor": true,
+      "cabina": false,
+      "masa_t": 54,
+      "plazas": 53,
+      "longitud_m": 24.775,
+      "distancia_pivotes_m": 17.375,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.3875,
+      "enganche_2_m": 12.3875,
+      "modelo": "modelos/unidades/renfe_103/Renfe_103_S"
+    },
+    "C": {
+      "nombre": "Remolque cafetería",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 50,
+      "plazas": 0,
+      "longitud_m": 24.775,
+      "distancia_pivotes_m": 17.375,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.3875,
+      "enganche_2_m": 12.3875,
+      "modelo": "modelos/unidades/renfe_103/Renfe_103_C"
+    },
+    "T": {
+      "nombre": "Remolque, Turista",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 51,
+      "plazas": 72,
+      "longitud_m": 24.775,
+      "distancia_pivotes_m": 17.375,
+      "radio_rueda_m": 0.46,
+      "enganche_1_m": 12.3875,
+      "enganche_2_m": 12.3875,
+      "modelo": "modelos/unidades/renfe_103/Renfe_103_T"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Tren de ocho",
+      "coches": [
+        {
+          "coche": "E",
+          "girado": false
+        },
+        {
+          "coche": "R",
+          "girado": false
+        },
+        {
+          "coche": "S",
+          "girado": false
+        },
+        {
+          "coche": "C",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "S",
+          "girado": true
+        },
+        {
+          "coche": "R",
+          "girado": true
+        },
+        {
+          "coche": "E",
+          "girado": true
+        }
+      ],
+      "longitud_m": 200.0,
+      "masa_t": 425,
+      "plazas": 374
+    }
+  ],
+  "notas": "Siemens Velaro E. Publicado: 25,675 m los coches extremos y 24,775 los intermedios, 425 t, 8 800 kW, 283 kN y 350 km/h (circula a 300 o 310). Son motores los coches 1, 3, 6 y 8. El reparto de masas y de plazas entre coches es supuesto; el tren real tiene 404. Los coches que hacen de espejo van girados 180°. Solo circula en ancho internacional."
+}

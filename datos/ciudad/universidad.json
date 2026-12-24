@@ -1,0 +1,19 @@
+{
+  "id": "universidad",
+  "nombre": "Universidad",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -37.2,
+      -13.8,
+      37.2,
+      13.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "",
+  "altura_m": 31.4,
+  "modelo": "modelos/ciudad/lugares/Universidad"
+}

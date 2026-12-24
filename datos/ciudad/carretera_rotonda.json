@@ -1,0 +1,55 @@
+{
+  "id": "carretera_rotonda",
+  "nombre": "Rotonda de carretera",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "cruce",
+  "ancho_m": 72.0,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0.0,
+        0,
+        -36.0
+      ],
+      "giro_grados": 180,
+      "seccion": "carretera"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        36.0,
+        0,
+        0.0
+      ],
+      "giro_grados": 90,
+      "seccion": "carretera"
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        0.0,
+        0,
+        36.0
+      ],
+      "giro_grados": 0,
+      "seccion": "carretera"
+    },
+    {
+      "id": "D",
+      "posicion_m": [
+        -36.0,
+        0,
+        0.0
+      ],
+      "giro_grados": -90,
+      "seccion": "carretera"
+    }
+  ],
+  "notas": "",
+  "altura_m": 1.7,
+  "modelo": "modelos/ciudad/carretera/Carretera_Rotonda"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "caseta_helados",
+  "nombre": "Puesto de helados",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.4,
+      -2.5,
+      2.4,
+      1.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 5.3,
+  "modelo": "modelos/ciudad/feria/Caseta_Helados"
+}

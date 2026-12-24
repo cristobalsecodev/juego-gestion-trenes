@@ -1,0 +1,15 @@
+{
+  "id": "autocar_1952",
+  "nombre": "Autocar con baca",
+  "tipo": "servicio",
+  "epoca": "1948-1970",
+  "largo_m": 8.75,
+  "ancho_m": 2.44,
+  "masa_t": 7.0,
+  "plazas": 36,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 3.0,
+  "modelo": "modelos/ciudad/epoca/Autocar_1952"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "banco_calle",
+  "nombre": "Banco de madera",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.86,
+  "modelo": "modelos/ciudad/mobiliario/Banco_Calle"
+}

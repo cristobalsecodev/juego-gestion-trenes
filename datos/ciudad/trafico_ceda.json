@@ -1,0 +1,11 @@
+{
+  "id": "trafico_ceda",
+  "nombre": "Señal de tráfico: ceda el paso",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Mira a quien llega avanzando hacia +Z.",
+  "altura_m": 2.78,
+  "modelo": "modelos/ciudad/carretera/Trafico_Ceda"
+}

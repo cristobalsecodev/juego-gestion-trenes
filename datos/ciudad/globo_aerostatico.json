@@ -1,0 +1,19 @@
+{
+  "id": "globo_aerostatico",
+  "nombre": "Globo aerostático",
+  "tipo": "parque",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -7.3,
+      -7.3,
+      7.3,
+      7.3
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "La base de la cesta es la altura 0: el juego lo sube y lo mueve con el viento.",
+  "altura_m": 22.2,
+  "modelo": "modelos/ciudad/turismo/Globo_Aerostatico"
+}

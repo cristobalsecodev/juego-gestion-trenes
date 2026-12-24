@@ -1,0 +1,17 @@
+{
+	"id": "renfe_279",
+	"nombre": "Renfe serie 279",
+	"tipo": "electrica",
+	"potencia_kw": 2700,
+	"esfuerzo_arranque_kn": 294,
+	"velocidad_max_kmh": 130,
+	"masa_t": 80,
+	"longitud_m": 17.27,
+	"distancia_pivotes_m": 10.4,
+	"radio_rueda_m": 0.625,
+	"modelo": "modelos/locomotoras/renfe_279/Renfe_279",
+	"precio_compra": 1300000,
+	"alquiler_mensual": 18500,
+	"mantenimiento_km": 2.9,
+	"notas": "Antes serie 7900: 16 máquinas de 1967 y 1968, las primeras de la familia de la 289 y la 269. Funciona a 1500 y a 3000 voltios. Publicado: 17,27 m, 80 t, 2700 kW y dos marchas, de 80 y 130 km/h. El esfuerzo de arranque es supuesto: el de la 289, rebajado según su menor peso. Distancia entre pivotes, tomada de la 269. Los precios son provisionales para el juego."
+}

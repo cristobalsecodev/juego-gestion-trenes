@@ -1,0 +1,19 @@
+{
+  "id": "invernadero_cristal",
+  "nombre": "Vivero de cristal",
+  "tipo": "cultivo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -6.6,
+      -0.3,
+      6.6,
+      18.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 4.75,
+  "modelo": "modelos/ciudad/granja/Invernadero_Cristal"
+}

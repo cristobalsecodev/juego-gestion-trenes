@@ -1,0 +1,12 @@
+{
+  "id": "bobinas_cable",
+  "nombre": "Bobinas de cable",
+  "tipo": "material",
+  "largo_m": 3.7,
+  "ancho_m": 2.3,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.9,
+  "modelo": "modelos/ciudad/obra/Bobinas_Cable"
+}

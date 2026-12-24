@@ -1,0 +1,12 @@
+{
+  "id": "naranjo",
+  "nombre": "Naranjo",
+  "tipo": "arbol",
+  "climas": [
+    "mediterraneo"
+  ],
+  "altura_m": 4.26,
+  "niveles": 4,
+  "notas": "En hileras o en la plaza.",
+  "modelo": "modelos/naturaleza/arboles/Naranjo"
+}

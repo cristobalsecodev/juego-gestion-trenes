@@ -1,0 +1,19 @@
+{
+  "id": "cordero",
+  "nombre": "Cordero",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "mediterraneo",
+    "alpino"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.6,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 0.57,
+  "modelo": "modelos/vida/animales/Cordero"
+}

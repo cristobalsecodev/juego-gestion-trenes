@@ -1,0 +1,15 @@
+{
+  "id": "paloma",
+  "nombre": "Paloma",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.22,
+  "modelo": "modelos/vida/animales/Paloma"
+}

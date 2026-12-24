@@ -1,0 +1,21 @@
+{
+  "id": "avion",
+  "nombre": "Avión de pasajeros",
+  "tipo": "aeronave",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -17.9,
+      -18.6,
+      17.9,
+      18.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "largo_m": 37.0,
+  "pintura": true,
+  "notas": "La franja, la cola y las puntas de las alas usan `M_Pintura`: el juego les pone el color de cada compañía.",
+  "altura_m": 11.3,
+  "modelo": "modelos/ciudad/lugares/Avion"
+}

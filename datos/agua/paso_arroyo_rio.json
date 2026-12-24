@@ -1,0 +1,34 @@
+{
+  "id": "paso_arroyo_rio",
+  "nombre": "De arroyo a río",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "agua_m": -1.1,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "arroyo"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "rio"
+    }
+  ],
+  "notas": "",
+  "altura_m": 0.03,
+  "modelo": "modelos/agua/rios/Paso_Arroyo_Rio"
+}

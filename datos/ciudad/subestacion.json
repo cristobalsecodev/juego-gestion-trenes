@@ -1,0 +1,19 @@
+{
+  "id": "subestacion",
+  "nombre": "Subestación eléctrica",
+  "tipo": "energia",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -13.2,
+      -10.2,
+      13.2,
+      10.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Puede ser también la que da corriente a la catenaria.",
+  "altura_m": 9.52,
+  "modelo": "modelos/ciudad/granja/Subestacion"
+}

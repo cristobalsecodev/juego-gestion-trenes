@@ -1,0 +1,25 @@
+{
+  "id": "tiovivo",
+  "nombre": "Tiovivo",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -7.2,
+      -9.6,
+      7.2,
+      7.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "animaciones": {
+    "Girar": 12.0
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Los caballos suben y bajan mientras gira.",
+  "altura_m": 7.55,
+  "modelo": "modelos/ciudad/feria/Tiovivo"
+}

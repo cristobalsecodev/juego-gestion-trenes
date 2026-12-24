@@ -1,0 +1,14 @@
+{
+  "id": "molino_agua",
+  "nombre": "Molino de agua",
+  "tipo": "obra",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 3.0,
+  "animaciones": {
+    "Rueda_girar": 9.0
+  },
+  "notas": "Se pone en la orilla con la rueda dentro del río: el río corre por su izquierda (−X). La rueda gira una vuelta en 9 s (`Rueda_girar`).",
+  "altura_m": 9.75,
+  "modelo": "modelos/agua/obras/Molino_Agua"
+}

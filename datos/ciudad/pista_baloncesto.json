@@ -1,0 +1,19 @@
+{
+  "id": "pista_baloncesto",
+  "nombre": "Pista de baloncesto",
+  "tipo": "deporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.6,
+      -16.1,
+      9.6,
+      16.1
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 3.95,
+  "modelo": "modelos/ciudad/turismo/Pista_Baloncesto"
+}

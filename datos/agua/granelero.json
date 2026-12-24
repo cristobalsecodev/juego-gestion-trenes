@@ -1,0 +1,15 @@
+{
+  "id": "granelero",
+  "nombre": "Barco granelero",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 118.0,
+  "ancho_m": 18.0,
+  "calado_m": 6.6,
+  "hunde_m": 6.8,
+  "carga_t": 8000,
+  "notas": "Carbón, grano o áridos. Cuatro bodegas y dos grúas propias.",
+  "altura_m": 24.7,
+  "modelo": "modelos/agua/barcos/Granelero"
+}

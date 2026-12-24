@@ -1,0 +1,45 @@
+{
+  "id": "carretera_cruce_t",
+  "nombre": "Cruce de carreteras en T",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "cruce",
+  "ancho_m": 42.0,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0.0,
+        0,
+        -21.0
+      ],
+      "giro_grados": 180,
+      "seccion": "carretera"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        21.0,
+        0,
+        0.0
+      ],
+      "giro_grados": 90,
+      "seccion": "carretera"
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        0.0,
+        0,
+        21.0
+      ],
+      "giro_grados": 0,
+      "seccion": "carretera"
+    }
+  ],
+  "notas": "En B hay que parar.",
+  "altura_m": 0.06,
+  "modelo": "modelos/ciudad/carretera/Carretera_Cruce_T"
+}

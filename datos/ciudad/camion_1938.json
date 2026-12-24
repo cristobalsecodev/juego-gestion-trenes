@@ -1,0 +1,15 @@
+{
+  "id": "camion_1938",
+  "nombre": "Camión de morro largo",
+  "tipo": "mercancia",
+  "epoca": "1930-1960",
+  "largo_m": 6.65,
+  "ancho_m": 2.24,
+  "masa_t": 3.8,
+  "plazas": 3,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "Lleva sacos en la pieza `Carga`, que se puede ocultar.",
+  "altura_m": 2.33,
+  "modelo": "modelos/ciudad/epoca/Camion_1938"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "iglesia_cupula",
+  "nombre": "Iglesia barroca con cúpula",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -12.4,
+      -19.2,
+      13.6,
+      18.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "Para Italia, Austria y el sur de Alemania.",
+  "altura_m": 34.21,
+  "modelo": "modelos/ciudad/monumentos/Iglesia_Cupula"
+}

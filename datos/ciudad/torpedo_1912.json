@@ -1,0 +1,15 @@
+{
+  "id": "torpedo_1912",
+  "nombre": "Automóvil descubierto de 1912",
+  "tipo": "turismo",
+  "epoca": "1905-1925",
+  "largo_m": 3.55,
+  "ancho_m": 1.72,
+  "masa_t": 0.75,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.98,
+  "modelo": "modelos/ciudad/epoca/Torpedo_1912"
+}

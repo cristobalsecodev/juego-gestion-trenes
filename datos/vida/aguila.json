@@ -1,0 +1,16 @@
+{
+  "id": "aguila",
+  "nombre": "Águila",
+  "tipo": "animal",
+  "climas": [
+    "alpino",
+    "meseta",
+    "atlantico",
+    "boreal",
+    "desierto"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.54,
+  "modelo": "modelos/vida/animales/Aguila"
+}

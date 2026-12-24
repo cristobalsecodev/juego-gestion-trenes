@@ -1,0 +1,12 @@
+{
+  "id": "quitamiedos_final",
+  "nombre": "Final de quitamiedos",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "largo_m": 4,
+  "notas": "Baja hasta el suelo. Al principio se gira y se pone por el otro lado.",
+  "altura_m": 0.77,
+  "modelo": "modelos/ciudad/carretera/Quitamiedos_Final"
+}

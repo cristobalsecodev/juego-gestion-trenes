@@ -1,0 +1,18 @@
+{
+  "id": "casa_soportales",
+  "nombre": "Casa con soportales",
+  "tipo": "vivienda",
+  "zona": "España",
+  "huella_m": [
+    [
+      -4.5,
+      -5,
+      4.5,
+      6
+    ]
+  ],
+  "niveles": 3,
+  "notas": "Para la plaza mayor: puestas en fila, los soportales siguen de una a otra.",
+  "altura_m": 11.81,
+  "modelo": "modelos/ciudad/edificios/Casa_Soportales"
+}

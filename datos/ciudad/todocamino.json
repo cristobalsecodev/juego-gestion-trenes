@@ -1,0 +1,14 @@
+{
+  "id": "todocamino",
+  "nombre": "Todocamino compacto",
+  "tipo": "turismo",
+  "largo_m": 4.46,
+  "ancho_m": 1.84,
+  "masa_t": 1.55,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.7,
+  "modelo": "modelos/ciudad/vehiculos/Todocamino"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rascacielos_cristal",
+  "nombre": "Rascacielos de cristal",
+  "tipo": "edificio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -17.4,
+      -19.2,
+      17.4,
+      17.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "Con antena llega a 175 m.",
+  "altura_m": 175.6,
+  "modelo": "modelos/ciudad/lugares/Rascacielos_Cristal"
+}

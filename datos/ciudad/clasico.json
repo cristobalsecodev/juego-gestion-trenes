@@ -1,0 +1,14 @@
+{
+  "id": "clasico",
+  "nombre": "Utilitario de los sesenta",
+  "tipo": "turismo",
+  "largo_m": 3.3,
+  "ancho_m": 1.38,
+  "masa_t": 0.6,
+  "plazas": 4,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.4,
+  "modelo": "modelos/ciudad/vehiculos/Clasico"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "centro_comercial",
+  "nombre": "Centro comercial",
+  "tipo": "comercio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -38.4,
+      -25.9,
+      38.4,
+      26.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "",
+  "altura_m": 19.5,
+  "modelo": "modelos/ciudad/lugares/Centro_Comercial"
+}

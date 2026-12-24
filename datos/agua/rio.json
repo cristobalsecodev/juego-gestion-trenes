@@ -1,0 +1,39 @@
+{
+  "id": "rio",
+  "nombre": "Río",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "seccion": "rio",
+  "largo_m": 12,
+  "se_repite": true,
+  "doblable": true,
+  "ancho_m": 26.0,
+  "agua_m": -1.1,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "rio"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "rio"
+    }
+  ],
+  "notas": "Se repite y se dobla. La textura del agua corre hacia +Z.",
+  "altura_m": 0.03,
+  "modelo": "modelos/agua/rios/Rio"
+}

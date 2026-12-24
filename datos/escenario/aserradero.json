@@ -1,0 +1,52 @@
+{
+  "id": "aserradero",
+  "nombre": "Aserradero",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "paletizada"
+  ],
+  "consume": [
+    "madera"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "paletizada"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        14
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "madera"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        1.2,
+        -14
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -30,
+      62,
+      30
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Los troncos se descargan con Grua_Pinza.",
+  "modelo": "modelos/escenario/industrias/Aserradero"
+}

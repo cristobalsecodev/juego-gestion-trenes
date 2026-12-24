@@ -70,3 +70,10 @@ def pantalla(M, L, p, r=.22, c='griso', brazo=None):
     """farol colgado hacia abajo, con su brazo hasta la pared"""
     p = V(p); M.torno(p, (0, 0, -1), [(.03, -.12), (.05, 0), (r, .12), (r, .14)], 'metal', c, 14, tapas=False); M.cil(p-Z*.12, p-Z*.135, r*.97, 'metal', 'blanco', n=14); L.torno(p-Z*.13, (0, 0, -1), [(.07, 0), (.08, .03), (.05, .08), (0, .1)], 'M_Lampara', n=8, tapas=False)
     if brazo is not None: M.tubo([p+Z*.1, p+Z*.22, V(brazo)], .02, 'metal', c, 6, codo=.1)
+def alero(M, a, b, c=None, canal=True):
+    """borde de un tejado de cerca: la boca de las tejas curvas y el canalon. De a a b, con el tejado a la izquierda"""
+    if M.lv: return
+    a, b = V(a), V(b); L = (b-a).length; d = (b-a)/L; o = V((d.y, -d.x, 0)); n = max(1, round(L/.23)); w = L/n
+    for i in range(n):
+        q = a+d*w*(i+.5); A = [V(tuple(d*(cos(t)*w*.44)))+Z*(sin(t)*.062) for t in np.linspace(0, pi, 5)]; I = [V(tuple(d*(cos(t)*w*.34)))+Z*(sin(t)*.045) for t in np.linspace(pi, 0, 5)]; M.piel([[q+v+o*.05-Z*.01 for v in A+I], [q+v-o*.42+Z*.16*0+Z*.02 for v in A+I]], 'teja', c)
+    if canal: r = .062; M.piel([[p+o*(.06+r+r*cos(t))+Z*(-.045+r*sin(t)) for t in np.linspace(pi, 2*pi, 7)]+[p+o*(.06+r+(r-.008)*cos(t))+Z*(-.045+(r-.008)*sin(t)) for t in np.linspace(2*pi, pi, 7)] for p in (a, b)], 'metal', 'grisc'); q = b-d*.35+o*(.06+r); M.tubo([q-Z*.10, q-Z*.22, q-Z*.42-o*.42, q-Z*.60-o*.42], .036, 'metal', 'grisc', 8)

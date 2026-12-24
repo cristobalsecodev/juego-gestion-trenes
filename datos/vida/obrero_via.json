@@ -1,0 +1,15 @@
+{
+  "id": "obrero_via",
+  "nombre": "Obrero de vía con pala",
+  "tipo": "persona",
+  "papel": "trabajo",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.44,
+  "notas": "",
+  "altura_m": 1.81,
+  "modelo": "modelos/vida/personas/Obrero_Via"
+}

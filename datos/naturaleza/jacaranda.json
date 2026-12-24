@@ -1,0 +1,12 @@
+{
+  "id": "jacaranda",
+  "nombre": "Jacarandá en flor",
+  "tipo": "arbol",
+  "climas": [
+    "mediterraneo"
+  ],
+  "altura_m": 9.61,
+  "niveles": 4,
+  "notas": "Para paseos y plazas del sur.",
+  "modelo": "modelos/naturaleza/arboles/Jacaranda"
+}

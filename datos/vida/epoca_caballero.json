@@ -1,0 +1,15 @@
+{
+  "id": "epoca_caballero",
+  "nombre": "Caballero con bombín",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.96,
+  "notas": "1900-1925",
+  "altura_m": 1.81,
+  "modelo": "modelos/vida/personas/Epoca_Caballero"
+}

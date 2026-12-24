@@ -1,0 +1,41 @@
+{
+  "id": "alto_horno",
+  "nombre": "Alto horno",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [],
+  "consume": [
+    "carbon"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "carbon"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        0,
+        -6
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -32,
+      72,
+      32
+    ]
+  ],
+  "animaciones": {
+    "Vagoneta_subir": 24.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Hace el arrabio para la Aceria, que se pone al lado. La vagoneta sube el mineral con Vagoneta_subir.",
+  "modelo": "modelos/escenario/industrias/Alto_Horno"
+}

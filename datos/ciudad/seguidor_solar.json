@@ -1,0 +1,22 @@
+{
+  "id": "seguidor_solar",
+  "nombre": "Seguidor solar",
+  "tipo": "energia",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -4.6,
+      -4.6,
+      4.6,
+      4.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "animaciones": {
+    "Seguir": 66.0
+  },
+  "notas": "`Seguir` empieza al mediodía, sigue hasta la puesta y vuelve a empezar por el este. El juego puede mover la pieza `Seguidor` según la hora.",
+  "altura_m": 5.99,
+  "modelo": "modelos/ciudad/granja/Seguidor_Solar"
+}

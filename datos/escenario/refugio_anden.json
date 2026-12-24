@@ -1,0 +1,14 @@
+{
+  "id": "refugio_anden",
+  "nombre": "Refugio de andén",
+  "tipo": "edificio",
+  "niveles": 3,
+  "lado": "derecha",
+  "luces": [
+    "Lampara"
+  ],
+  "en_anden": true,
+  "notas": "Para un apeadero: se pone sobre un andén lateral, a su altura.",
+  "altura_m": 3.6,
+  "modelo": "modelos/escenario/obras/Refugio_Anden"
+}

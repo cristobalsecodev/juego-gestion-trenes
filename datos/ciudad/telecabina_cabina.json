@@ -1,0 +1,22 @@
+{
+  "id": "telecabina_cabina",
+  "nombre": "Cabina de telecabina",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.1,
+      -1.1,
+      1.2,
+      1.1
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "colgado": true,
+  "hunde_m": 4.45,
+  "pintura": true,
+  "notas": "La altura 0 es el cable: el juego la lleva por él.",
+  "altura_m": 0.06,
+  "modelo": "modelos/ciudad/turismo/Telecabina_Cabina"
+}

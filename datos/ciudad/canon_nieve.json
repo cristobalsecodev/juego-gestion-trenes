@@ -1,0 +1,19 @@
+{
+  "id": "canon_nieve",
+  "nombre": "Cañón de nieve",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.0,
+      -0.8,
+      1.0,
+      1.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.32,
+  "modelo": "modelos/ciudad/turismo/Canon_Nieve"
+}

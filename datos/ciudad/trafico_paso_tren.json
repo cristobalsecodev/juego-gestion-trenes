@@ -1,0 +1,11 @@
+{
+  "id": "trafico_paso_tren",
+  "nombre": "Señal de tráfico: peligro: paso a nivel",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Mira a quien llega avanzando hacia +Z.",
+  "altura_m": 2.83,
+  "modelo": "modelos/ciudad/carretera/Trafico_Paso_Tren"
+}

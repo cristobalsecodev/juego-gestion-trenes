@@ -1,0 +1,13 @@
+{
+  "id": "equipaje_antiguo",
+  "nombre": "Baúles y maletas",
+  "tipo": "objeto",
+  "epoca": "1900-1960",
+  "largo_m": 0.8,
+  "ancho_m": 1.8,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.97,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Equipaje_Antiguo"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "pato",
+  "nombre": "Pato azulón",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.39,
+  "modelo": "modelos/vida/animales/Pato"
+}

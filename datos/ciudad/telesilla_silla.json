@@ -1,0 +1,21 @@
+{
+  "id": "telesilla_silla",
+  "nombre": "Silla de cuatro plazas",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.45,
+      -0.8,
+      1.45,
+      0.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "colgado": true,
+  "hunde_m": 4.06,
+  "notas": "La altura 0 es el cable.",
+  "altura_m": 0.05,
+  "modelo": "modelos/ciudad/turismo/Telesilla_Silla"
+}

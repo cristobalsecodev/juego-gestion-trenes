@@ -1,0 +1,14 @@
+{
+  "id": "tractor",
+  "nombre": "Tractor",
+  "tipo": "campo",
+  "largo_m": 4.2,
+  "ancho_m": 2.4,
+  "masa_t": 5.5,
+  "plazas": 1,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 2.78,
+  "modelo": "modelos/ciudad/vehiculos/Tractor"
+}

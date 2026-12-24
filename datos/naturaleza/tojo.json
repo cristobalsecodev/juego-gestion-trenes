@@ -3,7 +3,8 @@
   "nombre": "Tojo en flor",
   "tipo": "planta",
   "climas": [
-    "atlantico"
+    "atlantico",
+    "nordico"
   ],
   "altura_m": 1.24,
   "niveles": 3,

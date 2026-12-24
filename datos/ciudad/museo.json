@@ -1,0 +1,19 @@
+{
+  "id": "museo",
+  "nombre": "Museo de arte moderno",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -24.4,
+      -14.8,
+      24.8,
+      17.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "Lleva un estanque delante.",
+  "altura_m": 33.39,
+  "modelo": "modelos/ciudad/lugares/Museo"
+}

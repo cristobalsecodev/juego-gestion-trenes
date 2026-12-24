@@ -1,0 +1,10 @@
+{
+  "id": "quiosco_prensa",
+  "nombre": "Quiosco de prensa",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 3.9,
+  "modelo": "modelos/ciudad/mobiliario/Quiosco_Prensa"
+}

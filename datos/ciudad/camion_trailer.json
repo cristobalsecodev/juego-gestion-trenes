@@ -1,0 +1,14 @@
+{
+  "id": "camion_trailer",
+  "nombre": "Tráiler",
+  "tipo": "camion",
+  "largo_m": 16.5,
+  "ancho_m": 2.55,
+  "masa_t": 14.0,
+  "plazas": 2,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 4.0,
+  "modelo": "modelos/ciudad/vehiculos/Camion_Trailer"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "fabrica_abono",
+  "nombre": "Fábrica de abono",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "abono"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "abono"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        6
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -34,
+      88,
+      34
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "",
+  "modelo": "modelos/escenario/industrias/Fabrica_Abono"
+}

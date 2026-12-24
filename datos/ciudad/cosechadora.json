@@ -1,0 +1,17 @@
+{
+  "id": "cosechadora",
+  "nombre": "Cosechadora",
+  "tipo": "campo",
+  "largo_m": 9.4,
+  "ancho_m": 6.1,
+  "masa_t": 14.0,
+  "plazas": 1,
+  "niveles": 3,
+  "pintura": true,
+  "animaciones": {
+    "Molinete_girar": 3.0
+  },
+  "notas": "",
+  "altura_m": 3.95,
+  "modelo": "modelos/ciudad/vehiculos/Cosechadora"
+}

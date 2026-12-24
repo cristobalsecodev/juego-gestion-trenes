@@ -1,0 +1,19 @@
+{
+  "id": "senal_pistas",
+  "nombre": "Panel de pistas",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.5,
+      -0.1,
+      1.5,
+      0.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.5,
+  "modelo": "modelos/ciudad/turismo/Senal_Pistas"
+}

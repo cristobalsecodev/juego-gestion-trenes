@@ -1,0 +1,12 @@
+{
+  "id": "palet_sacos",
+  "nombre": "Palé de sacos de cemento",
+  "tipo": "material",
+  "largo_m": 0.82,
+  "ancho_m": 1.2,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 0.92,
+  "modelo": "modelos/ciudad/obra/Palet_Sacos"
+}

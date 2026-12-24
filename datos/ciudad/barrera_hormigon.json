@@ -1,0 +1,13 @@
+{
+  "id": "barrera_hormigon",
+  "nombre": "Barrera de hormigón",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "largo_m": 4,
+  "doblable": true,
+  "notas": "",
+  "altura_m": 0.85,
+  "modelo": "modelos/ciudad/carretera/Barrera_Hormigon"
+}

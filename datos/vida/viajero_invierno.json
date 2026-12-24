@@ -1,0 +1,15 @@
+{
+  "id": "viajero_invierno",
+  "nombre": "Viajero abrigado",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.44,
+  "notas": "",
+  "altura_m": 1.86,
+  "modelo": "modelos/vida/personas/Viajero_Invierno"
+}

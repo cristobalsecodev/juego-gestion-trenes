@@ -1,0 +1,12 @@
+{
+  "id": "barrera_plastico",
+  "nombre": "Barreras de plástico, 2 m",
+  "tipo": "obra",
+  "largo_m": 2.0,
+  "ancho_m": 0.48,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Se repite cada 2 m, hacia el fondo.",
+  "altura_m": 0.82,
+  "modelo": "modelos/ciudad/obra/Barrera_Plastico"
+}

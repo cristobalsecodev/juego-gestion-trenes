@@ -1,0 +1,18 @@
+{
+  "id": "casa_pueblo_blanca",
+  "nombre": "Casa de pueblo encalada",
+  "tipo": "vivienda",
+  "zona": "España",
+  "huella_m": [
+    [
+      -3,
+      -5,
+      3,
+      5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 9.1,
+  "modelo": "modelos/ciudad/edificios/Casa_Pueblo_Blanca"
+}

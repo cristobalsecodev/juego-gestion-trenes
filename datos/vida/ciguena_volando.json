@@ -1,0 +1,19 @@
+{
+  "id": "ciguena_volando",
+  "nombre": "Cigüeña, volando",
+  "tipo": "animal",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "atlantico"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Volar": 1.1
+  },
+  "en_suelo": false,
+  "hunde_m": 1.0,
+  "notas": "El origen está en el vientre. Aletea con `Volar`.",
+  "altura_m": 0.68,
+  "modelo": "modelos/vida/animales/Ciguena_Volando"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ternero",
+  "nombre": "Ternero",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.9,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 1.04,
+  "modelo": "modelos/vida/animales/Ternero"
+}

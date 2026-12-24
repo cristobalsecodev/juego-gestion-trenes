@@ -1,0 +1,19 @@
+{
+  "id": "patin_pedales",
+  "nombre": "Patín de pedales",
+  "tipo": "playa",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.2,
+      -2.0,
+      1.2,
+      1.7
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.11,
+  "modelo": "modelos/ciudad/turismo/Patin_Pedales"
+}

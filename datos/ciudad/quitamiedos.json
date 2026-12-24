@@ -1,0 +1,13 @@
+{
+  "id": "quitamiedos",
+  "nombre": "Quitamiedos",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "largo_m": 4,
+  "doblable": true,
+  "notas": "La cara lisa mira a +X. Se repite cada `largo_m` y se dobla.",
+  "altura_m": 0.77,
+  "modelo": "modelos/ciudad/carretera/Quitamiedos"
+}

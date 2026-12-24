@@ -1,0 +1,12 @@
+{
+  "id": "portico_autovia",
+  "nombre": "Pórtico de señales de autovía",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "galibo_m": 5.8,
+  "notas": "Se centra sobre una de las dos calzadas (x = ±6,1 m).",
+  "altura_m": 8.34,
+  "modelo": "modelos/ciudad/carretera/Portico_Autovia"
+}

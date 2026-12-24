@@ -1,0 +1,18 @@
+{
+  "id": "semaforo_calle",
+  "nombre": "Semáforo de calle",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "luces": [
+    "Rojo",
+    "Amarillo",
+    "Verde",
+    "Peaton_Rojo",
+    "Peaton_Verde"
+  ],
+  "notas": "Mira a quien llega avanzando hacia +Z. Las luces se encienden cambiando el material, como en las señales de la vía.",
+  "altura_m": 3.33,
+  "modelo": "modelos/ciudad/carretera/Semaforo_Calle"
+}

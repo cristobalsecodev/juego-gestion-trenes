@@ -1,0 +1,18 @@
+{
+  "id": "bloque_ladrillo",
+  "nombre": "Bloque de pisos de ladrillo",
+  "tipo": "vivienda",
+  "zona": "España",
+  "huella_m": [
+    [
+      -10,
+      -5.5,
+      10,
+      5.5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 23.0,
+  "modelo": "modelos/ciudad/edificios/Bloque_Ladrillo"
+}

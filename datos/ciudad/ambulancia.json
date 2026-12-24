@@ -1,0 +1,16 @@
+{
+  "id": "ambulancia",
+  "nombre": "Ambulancia",
+  "tipo": "servicio",
+  "largo_m": 5.9,
+  "ancho_m": 2.02,
+  "masa_t": 3.2,
+  "plazas": 6,
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 2.74,
+  "modelo": "modelos/ciudad/vehiculos/Ambulancia"
+}

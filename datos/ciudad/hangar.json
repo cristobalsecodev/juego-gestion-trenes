@@ -1,0 +1,19 @@
+{
+  "id": "hangar",
+  "nombre": "Hangar",
+  "tipo": "transporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -18.3,
+      -2.3,
+      18.3,
+      24.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Está abierto por delante: caben un avión pequeño o varias avionetas.",
+  "altura_m": 12.62,
+  "modelo": "modelos/ciudad/lugares/Hangar"
+}

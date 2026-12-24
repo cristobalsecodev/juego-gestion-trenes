@@ -1,0 +1,19 @@
+{
+  "id": "templete_musica",
+  "nombre": "Templete de música",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -4.4,
+      -5.4,
+      4.4,
+      4.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 8.8,
+  "modelo": "modelos/ciudad/monumentos/Templete_Musica"
+}

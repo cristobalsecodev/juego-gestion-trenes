@@ -1,0 +1,18 @@
+{
+  "id": "edificio_ensanche",
+  "nombre": "Edificio de ensanche",
+  "tipo": "vivienda",
+  "zona": "España",
+  "huella_m": [
+    [
+      -7.5,
+      -8.3,
+      7.5,
+      7
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 22.7,
+  "modelo": "modelos/ciudad/edificios/Edificio_Ensanche"
+}

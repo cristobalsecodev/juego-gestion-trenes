@@ -1,0 +1,13 @@
+{
+  "id": "galeria_aludes",
+  "nombre": "Galería contra aludes",
+  "tipo": "tunel",
+  "niveles": 3,
+  "vias": 1,
+  "largo_m": 12.0,
+  "doblable": true,
+  "hunde_m": 1.4,
+  "notas": "El monte queda a la izquierda (−X). Se repite cada 12 m y se dobla. Cabe la catenaria.",
+  "altura_m": 11.42,
+  "modelo": "modelos/escenario/obras/Galeria_Aludes"
+}

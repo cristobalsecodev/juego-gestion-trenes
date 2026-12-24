@@ -1,0 +1,17 @@
+{
+  "id": "autobus",
+  "nombre": "Autobús urbano",
+  "tipo": "transporte",
+  "largo_m": 12.0,
+  "ancho_m": 2.54,
+  "masa_t": 12.0,
+  "plazas": 80,
+  "niveles": 3,
+  "pintura": true,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 3.27,
+  "modelo": "modelos/ciudad/vehiculos/Autobus"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "torre_socorrista",
+  "nombre": "Puesto de socorrista",
+  "tipo": "playa",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.7,
+      -2.1,
+      2.6,
+      3.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 6.9,
+  "modelo": "modelos/ciudad/turismo/Torre_Socorrista"
+}

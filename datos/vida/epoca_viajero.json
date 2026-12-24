@@ -1,0 +1,15 @@
+{
+  "id": "epoca_viajero",
+  "nombre": "Viajero con gabardina y sombrero",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.97,
+  "notas": "1930-1960",
+  "altura_m": 1.81,
+  "modelo": "modelos/vida/personas/Epoca_Viajero"
+}

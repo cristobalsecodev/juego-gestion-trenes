@@ -1,0 +1,13 @@
+{
+  "id": "chopo_otono",
+  "nombre": "Chopo en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "meseta",
+    "atlantico"
+  ],
+  "altura_m": 21.07,
+  "niveles": 4,
+  "notas": "En hileras, junto a ríos y acequias.",
+  "modelo": "modelos/naturaleza/arboles/Chopo_Otono"
+}

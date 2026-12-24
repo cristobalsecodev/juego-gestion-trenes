@@ -1,0 +1,19 @@
+{
+  "id": "cierva",
+  "nombre": "Cierva",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 1.1,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 1.66,
+  "modelo": "modelos/vida/animales/Cierva"
+}

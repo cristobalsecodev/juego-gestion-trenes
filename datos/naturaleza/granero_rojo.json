@@ -1,0 +1,13 @@
+{
+  "id": "granero_rojo",
+  "nombre": "Granero rojo",
+  "tipo": "casa",
+  "climas": [
+    "nordico",
+    "boreal"
+  ],
+  "altura_m": 8.32,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Granero_Rojo"
+}

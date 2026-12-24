@@ -1,0 +1,10 @@
+{
+  "id": "valla_publicidad",
+  "nombre": "Valla de publicidad",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 6.95,
+  "modelo": "modelos/ciudad/mobiliario/Valla_Publicidad"
+}

@@ -18,7 +18,7 @@ def lin(c):
 LISOS = {'M_Cristal': ((.05, .07, .08), .08, .45), 'M_Ventana': ((.035, .05, .06), .12, 1), 'M_Lampara': ((.75, .74, .68), .3, 1), 'M_Foco_rojo': ((.20, .008, .006), .12, 1), 'M_Foco_verde': ((.006, .12, .045), .12, 1), 'M_Foco_amarillo': ((.30, .15, .006), .12, 1), 'M_Foco_blanco': ((.35, .36, .34), .12, 1), 'M_Foco_azul': ((.01, .04, .22), .12, 1), 'M_Agua': ((.02, .05, .05), .05, 1)}
 
 class Malla:
-    def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.az = np.random.default_rng(11)
+    def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.mezcla = 0; s.bisel = 0; s.fino = 1.; s.az = np.random.default_rng(11)
     def en(s, pos=(0, 0, 0), giro=0, eje='Z'): return _En(s, Matrix.Translation(pos) @ Matrix.Rotation(math.radians(giro), 4, eje))
     def _cara(s, p, u, tira, c, nuevo=False):
         if nuevo: s.n += 1
@@ -44,7 +44,7 @@ class Malla:
         q = [(p[i], a[i], b[i]) for i in range(len(p))]
         for k in range(k0, k1):
             r = _corta(_corta(q, k*H, 1), (k+1)*H, -1)
-            if len(r) > 2: s._cara([x[0] for x in r], [uv(tira, x[1], x[2]-k*H) for x in r], tira, c)
+            if len(r) > 2: s._cara([x[0] for x in r], [uv(tira, x[1]+s.mezcla*((k*k*1.37+k*.71) % 5), x[2]-k*H) for x in r], tira, c)
     def poli(s, p, tira, c=None, huecos=(), **k):                # poligono cualquiera, con huecos
         L = [[V(q) for q in p]]+[[V(q) for q in h] for h in huecos]; t = [q for l in L for q in l]; n = V((0, 0, 0))
         for i in range(len(p)): n += L[0][i-1].cross(L[0][i])
@@ -61,6 +61,7 @@ class Malla:
     def caja(s, a, b, tira, c=None, bis=0, caras='xXyYzZ', eje=None, mundo=False):
         """bis: chaflan, solo de cerca. caras: cuales se dibujan (minuscula, la del lado menor)"""
         x0, y0, z0 = (min(q) for q in zip(a, b)); x1, y1, z1 = (max(q) for q in zip(a, b))
+        bis = bis or (s.bisel if caras == 'xXyYzZ' and s.lv == 0 and .07 < min(abs(p-q) for p, q in zip(a, b)) and max(abs(p-q) for p, q in zip(a, b)) < 9 else 0)
         if bis and s.lv == 0 and min(x1-x0, y1-y0, z1-z0) > 2.2*bis:
             d = (x1-x0, y1-y0, z1-z0); e = d.index(max(d)); i, j = [q for q in range(3) if q != e]; lo, hi = (x0, y0, z0), (x1, y1, z1)
             def P(t, q): r = [0, 0, 0]; r[e] = t; r[i], r[j] = q; return r
@@ -111,7 +112,7 @@ class Malla:
         x.normalize(); y = x.cross(d); W, H, t = w/2, h/2, e/2
         q = {'I': [(W, H), (-W, H), (-W, H-e), (-t, H-e), (-t, e-H), (-W, e-H), (-W, -H), (W, -H), (W, e-H), (t, e-H), (t, H-e), (W, H-e)], 'L': [(-W, H), (-W, -H), (W, -H), (W, e-H), (e-W, e-H), (e-W, H)], 'U': [(W, H), (-W, H), (-W, -H), (W, -H), (W, e-H), (e-W, e-H), (e-W, H-e), (W, H-e)], 'T': [(W, H), (-W, H), (-W, H-e), (-t, H-e), (-t, -H), (t, -H), (t, H-e), (W, H-e)]}[forma]
         s.piel([[p+x*i+y*j for i, j in q] for p in (a, b)], tira, c)
-    def lados(s, n): return max(3 if n < 7 else 4 if n < 12 else 6, round(n*(1, .62, .4)[s.lv]))
+    def lados(s, n): return max(3 if n < 7 else 4 if n < 12 else 6, round(n*(s.fino, .62, .4)[s.lv]))
     def cil(s, a, b, r, tira, c=None, r1=None, n=12, tapas=True):
         a, b = V(a), V(b); s.torno(a, b-a, [(r, 0), (r if r1 is None else r1, (b-a).length)], tira, c, n, tapas)
     def torno(s, o, d, prof, tira, c=None, n=16, tapas=True, gira=0):
@@ -120,15 +121,15 @@ class Malla:
         if R < .2 or tira in LISOS: return s.piel([[o+d*t+(x*cos(a)+y*sin(a))*r for a in A] for r, t in prof], tira, c, tapas)
         s.n += 1; g = s.n; ang = [2*pi*i/n for i in range(n+1)]; H = alto(tira); L = 0; vu = max(1, round(2*pi*R*TIRAS[tira][3]/TIRAS[tira][4]))*TIRAS[tira][4]/TIRAS[tira][3] if 2*pi*R > 6 else 2*pi*R
         for (r0, t0), (r1, t1) in zip(prof, prof[1:]):
-            l = math.hypot(r1-r0, t1-t0); m = max(1, math.ceil(l/H-1e-6)) if s.lv < 2 else max(1, round(l/H/3)); e = l/m
+            l = math.hypot(r1-r0, t1-t0); m = max(1, math.ceil(l/H-1e-6)) if s.lv < 2 else max(1, round(l/H/3)); m = max(1, math.ceil(m/(1, 2, 2)[s.lv])) if s.mezcla else m; e = l/m
             if l < 1e-6: continue
             for k in range(m):
-                p, q = k/m, (k+1)/m; ra, rb = r0+(r1-r0)*p, r0+(r1-r0)*q; ta, tb = t0+(t1-t0)*p, t0+(t1-t0)*q; va, vb = (L % H, L % H+e) if L % H+e <= H else (0, min(e, H))
+                du = s.mezcla*((L*L*1.37+L*.71) % 5); p, q = k/m, (k+1)/m; ra, rb = r0+(r1-r0)*p, r0+(r1-r0)*q; ta, tb = t0+(t1-t0)*p, t0+(t1-t0)*q; va, vb = (L % H, L % H+e) if L % H+e <= H else (0, min(e, H))
                 for i in range(n):
                     P = [(ra, ta, i, va), (ra, ta, i+1, va), (rb, tb, i+1, vb), (rb, tb, i, vb)]
                     if ra < 1e-6: P.pop(0)
                     elif rb < 1e-6: P.pop(2)
-                    s._cara([o+d*h+(x*cos(ang[j % n]+gira)+y*sin(ang[j % n]+gira))*r for r, h, j, _ in P], [uv(tira, ang[j]/2/pi*vu, w) for _, _, j, w in P], tira, c)
+                    s._cara([o+d*h+(x*cos(ang[j % n]+gira)+y*sin(ang[j % n]+gira))*r for r, h, j, _ in P], [uv(tira, ang[j]/2/pi*vu+du, w) for _, _, j, w in P], tira, c)
                 L += e
         s.n = g
         if tapas:
@@ -222,6 +223,7 @@ class Modelo:
     def nodo(s, n, pos, giro=0, padre=None): s.nod.append((n, V(pos), giro, padre))           # punto vacio; giro: grados hacia la derecha de su frente
     def gira(s, pieza, pista, eje, claves): s.an.append((pieza, pista, 'g', eje, claves))         # claves: [(segundo, grados)]
     def mueve(s, pieza, pista, claves): s.an.append((pieza, pista, 'm', None, claves))           # claves: [(segundo, (x, y, z))]
+    def recorre(s, pieza, pista, claves): s.an.append((pieza, pista, 'r', None, claves))         # claves: [(segundo, desplazamiento, cuaternion)]; para lo que sigue un camino
 
 _mat = {}
 def material(n):
@@ -279,7 +281,10 @@ def _sombra(objs, extra=(), R=.9, fuerza=.7):
 
 def _animar(o, pista, tipo, eje, claves, fps=30):
     act = bpy.data.actions.new(f'{pista}|{o.name}'); o.animation_data_create(); o.animation_data.action = act; base = o.location.copy(); rot = o.rotation_euler.copy()
+    if tipo == 'r': o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (1, 0, 0, 0); ant = None
     for t, k in claves:
+        if tipo == 'r':
+            q = k[1].copy(); q.x, q.y = -q.x, -q.y; q = q if ant is None or q.dot(ant) >= 0 else -q; ant = q; o.location = base+V((-k[0].x, -k[0].y, k[0].z)); o.rotation_quaternion = q; o.keyframe_insert('location', frame=1+t*fps); o.keyframe_insert('rotation_quaternion', frame=1+t*fps); continue
         if tipo == 'g': i = 'xyz'.index(eje); o.rotation_euler[i] = rot[i]+math.radians(k)*(-1 if i < 2 else 1); o.keyframe_insert('rotation_euler', frame=1+t*fps)       # el giro de media vuelta invierte x e y
         else: o.location = base+V((-k[0], -k[1], k[2])); o.keyframe_insert('location', frame=1+t*fps)
     for l in act.layers:
@@ -288,6 +293,7 @@ def _animar(o, pista, tipo, eje, claves, fps=30):
                 for fc in cb.fcurves:
                     for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
     sl = o.animation_data.action_slot; o.animation_data.action = None; tr = o.animation_data.nla_tracks.new(); tr.name = pista; st = tr.strips.new(pista, 1, act); st.action_slot = sl; tr.mute = True; o.location = base; o.rotation_euler = rot
+    if tipo == 'r': o.rotation_quaternion = (1, 0, 0, 0)
 
 def montar(nombre, fn, lv):
     """monta un nivel en la escena y devuelve sus objetos"""
@@ -298,7 +304,7 @@ def montar(nombre, fn, lv):
         o = _objeto(M, n+q, E(o_)); O[n] = o; ori[n] = E(o_); o.parent = O[padre]; o.location = GIRO @ (ori[n]-ori[padre]); mallas += [o] if n not in g.sin_ao and all(m.name not in LISOS for m in o.data.materials) else []
     for n, p, a, padre in g.nod: o = bpy.data.objects.new(n+q, None); sc.collection.objects.link(o); o.parent = O[padre]; o.location = GIRO @ (E(p)-ori[padre]); o.rotation_euler = (0, 0, -math.radians(a*sg)); o.empty_display_size = .4; O[n] = o
     _sombra(mallas, g.vecinos)
-    if lv == 0: sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
+    if lv == 0 or (lv == 1 and getattr(g, 'anima_todo', False)): sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(q[0], q[1:]) for q in k] if t == 'r' else [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
     return list(O.values())
 
 RUTA = lambda n: f'{hojas.TEX}/{n}.jpg'                          # donde esta cada textura; los modelos de naturaleza anaden las suyas
@@ -314,6 +320,34 @@ def _enlazar(ruta):
     for a in j['accessors']: a['bufferView'] = mapa[a['bufferView']]
     j['buffers'] = [{'byteLength': len(sal)}]; t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' '*(-len(t) % 4); open(ruta, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28+len(t)+len(sal))+struct.pack('<I4s', len(t), b'JSON')+t+struct.pack('<I4s', len(sal), b'BIN\0')+sal)
 
+def compacta(ruta):
+    """adelgaza un GLB sin tocar la forma: normales en 4 bytes, color en 4, sin UV ni color donde el material es liso, y vertices repetidos fuera. Usa KHR_mesh_quantization, que glTFast y three.js leen"""
+    b = open(ruta, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+n]); bn = b[28+n:]; T = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8, 5120: np.int8}; N = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+    def lee(i): a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; t, m = T[a['componentType']], N[a['type']]; o = v.get('byteOffset', 0)+a.get('byteOffset', 0); s = v.get('byteStride', 0); w = np.dtype(t).itemsize*m; assert s in (0, w); return np.frombuffer(bn, t, a['count']*m, o).reshape(-1, m)
+    sal = bytearray(); vis, acc, usa = [], [], False
+    def pon(d, tipo, forma, destino=None, **k):
+        sal.extend(b'\0'*(-len(sal) % 4)); r = d.tobytes(); vis.append({'buffer': 0, 'byteOffset': len(sal), 'byteLength': len(r), **({'target': destino} if destino else {})}); sal.extend(r); acc.append({'bufferView': len(vis)-1, 'componentType': tipo, 'count': len(d), 'type': forma, **k}); return len(acc)-1
+    for m in j.get('meshes', ()):
+        for p in m['primitives']:
+            if 'targets' in p: return
+            mt = j['materials'][p['material']] if 'material' in p else {}; liso = 'Texture' not in json.dumps(mt); A = {k: lee(i) for k, i in p['attributes'].items()}; D = {'POSITION': A['POSITION']}
+            if 'NORMAL' in A: q = A['NORMAL']/np.maximum(np.linalg.norm(A['NORMAL'], axis=1, keepdims=True), 1e-9); D['NORMAL'] = np.c_[np.round(q*127).astype(np.int8), np.zeros(len(q), np.int8)]
+            if not liso:
+                [D.__setitem__(k, A[k]) for k in A if k.startswith('TEXCOORD')]
+                if 'COLOR_0' in A: c = A['COLOR_0']; c = c.astype(np.float64)/{np.dtype(np.uint8): 255, np.dtype(np.uint16): 65535}.get(c.dtype, 1); c = c if c.shape[1] == 4 else np.c_[c, np.ones(len(c))]; D['COLOR_0'] = np.round(np.clip(c, 0, 1)*255).astype(np.uint8)
+            fila = np.concatenate([np.ascontiguousarray(v).view(np.uint8).reshape(len(v), -1) for v in D.values()], 1); _, pri, inv = np.unique(np.ascontiguousarray(fila).view(np.dtype((np.void, fila.shape[1]))).ravel(), return_index=True, return_inverse=True); orden = np.argsort(pri); pos = np.empty_like(orden); pos[orden] = np.arange(len(orden)); idx = pos[inv.ravel()][lee(p['indices']).ravel()]; V_ = {k: v[pri[orden]] for k, v in D.items()}; at = {}
+            for k, v in V_.items():
+                if k == 'POSITION': at[k] = pon(v, 5126, 'VEC3', 34962, min=[float(x) for x in v.min(0)], max=[float(x) for x in v.max(0)])
+                elif k == 'NORMAL': vis_ = pon(v, 5120, 'VEC3', 34962, normalized=True); vis[-1]['byteStride'] = 4; at[k] = vis_; usa = True
+                elif k == 'COLOR_0': at[k] = pon(v, 5121, 'VEC4', 34962, normalized=True)
+                else: at[k] = pon(v, 5126, 'VEC2', 34962)
+            p['attributes'] = at; g = np.uint16 if len(pri) < 65535 else np.uint32; p['indices'] = pon(idx.astype(g).reshape(-1, 1), 5123 if g is np.uint16 else 5125, 'SCALAR', 34963)
+    for a in j.get('animations', ()):
+        for s in a['samplers']:
+            for k in ('input', 'output'): o = j['accessors'][s[k]]; s[k] = pon(lee(s[k]), o['componentType'], o['type'], **{q: o[q] for q in ('min', 'max') if q in o})
+    j['accessors'], j['bufferViews'] = acc, vis; sal.extend(b'\0'*(-len(sal) % 4)); j['buffers'] = [{'byteLength': len(sal)}]
+    if usa: [j.__setitem__(k, sorted({*j.get(k, []), 'KHR_mesh_quantization'})) for k in ('extensionsUsed', 'extensionsRequired')]
+    t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' '*(-len(t) % 4); open(ruta, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28+len(t)+len(sal))+struct.pack('<I4s', len(t), b'JSON')+t+struct.pack('<I4s', len(sal), b'BIN\0')+bytes(sal))
 def tris(objs):
     n = 0
     for o in objs:

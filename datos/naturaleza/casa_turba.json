@@ -1,0 +1,12 @@
+{
+  "id": "casa_turba",
+  "nombre": "Cabaña con hierba en el tejado",
+  "tipo": "casa",
+  "climas": [
+    "nordico"
+  ],
+  "altura_m": 5.82,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Casa_Turba"
+}

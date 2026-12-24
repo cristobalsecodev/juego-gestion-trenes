@@ -1,0 +1,11 @@
+{
+  "id": "azud",
+  "nombre": "Azud",
+  "tipo": "obra",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "notas": "Presa baja que se pone encima de `Rio`, con el agua corriendo hacia +Z. Aguas arriba, el agua sube 1 m: se puede poner otra lámina encima.",
+  "altura_m": 0.6,
+  "modelo": "modelos/agua/obras/Azud"
+}

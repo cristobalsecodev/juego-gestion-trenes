@@ -1,0 +1,10 @@
+{
+  "id": "alcorque",
+  "nombre": "Alcorque",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "El hueco para un árbol en la acera. El árbol va en el mismo punto.",
+  "altura_m": 0.05,
+  "modelo": "modelos/ciudad/mobiliario/Alcorque"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "bodega",
+  "nombre": "Bodega",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -14.4,
+      -8.2,
+      13.6,
+      12.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 12.51,
+  "modelo": "modelos/ciudad/granja/Bodega"
+}

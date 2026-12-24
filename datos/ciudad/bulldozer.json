@@ -1,0 +1,15 @@
+{
+  "id": "bulldozer",
+  "nombre": "Bulldozer",
+  "tipo": "maquina",
+  "largo_m": 5.2,
+  "ancho_m": 3.48,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 19,
+  "plazas": 1,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 3.21,
+  "modelo": "modelos/ciudad/obra/Bulldozer"
+}

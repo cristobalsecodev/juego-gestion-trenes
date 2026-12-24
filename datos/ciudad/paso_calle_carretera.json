@@ -1,0 +1,33 @@
+{
+  "id": "paso_calle_carretera",
+  "nombre": "Entrada al pueblo: de calle a carretera",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "calle"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "carretera"
+    }
+  ],
+  "notas": "Aquí va el cartel del pueblo.",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Paso_Calle_Carretera"
+}

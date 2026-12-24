@@ -1,0 +1,15 @@
+{
+  "id": "viajera_mayor",
+  "nombre": "Señora mayor",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.87,
+  "notas": "",
+  "altura_m": 1.6,
+  "modelo": "modelos/vida/personas/Viajera_Mayor"
+}

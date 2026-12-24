@@ -1,0 +1,18 @@
+{
+  "id": "casa_canal_a",
+  "nombre": "Casa de canal, piñón escalonado",
+  "tipo": "vivienda",
+  "zona": "Países Bajos",
+  "huella_m": [
+    [
+      -2.8,
+      -7.3,
+      2.8,
+      6
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 16.32,
+  "modelo": "modelos/ciudad/edificios/Casa_Canal_A"
+}

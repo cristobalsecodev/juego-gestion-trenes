@@ -1,0 +1,19 @@
+{
+  "id": "empacadora",
+  "nombre": "Empacadora de pacas redondas",
+  "tipo": "apero",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.4,
+      -3.2,
+      1.4,
+      1.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "notas": "Hace las `Paca_Redonda`.",
+  "altura_m": 2.4,
+  "modelo": "modelos/ciudad/granja/Empacadora"
+}

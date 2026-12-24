@@ -1,0 +1,13 @@
+{
+  "id": "arce_otono",
+  "nombre": "Arce en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 13.13,
+  "niveles": 4,
+  "notas": "El más rojo de todos.",
+  "modelo": "modelos/naturaleza/arboles/Arce_Otono"
+}

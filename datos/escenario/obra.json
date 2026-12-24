@@ -1,0 +1,46 @@
+{
+  "id": "obra",
+  "nombre": "Edificio en obras",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [],
+  "consume": [
+    "cemento",
+    "acero",
+    "balasto",
+    "paletizada"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "cemento",
+        "acero",
+        "balasto",
+        "paletizada"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        1.2,
+        -12
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -24,
+      50,
+      24
+    ]
+  ],
+  "animaciones": {
+    "Grua_girar": 30.0
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "La grúa torre gira con Grua_girar. Su brazo llega a 34 m.",
+  "modelo": "modelos/escenario/industrias/Obra"
+}

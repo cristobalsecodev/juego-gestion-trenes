@@ -1,0 +1,15 @@
+{
+  "id": "viajera_joven",
+  "nombre": "Chica con vaqueros",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.36,
+  "notas": "",
+  "altura_m": 1.7,
+  "modelo": "modelos/vida/personas/Viajera_Joven"
+}

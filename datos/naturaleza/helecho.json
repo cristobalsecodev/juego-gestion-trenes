@@ -4,7 +4,8 @@
   "tipo": "planta",
   "climas": [
     "atlantico",
-    "alpino"
+    "alpino",
+    "nordico"
   ],
   "altura_m": 0.63,
   "niveles": 3,

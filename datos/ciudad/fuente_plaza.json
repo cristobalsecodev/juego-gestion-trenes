@@ -1,0 +1,10 @@
+{
+  "id": "fuente_plaza",
+  "nombre": "Fuente de plaza",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "El nodo Agua marca el surtidor.",
+  "altura_m": 3.15,
+  "modelo": "modelos/ciudad/mobiliario/Fuente_Plaza"
+}

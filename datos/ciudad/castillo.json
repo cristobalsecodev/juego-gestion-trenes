@@ -1,0 +1,22 @@
+{
+  "id": "castillo",
+  "nombre": "Castillo con torre del homenaje",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -25.6,
+      -25,
+      25.6,
+      21.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "animaciones": {
+    "Rastrillo_bajar": 11.0
+  },
+  "notas": "El patio es tierra; el foso, si se quiere, lo pone el terreno.",
+  "altura_m": 29.6,
+  "modelo": "modelos/ciudad/monumentos/Castillo"
+}

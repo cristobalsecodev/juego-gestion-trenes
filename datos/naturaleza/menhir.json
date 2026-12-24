@@ -1,0 +1,13 @@
+{
+  "id": "menhir",
+  "nombre": "Menhir",
+  "tipo": "roca",
+  "climas": [
+    "nordico",
+    "atlantico"
+  ],
+  "altura_m": 4.44,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Menhir"
+}

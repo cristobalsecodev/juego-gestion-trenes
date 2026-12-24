@@ -30,7 +30,10 @@ modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros:
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
 modelos/naturaleza/<grupo>/   árboles, plantas, rocas, montañas y casas de campo, por climas
-datos/                        ficha técnica de cada vehículo, carga y objeto del escenario y de la naturaleza, mercancías y playas de vías (.json)
+modelos/ciudad/<grupo>/       edificios, calles, mobiliario y vehículos
+modelos/agua/<grupo>/         ríos, lagos, costa, presa, puentes y barcos
+modelos/vida/<grupo>/         personas y animales, con sus animaciones
+datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, de la naturaleza, de la ciudad, del agua, personas y animales, mercancías y playas de vías (.json)
 logica/                       reglas del juego en C#, con sus pruebas
 prototipo/                    «Formar trenes» jugable en el navegador, para probar ideas
 docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
@@ -51,9 +54,13 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 276](modelos/locomotoras/renfe_276/README.md) | Terminado. Eléctrica clásica de los años cincuenta, con pantógrafos de rombo |
 | [Renfe serie 251](modelos/locomotoras/renfe_251/README.md) | Terminado. Eléctrica de tres bogies para trenes pesados |
 | [Renfe serie 278 «Panchorga»](modelos/locomotoras/renfe_278/README.md) | Terminado. Eléctrica de los años cincuenta con tres bogies y morro largo |
+| [Renfe serie 279](modelos/locomotoras/renfe_279/README.md) | Terminado. Eléctrica bitensión de 1967, la primera de la familia, con seis faros por frente |
+| [Renfe serie 289](modelos/locomotoras/renfe_289/README.md) | Terminado. Eléctrica bitensión de 1969, la madre de la 269, en verde con línea amarilla |
+| [Renfe serie 321](modelos/locomotoras/renfe_321/README.md) | Terminado. Diésel de Alco de los años sesenta, verde con franjas amarillas |
 | [Renfe serie 253](modelos/locomotoras/renfe_253/README.md) | Terminado. Eléctrica actual de mercancías |
 | [Renfe serie 256](modelos/locomotoras/renfe_256/README.md) | Terminado. Euro 6000: eléctrica de seis ejes, la más potente para mercancías |
 | [Renfe serie 242F, «Confederación»](modelos/locomotoras/renfe_242f/README.md) | Terminado. Primera de vapor, con su ténder y todo el mecanismo en movimiento |
+| [Renfe serie 151F «Santa Fe»](modelos/locomotoras/renfe_151f/README.md) | Terminado. Vapor de cinco ejes acoplados y tres cilindros, con su ténder de carbón |
 | [Renfe serie 141F, «Mikado»](modelos/locomotoras/renfe_141f/README.md) | Terminado. Vapor para todo tipo de trenes, con su ténder y el mecanismo en movimiento |
 | [Renfe serie 282F, «Garrafeta»](modelos/locomotoras/renfe_282f/README.md) | Terminado. Garratt: vapor articulada, con dos grupos motores que giran en las curvas |
 | [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
@@ -61,12 +68,19 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
+| [AVE serie 102, «Pato»](modelos/unidades/renfe_102/README.md) | Terminado. Talgo 350: ocho coches con rodales Talgo que forman el tren de catorce, de 200 m |
+| [AVE serie 103](modelos/unidades/renfe_103/README.md) | Terminado. Siemens Velaro: cinco coches que forman el tren de ocho, de 200 m |
 | [Alvia serie 130](modelos/unidades/renfe_130/README.md) | Terminado. Siete coches con rodales Talgo que forman el tren de trece, de 184 m |
 | [Avlo serie 106](modelos/unidades/renfe_106/README.md) | Terminado. Talgo Avril: siete coches con rodales Talgo que forman el tren de catorce, de 201,8 m |
 | [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
+| [Automotor diésel serie 594, TRD](modelos/unidades/renfe_594/README.md) | Terminado. Tren de dos coches, con el frente de goma de origen o con el reformado |
+| [Unidad eléctrica serie 449](modelos/unidades/renfe_449/README.md) | Terminado. Tren de cinco coches con bogies compartidos y un coche de piso bajo |
+| [Automotor diésel serie 599](modelos/unidades/renfe_599/README.md) | Terminado. Tren de tres coches, hermano diésel de la 449, con el centro de piso bajo |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Ferrobús, serie 591](modelos/unidades/renfe_591/README.md) | Terminado. Dos coches de dos ejes, con puertas de fuelle |
 | [Coches de viajeros serie 8000](modelos/coches/renfe_8000/README.md) | Terminado. Uno de primera y otro de segunda, en verde. Primeros coches para llevar con locomotora |
+| [Coches de viajeros serie 10000](modelos/coches/renfe_10000/README.md) | Terminado. Primera, segunda y cafetería, cada uno en decoración Estrella y en blanco y azul |
+| [Talgo Pendular](modelos/coches/talgo_pendular/README.md) | Terminado. Cinco coches en azul y crema para formar la rama que lleva la 354 |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
 | [Vagón abierto XX, para madera](modelos/vagones/renfe_xx/README.md) | Terminado |
@@ -111,15 +125,56 @@ Lo ferroviario que no es un tren. Reglas, medidas y cómo encajan las piezas: [c
 | [Catenaria](modelos/escenario/catenaria/README.md): postes, pórticos y cables | Terminado |
 | [Depósito](modelos/escenario/deposito/README.md): cochera, puente giratorio, surtidor, aguada, fuel, agua y carbonera | Terminado |
 | [Estación e infraestructura](modelos/escenario/estacion/README.md): andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles | Terminado |
+| [Grandes obras](modelos/escenario/obras/README.md): viaductos, gran arco de hierro, puente levadizo, túnel en la ladera, gran estación y estación de pueblo | Terminado |
+| [Industrias](modelos/escenario/industrias/README.md): mina, central, acería, cementera, refinería, fábricas, puerto… Un origen y un destino para cada mercancía | Terminado |
 
 ## Naturaleza
 
-Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, Alpes, meseta, costa mediterránea, desierto de Tabernas y Siberia. Hay [paisajes de muestra](modelos/naturaleza/README.md) de cada uno. Reglas: [contrato](docs/contrato_modelos.md#naturaleza).
+Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, Alpes, meseta, costa mediterránea, desierto de Tabernas, Siberia, Escocia y Noruega; y el norte también en otoño y en primavera. Hay [paisajes de muestra](modelos/naturaleza/README.md) de cada uno. Reglas: [contrato](docs/contrato_modelos.md#naturaleza).
 
 | Grupo | Estado |
 |---|---|
-| [Árboles](modelos/naturaleza/arboles/README.md): 49, de hoja ancha, coníferas, palmeras y nevados, con cuatro niveles de detalle | Terminado |
+| [Árboles](modelos/naturaleza/arboles/README.md): 62, de hoja ancha, coníferas, palmeras, en otoño, en flor y nevados, con cuatro niveles de detalle | Terminado |
 | [Plantas](modelos/naturaleza/plantas/README.md): matas, hierbas, flores y cultivos | Terminado |
-| [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
-| [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, muros, vallas y tendidos | Terminado |
-| [Suelos](modelos/naturaleza/README.md#suelos): 17 texturas para el terreno | Terminado |
+| [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, ladera de fiordo, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
+| [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, casas blancas, cabañas noruegas, muros, vallas y tendidos | Terminado |
+| [Suelos](modelos/naturaleza/README.md#suelos): 23 texturas para el terreno, las calles y el agua | Terminado |
+
+## Ciudad
+
+Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Reglas: [contrato](docs/contrato_modelos.md#ciudad).
+
+| Grupo | Estado |
+|---|---|
+| [Edificios](modelos/ciudad/edificios/README.md): casas de pueblo, bloques, torres y edificios típicos de otros países de Europa | Terminado |
+| [Servicios](modelos/ciudad/servicios/README.md): ayuntamiento, iglesia, colegio, hospital, mercado, gasolinera, campo de fútbol… | Terminado |
+| [Mobiliario](modelos/ciudad/mobiliario/README.md): farolas, bancos, contenedores, marquesina, fuente, parque infantil… | Terminado |
+| [Calles y carreteras](modelos/ciudad/carretera/README.md): tramos, cruces, rotondas, semáforos y señales | Terminado |
+| [Vehículos](modelos/ciudad/vehiculos/README.md): 27, sin marcas | Terminado |
+| [Época antigua](modelos/ciudad/epoca/README.md): 26 vehículos y objetos de 1900 a 1960 | Terminado |
+| [Obra y maquinaria](modelos/ciudad/obra/README.md): 29, con las máquinas animadas | Terminado |
+| [Monumentos](modelos/ciudad/monumentos/README.md): 14 | Terminado |
+| [Grandes lugares](modelos/ciudad/lugares/README.md): 17, con aeropuerto y estadio | Terminado |
+| [Feria](modelos/ciudad/feria/README.md): 11, con las atracciones en marcha | Terminado |
+| [Granja, riego y energía](modelos/ciudad/granja/README.md): 29 | Terminado |
+| [Turismo y ocio](modelos/ciudad/turismo/README.md): 44 | Terminado |
+
+## Agua
+
+Ríos, lagos y mar, con [dos escenas de muestra](modelos/agua/README.md). Reglas: [contrato](docs/contrato_modelos.md#agua).
+
+| Grupo | Estado |
+|---|---|
+| [Ríos y lagos](modelos/agua/rios/README.md): tramos que se doblan, rápidos, arroyo, canal y cascada | Terminado |
+| [Costa](modelos/agua/costa/README.md): playa, dunas, acantilados, escollera, faro y mar | Terminado |
+| [Obras](modelos/agua/obras/README.md): puentes, presa, azud, molino y esclusa | Terminado |
+| [Barcos](modelos/agua/barcos/README.md): ocho, de la barca de remos al portacontenedores | Terminado |
+
+## Personas y animales
+
+[Dos escenas de muestra](modelos/vida/README.md). Reglas: [contrato](docs/contrato_modelos.md#personas-y-animales).
+
+| Grupo | Estado |
+|---|---|
+| [Personas](modelos/vida/personas/README.md): 34 viajeros, gente de época, ferroviarios, obreros y vecinos, que andan o van sentados | Terminado |
+| [Animales](modelos/vida/animales/README.md): de granja, de monte, de compañía y pájaros, que andan, pastan y vuelan | Terminado |

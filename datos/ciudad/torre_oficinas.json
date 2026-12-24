@@ -1,0 +1,18 @@
+{
+  "id": "torre_oficinas",
+  "nombre": "Torre de oficinas",
+  "tipo": "oficinas",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -14,
+      -14,
+      14,
+      14
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 108.0,
+  "modelo": "modelos/ciudad/edificios/Torre_Oficinas"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rio_rapidos",
+  "nombre": "Río con rápidos",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "seccion": "rio",
+  "largo_m": 12,
+  "se_repite": true,
+  "doblable": true,
+  "ancho_m": 26.0,
+  "agua_m": -1.1,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "rio"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "rio"
+    }
+  ],
+  "notas": "Encaja con `Rio`. La pieza `Espuma` puede moverse aparte.",
+  "altura_m": 0.03,
+  "modelo": "modelos/agua/rios/Rio_Rapidos"
+}

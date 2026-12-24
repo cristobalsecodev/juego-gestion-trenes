@@ -1,0 +1,12 @@
+{
+  "id": "palet_ladrillos",
+  "nombre": "Palé de ladrillos",
+  "tipo": "material",
+  "largo_m": 0.8,
+  "ancho_m": 1.2,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.0,
+  "modelo": "modelos/ciudad/obra/Palet_Ladrillos"
+}

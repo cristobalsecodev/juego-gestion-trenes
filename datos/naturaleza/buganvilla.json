@@ -1,0 +1,12 @@
+{
+  "id": "buganvilla",
+  "nombre": "Buganvilla",
+  "tipo": "planta",
+  "climas": [
+    "mediterraneo"
+  ],
+  "altura_m": 2.16,
+  "niveles": 3,
+  "notas": "Pegada a una pared blanca.",
+  "modelo": "modelos/naturaleza/plantas/Buganvilla"
+}

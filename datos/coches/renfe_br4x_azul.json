@@ -1,0 +1,19 @@
+{
+	"id": "renfe_br4x_azul",
+	"nombre": "Coche BR4x-10800, de segunda con cafetería, en blanco y azul",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 2,
+	"plazas": 32,
+	"departamentos": 4,
+	"cafeteria": true,
+	"tara_t": 44,
+	"velocidad_max_kmh": 160,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 18.4,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/renfe_10000/Renfe_BR4x_Azul",
+	"notas": "Coche de la serie 10000, para llevar detrás de una locomotora. La mitad del coche es cafetería. Longitud, peso, velocidad, plazas y departamentos, publicados. La distancia entre pivotes sale de una foto y el radio de rueda es supuesto."
+}

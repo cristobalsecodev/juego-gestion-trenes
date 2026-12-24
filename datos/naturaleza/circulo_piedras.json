@@ -1,0 +1,12 @@
+{
+  "id": "circulo_piedras",
+  "nombre": "Círculo de piedras",
+  "tipo": "roca",
+  "climas": [
+    "nordico"
+  ],
+  "altura_m": 4.03,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rocas/Circulo_Piedras"
+}

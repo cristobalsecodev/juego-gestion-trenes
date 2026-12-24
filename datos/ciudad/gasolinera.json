@@ -1,0 +1,21 @@
+{
+  "id": "gasolinera",
+  "nombre": "Gasolinera",
+  "tipo": "comercio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -14,
+      -16,
+      14,
+      8
+    ]
+  ],
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 6.2,
+  "modelo": "modelos/ciudad/servicios/Gasolinera"
+}

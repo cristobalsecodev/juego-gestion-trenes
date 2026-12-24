@@ -1,0 +1,19 @@
+{
+  "id": "mesa_picnic",
+  "nombre": "Mesa de merendero",
+  "tipo": "camping",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -0.95,
+      -0.9,
+      0.95,
+      0.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 0.76,
+  "modelo": "modelos/ciudad/turismo/Mesa_Picnic"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "berlina_1936",
+  "nombre": "Berlina de 1936",
+  "tipo": "turismo",
+  "epoca": "1934-1955",
+  "largo_m": 4.25,
+  "ancho_m": 1.72,
+  "masa_t": 1.15,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.6,
+  "modelo": "modelos/ciudad/epoca/Berlina_1936"
+}

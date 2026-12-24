@@ -1,0 +1,24 @@
+{
+  "id": "pista",
+  "nombre": "Pista de aterrizaje, 60 m",
+  "tipo": "transporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -26.5,
+      0,
+      26.5,
+      60
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "via",
+  "se_repite": true,
+  "largo_m": 60.0,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Se repite cada 60 m, hacia el fondo.",
+  "altura_m": 0.25,
+  "modelo": "modelos/ciudad/lugares/Pista"
+}

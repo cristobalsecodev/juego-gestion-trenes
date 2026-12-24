@@ -1,0 +1,12 @@
+{
+  "id": "casa_blanca_costa",
+  "nombre": "Casa blanca de la costa",
+  "tipo": "casa",
+  "climas": [
+    "mediterraneo"
+  ],
+  "altura_m": 8.0,
+  "niveles": 3,
+  "notas": "La buganvilla queda muy bien en la pared.",
+  "modelo": "modelos/naturaleza/rural/Casa_Blanca_Costa"
+}

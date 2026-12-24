@@ -1,0 +1,52 @@
+{
+  "id": "harinera",
+  "nombre": "Fábrica de harinas",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "paletizada"
+  ],
+  "consume": [
+    "grano"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "grano"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        0,
+        17
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "paletizada"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        -8
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -28,
+      50,
+      28
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "",
+  "modelo": "modelos/escenario/industrias/Harinera"
+}

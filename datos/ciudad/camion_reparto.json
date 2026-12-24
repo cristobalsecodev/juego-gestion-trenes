@@ -1,0 +1,14 @@
+{
+  "id": "camion_reparto",
+  "nombre": "Camión de reparto",
+  "tipo": "camion",
+  "largo_m": 8.4,
+  "ancho_m": 2.5,
+  "masa_t": 7.5,
+  "plazas": 3,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 3.55,
+  "modelo": "modelos/ciudad/vehiculos/Camion_Reparto"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "castano_otono",
+  "nombre": "Castaño en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico"
+  ],
+  "altura_m": 15.82,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Castano_Otono"
+}

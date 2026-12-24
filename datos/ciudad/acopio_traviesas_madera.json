@@ -1,0 +1,12 @@
+{
+  "id": "acopio_traviesas_madera",
+  "nombre": "Traviesas de madera apiladas",
+  "tipo": "material",
+  "largo_m": 2.7,
+  "ancho_m": 2.66,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.31,
+  "modelo": "modelos/ciudad/obra/Acopio_Traviesas_Madera"
+}

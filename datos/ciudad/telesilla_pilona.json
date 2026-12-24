@@ -1,0 +1,19 @@
+{
+  "id": "telesilla_pilona",
+  "nombre": "Pilona de telesilla",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.5,
+      -1.2,
+      2.5,
+      1.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "Igual que la de telecabina, más baja.",
+  "altura_m": 9.0,
+  "modelo": "modelos/ciudad/turismo/Telesilla_Pilona"
+}

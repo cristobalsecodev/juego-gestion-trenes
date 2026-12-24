@@ -1,0 +1,13 @@
+{
+  "id": "taxi",
+  "nombre": "Taxi",
+  "tipo": "servicio",
+  "largo_m": 4.69,
+  "ancho_m": 1.83,
+  "masa_t": 1.5,
+  "plazas": 5,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.59,
+  "modelo": "modelos/ciudad/vehiculos/Taxi"
+}

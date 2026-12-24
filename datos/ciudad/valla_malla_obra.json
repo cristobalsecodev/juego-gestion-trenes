@@ -1,0 +1,12 @@
+{
+  "id": "valla_malla_obra",
+  "nombre": "Valla de obra, 3,5 m",
+  "tipo": "obra",
+  "largo_m": 3.74,
+  "ancho_m": 0.7,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Se repite cada 3,5 m, hacia el fondo.",
+  "altura_m": 2.0,
+  "modelo": "modelos/ciudad/obra/Valla_Malla_Obra"
+}

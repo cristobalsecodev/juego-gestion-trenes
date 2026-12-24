@@ -1,0 +1,24 @@
+{
+  "id": "pista_cabecera",
+  "nombre": "Cabecera de pista, 60 m",
+  "tipo": "transporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -26.5,
+      0,
+      26.5,
+      60
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "via",
+  "se_repite": true,
+  "largo_m": 60.0,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Empieza en la altura 0 del fondo y sigue con `Pista`.",
+  "altura_m": 0.25,
+  "modelo": "modelos/ciudad/lugares/Pista_Cabecera"
+}

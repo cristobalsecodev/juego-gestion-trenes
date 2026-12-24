@@ -1,0 +1,15 @@
+{
+  "id": "furgon_1950",
+  "nombre": "Furgón de chapa ondulada",
+  "tipo": "servicio",
+  "epoca": "1948-1975",
+  "largo_m": 4.45,
+  "ancho_m": 2.0,
+  "masa_t": 1.5,
+  "plazas": 3,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 2.14,
+  "modelo": "modelos/ciudad/epoca/Furgon_1950"
+}

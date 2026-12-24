@@ -1,0 +1,19 @@
+{
+  "id": "hoguera",
+  "nombre": "Hoguera con troncos",
+  "tipo": "camping",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.0,
+      -2.0,
+      2.0,
+      2.0
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "El fuego es un efecto del juego.",
+  "altura_m": 0.46,
+  "modelo": "modelos/ciudad/turismo/Hoguera"
+}

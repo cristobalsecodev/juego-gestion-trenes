@@ -1,0 +1,10 @@
+{
+  "id": "bolardo",
+  "nombre": "Bolardo",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.9,
+  "modelo": "modelos/ciudad/mobiliario/Bolardo"
+}

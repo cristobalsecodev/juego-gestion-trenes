@@ -10,20 +10,22 @@ Montados con estos modelos, la vía del escenario y trenes que ya había. Sirven
 |---|---|
 | ![Norte](renders/Paisaje_Atlantico.jpg) Asturias y Galicia | ![Alpes](renders/Paisaje_Alpino.jpg) Suiza |
 | ![La Mancha](renders/Paisaje_Meseta.jpg) Castilla-La Mancha | ![Tabernas](renders/Paisaje_Desierto.jpg) Desierto de Tabernas |
+| ![Otoño](renders/Paisaje_Otono.jpg) El norte en otoño | ![Primavera](renders/Paisaje_Primavera.jpg) El norte en primavera |
+| ![Mediterráneo](renders/Paisaje_Mediterraneo.jpg) Costa mediterránea | ![Noruega](renders/Paisaje_Nordico.jpg) Fiordo noruego |
 | ![Siberia](renders/Paisaje_Boreal.jpg) Siberia | ![Alpes en invierno](renders/Paisaje_Alpino_Invierno.jpg) Suiza en invierno |
 
 ## Grupos
 
 | Grupo | Qué tiene |
 |---|---|
-| [`arboles/`](arboles/README.md) | 49 modelos: hoja ancha, coníferas, palmeras y nevados. Cuatro niveles de detalle |
-| [`plantas/`](plantas/README.md) | 28: matas, hierbas, flores, cultivos, pitas y chumberas |
-| [`rocas/`](rocas/README.md) | 43: piedras, cortados, cárcavas, nieve, hielo y ocho montañas de fondo |
-| [`rural/`](rural/README.md) | 38: casas de cada región, molino, muros, vallas, tendidos y aerogenerador |
+| [`arboles/`](arboles/README.md) | 62 modelos: hoja ancha, coníferas, palmeras, otoño, en flor y nevados. Cuatro niveles de detalle |
+| [`plantas/`](plantas/README.md) | 33: matas, hierbas, flores, cultivos, pitas y chumberas |
+| [`rocas/`](rocas/README.md) | 47: piedras, cortados, menhires, ladera de fiordo, cárcavas, nieve, hielo y ocho montañas de fondo |
+| [`rural/`](rural/README.md) | 48: casas de cada región, de Escocia y Noruega al Mediterráneo, molino, muros, vallas, tendidos y aerogenerador |
 
 ## Suelos
 
-En `suelos/`, 17 texturas de 4 × 4 m que se repiten sin junta: `Hierba`, `Hierba_seca`, `Hojarasca`, `Acicula`, `Musgo`, `Tierra`, `Labrado`, `Arena`, `Rambla`, `Arcilla`, `Barro_seco`, `Caliza`, `Granito`, `Arenisca`, `Esquisto`, `Nieve` y `Hielo`. Son las capas para el terreno de Unity, y las rocas usan las mismas.
+En `suelos/`, 23 texturas de 4 × 4 m que se repiten sin junta: `Hierba`, `Hierba_seca`, `Hojarasca`, `Acicula`, `Musgo`, `Tierra`, `Labrado`, `Arena`, `Rambla`, `Arcilla`, `Barro_seco`, `Caliza`, `Granito`, `Arenisca`, `Esquisto`, `Nieve` y `Hielo`, más `Calzada`, `Acera` y `Adoquin` para las calles y `Rio`, `Mar` (8 × 8 m) y `Espuma` para el [agua](../agua/README.md). Son las capas para el terreno de Unity, y las rocas usan las mismas.
 
 ## Qué va en cada clima
 
@@ -69,4 +71,5 @@ python muestrario.py arboles && python paisaje.py atlantico   # fotos
 ## Pendiente
 
 - Probarlo en Unity: las distancias de los niveles y el coste de la hierba se han elegido sin medirlo allí.
-- Otoño en más especies, y ríos con agua. Hay plantas de ribera y cantos rodados, pero no un río.
+- Más montañas de fondo: para Noruega solo hay la ladera de fiordo.
+- Escocia y Noruega en invierno.

@@ -1,0 +1,12 @@
+{
+  "id": "contenedor_escombros",
+  "nombre": "Contenedor de escombros",
+  "tipo": "obra",
+  "largo_m": 3.55,
+  "ancho_m": 2.12,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.45,
+  "modelo": "modelos/ciudad/obra/Contenedor_Escombros"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "testero_estacion",
+  "nombre": "Cierre de la gran cubierta",
+  "tipo": "estacion",
+  "niveles": 3,
+  "lado": "derecha",
+  "vias_x_m": [
+    0,
+    9.0,
+    13.5,
+    22.5,
+    27.0,
+    36.0
+  ],
+  "hunde_m": 1.2,
+  "notas": "Uno en cada extremo; el del final se gira 180° con el origen en la última vía (x = 36). Deja 8,3 m libres para los trenes.",
+  "altura_m": 21.67,
+  "modelo": "modelos/escenario/obras/Testero_Estacion"
+}

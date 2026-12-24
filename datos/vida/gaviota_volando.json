@@ -1,0 +1,18 @@
+{
+  "id": "gaviota_volando",
+  "nombre": "Gaviota, volando",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "mediterraneo"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Volar": 0.7
+  },
+  "en_suelo": false,
+  "hunde_m": 1.0,
+  "notas": "El origen está en el vientre. Aletea con `Volar`.",
+  "altura_m": 0.24,
+  "modelo": "modelos/vida/animales/Gaviota_Volando"
+}

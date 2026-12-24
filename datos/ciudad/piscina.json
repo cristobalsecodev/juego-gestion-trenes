@@ -1,0 +1,19 @@
+{
+  "id": "piscina",
+  "nombre": "Piscina municipal",
+  "tipo": "deporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -20.2,
+      -26.2,
+      20.2,
+      26.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "El vaso grande mide 25 m.",
+  "altura_m": 4.47,
+  "modelo": "modelos/ciudad/lugares/Piscina"
+}

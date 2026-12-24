@@ -1,0 +1,13 @@
+{
+  "id": "columna_anuncios",
+  "nombre": "Columna de anuncios",
+  "tipo": "objeto",
+  "epoca": "1900-1960",
+  "largo_m": 1.6,
+  "ancho_m": 1.6,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 3.72,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Columna_Anuncios"
+}

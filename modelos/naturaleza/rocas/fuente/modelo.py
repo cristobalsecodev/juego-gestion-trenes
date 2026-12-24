@@ -97,6 +97,38 @@ def carambanos(g):
     for i in range((30, 18, 9)[g.lv]): x = -1.5+3*(i+.5)/(30, 18, 9)[g.lv]; l = r.uniform(.15, .75)*(1+.5*sin(x*4)); M.torno((x, r.normal(0, .03), 0), (0, 0, -1), [(.035+.03*l, -.02), (.03+.025*l, l*.25), (.015, l*.7), (0, l)], 's_hielo', None, 7)
 pon('Carambanos', carambanos, 'Carámbanos, 3 m', 'nieve', [AL, BO], .9, 'Cuelgan de la altura 0: se ponen en un alero o en la boca de un túnel.')
 pon('Hielo_Bloque', roca(71, (5.5, 4.5, 4.6), 's_hielo', 13, .07, .55, 's_nieve', .6), 'Bloque de hielo de glaciar', 'nieve', [AL, BO], 3.8); pon('Hielo_Placas', lambda g: [malla(g.pieza('Hielo'), P+np.array([1.5*cos(i*2.1)*(i > 0), 1.5*sin(i*2.1)*(i > 0), .05*i]), F, 's_hielo', None, .8) for i in range(5) for P, F in [forma(80+i, (1.9, 1.5, .5), 9, .03, .5, (3, 2, 1)[g.lv])]] and None, 'Placas de hielo', 'nieve', [BO, AL], .6, 'Para la orilla de un río helado.')
+# ---- norte de Europa y Mediterraneo ----
+NO = 'nordico'; pon('Cortado_Esquisto', cortado('s_esquisto', 6, 20, 12, 7, 's_musgo', D=6.), 'Cortado de pizarra con musgo', 'cortado', [NO, AT], 12, ancho_m=20.0)
+def fiordo(L=240., H=170., F_=170.):
+    def f(g):
+        """ladera de fiordo: canchal verde abajo, pared de roca con torrenteras y cumbre redonda. Mira hacia -y. Los extremos casan entre si"""
+        M, V_ = g.pieza('Roca'), g.pieza('Verde'); M.ang = 40; V_.ang = 70; nu, nv = ((112, 52), (52, 26), (20, 12))[g.lv]; R = L/2/pi; va, vb = .20, .70
+        def ruido(u, z, k, s, o=4): a = 2*pi*u; return float(olas(np.array([[R*cos(a)*k, R*sin(a)*k, z*k*.45]]), s, 1., o)[0])
+        def pt(u, v):
+            a = 2*pi*u; g1 = ruido(u, 0, .016, 7); val = .5+.5*cos(a+.6*sin(a)); za = 34+16*g1*.6-12*val; zb = H*(.80+.07*g1-.10*val); ya = 58+12*g1-10*val; yb = ya+34+14*g1
+            if v <= va: k = v/va; z = -5+(za+5)*k**1.12; y = ya*k**.94+2.2*ruido(u, z, .06, 11)*sin(pi*k)
+            elif v <= vb: k = (v-va)/(vb-va); z = za+(zb-za)*k; e = k*6+.5*g1; e_ = (math.floor(e)+suave_(.45, .85, e-math.floor(e))-.5*g1)/6; y = ya+(yb-ya)*(k*.6+e_*.4)-(9*abs(ruido(u, z, .05, 13, 3))-5+4.5*ruido(u, z, .11, 17, 4))*min(1, 5*k, 5*(1-k))
+            else: k = (v-vb)/(1-vb); z = zb+(H*(1+.05*g1)-zb)*sin(pi/2*k); y = yb+(F_-yb)*k**1.25+2.*ruido(u, z, .05, 19)*sin(pi*k)
+            return ((u-.5)*L, y, z)
+        ja, jb = round(nv*va), round(nv*vb); vs = [va*i/ja for i in range(ja+1)]+[va+(vb-va)*i/(jb-ja) for i in range(1, jb-ja+1)]+[vb+(1-vb)*i/(nv-jb) for i in range(1, nv-jb+1)]
+        P = np.array([[pt(i/nu, v) for i in range(nu+1)] for v in vs]); n = nu+1; Q = P.reshape(-1, 3); F = lambda a, b: [t for r in range(a, b) for i in range(nu) for t in ((r*n+i, r*n+i+1, (r+1)*n+i+1), (r*n+i, (r+1)*n+i+1, (r+1)*n+i))]
+        so = lambda p, nn: .84+.16*min(1, max(0, .5+.5*ruido(p[0]/L+.5, p[2], .03, 23, 2))); malla(M, Q, F(ja, jb), 's_granito', '#e8e6e0', .22, tinte=lambda p, nn: so(p, nn)*(1 if abs(nn[2]) < .5 else .92)); malla(V_, Q, F(0, ja)+F(jb, nv), 's_hierba', '#d3d6b2', .35, tinte=so)
+        def corte(p):                                              # cierre plano de los extremos y de atras, sin partirlo en cuadros
+            q = [V(tuple(v)) for v in p]; n = sum((q[k-1].cross(q[k]) for k in range(len(q))), V((0, 0, 0))); malla(M, [tuple(v) for v in q], [f if (q[f[1]]-q[f[0]]).cross(q[f[2]]-q[f[0]]).dot(n) > 0 else f[::-1] for f in geometry.tessellate_polygon([q])], 's_granito', None, .22)
+        for s, c in ((1, P[:, 0]), (-1, P[:, -1])): p = [*c, (c[-1][0], F_, -5)]; corte(p if s > 0 else p[::-1])
+        T = P[-1]; corte([(T[-1][0], F_, -5), (T[0][0], F_, -5), *[(q[0], F_, q[2]) for q in T]])
+    return f
+pon('Pared_Fiordo', fiordo(), 'Ladera de fiordo', 'relieve', [NO], 170, 'Tramo de 240 m que se repite: sale del agua casi en vertical. Por detrás es un corte plano.', ancho_m=240.0)
+pon('Menhir', roca(91, (1.1, .7, 5.2), 's_granito', 7, .08, .72), 'Menhir', 'roca', [NO, AT], 3.6)
+def circulo(g):
+    """circulo de piedras hincadas, como los de las islas escocesas"""
+    M = g.pieza('Roca'); M.ang = 38
+    for i in range(11):
+        if i == 7: continue
+        a = 2*pi*i/11; r = np.random.default_rng(i); s = (r.uniform(.8, 1.2), r.uniform(.4, .6), r.uniform(3., 5.)); P, F = forma(100+i, s, 7, .07, .72, (2, 1, 1)[g.lv]); q = a+pi/2; T = np.array([[cos(q), -sin(q), 0], [sin(q), cos(q), 0], [0, 0, 1]]); malla(M, P@T.T+np.array((7*cos(a), 7*sin(a), 0)), F, 's_granito', None, 1.3)
+    P, F = forma(130, (2.6, 1.5, 1.1), 8, .07, .7, (2, 1, 1)[g.lv]); malla(M, P, F, 's_granito', None, 1.2)
+pon('Circulo_Piedras', circulo, 'Círculo de piedras', 'roca', [NO], 3.4)
+[MODELOS[n][1]['climas'].append(NO) for n in ('Roca_Granito_Grande', 'Roca_Granito_Mediana', 'Roca_Musgo', 'Piedras_Granito')]
 # ---- montanas de fondo ----
 ALT = np.load(os.path.join(os.path.dirname(montes.__file__), 'montes_alturas.npz'))
 def montana(k, i):

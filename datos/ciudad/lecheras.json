@@ -1,0 +1,13 @@
+{
+  "id": "lecheras",
+  "nombre": "Cántaras de leche",
+  "tipo": "objeto",
+  "epoca": "1900-1965",
+  "largo_m": 0.8,
+  "ancho_m": 1.18,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.8,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Lecheras"
+}

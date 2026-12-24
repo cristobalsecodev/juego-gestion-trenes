@@ -1,0 +1,23 @@
+{
+  "id": "estacion_principal",
+  "nombre": "Gran edificio de viajeros",
+  "tipo": "edificio",
+  "niveles": 3,
+  "lado": "derecha",
+  "fachada_m": 6.0,
+  "luces": [
+    "Lampara"
+  ],
+  "huella_m": [
+    [
+      6,
+      -38.6,
+      33.5,
+      38.6
+    ]
+  ],
+  "hunde_m": 1.2,
+  "notas": "Su fachada de andenes queda a 6 m del eje de la última vía, igual que en `Edificio_Viajeros`, y la de la calle mira a la derecha. Mide 76 m de largo. Inventado, al estilo de las grandes estaciones de 1900.",
+  "altura_m": 33.68,
+  "modelo": "modelos/escenario/obras/Estacion_Principal"
+}

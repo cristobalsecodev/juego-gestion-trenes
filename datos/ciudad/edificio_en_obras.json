@@ -1,0 +1,12 @@
+{
+  "id": "edificio_en_obras",
+  "nombre": "Edificio en construcción",
+  "tipo": "edificio",
+  "largo_m": 12.3,
+  "ancho_m": 15.2,
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "La fachada con andamio mira a +Z.",
+  "altura_m": 13.9,
+  "modelo": "modelos/ciudad/obra/Edificio_En_Obras"
+}

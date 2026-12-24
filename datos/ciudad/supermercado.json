@@ -1,0 +1,18 @@
+{
+  "id": "supermercado",
+  "nombre": "Supermercado con aparcamiento",
+  "tipo": "comercio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -17,
+      -30,
+      17,
+      24
+    ]
+  ],
+  "niveles": 3,
+  "notas": "Los nodos Plaza_1 a Plaza_33 son las plazas del aparcamiento.",
+  "altura_m": 7.5,
+  "modelo": "modelos/ciudad/servicios/Supermercado"
+}

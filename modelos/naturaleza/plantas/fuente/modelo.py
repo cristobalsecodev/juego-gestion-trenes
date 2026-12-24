@@ -67,4 +67,8 @@ def chumbera(g):
             for _ in range(int(r.integers(1, 4))): a = r.uniform(-.9, .9); f = o+d*h*.95*cos(a*.75)+l*sin(a)*w*.46; pala(f-d*.02, d*cos(a)+l*sin(a)+n*r.normal(0, .35)+Z*.35, l+n*r.normal(0, .8), w*r.uniform(.78, .98), h*r.uniform(.78, .95), k-1)
     for i in range(7): a = i*2.39996; q = .16*math.sqrt(i); pala((q*2.0*cos(a), q*2.0*sin(a), -.03), (cos(a)*.35, sin(a)*.35, 1), (-sin(a)+r.normal(0, .5), cos(a), 0), .27, .40, 3 if i % 3 == 0 else 2)
 pon('Chumbera', chumbera, 'Chumbera', [DE, MD], 1.6)
+# ---- flores, Mediterraneo y norte de Europa ----
+NO = 'nordico'
+pon('Brezo_Flor', ma(.95, .5, ['brezo', 'almendro', 'almendro'], .52, 48, 60, color=(.92, .56, .84), alza=.7), 'Brezo en flor, bajo', [NO, AT], .5, 'Para cubrir una ladera entera.'); pon('Lavanda', ma(.55, .7, ['tomillo', 'almendro'], .62, 44, 61, color=(.66, .58, 1), alza=1.3), 'Lavanda', [MD, ME], .7, 'En hileras, cada 1,5 m.'); pon('Buganvilla', ma(1.5, 2.6, ['rododendro'], 1.0, 62, 62, color=(1, .62, .92), alza=1.0), 'Buganvilla', [MD], 2.6, 'Pegada a una pared blanca.'); pon('Colza', ma(.9, 1.15, ['abedul_otono', 'abedul_otono', 'hierba_alta'], .85, 44, 63, color=(1, 1, .62), var=.06, alza=1.4), 'Colza en flor', [AT, AL, ME], 1.15, 'Para un campo amarillo.'); pon('Romero', ma(.7, .95, ['tomillo'], .62, 38, 64, color=(.8, .92, .95), alza=1.1), 'Romero', [MD, ME], .95)
+for n in ('Hierba', 'Hierba_Alta', 'Helecho', 'Arandano', 'Tojo', 'Margaritas', 'Brezo', 'Junco'): MODELOS[n][1]['climas'] = [*MODELOS[n][1]['climas'], *([NO] if NO not in MODELOS[n][1]['climas'] else [])]
 if __name__ == '__main__': lanzar('plantas', MODELOS)

@@ -1,0 +1,10 @@
+{
+  "id": "aparcabicis",
+  "nombre": "Aparcabicis con tres bicicletas",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.01,
+  "modelo": "modelos/ciudad/mobiliario/Aparcabicis"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "quiosco_antiguo",
+  "nombre": "Quiosco de madera",
+  "tipo": "objeto",
+  "epoca": "1900-1960",
+  "largo_m": 2.77,
+  "ancho_m": 3.0,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 3.85,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Quiosco_Antiguo"
+}

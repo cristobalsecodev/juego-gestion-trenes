@@ -1,0 +1,19 @@
+{
+  "id": "invernadero_tunel",
+  "nombre": "Invernadero de túnel",
+  "tipo": "cultivo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -4.1,
+      0,
+      4.1,
+      24
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "Se puede poner uno al lado de otro cada 9 m.",
+  "altura_m": 3.44,
+  "modelo": "modelos/ciudad/granja/Invernadero_Tunel"
+}

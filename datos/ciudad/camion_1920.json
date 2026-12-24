@@ -1,0 +1,15 @@
+{
+  "id": "camion_1920",
+  "nombre": "Camión de ruedas macizas",
+  "tipo": "mercancia",
+  "epoca": "1912-1935",
+  "largo_m": 5.55,
+  "ancho_m": 2.05,
+  "masa_t": 3.2,
+  "plazas": 2,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "Lleva barriles y cajas en la pieza `Carga`, que se puede ocultar.",
+  "altura_m": 2.36,
+  "modelo": "modelos/ciudad/epoca/Camion_1920"
+}

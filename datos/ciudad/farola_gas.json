@@ -1,0 +1,13 @@
+{
+  "id": "farola_gas",
+  "nombre": "Farola de gas",
+  "tipo": "objeto",
+  "epoca": "1870-1940",
+  "largo_m": 0.5,
+  "ancho_m": 0.73,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 4.06,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Farola_Gas"
+}

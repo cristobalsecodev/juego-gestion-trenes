@@ -1,0 +1,49 @@
+{
+  "id": "grua_puerto",
+  "nombre": "Grúa de contenedores de puerto",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "contenedores",
+    "automoviles",
+    "paletizada"
+  ],
+  "consume": [
+    "contenedores",
+    "acero",
+    "bobinas",
+    "automoviles",
+    "cemento"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "contenedores"
+      ],
+      "operacion": "ambas",
+      "posicion_m": [
+        0,
+        1.2,
+        0
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -13,
+      26,
+      13
+    ]
+  ],
+  "animaciones": {
+    "Carro_mover": 24.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Va sobre Muelle_Puerto, con sus carriles a 5,5 y 23,5 m de la vía. El carro llega 34 m más allá del borde.",
+  "modelo": "modelos/escenario/industrias/Grua_Puerto"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "planta_biogas",
+  "nombre": "Planta de biogás",
+  "tipo": "energia",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -13.4,
+      -8.2,
+      19.2,
+      11.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "El silo de la derecha es el del forraje.",
+  "altura_m": 8.51,
+  "modelo": "modelos/ciudad/granja/Planta_Biogas"
+}

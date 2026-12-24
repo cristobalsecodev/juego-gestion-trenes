@@ -1,0 +1,14 @@
+{
+  "id": "autocar",
+  "nombre": "Autocar",
+  "tipo": "transporte",
+  "largo_m": 13.0,
+  "ancho_m": 2.54,
+  "masa_t": 14.0,
+  "plazas": 55,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 3.8,
+  "modelo": "modelos/ciudad/vehiculos/Autocar"
+}

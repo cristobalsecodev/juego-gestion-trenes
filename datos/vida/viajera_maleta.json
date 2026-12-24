@@ -1,0 +1,15 @@
+{
+  "id": "viajera_maleta",
+  "nombre": "Viajera con maleta",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.92,
+  "notas": "",
+  "altura_m": 1.69,
+  "modelo": "modelos/vida/personas/Viajera_Maleta"
+}

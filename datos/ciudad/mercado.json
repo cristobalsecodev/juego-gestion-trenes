@@ -1,0 +1,18 @@
+{
+  "id": "mercado",
+  "nombre": "Mercado de abastos",
+  "tipo": "comercio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -12,
+      -10.2,
+      12,
+      9
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 10.5,
+  "modelo": "modelos/ciudad/servicios/Mercado"
+}

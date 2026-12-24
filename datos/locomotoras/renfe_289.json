@@ -1,0 +1,17 @@
+{
+	"id": "renfe_289",
+	"nombre": "Renfe serie 289",
+	"tipo": "electrica",
+	"potencia_kw": 3100,
+	"esfuerzo_arranque_kn": 309,
+	"velocidad_max_kmh": 140,
+	"masa_t": 84,
+	"longitud_m": 17.27,
+	"distancia_pivotes_m": 10.4,
+	"radio_rueda_m": 0.625,
+	"modelo": "modelos/locomotoras/renfe_289/Renfe_289",
+	"precio_compra": 1500000,
+	"alquiler_mensual": 21000,
+	"mantenimiento_km": 2.9,
+	"notas": "Antes serie 8900: 40 máquinas de 1969 a 1972, de las que salió la 269. Funciona a 1500 y a 3000 voltios. Publicado: 17,27 m, 84 t, 3100 kW y dos marchas, de 80 y 140 km/h. El esfuerzo de arranque es supuesto: el de la 269, rebajado según su menor peso. Distancia entre pivotes, tomada de la 269. Los precios son provisionales para el juego."
+}

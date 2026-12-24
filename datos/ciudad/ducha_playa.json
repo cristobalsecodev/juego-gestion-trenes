@@ -1,0 +1,19 @@
+{
+  "id": "ducha_playa",
+  "nombre": "Ducha de playa",
+  "tipo": "playa",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -0.75,
+      -0.75,
+      0.75,
+      0.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.25,
+  "modelo": "modelos/ciudad/turismo/Ducha_Playa"
+}

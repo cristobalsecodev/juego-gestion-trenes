@@ -1,0 +1,21 @@
+{
+  "id": "semaforo_baculo",
+  "nombre": "Semáforo de báculo, sobre la calzada",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "luces": [
+    "Rojo",
+    "Amarillo",
+    "Verde",
+    "Rojo_2",
+    "Amarillo_2",
+    "Verde_2",
+    "Peaton_Rojo",
+    "Peaton_Verde"
+  ],
+  "notas": "El brazo sale hacia la izquierda.",
+  "altura_m": 6.4,
+  "modelo": "modelos/ciudad/carretera/Semaforo_Baculo"
+}

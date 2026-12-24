@@ -1,0 +1,14 @@
+{
+  "id": "ciguena",
+  "nombre": "Cigüeña",
+  "tipo": "animal",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "atlantico"
+  ],
+  "niveles": 3,
+  "notas": "Los nidos van bien en campanarios y chimeneas.",
+  "altura_m": 1.2,
+  "modelo": "modelos/vida/animales/Ciguena"
+}

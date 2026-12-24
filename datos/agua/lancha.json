@@ -1,0 +1,15 @@
+{
+  "id": "lancha",
+  "nombre": "Lancha de recreo",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 7.2,
+  "ancho_m": 2.4,
+  "calado_m": 0.35,
+  "hunde_m": 0.55,
+  "pasajeros": 5,
+  "notas": "",
+  "altura_m": 1.45,
+  "modelo": "modelos/agua/barcos/Lancha"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "torre_luz",
+  "nombre": "Torre de iluminación",
+  "tipo": "obra",
+  "largo_m": 3.0,
+  "ancho_m": 2.5,
+  "niveles": 3,
+  "clase_": "mueble",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 7.61,
+  "modelo": "modelos/ciudad/obra/Torre_Luz"
+}

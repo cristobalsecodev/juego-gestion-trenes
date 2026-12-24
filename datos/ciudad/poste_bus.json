@@ -1,0 +1,10 @@
+{
+  "id": "poste_bus",
+  "nombre": "Poste de parada",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 2.7,
+  "modelo": "modelos/ciudad/mobiliario/Poste_Bus"
+}

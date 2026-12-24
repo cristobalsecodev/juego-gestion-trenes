@@ -1,0 +1,45 @@
+{
+  "id": "calle_cruce_t",
+  "nombre": "Cruce de calles en T",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "cruce",
+  "ancho_m": 30.0,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0.0,
+        0,
+        -15.0
+      ],
+      "giro_grados": 180,
+      "seccion": "calle"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        15.0,
+        0,
+        0.0
+      ],
+      "giro_grados": 90,
+      "seccion": "calle"
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        0.0,
+        0,
+        15.0
+      ],
+      "giro_grados": 0,
+      "seccion": "calle"
+    }
+  ],
+  "notas": "",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Calle_Cruce_T"
+}

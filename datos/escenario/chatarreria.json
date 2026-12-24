@@ -1,0 +1,38 @@
+{
+  "id": "chatarreria",
+  "nombre": "Chatarrería y desguace",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "chatarra"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "chatarra"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        0
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -22,
+      40,
+      22
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Se carga con Grua_Pinza, que se pone en la vía.",
+  "modelo": "modelos/escenario/industrias/Chatarreria"
+}

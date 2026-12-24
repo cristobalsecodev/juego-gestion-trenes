@@ -1,0 +1,22 @@
+{
+  "id": "aspersor",
+  "nombre": "Aspersor",
+  "tipo": "riego",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -0.55,
+      -0.5,
+      1.6,
+      0.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "animaciones": {
+    "Regar": 6.0
+  },
+  "notas": "",
+  "altura_m": 1.43,
+  "modelo": "modelos/ciudad/granja/Aspersor"
+}

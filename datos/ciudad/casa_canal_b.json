@@ -1,0 +1,18 @@
+{
+  "id": "casa_canal_b",
+  "nombre": "Casa de canal, piñón de campana",
+  "tipo": "vivienda",
+  "zona": "Países Bajos",
+  "huella_m": [
+    [
+      -2.8,
+      -7.3,
+      2.8,
+      6
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 16.57,
+  "modelo": "modelos/ciudad/edificios/Casa_Canal_B"
+}

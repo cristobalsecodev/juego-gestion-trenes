@@ -1,0 +1,38 @@
+{
+  "id": "parque_madera",
+  "nombre": "Parque de madera",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "madera"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "madera"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        -6
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -26,
+      26,
+      26
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Donde se junta la madera cortada en el monte. Se carga con Grua_Pinza.",
+  "modelo": "modelos/escenario/industrias/Parque_Madera"
+}

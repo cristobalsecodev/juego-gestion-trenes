@@ -1,0 +1,14 @@
+{
+  "id": "lamina_mar",
+  "nombre": "Mar, 48 × 48 m",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 4.0,
+  "mar_m": -2.5,
+  "largo_m": 48,
+  "se_repite": true,
+  "notas": "Se repite en las dos direcciones. Origen en una esquina.",
+  "altura_m": -2.39,
+  "modelo": "modelos/agua/costa/Lamina_Mar"
+}

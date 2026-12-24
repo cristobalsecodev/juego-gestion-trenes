@@ -1,0 +1,21 @@
+{
+  "id": "muralla",
+  "nombre": "Muralla, 12 m",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.2,
+      0,
+      0.3,
+      12
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "se_repite": true,
+  "largo_m": 12.0,
+  "notas": "Se repite cada 12 m, hacia el fondo. La cara de fuera mira a la derecha.",
+  "altura_m": 9.26,
+  "modelo": "modelos/ciudad/monumentos/Muralla"
+}

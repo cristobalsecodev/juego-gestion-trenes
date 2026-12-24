@@ -1,0 +1,15 @@
+{
+  "id": "retroexcavadora",
+  "nombre": "Retroexcavadora mixta",
+  "tipo": "maquina",
+  "largo_m": 7.1,
+  "ancho_m": 2.35,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 8,
+  "plazas": 1,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 3.25,
+  "modelo": "modelos/ciudad/obra/Retroexcavadora"
+}

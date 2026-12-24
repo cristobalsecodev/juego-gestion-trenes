@@ -1,0 +1,15 @@
+{
+  "id": "epoca_mujer_1955",
+  "nombre": "Mujer con vestido de vuelo",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.91,
+  "notas": "1948-1962",
+  "altura_m": 1.67,
+  "modelo": "modelos/vida/personas/Epoca_Mujer_1955"
+}

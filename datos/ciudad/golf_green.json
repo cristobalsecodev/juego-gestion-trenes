@@ -1,0 +1,19 @@
+{
+  "id": "golf_green",
+  "nombre": "Green de golf con búnkeres",
+  "tipo": "golf",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -19.8,
+      -11.8,
+      18.2,
+      12.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "Las calles entre un hoyo y otro son hierba del terreno.",
+  "altura_m": 2.3,
+  "modelo": "modelos/ciudad/turismo/Golf_Green"
+}

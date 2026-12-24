@@ -1,0 +1,19 @@
+{
+  "id": "pista_skate",
+  "nombre": "Pista de monopatín",
+  "tipo": "deporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -7.1,
+      -12.1,
+      7.1,
+      12.1
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 2.66,
+  "modelo": "modelos/ciudad/turismo/Pista_Skate"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "casas_inglesas",
+  "nombre": "Fila de casas inglesas",
+  "tipo": "vivienda",
+  "zona": "Reino Unido",
+  "huella_m": [
+    [
+      -10.4,
+      -6.7,
+      10.4,
+      4.5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 10.1,
+  "modelo": "modelos/ciudad/edificios/Casas_Inglesas"
+}

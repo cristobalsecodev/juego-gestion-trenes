@@ -1,0 +1,19 @@
+{
+  "id": "bungalow",
+  "nombre": "Bungaló de madera",
+  "tipo": "camping",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.5,
+      -4.7,
+      3.5,
+      3.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 4.2,
+  "modelo": "modelos/ciudad/turismo/Bungalow"
+}

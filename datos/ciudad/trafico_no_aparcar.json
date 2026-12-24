@@ -1,0 +1,11 @@
+{
+  "id": "trafico_no_aparcar",
+  "nombre": "Señal de tráfico: prohibido aparcar",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Mira a quien llega avanzando hacia +Z.",
+  "altura_m": 2.65,
+  "modelo": "modelos/ciudad/carretera/Trafico_No_Aparcar"
+}

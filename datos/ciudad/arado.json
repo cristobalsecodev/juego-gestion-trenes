@@ -1,0 +1,19 @@
+{
+  "id": "arado",
+  "nombre": "Arado de vertedera",
+  "tipo": "apero",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.2,
+      -1.4,
+      1.6,
+      2.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "notas": "Va colgado detrás del tractor.",
+  "altura_m": 1.48,
+  "modelo": "modelos/ciudad/granja/Arado"
+}

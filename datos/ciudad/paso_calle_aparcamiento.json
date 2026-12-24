@@ -1,0 +1,33 @@
+{
+  "id": "paso_calle_aparcamiento",
+  "nombre": "De calle a calle con aparcamiento",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "calle"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        6
+      ],
+      "giro_grados": 0,
+      "seccion": "calle_aparcamiento"
+    }
+  ],
+  "notas": "",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Paso_Calle_Aparcamiento"
+}

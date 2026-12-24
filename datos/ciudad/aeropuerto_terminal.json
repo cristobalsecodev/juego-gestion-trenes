@@ -1,0 +1,19 @@
+{
+  "id": "aeropuerto_terminal",
+  "nombre": "Terminal de aeropuerto",
+  "tipo": "transporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -54.2,
+      -26,
+      54.2,
+      43.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "La calle queda delante; los aviones, detrás: los morros van a 9 m a la izquierda de cada pasarela.",
+  "altura_m": 18.71,
+  "modelo": "modelos/ciudad/lugares/Aeropuerto_Terminal"
+}

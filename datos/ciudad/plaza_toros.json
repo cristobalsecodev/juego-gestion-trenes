@@ -1,0 +1,19 @@
+{
+  "id": "plaza_toros",
+  "nombre": "Plaza de toros",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -31.6,
+      -31.6,
+      31.6,
+      31.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "También vale como circo o plaza de espectáculos.",
+  "altura_m": 13.0,
+  "modelo": "modelos/ciudad/monumentos/Plaza_Toros"
+}

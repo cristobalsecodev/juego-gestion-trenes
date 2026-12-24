@@ -1,0 +1,19 @@
+{
+  "id": "caballo",
+  "nombre": "Caballo castaño",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "mediterraneo",
+    "alpino"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 1.2,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 2.05,
+  "modelo": "modelos/vida/animales/Caballo"
+}
