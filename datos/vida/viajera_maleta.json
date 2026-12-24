@@ -8,7 +8,7 @@
   "animaciones": {
     "Andar": 1.08
   },
-  "paso_m": 1.36,
+  "paso_m": 0.92,
   "notas": "",
   "altura_m": 1.69,
   "modelo": "modelos/vida/personas/Viajera_Maleta"

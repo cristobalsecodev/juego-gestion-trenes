@@ -1,0 +1,14 @@
+{
+  "id": "carro_sacos",
+  "nombre": "Carro con sacos de grano",
+  "tipo": "tiro",
+  "epoca": "1900-1960",
+  "largo_m": 4.3,
+  "ancho_m": 1.76,
+  "masa_t": 1.1,
+  "plazas": 0,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.47,
+  "modelo": "modelos/ciudad/epoca/Carro_Sacos"
+}

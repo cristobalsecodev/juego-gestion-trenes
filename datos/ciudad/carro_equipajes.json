@@ -1,0 +1,13 @@
+{
+  "id": "carro_equipajes",
+  "nombre": "Carro de equipajes de andén",
+  "tipo": "objeto",
+  "epoca": "1900-1965",
+  "largo_m": 2.97,
+  "ancho_m": 1.0,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.15,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Carro_Equipajes"
+}

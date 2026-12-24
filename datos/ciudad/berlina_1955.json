@@ -1,0 +1,15 @@
+{
+  "id": "berlina_1955",
+  "nombre": "Berlina de los cincuenta",
+  "tipo": "turismo",
+  "epoca": "1952-1970",
+  "largo_m": 4.3,
+  "ancho_m": 1.66,
+  "masa_t": 1.15,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.53,
+  "modelo": "modelos/ciudad/epoca/Berlina_1955"
+}

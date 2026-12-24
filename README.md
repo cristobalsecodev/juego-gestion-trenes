@@ -140,6 +140,7 @@ Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Regl
 | [Mobiliario](modelos/ciudad/mobiliario/README.md): farolas, bancos, contenedores, marquesina, fuente, parque infantil… | Terminado |
 | [Calles y carreteras](modelos/ciudad/carretera/README.md): tramos, cruces, rotondas, semáforos y señales | Terminado |
 | [Vehículos](modelos/ciudad/vehiculos/README.md): 27, sin marcas | Terminado |
+| [Época antigua](modelos/ciudad/epoca/README.md): 26 vehículos y objetos de 1900 a 1960 | Terminado |
 
 ## Agua
 
@@ -158,5 +159,5 @@ Ríos, lagos y mar, con [dos escenas de muestra](modelos/agua/README.md). Reglas
 
 | Grupo | Estado |
 |---|---|
-| [Personas](modelos/vida/personas/README.md): 24 viajeros, ferroviarios, obreros y vecinos, que andan o van sentados | Terminado |
+| [Personas](modelos/vida/personas/README.md): 34 viajeros, gente de época, ferroviarios, obreros y vecinos, que andan o van sentados | Terminado |
 | [Animales](modelos/vida/animales/README.md): de granja, de monte, de compañía y pájaros, que andan, pastan y vuelan | Terminado |

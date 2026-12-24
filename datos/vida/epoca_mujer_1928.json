@@ -1,0 +1,15 @@
+{
+  "id": "epoca_mujer_1928",
+  "nombre": "Mujer con sombrero campana",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.9,
+  "notas": "1922-1935",
+  "altura_m": 1.68,
+  "modelo": "modelos/vida/personas/Epoca_Mujer_1928"
+}

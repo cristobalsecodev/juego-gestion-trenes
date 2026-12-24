@@ -8,7 +8,7 @@ Lo que da vida al mapa. Hecho desde cero con scripts de Blender, a escala real y
 
 | Grupo | Qué tiene |
 |---|---|
-| [`personas/`](personas/README.md) | 24: viajeros, jefe de estación, maquinistas, revisora, obreros, agricultor y gente sentada |
+| [`personas/`](personas/README.md) | 34: viajeros, gente de 1900 a 1960, jefe de estación, maquinistas, revisora, obreros, agricultor y gente sentada |
 | [`animales/`](animales/README.md) | Vacas, caballos, ovejas, cabras, cerdos, ciervos, perros, gato y pájaros |
 
 `texturas/Vida_*` tiene telas, piel, pelo y pelajes casi blancos, que se tiñen con el color de vértice, y las caras. La pinta `comun/telas.py`.

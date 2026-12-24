@@ -1,0 +1,15 @@
+{
+  "id": "epoca_dama",
+  "nombre": "Dama con pamela",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.68,
+  "notas": "1900-1915",
+  "altura_m": 1.7,
+  "modelo": "modelos/vida/personas/Epoca_Dama"
+}

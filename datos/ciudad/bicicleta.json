@@ -1,0 +1,14 @@
+{
+  "id": "bicicleta",
+  "nombre": "Bicicleta de paseo",
+  "tipo": "turismo",
+  "epoca": "1900-hoy",
+  "largo_m": 1.76,
+  "ancho_m": 0.56,
+  "masa_t": 0.02,
+  "plazas": 1,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.03,
+  "modelo": "modelos/ciudad/epoca/Bicicleta"
+}

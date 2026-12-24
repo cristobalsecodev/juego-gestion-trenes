@@ -8,7 +8,7 @@
   "animaciones": {
     "Andar": 1.08
   },
-  "paso_m": 1.35,
+  "paso_m": 0.91,
   "notas": "",
   "altura_m": 1.73,
   "modelo": "modelos/vida/personas/Viajera_Invierno"

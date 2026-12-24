@@ -1,0 +1,15 @@
+{
+  "id": "epoca_campesina",
+  "nombre": "Campesina con pañuelo y cesta",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.66,
+  "notas": "1900-1960",
+  "altura_m": 1.62,
+  "modelo": "modelos/vida/personas/Epoca_Campesina"
+}

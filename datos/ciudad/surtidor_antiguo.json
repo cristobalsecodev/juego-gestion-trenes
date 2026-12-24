@@ -1,0 +1,13 @@
+{
+  "id": "surtidor_antiguo",
+  "nombre": "Surtidor de gasolina antiguo",
+  "tipo": "objeto",
+  "epoca": "1920-1955",
+  "largo_m": 0.68,
+  "ancho_m": 0.72,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.87,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Surtidor_Antiguo"
+}

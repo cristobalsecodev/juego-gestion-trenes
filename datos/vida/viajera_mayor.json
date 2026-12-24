@@ -8,7 +8,7 @@
   "animaciones": {
     "Andar": 1.08
   },
-  "paso_m": 1.28,
+  "paso_m": 0.87,
   "notas": "",
   "altura_m": 1.6,
   "modelo": "modelos/vida/personas/Viajera_Mayor"

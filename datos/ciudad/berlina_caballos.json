@@ -1,0 +1,15 @@
+{
+  "id": "berlina_caballos",
+  "nombre": "Berlina de caballos",
+  "tipo": "tiro",
+  "epoca": "1900-1925",
+  "largo_m": 5.13,
+  "ancho_m": 1.68,
+  "masa_t": 0.6,
+  "plazas": 4,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 2.14,
+  "modelo": "modelos/ciudad/epoca/Berlina_Caballos"
+}

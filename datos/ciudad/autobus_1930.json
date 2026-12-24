@@ -1,0 +1,15 @@
+{
+  "id": "autobus_1930",
+  "nombre": "Autobús de plataforma",
+  "tipo": "servicio",
+  "epoca": "1925-1950",
+  "largo_m": 7.6,
+  "ancho_m": 2.28,
+  "masa_t": 5.2,
+  "plazas": 28,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 2.56,
+  "modelo": "modelos/ciudad/epoca/Autobus_1930"
+}

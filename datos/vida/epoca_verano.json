@@ -1,0 +1,15 @@
+{
+  "id": "epoca_verano",
+  "nombre": "Hombre con canotier",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.43,
+  "notas": "1900-1935",
+  "altura_m": 1.78,
+  "modelo": "modelos/vida/personas/Epoca_Verano"
+}

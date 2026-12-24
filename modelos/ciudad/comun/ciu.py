@@ -1,14 +1,14 @@
 """Lo que comparten los modelos de ciudad: guarda en modelos/ciudad y datos/ciudad, y anade letreros y un generador de edificios con fachada.
 Se dibuja en metros, con x = derecha, y = fondo y z = altura; el suelo esta en z = 0 y la fachada principal mira a -y (+Z en el juego)."""
 import os, sys; AQC = os.path.dirname(os.path.abspath(__file__)); CIU = os.path.abspath(os.path.join(AQC, '..')); sys.path[:0] = [AQC, os.path.join(CIU, '..', 'naturaleza', 'comun')]
-import nat, letreros; from obra import *; from nat import *
+import nat, letreros, letreros2; from obra import *; from nat import *
 nat.SALIDA, nat.PREFIJO, nat.NDATOS = CIU, 'modelos/ciudad', os.path.join(RAIZ, 'datos', 'ciudad')
-TIRAS['letrero'] = ('Letreros', 0, 2048, 1., 2048, 2048); _ruta = kit.RUTA; kit.RUTA = lambda n: os.path.join(CIU, 'texturas', n+'.jpg') if n.startswith('Letreros') else _ruta(n)
+TIRAS['letrero'] = ('Letreros', 0, 2048, 1., 2048, 2048); TIRAS['letrero2'] = ('Letreros2', 0, 2048, 1., 2048, 2048); _ruta = kit.RUTA; kit.RUTA = lambda n: os.path.join(CIU, 'texturas', n+'.jpg') if n.startswith('Letreros') else _ruta(n)
 class _C(nat._Modelo):
     def pieza(s, *a, **k): M = super().pieza(*a, **k); M.mezcla = 1; M.bisel = .014; M.fino = 1.5; M.g = s; return M
 kit.Modelo = _C
 CAL, PIEDRA, OSC, MAD = '#f4f1e8', '#d8d0c0', '#5d4632', '#8f6f4e'
-def letra(M, p, n, c=None): M._cara([V(q) for q in p], [letreros.uv(n, *q) for q in ((0, 0), (1, 0), (1, 1), (0, 1))], 'letrero', c, True)
+def letra(M, p, n, c=None): h = letreros if n in letreros.ROT else letreros2; M._cara([V(q) for q in p], [h.uv(n, *q) for q in ((0, 0), (1, 0), (1, 1), (0, 1))], 'letrero' if h is letreros else 'letrero2', c, True)
 def pared(k, b): a, u = LADO[k](b); u = V((*u, 0)); return V((*a, 0)), u, V((u.y, -u.x, 0))
 def rotulo(M, k, b, u0, u1, z0, z1, n, e=.12, c='griso'):
     """letrero de caja pegado a una pared"""
@@ -16,7 +16,7 @@ def rotulo(M, k, b, u0, u1, z0, z1, n, e=.12, c='griso'):
 def senal(M, x, y, z, n, w=.7, forma='disco', h=None):
     """senal plana que mira a -y, con su dorso"""
     h = h or w; q = {'cuadro': [(0, 0), (1, 0), (1, 1), (0, 1)], 'rombo': [(.5, 0), (1, .5), (.5, 1), (0, .5)], 'tri': [(0, 0), (1, 0), (.54, 1), (.46, 1)], 'inv': [(.46, 0), (.54, 0), (1, 1), (0, 1)], 'oct': [(.293, 0), (.707, 0), (1, .293), (1, .707), (.707, 1), (.293, 1), (0, .707), (0, .293)], 'disco': [(.5+.5*cos(2*pi*(i+.5)/m), .5+.5*sin(2*pi*(i+.5)/m)) for m in (M.lados(20),) for i in range(m)]}[forma]
-    p = [V((x+(a-.5)*w, y, z+(b-.5)*h)) for a, b in q]; M._cara(p, [letreros.uv(n, *a) for a in q], 'letrero', None, True); M.cara([v+V((0, .012, 0)) for v in p[::-1]], 'metal', 'grisc'); [M.cara([p[i], p[i-1], p[i-1]+V((0, .012, 0)), p[i]+V((0, .012, 0))], 'metal', 'grisc', nuevo=False) for i in range(len(p))]
+    p = [V((x+(a-.5)*w, y, z+(b-.5)*h)) for a, b in q]; s_ = letreros if n in letreros.ROT else letreros2; M._cara(p, [s_.uv(n, *a) for a in q], 'letrero' if s_ is letreros else 'letrero2', None, True); M.cara([v+V((0, .012, 0)) for v in p[::-1]], 'metal', 'grisc'); [M.cara([p[i], p[i-1], p[i-1]+V((0, .012, 0)), p[i]+V((0, .012, 0))], 'metal', 'grisc', nuevo=False) for i in range(len(p))]
 
 # ================= FACHADAS =================
 def lienzo(M, a, u, L, z0, z1, hs, e, t, c):

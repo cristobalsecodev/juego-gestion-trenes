@@ -1,0 +1,15 @@
+{
+  "id": "coche_caballos",
+  "nombre": "Coche de caballos descubierto",
+  "tipo": "tiro",
+  "epoca": "1900-1930",
+  "largo_m": 5.13,
+  "ancho_m": 1.68,
+  "masa_t": 0.5,
+  "plazas": 4,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "Lleva lanza para dos caballos.",
+  "altura_m": 1.84,
+  "modelo": "modelos/ciudad/epoca/Coche_Caballos"
+}

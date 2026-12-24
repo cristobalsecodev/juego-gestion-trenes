@@ -1,0 +1,15 @@
+{
+  "id": "epoca_mozo",
+  "nombre": "Mozo de equipajes",
+  "tipo": "persona",
+  "papel": "epoca",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.41,
+  "notas": "1900-1960",
+  "altura_m": 1.76,
+  "modelo": "modelos/vida/personas/Epoca_Mozo"
+}

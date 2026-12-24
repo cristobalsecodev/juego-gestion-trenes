@@ -1,0 +1,15 @@
+{
+  "id": "moto_sidecar",
+  "nombre": "Moto con sidecar",
+  "tipo": "turismo",
+  "epoca": "1925-1965",
+  "largo_m": 2.1,
+  "ancho_m": 1.36,
+  "masa_t": 0.33,
+  "plazas": 3,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.01,
+  "modelo": "modelos/ciudad/epoca/Moto_Sidecar"
+}

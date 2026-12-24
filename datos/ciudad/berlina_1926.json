@@ -1,0 +1,15 @@
+{
+  "id": "berlina_1926",
+  "nombre": "Berlina de 1926",
+  "tipo": "turismo",
+  "epoca": "1920-1938",
+  "largo_m": 4.0,
+  "ancho_m": 1.74,
+  "masa_t": 1.05,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.91,
+  "modelo": "modelos/ciudad/epoca/Berlina_1926"
+}

@@ -424,7 +424,7 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 
 | Material nuevo | Para qué |
 |---|---|
-| `M_Letreros` | Tiendas, señales de tráfico, carteles y matrículas |
+| `M_Letreros`, `M_Letreros2` | Tiendas, señales de tráfico, carteles y matrículas |
 | `M_Pintura`, `M_Plastico` | Carrocería y piezas negras de los vehículos |
 | `M_Faro`, `M_Piloto` | Luces de los vehículos, apagadas |
 

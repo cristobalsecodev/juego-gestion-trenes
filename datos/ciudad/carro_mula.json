@@ -1,0 +1,14 @@
+{
+  "id": "carro_mula",
+  "nombre": "Carro de varas",
+  "tipo": "tiro",
+  "epoca": "1900-1960",
+  "largo_m": 4.3,
+  "ancho_m": 1.76,
+  "masa_t": 0.35,
+  "plazas": 0,
+  "niveles": 3,
+  "notas": "Se engancha un caballo o un burro de `modelos/vida` entre las varas.",
+  "altura_m": 1.47,
+  "modelo": "modelos/ciudad/epoca/Carro_Mula"
+}

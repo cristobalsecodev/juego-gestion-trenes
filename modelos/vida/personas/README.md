@@ -4,11 +4,15 @@ Viajeros, personal del ferrocarril, obreros y vecinos. Van de pie y andan, o van
 
 ![Viajeros](renders/viajeros.jpg)
 
+![De 1900 a 1960](renders/epoca.jpg)
+
 ![Trabajo y sentados](renders/trabajo.jpg)
 
 - La cara mira a +Z y los pies tocan la altura 0. Sin animación, están quietos y de pie.
 - `Andar` es un ciclo de paso que se repite sin salto (1,08 s). En ese tiempo la persona tiene que avanzar `paso_m`; así los pies no patinan.
 - Los `Sentado_` tienen el asiento a 0,42 m: valen para un banco, un tren o un autobús.
+- Los `Epoca_` son para los años del vapor: su `papel` es `epoca` y las notas dicen de qué años son.
+- Con falda larga o abrigo dan pasos más cortos, y su `paso_m` es menor.
 - La ropa se tiñe con el color de vértice.
 
 ## Modelos
@@ -18,6 +22,16 @@ Los números son triángulos.
 | Modelo | Qué es | Se mueve | Alto | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|---|---|---|
 | `Agricultor` | Agricultor | `Andar` | 1,8 m | 13 198 | 988 | 388 |
+| `Epoca_Caballero` | Caballero con bombín | `Andar` | 1,8 m | 13 836 | 1 248 | 502 |
+| `Epoca_Campesina` | Campesina con pañuelo y cesta | `Andar` | 1,6 m | 14 910 | 1 374 | 506 |
+| `Epoca_Dama` | Dama con pamela | `Andar` | 1,7 m | 14 918 | 1 318 | 538 |
+| `Epoca_Mozo` | Mozo de equipajes | `Andar` | 1,8 m | 13 110 | 1 082 | 464 |
+| `Epoca_Mujer_1928` | Mujer con sombrero campana | `Andar` | 1,7 m | 13 684 | 1 214 | 502 |
+| `Epoca_Mujer_1955` | Mujer con vestido de vuelo | `Andar` | 1,7 m | 12 900 | 1 028 | 402 |
+| `Epoca_Nino_Prensa` | Chico que vende periódicos | `Andar` | 1,5 m | 13 162 | 1 128 | 456 |
+| `Epoca_Obrero` | Obrero con gorra | `Andar` | 1,7 m | 13 368 | 1 146 | 458 |
+| `Epoca_Verano` | Hombre con canotier | `Andar` | 1,8 m | 13 528 | 1 166 | 466 |
+| `Epoca_Viajero` | Viajero con gabardina y sombrero | `Andar` | 1,8 m | 13 696 | 1 248 | 490 |
 | `Jefe_Estacion` | Jefe de estación | `Andar` | 1,8 m | 13 396 | 1 166 | 478 |
 | `Maquinista` | Maquinista | `Andar` | 1,8 m | 12 826 | 996 | 420 |
 | `Maquinista_Vapor` | Maquinista de vapor | `Andar` | 1,8 m | 13 098 | 1 038 | 432 |

@@ -19,14 +19,15 @@ Montadas con estos modelos, los árboles, la vía y trenes que ya había. Sirven
 | [`mobiliario/`](mobiliario/README.md) | Farolas, bancos, contenedores, marquesina, fuente, parque infantil… |
 | [`carretera/`](carretera/README.md) | Calles, avenida, carretera, autovía, cruces, rotondas, semáforos y señales |
 | [`vehiculos/`](vehiculos/README.md) | 27: turismos, furgonetas, camiones, autobuses, emergencias y máquinas del campo |
+| [`epoca/`](epoca/README.md) | 26 de 1900 a 1960: carros, coches de caballos, automóviles, camiones, autobuses, surtidor, farola de gas, equipajes… |
 
 ## Carpetas comunes
 
 | Archivo | Para qué |
 |---|---|
-| `texturas/` | Hoja de letreros, señales de tráfico y matrículas. Lo demás usa las texturas del escenario y de la naturaleza: **no se pueden mover por separado** |
+| `texturas/` | Dos hojas de letreros, señales de tráfico, carteles y matrículas. Lo demás usa las texturas del escenario y de la naturaleza: **no se pueden mover por separado** |
 | `comun/ciu.py` | Fachadas, tejados, balcones y letreros |
-| `comun/letreros.py` | Pinta la hoja de letreros |
+| `comun/letreros.py`, `letreros2.py` | Pintan las dos hojas de letreros |
 | `comun/revisar_ciu.py` | Comprobaciones |
 | `comun/muestrario.py`, `paisaje.py`, `tabla.py` | Fotos, escenas y tablas |
 

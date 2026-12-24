@@ -1,0 +1,14 @@
+{
+  "id": "galera",
+  "nombre": "Carro de mercancías de cuatro ruedas",
+  "tipo": "tiro",
+  "epoca": "1900-1940",
+  "largo_m": 6.45,
+  "ancho_m": 1.9,
+  "masa_t": 1.6,
+  "plazas": 2,
+  "niveles": 3,
+  "notas": "Lleva lanza para dos caballos.",
+  "altura_m": 2.06,
+  "modelo": "modelos/ciudad/epoca/Galera"
+}

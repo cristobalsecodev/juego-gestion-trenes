@@ -1,0 +1,13 @@
+{
+  "id": "fuente_hierro",
+  "nombre": "Fuente de hierro con pilón",
+  "tipo": "objeto",
+  "epoca": "1880-hoy",
+  "largo_m": 1.0,
+  "ancho_m": 0.84,
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.52,
+  "clase_": "mueble",
+  "modelo": "modelos/ciudad/epoca/Fuente_Hierro"
+}
