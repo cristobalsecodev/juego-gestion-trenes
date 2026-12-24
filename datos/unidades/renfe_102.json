@@ -1,0 +1,220 @@
+{
+  "id": "renfe_102",
+  "nombre": "AVE serie 102",
+  "tipo": "unidad_electrica",
+  "articulada": true,
+  "servicio": [
+    "alta_velocidad"
+  ],
+  "potencia_kw": 8000,
+  "esfuerzo_arranque_kn": 200,
+  "velocidad_max_kmh": 330,
+  "ancho_variable": false,
+  "unidades_acoplables_max": 2,
+  "coches": {
+    "M": {
+      "nombre": "Cabeza motriz, con un pantógrafo",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 68,
+      "plazas": 0,
+      "longitud_m": 20.41,
+      "distancia_pivotes_m": 11.0,
+      "radio_rueda_m": 0.52,
+      "enganche_1_m": 11.42,
+      "enganche_2_m": 8.99,
+      "bogies": [
+        1,
+        2
+      ],
+      "pantografos": true,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_M"
+    },
+    "PE": {
+      "nombre": "Remolque extremo, Club, con sala de reuniones",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 17,
+      "plazas": 24,
+      "longitud_m": 13.89,
+      "distancia_pivotes_m": 10.64,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 8.57,
+      "enganche_2_m": 5.32,
+      "bogies": [
+        1,
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_PE"
+    },
+    "B": {
+      "nombre": "Remolque intermedio, Club",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 15,
+      "plazas": 21,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_B"
+    },
+    "P": {
+      "nombre": "Remolque intermedio, Preferente",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 15,
+      "plazas": 26,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_P"
+    },
+    "C": {
+      "nombre": "Cafetería",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 14,
+      "plazas": 0,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_C"
+    },
+    "H": {
+      "nombre": "Remolque intermedio, Turista, con plazas para sillas de ruedas",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 15,
+      "plazas": 21,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_H"
+    },
+    "T": {
+      "nombre": "Remolque intermedio, Turista",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 15,
+      "plazas": 36,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_T"
+    },
+    "TE": {
+      "nombre": "Remolque extremo, Turista",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 16,
+      "plazas": 30,
+      "longitud_m": 13.89,
+      "distancia_pivotes_m": 10.64,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 8.57,
+      "enganche_2_m": 5.32,
+      "bogies": [
+        1,
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_TE"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Tren de catorce",
+      "coches": [
+        {
+          "coche": "M",
+          "girado": false
+        },
+        {
+          "coche": "PE",
+          "girado": false
+        },
+        {
+          "coche": "B",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "C",
+          "girado": false
+        },
+        {
+          "coche": "H",
+          "girado": true
+        },
+        {
+          "coche": "T",
+          "girado": true
+        },
+        {
+          "coche": "T",
+          "girado": true
+        },
+        {
+          "coche": "T",
+          "girado": true
+        },
+        {
+          "coche": "T",
+          "girado": true
+        },
+        {
+          "coche": "TE",
+          "girado": true
+        },
+        {
+          "coche": "M",
+          "girado": true
+        }
+      ],
+      "longitud_m": 200.0,
+      "masa_t": 318,
+      "plazas": 318
+    }
+  ],
+  "notas": "Talgo 350, «Pato». Publicado: 200 m, 8 000 kW, 200 kN, velocidad de proyecto de 330 km/h (circula a 300) y 316 plazas; aquí la preferente con cocina lleva las mismas 26 que las otras dos. Longitudes de los remolques publicadas; la de la motriz es lo que falta hasta los 200 m. El reparto de masas es supuesto. De la cafetería hacia atrás, los coches van girados 180°. Solo circula en ancho internacional."
+}
