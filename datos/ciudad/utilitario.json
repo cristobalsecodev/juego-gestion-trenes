@@ -1,0 +1,14 @@
+{
+  "id": "utilitario",
+  "nombre": "Utilitario",
+  "tipo": "turismo",
+  "largo_m": 4.06,
+  "ancho_m": 1.75,
+  "masa_t": 1.15,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.47,
+  "modelo": "modelos/ciudad/vehiculos/Utilitario"
+}

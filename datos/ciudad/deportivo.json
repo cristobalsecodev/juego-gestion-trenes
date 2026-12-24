@@ -1,0 +1,14 @@
+{
+  "id": "deportivo",
+  "nombre": "Deportivo",
+  "tipo": "turismo",
+  "largo_m": 4.52,
+  "ancho_m": 1.86,
+  "masa_t": 1.5,
+  "plazas": 2,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.3,
+  "modelo": "modelos/ciudad/vehiculos/Deportivo"
+}

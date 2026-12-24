@@ -1,0 +1,15 @@
+{
+  "id": "electrico",
+  "nombre": "Berlina eléctrica",
+  "tipo": "turismo",
+  "largo_m": 4.7,
+  "ancho_m": 1.85,
+  "masa_t": 1.8,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "electrico": true,
+  "notas": "",
+  "altura_m": 1.45,
+  "modelo": "modelos/ciudad/vehiculos/Electrico"
+}

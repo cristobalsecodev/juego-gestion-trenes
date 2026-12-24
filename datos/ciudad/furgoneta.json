@@ -1,0 +1,14 @@
+{
+  "id": "furgoneta",
+  "nombre": "Furgoneta de reparto",
+  "tipo": "servicio",
+  "largo_m": 5.9,
+  "ancho_m": 2.02,
+  "masa_t": 2.2,
+  "plazas": 3,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 2.6,
+  "modelo": "modelos/ciudad/vehiculos/Furgoneta"
+}

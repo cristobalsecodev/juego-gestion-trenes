@@ -5,8 +5,8 @@ NDATOS = os.path.join(BASE, '..', '..', 'datos', 'naturaleza'); CLIMAS = {'atlan
 # triangulos maximos de cada nivel (contrato)
 TOPE = {'arbol': (8000, 2500, 600, 12), 'planta': (6000, 2500, 1100), 'roca': (6000, 1600, 400), 'relieve': (18000, 4500, 800), 'casa': (8000, 4500, 2000), 'otro': (7000, 1600, 900)}
 CLASE = {'fondo': 'relieve', 'relieve': 'relieve', 'cortado': 'roca', 'roca': 'roca', 'nieve': 'roca', 'casa': 'casa', 'monumento': 'casa', 'energia': 'casa'}
-PERMITIDO = ('M_Letreros', 'M_Lampara', 'M_Cristal', 'M_Pintura', 'M_Hojas', 'M_Lejanos', 'M_Naturaleza', 'M_Montes', 'M_Suelo_', 'M_Escenario', 'M_Rotulos', 'M_Ventana', 'M_Agua', 'M_Via')
-TOPE.update(edificio=(20000, 14000, 6000), mueble=(3000, 1500, 700), vehiculo=(12000, 4000, 900), via=(4000, 1500, 600)); PREFIJO = 'modelos/naturaleza'      # los modelos de ciudad cambian BASE, NDATOS y PREFIJO
+PERMITIDO = ('M_Letreros', 'M_Lampara', 'M_Cristal', 'M_Pintura', 'M_Plastico', 'M_Faro', 'M_Piloto', 'M_Foco_', 'M_Hojas', 'M_Lejanos', 'M_Naturaleza', 'M_Montes', 'M_Suelo_', 'M_Escenario', 'M_Rotulos', 'M_Ventana', 'M_Agua', 'M_Via')
+TOPE.update(edificio=(20000, 14000, 6000), mueble=(3000, 1500, 700), vehiculo=(9000, 5500, 2400), via=(4000, 1500, 600)); PREFIJO = 'modelos/naturaleza'      # los modelos de ciudad cambian BASE, NDATOS y PREFIJO
 CLASES = {}
 def cabecera(r):
     with open(r, 'rb') as f: f.read(12); n = struct.unpack('<I', f.read(4))[0]; f.read(4); return json.loads(f.read(n))
@@ -24,7 +24,7 @@ def uno(grupo, n, extra=None):
             for i in J.get('images', ()): q = os.path.normpath(os.path.join(os.path.dirname(a.ruta), i.get('uri', '-'))); pide('uri' in i and os.path.exists(q) and ('/texturas/' in q or '/suelos/' in q), n, lv, 'textura sin enlazar', i)
             for m in J['materials']:
                 pide(m['name'].startswith(PERMITIDO), n, lv, 'material fuera del contrato', m['name']); h = m['name'] in ('M_Hojas', 'M_Lejanos'); pide(bool(m.get('doubleSided')) == h and (m.get('alphaMode', 'OPAQUE') != 'OPAQUE') == (h or m['name'] == 'M_Cristal'), n, lv, 'doble cara o recorte en', m['name'], m.get('doubleSided'), m.get('alphaMode'))
-            pide(all('NORMAL' in q['attributes'] and (J['materials'][q['material']]['name'] in ('M_Ventana', 'M_Agua', 'M_Lampara', 'M_Cristal', 'M_Pintura') or 'TEXCOORD_0' in q['attributes']) for m in J['meshes'] for q in m['primitives']), n, lv, 'faltan normales o coordenadas de textura')
+            pide(all('NORMAL' in q['attributes'] and (J['materials'][q['material']]['name'] in ('M_Ventana', 'M_Agua', 'M_Lampara', 'M_Cristal', 'M_Pintura', 'M_Plastico', 'M_Faro', 'M_Piloto') or 'M_Foco_' in J['materials'][q['material']]['name'] or 'TEXCOORD_0' in q['attributes']) for m in J['meshes'] for q in m['primitives']), n, lv, 'faltan normales o coordenadas de textura')
             extra and extra(a, F)
         pide(all(x >= y for x, y in zip(T, T[1:])), n, 'los niveles no van a menos', T); print(f'{n}: {T} triangulos, {(caja[1]-caja[0]).round(2)} m, {kb} kB', flush=True)
     return f

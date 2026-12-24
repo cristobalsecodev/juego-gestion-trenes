@@ -1,0 +1,14 @@
+{
+  "id": "familiar",
+  "nombre": "Familiar",
+  "tipo": "turismo",
+  "largo_m": 4.69,
+  "ancho_m": 1.83,
+  "masa_t": 1.5,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.54,
+  "modelo": "modelos/ciudad/vehiculos/Familiar"
+}

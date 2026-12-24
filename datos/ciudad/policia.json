@@ -1,0 +1,16 @@
+{
+  "id": "policia",
+  "nombre": "Coche de policía",
+  "tipo": "servicio",
+  "largo_m": 4.86,
+  "ancho_m": 1.94,
+  "masa_t": 2.1,
+  "plazas": 5,
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 1.89,
+  "modelo": "modelos/ciudad/vehiculos/Policia"
+}

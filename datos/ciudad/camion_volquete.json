@@ -1,0 +1,17 @@
+{
+  "id": "camion_volquete",
+  "nombre": "Camión volquete",
+  "tipo": "camion",
+  "largo_m": 8.9,
+  "ancho_m": 2.52,
+  "masa_t": 12.0,
+  "plazas": 2,
+  "niveles": 3,
+  "pintura": true,
+  "animaciones": {
+    "Caja_subir": 8.0
+  },
+  "notas": "",
+  "altura_m": 3.0,
+  "modelo": "modelos/ciudad/vehiculos/Camion_Volquete"
+}

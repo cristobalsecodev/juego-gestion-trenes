@@ -1,0 +1,16 @@
+{
+  "id": "camion_bomberos",
+  "nombre": "Camión de bomberos",
+  "tipo": "servicio",
+  "largo_m": 8.2,
+  "ancho_m": 2.5,
+  "masa_t": 14.0,
+  "plazas": 6,
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 3.44,
+  "modelo": "modelos/ciudad/vehiculos/Camion_Bomberos"
+}

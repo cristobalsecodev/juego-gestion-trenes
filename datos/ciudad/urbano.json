@@ -1,0 +1,14 @@
+{
+  "id": "urbano",
+  "nombre": "Coche pequeño de ciudad",
+  "tipo": "turismo",
+  "largo_m": 3.57,
+  "ancho_m": 1.63,
+  "masa_t": 0.98,
+  "plazas": 4,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.49,
+  "modelo": "modelos/ciudad/vehiculos/Urbano"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "berlina",
+  "nombre": "Berlina",
+  "tipo": "turismo",
+  "largo_m": 4.76,
+  "ancho_m": 1.84,
+  "masa_t": 1.6,
+  "plazas": 5,
+  "niveles": 3,
+  "pintura": true,
+  "notas": "",
+  "altura_m": 1.44,
+  "modelo": "modelos/ciudad/vehiculos/Berlina"
+}
