@@ -179,7 +179,7 @@ function edificioEn(px, py) { if (en3d) return E3.edificioEn(px, py); const [x, 
 
 // ---- vista en 3D. En el plano, las filas van a 18 m; aquí a los 4,50 de verdad, así que «y» se divide entre 4
 const CAMARAS = [['Cerca', 52, .27, .38], ['Lejos', 170, .5, .2], ['Desde arriba', 260, 1.52, 0], ['Delante del tren']];
-let camara = 0, fosos = '', sinModelos = false;
+let camara = 0, fosos = '';
 function vias3d() {
   E3.montar(JSON.parse(J.Escena()));
   const f = vias.objetos.filter(o => o.foso).map(o => [o.x * CELDA, o.fila * 4.5, o.foso + .3]), k = JSON.stringify([f, vias.terreno]); if (k !== fosos) { fosos = k; E3.terreno(vias.terreno, CELDA, f) }
@@ -207,6 +207,24 @@ async function ponerVista(si) {
   en3d = si; op.vista = si ? '3d' : 'plano'; escribir('opciones', op); document.body.classList.toggle('tres', si); $('modo').textContent = si ? 'Plano' : 'Ver en 3D';
   if (si) { vias3d(); if (E) trenes3d(); const [x, y] = [cam.x, cam.y]; E3.cam.x = x; E3.cam.z = y / 4; E3.ensuciar() } else if (E3) { cam.x = E3.cam.x; cam.y = E3.cam.z * 4 }
   if (obra && en3d) camaraObra(true);
+}
+/** Abre el juego en 3D. El 3D nunca impide jugar: si falla, tarda o el jugador no quiere esperar, se empieza en el plano. Devuelve qué ha pasado, o nada si va bien. */
+async function abrir3d() {
+  const ESPERA = 'Cuando quieras, pulsa «Ver en 3D».', PLANO = 'Se abre el plano. Puedes volver a probar con «Ver en 3D».';
+  if (leer('tres', '') === 'abriendo') { escribir('tres', ''); $('modo').textContent = 'Ver en 3D'; return 'La última vez no llegó a abrirse la vista en 3D. ' + PLANO }
+  escribir('tres', 'abriendo'); let motivo = null, reloj; const b = $('yaPlano');   // si el navegador se queda bloqueado, la próxima vez se sabrá
+  const salir = new Promise(r => { b.onclick = () => r(ESPERA); let n = -1, t = 0; reloj = setInterval(() => { const h = E3?.datos.pendientes ?? 0; if (h !== n) { n = h; t = 0 } else if (++t >= 40) r('Los modelos en 3D tardan demasiado. ' + PLANO) }, 1000) });
+  b.hidden = false;
+  try {
+    motivo = await Promise.race([salir, (async () => {
+      await ponerVista(true); if (!en3d) return 'Este navegador no puede con la vista en 3D. Se queda el plano.';
+      ir(...pos[E.vehiculos.findIndex(v => v.id === E.conducida)]); await E3.esperar();
+      return E3.datos.fallidas > 9 ? 'No se han podido traer los modelos en 3D. ' + PLANO : null;
+    })()]);
+  } catch (e) { console.error(e); motivo = `La vista en 3D ha fallado (${e?.message ?? e}). ` + PLANO }
+  clearInterval(reloj); b.hidden = true; if (!motivo) { requestAnimationFrame(() => requestAnimationFrame(() => escribir('tres', ''))); return null }
+  escribir('tres', ''); await ponerVista(false); op.vista = '3d'; escribir('opciones', op);   // la próxima vez se intenta de nuevo
+  if (motivo !== ESPERA && E3) { E3.cerrar(); E3 = null } return motivo;
 }
 /** Llevar la vista a un punto del plano. */
 const ir = (x, y) => { cam.x = x; if (y !== undefined) cam.y = y; if (E3) { E3.cam.x = x; if (y !== undefined) E3.cam.z = y / 4 } };
@@ -457,7 +475,7 @@ function medidas() { $('mapa').style.aspectRatio = `${T.x1 - T.x0 + 24} / ${T.y1
 function comenzar() { inicioPedido = J.Guardar(); escribir('inicio', inicioPedido); empezar() }
 try {
   let total = 0, hechos = 0;
-  const rt = await dotnet.withModuleConfig({ onDownloadResourceProgress: (a, b) => { hechos = a; total = b; $('barra').style.width = 100 * hechos / Math.max(1, total) + '%'; $('cargaTexto').textContent = `Cargando el juego: ${hechos} de ${total} piezas` } }).create();
+  const rt = await dotnet.withConfig({ maxParallelDownloads: 8 }).withModuleConfig({ onDownloadResourceProgress: (a, b) => { hechos = a; total = b; $('barra').style.width = 100 * hechos / Math.max(1, total) + '%'; $('cargaTexto').textContent = `Cargando el juego: ${hechos} de ${total} piezas` } }).create();
   const cfg = rt.getConfig(); await rt.runMain(cfg.mainAssemblyName, []);
   J = (await rt.getAssemblyExports(cfg.mainAssemblyName)).Trenes.Prototipo.Puente;
   silencio(!op.sonido);
@@ -466,10 +484,10 @@ try {
   const semilla = 1 + Math.floor(Math.random() * 2e9), seguida = g && J.Cargar(g), rescatada = g && !seguida && J.Rescatar(g, semilla);
   if (!seguida && !rescatada) J.Nueva(semilla);
   casas = JSON.parse(J.Construcciones()); trazar(); hacerSuelo(); medidas(); if (seguida) empezar(); else comenzar();
-  if (op.vista !== 'plano') { await ponerVista(true); if (en3d) { ir(...pos[E.vehiculos.findIndex(v => v.id === E.conducida)]); await E3.esperar(); if (E3.datos.fallidas > 9) { await ponerVista(false); sinModelos = $('modo').hidden = true; op.vista = '3d'; escribir('opciones', op) } } }
+  const sin3d = op.vista !== 'plano' && await abrir3d();
   $('aviso').className = ''; listo = true; $('carga').hidden = true;
-  if (sinModelos) aviso('No se han podido traer los modelos en 3D. Se queda el plano.', true);
+  if (sin3d) aviso(sin3d, true);
   if (rescatada) abrir('<h2>El juego ha cambiado</h2><p>Ahora los vagones llegan en trenes, tú eliges dónde dejarlos y puedes construir tus propias vías. Conservas las estrellas y el nivel, con un pedido nuevo.</p><div class="fila"><button class="p" data-c>Seguir</button></div>');
   else if (!seguida) abrir(AYUDA + '<div class="fila"><button class="p" data-c>Empezar</button></div>');
-} catch (e) { $('cargaTexto').textContent = 'No se ha podido cargar el juego en este navegador.'; console.error(e) }
+} catch (e) { $('cargaTexto').textContent = `No se ha podido cargar el juego. Recarga la página para volver a probar. Detalle: ${e?.message ?? e}`; console.error(e) }
 requestAnimationFrame(cuadro);
