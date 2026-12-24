@@ -22,7 +22,7 @@ Usa [three.js](https://threejs.org). `escena.js` no calcula nada del juego: preg
 
 - **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 124 modelos en unos 80 MB. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
 - **Cámaras:** cerca, lejos, desde arriba y delante del tren.
-- **Si el equipo va justo,** baja la nitidez él solo. Si el navegador no puede con el 3D, o no le llegan los modelos, se queda el plano.
+- **Si el equipo va justo,** baja la nitidez él solo. El 3D nunca impide jugar: si falla o tarda demasiado, se abre el plano y se puede volver a intentar con «Ver en 3D».
 - La chatarra y el abono no tienen modelo propio dentro de algunos vagones: es el de otra mercancía, teñido.
 
 ## Probarlo
@@ -48,3 +48,7 @@ python3 -m http.server 8000 --directory /tmp/prototipo/wwwroot
 ```
 
 Y se abre `http://localhost:8000`. La partida se guarda en el navegador.
+
+## Ponerlo en un sitio web
+
+Se sube `wwwroot` entero. La carpeta `motor` va siempre completa y de la misma compilación: `blazor.boot.json` guarda la huella de cada pieza, y si una es de otra compilación el juego no se abre, aunque pese lo mismo. Al terminar, se comparan las huellas de lo subido con las locales, no los tamaños.
