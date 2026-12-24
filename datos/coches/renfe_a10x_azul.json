@@ -1,0 +1,18 @@
+{
+	"id": "renfe_a10x_azul",
+	"nombre": "Coche A10x-10000, de primera, en blanco y azul",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 60,
+	"departamentos": 10,
+	"tara_t": 44,
+	"velocidad_max_kmh": 160,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 18.4,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/renfe_10000/Renfe_A10x_Azul",
+	"notas": "Coche de la serie 10000, para llevar detrás de una locomotora. Longitud, peso, velocidad, plazas y departamentos, publicados. La distancia entre pivotes sale de una foto y el radio de rueda es supuesto."
+}

@@ -70,6 +70,8 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Ferrobús, serie 591](modelos/unidades/renfe_591/README.md) | Terminado. Dos coches de dos ejes, con puertas de fuelle |
 | [Coches de viajeros serie 8000](modelos/coches/renfe_8000/README.md) | Terminado. Uno de primera y otro de segunda, en verde. Primeros coches para llevar con locomotora |
+| [Coches de viajeros serie 10000](modelos/coches/renfe_10000/README.md) | Terminado. Primera, segunda y cafetería, cada uno en decoración Estrella y en blanco y azul |
+| [Talgo Pendular](modelos/coches/talgo_pendular/README.md) | Terminado. Cinco coches en azul y crema para formar la rama que lleva la 354 |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |
 | [Vagón abierto XX, para madera](modelos/vagones/renfe_xx/README.md) | Terminado |

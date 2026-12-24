@@ -1,0 +1,186 @@
+{
+  "id": "talgo_pendular",
+  "nombre": "Talgo Pendular",
+  "tipo": "rama_remolcada",
+  "articulada": true,
+  "servicio": [
+    "larga_distancia"
+  ],
+  "velocidad_max_kmh": 180,
+  "pendular": true,
+  "coches": {
+    "E": {
+      "nombre": "Extremo de segunda, con testero y topes",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 16,
+      "plazas": 24,
+      "longitud_m": 12.49,
+      "distancia_pivotes_m": 9.34,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 7.82,
+      "enganche_2_m": 4.67,
+      "bogies": [
+        1,
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/coches/talgo_pendular/Talgo_Pendular_E"
+    },
+    "T": {
+      "nombre": "Intermedio, segunda",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 13.5,
+      "plazas": 40,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/coches/talgo_pendular/Talgo_Pendular_T"
+    },
+    "P": {
+      "nombre": "Intermedio, primera",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 13.5,
+      "plazas": 27,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/coches/talgo_pendular/Talgo_Pendular_P"
+    },
+    "C": {
+      "nombre": "Cafetería",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 14,
+      "plazas": 0,
+      "longitud_m": 13.14,
+      "distancia_pivotes_m": 13.14,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 6.57,
+      "enganche_2_m": 6.57,
+      "bogies": [
+        2
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/coches/talgo_pendular/Talgo_Pendular_C"
+    },
+    "G": {
+      "nombre": "Extremo generador, con testero y topes",
+      "motor": false,
+      "cabina": false,
+      "masa_t": 21,
+      "plazas": 0,
+      "longitud_m": 12.49,
+      "distancia_pivotes_m": 9.34,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 7.82,
+      "enganche_2_m": 4.67,
+      "bogies": [
+        1
+      ],
+      "ejes_por_bogie": 1,
+      "modelo": "modelos/coches/talgo_pendular/Talgo_Pendular_G"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Siete coches",
+      "coches": [
+        {
+          "coche": "E",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "C",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "G",
+          "girado": true
+        }
+      ],
+      "longitud_m": 90.68,
+      "masa_t": 105.0,
+      "plazas": 158
+    },
+    {
+      "nombre": "Diez coches",
+      "coches": [
+        {
+          "coche": "E",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "T",
+          "girado": false
+        },
+        {
+          "coche": "C",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "P",
+          "girado": false
+        },
+        {
+          "coche": "G",
+          "girado": true
+        }
+      ],
+      "longitud_m": 130.1,
+      "masa_t": 145.5,
+      "plazas": 265
+    }
+  ],
+  "notas": "Rama articulada sin motor, para llevar detrás de una locomotora (354, 269, 252, 333.3...). Se compra y se mueve entera, y se engancha por cualquiera de sus dos extremos: el plano de enganche de los extremos E y G es el de los platos de los topes. Las longitudes de los coches y los 180 km/h son publicados; las masas, las plazas y lo que sobresalen los topes son supuestos."
+}

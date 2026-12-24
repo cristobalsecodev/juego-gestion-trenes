@@ -46,6 +46,13 @@ En un tren articulado, como la Civia, dos coches seguidos se apoyan en un mismo 
 - Los Talgo no llevan bogies de dos ejes, sino **rodales de un solo eje**. Cada rodal es un `Bogie_i` con un único hijo, `Eje_i` del mismo número. La ficha lo indica con `ejes_por_bogie: 1` en ese coche.
 - En una curva, cada coche une sus dos pivotes y cada bogie sigue la tangente de la vía.
 
+### Ramas remolcadas
+
+El Talgo Pendular es un tren articulado **sin motor**: lo lleva una locomotora, pero sus coches no se sueltan de uno en uno. Se organiza como una unidad de tren, con dos diferencias:
+
+- Los modelos van en `modelos/coches/<rama>/` y la ficha, en `datos/coches/`, con `tipo` `rama_remolcada`. Lleva `coches` y `composiciones`, igual que una unidad.
+- En los dos coches extremos, `Enganche_1` está en el plano de los topes. Ahí se engancha la locomotora. La longitud de la ficha los incluye.
+
 ## Locomotoras de vapor
 
 La máquina y el ténder son **dos modelos**, `<Loco>_Maquina` y `<Loco>_Tender`, con una sola ficha. El juego los compra y los mueve juntos, y los une haciendo coincidir el `Enganche_2` de la máquina con el `Enganche_1` del ténder. El ténder es como un vagón: dos bogies y, en la ficha, su propio bloque `tender`. Su presupuesto de triángulos es el de un vagón.
@@ -91,7 +98,7 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | `Cristales` | En coches de viajeros: los cristales, con su propio material transparente. En LOD2 no está, porque los cristales son opacos y van en `Caja` |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
-| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. Las del ferrobús son de fuelle: no se mueven enteras, se pliegan con la clave de forma `Plegada`. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
+| `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1`, `Puertas_der_2` | En coches de viajeros y en vagones de paredes deslizantes. Izquierda y derecha, mirando hacia el extremo 1. Las `_1` se abren hacia el extremo 1 y las `_2` hacia el 2. Unas se esconden en la pared (440) y otras salen y corren por fuera (Civia): el recorrido está en la animación. Las del Talgo Pendular giran hacia dentro. Las del ferrobús son de fuelle: no se mueven enteras, se pliegan con la clave de forma `Plegada`. En los vagones la `_1` es la del extremo 1, y corre hacia la otra mitad; si solo hay una puerta por costado (J-300.000), se llama `_1` |
 | `Carga` | Solo en vagones: la mercancía, separada para poder ocultarla o cambiarla. En una plataforma o un vagón cerrado es un nodo vacío, en el centro y a la altura del piso, del que se cuelgan las [cargas sueltas](#cargas-sueltas). En una cisterna es un nodo vacío en el fondo del depósito |
 | `Mallas` | En el portaautomóviles, solo en LOD0: la tela metálica. Tiene su propio material, con recorte por transparencia, y su textura se repite |
 | `Tapa` | Solo en vagones cerrados que se cargan por arriba. Origen en la bisagra, paralela al eje largo del vagón. Se abre girando sobre ese eje; el ángulo está en el README del vagón. Si hay dos bocas (TTC9), son `Tapa_1` y `Tapa_2` |
