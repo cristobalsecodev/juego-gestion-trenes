@@ -14,13 +14,15 @@ ANCHO = [(0, 0), (.04, .34), (.10, .52), (.2, .70), (.35, .85), (.55, .98), (.8,
 ALTO = [(0, 1.30), (.04, 1.44), (.10, 1.54), (.2, 1.66), (.35, 1.80), (.55, 1.98), (.8, 2.20), (1.1, 2.45), (1.5, 2.74), (2., 3.02), (2.6, 3.30), (3.3, 3.55), (4.1, 3.73), (5., 3.84), (D, 3.89)]
 BAJO = [(0, 1.12), (.04, .98), (.10, .86), (.2, .74), (.35, .64), (.55, .57), (.8, .52), (1.1, .49), (1.5, .47), (2.2, .44), (3.2, .34), (D, .30)]; CINTA = [(0, 1.20), (1., 1.14), (3., 1.11), (D, 1.10)]
 G0, G1 = 3.38, D
-REG = dict(luna=x_((1.40, 0), (1.44, .30), (1.58, .62), (1.85, .86), (2.25, .98), (2.70, .97), (3.10, .82), (3.38, .58), (3.52, .30), (3.56, 0)), salon=z_((2.00, 1.96), (2.20, 2.20), (2.60, 2.42), (3.2, 2.58), (4.0, 2.68), (5.0, 2.72), (6.16, 2.72), (6.16, 1.96)), faro=z_((.27, 1.63), (.50, 1.86), (.71, 2.04), (.95, 1.98), (.76, 1.78), (.60, 1.60)), bogie=[('v', G0, 0)]+z_(*[(d, .95) for d in np.linspace(G0, D, 7)])+[('v', D, 0)])
+arco = [(d, float(z)) for d, z in zip(np.linspace(2.06, 6.16, 26), u.PchipInterpolator((2.0, 2.20, 2.60, 3.2, 4.0, 5.0, 6.2), (2.02, 2.21, 2.42, 2.58, 2.68, 2.725, 2.735))(np.linspace(2.06, 6.16, 26)))]
+REG = dict(luna=u.curva(x_((1.40, 0), (1.44, .32), (1.58, .64), (1.85, .87), (2.25, .985), (2.70, .97), (3.10, .82), (3.38, .58), (3.52, .30), (3.56, 0)), 5), salon=u.redonda(z_((1.93, 1.96), *arco, (6.16, 1.96)), [.05]+[0]*25+[.05, .05], 4), faro=u.redonda(z_((.30, 1.60), (.50, 1.84), (.715, 2.045), (.98, 1.985), (.78, 1.77), (.62, 1.575)), (.05, .3, .05, .05, .3, .05), 5), bogie=[('v', G0, 0)]+z_(*[(d, .95) for d in np.linspace(G0, D, 7)])+[('v', D, 0)])
 BANDA = u.PchipInterpolator((0, .40, .78, 1.03, 1.15, 1.175), (.98, 1.04, 1.26, 1.66, 2.25, 3.0))          # d a la que empieza la banda azulada, segun x
 def pintura(X, D_, Z, A):
     k = 430; aa = lambda v: np.clip(v*k+.5, 0, 1); c = np.broadcast_to(A.C['blanco'], X.shape+(3,)).copy(); r = np.full(X.shape, .26, np.float32); t = np.clip(D_/2.6, 0, 1); t = t*t*(3-2*t)
     q = aa(D_-BANDA(np.clip(X, 0, 1.175)))*aa(1.172-X)*(Z > 1.9); c = mix(c, A.C['plata'], q*np.clip(1-(D_-4.6)/1.2, 0, 1)); c = mix(c, A.C['techo'], q*np.clip((D_-4.6)/1.2, 0, 1))
     c = mix(c, A.C['franja'], np.minimum(aa(Z-1.08-.14*t), aa(1.21+.25*t-Z))); c = mix(c, A.C['gris'], np.minimum(aa(Z-1.275-.255*t), aa(1.31+.28*t-Z))); q = aa(.70-Z)*aa(D_-3.0); c = mix(c, A.C['faldon'], q); return c, r+.25*q
-M = u.Morro(D, u.lineas_de(SEC_, D, ANCHO, ALTO, BAJO, CINTA), REG, pintura, [(z_((.30, 1.58), (.62, 1.56), (.95, 1.40), (1.12, 1.15), (1.08, .85), (.90, .60)), False, 4), (z_((1.32, 1.95), (1.75, 1.55), (1.80, 1.1), (1.80, .80)), False, 3), (z_((2.0, .92), (6.2, .92)), False, 4), (z_((2.4, .55), (2.4, .90)), False, 3)])
+LIN = u.lineas_de(SEC_, D, ANCHO, ALTO, BAJO, CINTA); LG = (.46, .155, 1.915); REG['marca'] = u.marca(u.Morro(D, LIN), *LG)
+M = u.Morro(D, LIN, REG, pintura, [(x_((.115, 0), (.135, .28), (.21, .52))+z_((.42, 1.555), (.75, 1.52), (1.02, 1.40), (1.15, 1.15), (1.11, .85), (.95, .60)), False, 5, True), (z_((1.30, 1.98), (1.62, 1.72), (1.80, 1.40), (1.84, 1.05), (1.84, .56)), False, 4, True), (z_((2.0, .92), (6.2, .92)), False, 4), (z_((2.4, .55), (2.4, .90)), False, 3)])
 # ================= TEXTURA =================
 def r_renfe(im, D_, e): at.renfe(im, 3, 3, im.width-6, im.height-6, MO)
 def r_ave(im, D_, e):
@@ -32,7 +34,7 @@ def r_panel(im, D_, e): D_.rounded_rectangle((0, 0, im.width-1, im.height-1), 8,
 MAT_ = {'E': '93 71 0-103 017-7', 'R': '93 71 0-103 217-3', 'S': '93 71 0-103 317-1', 'C': '93 71 0-103 417-9', 'T': '93 71 0-103 517-6'}
 ROT = {'renfe': (1.30, .51, 'blanco', 380, r_renfe), 'ave': (.64, .30, 'blanco', 420, r_ave), 'renfe2': (.44, .17, 'blanco', 480, r_renfe), 'ave2': (.24, .11, 'blanco', 480, r_ave), 'panel': (.42, .19, 'blanco', 480, r_panel), 'num': (.17, .13, 'blanco', 480, txt('17', .7)), **{'m_'+k: (1.15, .10, 'blanco', 420, txt(v)) for k, v in MAT_.items()}}
 A = at.Atlas('T_103', SAL, [(1.22, 1.46, 'franja'), (1.53, 1.59, 'gris'), (0, .70, 'faldon')], ROT, z=(.28, 3.40), limpio=(1.62, 'blanco'), lineas=[(.915, 4, -1.), (.70, 2, -.8)], techo='techo', zonas={'morro': (2700, 1750, lambda A, w, h: M.pinta(A, w, h))},
-    pal={'franja': (MO, .28, 0), 'gris': (GR, .32, 0), 'plata': (PL, .30, .3), 'blanco': ('#e8e8e5', .26, 0), 'faldon': ('#54575a', .6, 0), 'techo': ('#9aa1a7', .45, .1), 'azul': ('#15191e', .12, 0), 'asiento': ('#2f4a78', .85, 0), 'asiento1': ('#4b3a35', .7, 0), 'asiento2': ('#5a2f49', .8, 0)})
+    pal={'franja': (MO, .28, 0), 'gris': (GR, .32, 0), 'plata': ('#6f889b', .24, .45), 'blanco': ('#e8e8e5', .26, 0), 'faldon': ('#54575a', .6, 0), 'techo': ('#9aa1a7', .45, .1), 'azul': ('#15191e', .12, 0), 'asiento': ('#2f4a78', .85, 0), 'asiento1': ('#4b3a35', .7, 0), 'asiento2': ('#5a2f49', .8, 0)})
 u.preparar(A); V, lamina, sin, cos, pi, r269 = u.V, u.lamina, u.sin, u.cos, u.pi, u.r269
 # ================= PIEZAS PROPIAS =================
 def comunes(o):
@@ -52,21 +54,21 @@ def comunes(o):
     if d2: P.box((-1.0, Y(c.fin-.02), .45), (1.0, Y(L-.02), 1.0), 'negro', 0)
 def extraE(o):
     comunes(o); P, Y, c = o.P, o.Y, o.c; d1, d2 = P.lv == 0, P.lv < 2; pt = lambda d, x: V(M(*M.param(x_((d, abs(x)))).T)[0]*[1 if x >= 0 else -1, 1, 1])+V((0, -c.E1, 0))
+    u.pon_marca(o, M, 'renfe2', *LG)
     if not d2: return
     n = V((0, -.80, .60))
-    if d1: P.lathe(pt(1.17, 0)-n*.02, n, [(.125, 0), (.125, .026), (.105, .030), (.10, .022), (0, .026)], 22, 'visor'); P.lathe(pt(1.17, 0)-n*.02, n, [(.098, .0), (.098, .028), (0, .032)], 20, '$faro')
+    u.optica(P, pt(1.17, 0)+n*.004, n, .105)
     q = lambda x, d, h: pt(d, x)+V((0, -.6, .8))*h; P.cyl(q(.0, 1.36, -.02), q(0, 1.36, .05), .05, 10, 'negro'); P.tube([q(0, 1.36, .05), q(.12, 1.6, .10), q(.10, 1.95, .07)], .016, 6, 'negro', bend=.05); P.tube([q(.18, 1.55, .02), q(.12, 1.95, .035), q(-.02, 2.35, .02)], .011, 5, 'goma')
-    P.loft([[(x*(1-k*.04), Y(d+k*.03), z) for x, d in [(-1.12, 2.5), (-1.08, 1.5), (-.90, .95), (-.60, .66), (-.30, .55), (0, .52), (.30, .55), (.60, .66), (.90, .95), (1.08, 1.5), (1.12, 2.5), (1.0, 3.2), (-1.0, 3.2)]] for k, z in ((0, .50), (.6, .24), (1, .18))], 'blanco')          # quitapiedras
+    u.quitapiedras(P, Y, [(0, .50), (.45, .56), (.86, .82), (1.10, 1.45), (1.16, 2.5)], [(.52, .03), (.50, 0), (.26, .02), (.20, .05), (.18, .10)], 'blanco', 2.7)
     P.cyl((0, Y(.10), .93), (0, Y(.02), .93), .055, 12, 'negro'); P.tube([(0, Y(.08), .93), (0, Y(.01), .93)], .02, 8, 'hierro')
-    p, t, r = M.triangulos(.13 if d1 else .26); X3 = M(p[:, 0], p[:, 1]); N = M.normal(p[:, 0], p[:, 1])
+    p, t, r = M.triangulos(.085 if d1 else .24); X3 = M(p[:, 0], p[:, 1]); N = M.normal(p[:, 0], p[:, 1])
     for s in (1, -1):                                                   # faros: cuenco claro, lamas y tres opticas
         for f, k in zip(t, r):
             if k == 'faro': lamina(P, [V((s*(X3[i][0]-N[i][0]*.09), X3[i][1]-c.E1-N[i][1]*.09, X3[i][2]-N[i][2]*.09)) for i in f], 'mampara', V((s*N[f[0]][0], N[f[0]][1], N[f[0]][2])))
-        for d, z, g, k in ((.80, 1.93, .070, '$faro'), (.66, 1.80, .060, '$faro'), (.55, 1.70, .055, 'optroja')): w = M.param(z_((d, z))); a = M(*w.T)[0]; m = M.normal(*w.T)[0]; b = V((s*(a[0]-m[0]*.05), a[1]-c.E1-m[1]*.05, a[2]-m[2]*.05)); P.lathe(b, V((s*m[0]*.6, m[1]-.4, m[2]*.4)).normalized(), [(g+.012, -.04), (g+.012, .008), (g, .010), (0, .018)], 16, k)
-        for k in range(6 if d1 else 0):                                 # lamas negras del lado interior
-            z = 1.655+.062*k; d = .285+.074*k; w = M.param(z_((d, z), (d+.12, z-.012))); a, b = (M(*w.T)+M.normal(*w.T)*-.004)[:]; P.viga(V((s*a[0], a[1]-c.E1, a[2])), V((s*b[0], b[1]-c.E1, b[2])), .030, .012, V((s*.3, -.8, .5)), 'negro', 0)
+        for d, z, g, k in ((.81, 1.925, .068, '$faro'), (.685, 1.795, .062, '$faro'), (.575, 1.685, .046, 'optroja')): w = M.param(z_((d, z))); a = M(*w.T)[0]; m = M.normal(*w.T)[0]; b = V((s*(a[0]-m[0]*.05), a[1]-c.E1-m[1]*.05, a[2]-m[2]*.05)); u.optica(P, b, (s*m[0]*.6, m[1]-.4, m[2]*.4), g, k)
+        for k in range(7 if d1 else 0):                                 # lamas claras del lado interior
+            z = 1.640+.056*k; d = .300+.064*k; w = M.param(z_((d, z), (d+.085, z-.010))); a, b = (M(*w.T)+M.normal(*w.T)*-.004)[:]; P.viga(V((s*a[0], a[1]-c.E1, a[2])), V((s*b[0], b[1]-c.E1, b[2])), .034, .008, V((s*.3, -.8, .5)), 'blanco', 0)
         w = M.param(z_((.24, 1.50))); u.r440.rotulo(P, 'num', V((s*(c.x(1.86)+.0015), Y(6.9), 1.86)), (0, s, 0), (s*-.0563, 0, 1), (s, 0, 0))
-    a = pt(.40, .02); b = pt(.62, .02); up = (b-a).normalized(); nn = V((1, 0, 0)).cross(up); nn = nn if nn.y < 0 else -nn; m = pt(.50, 0); u.r440.rotulo(P, 'renfe2', m+nn*.007+up*.02, (1, 0, 0), up, nn)
     for k, d0 in enumerate((4.3, 5.4)):                                 # salon tras la cabina: suelo, asientos y mampara de cristal
         for x in (-.95, .42, .96): P.box((x-.25, Y(d0-.24), 1.56), (x+.25, Y(d0+.24), 1.71), 'asiento1', .03 if d1 else 0); P.box((x-.25, Y(d0+.20), 1.68), (x+.25, Y(d0+.31), 2.42), 'asiento1', .03 if d1 else 0); P.box((x-.18, Y(d0+.18), 2.20), (x+.18, Y(d0+.21), 2.40), 'cabecero', 0) if d1 else None
 def panto(o):
@@ -82,7 +84,7 @@ def coche(t, a, b, n, **k):
     d['cortes'] = [2.6, a+(b-a)*(n//3)/n, a+(b-a)*(2*n//3)/n, LI-2.6]; d.update(k); d['bogie'] = lambda P, m=d.get('motor', False): u.bogie(P, 2.50, .46, m); return u.Coche(t, **d)
 filas = lambda *q: [(a, b, n, x, c, e, h) for a, b, n, x, c, e, h in q]; vestib = [(2.35, .42, 'mampara'), (LI-2.35, .42, 'mampara')]
 CE = [7.4, 10.15+(20.2-10.15)*2/6, 10.15+(20.2-10.15)*4/6, 21.0]
-COCHES = [coche('E', 10.15, 20.2, 6, E1=EE, E2=EI, ini=D, fin=LE-.33, motor=True, cabina=True, int0=6.6, pu=[pu(8.10, 1)], banda=(10.15, 20.2, 1.94, 2.75), ven=(tira(10.18, 20.17, 6),)*2, cortes=CE, morro=M, vidrios=dict(luna='hueco', salon='hueco', faro='hueco', bogie='nada'), mando=2.05, zcab=1.45, punta='blanco', extra=extraE, carenas=[LE-5.6], filas=filas((10.3, 20.6, 11, W2, 'asiento', 0, X2)), mamparas=[(9.3, .42, 'mampara'), (20.9, .42, 'mampara')]),
+COCHES = [coche('E', 10.15, 20.2, 6, E1=EE, E2=EI, ini=D, fin=LE-.33, motor=True, cabina=True, int0=6.6, pu=[pu(8.10, 1)], banda=(10.15, 20.2, 1.94, 2.75), ven=(tira(10.18, 20.17, 6),)*2, cortes=CE, morro=M, vidrios=dict(luna='hueco', salon='hueco', faro='hueco', bogie='nada', marca='nada'), mando=2.05, zcab=1.45, punta='blanco', extra=extraE, carenas=[LE-5.6], filas=filas((10.3, 20.6, 11, W2, 'asiento', 0, X2)), mamparas=[(9.3, .42, 'mampara'), (20.9, .42, 'mampara')]),
  coche('R', 4.0, 17.0, 7, extra=panto, pantos=[(20.6, 3.62, False, False)], carenas=[7.5], filas=filas((4.1, 19.6, 16, W1, 'asiento2', 0, X1)), mamparas=vestib), coche('S', 4.0, 20.8, 9, motor=True, filas=filas((4.1, 20.7, 17, W1, 'asiento2', 0, X1)), mamparas=vestib),
  coche('C', 9.6, 20.8, 6, mamparas=vestib+[(8.9, .42, 'madera')], muebles=[((-1.33, 9.2, 1.26), (-1.0, 14.6, 3.05), 'inox'), ((-.62, 9.4, 1.26), (-.20, 14.4, 2.30), 'madera'), ((-.68, 9.3, 2.30), (-.12, 14.5, 2.35), 'barra')]+[((s*1.02, a, 2.24), (s*1.34, b, 2.28), 'madera') for s, a, b in ((1, 9.4, 20.4), (-1, 15.4, 20.4))]+[((x-.02, y, 1.26), (x+.02, y+.04, 1.95), 'barra') for x in (.92, -.92) for y in (16.0, 17.4, 18.8)]+[((x-.16, y-.14, 1.95), (x+.16, y+.18, 2.02), 'asiento2') for x in (.92, -.92) for y in (16.0, 17.4, 18.8)]),
  coche('T', 4.0, 20.8, 9, filas=filas((4.1, 20.7, 18, W2, 'asiento', 0, X2)), mamparas=vestib)]

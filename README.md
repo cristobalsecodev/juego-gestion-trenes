@@ -54,6 +54,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 276](modelos/locomotoras/renfe_276/README.md) | Terminado. Eléctrica clásica de los años cincuenta, con pantógrafos de rombo |
 | [Renfe serie 251](modelos/locomotoras/renfe_251/README.md) | Terminado. Eléctrica de tres bogies para trenes pesados |
 | [Renfe serie 278 «Panchorga»](modelos/locomotoras/renfe_278/README.md) | Terminado. Eléctrica de los años cincuenta con tres bogies y morro largo |
+| [Renfe serie 279](modelos/locomotoras/renfe_279/README.md) | Terminado. Eléctrica bitensión de 1967, la primera de la familia, con seis faros por frente |
 | [Renfe serie 289](modelos/locomotoras/renfe_289/README.md) | Terminado. Eléctrica bitensión de 1969, la madre de la 269, en verde con línea amarilla |
 | [Renfe serie 321](modelos/locomotoras/renfe_321/README.md) | Terminado. Diésel de Alco de los años sesenta, verde con franjas amarillas |
 | [Renfe serie 253](modelos/locomotoras/renfe_253/README.md) | Terminado. Eléctrica actual de mercancías |
@@ -74,6 +75,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [Automotor diésel serie 594, TRD](modelos/unidades/renfe_594/README.md) | Terminado. Tren de dos coches, con el frente de goma de origen o con el reformado |
 | [Unidad eléctrica serie 449](modelos/unidades/renfe_449/README.md) | Terminado. Tren de cinco coches con bogies compartidos y un coche de piso bajo |
+| [Automotor diésel serie 599](modelos/unidades/renfe_599/README.md) | Terminado. Tren de tres coches, hermano diésel de la 449, con el centro de piso bajo |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Ferrobús, serie 591](modelos/unidades/renfe_591/README.md) | Terminado. Dos coches de dos ejes, con puertas de fuelle |
 | [Coches de viajeros serie 8000](modelos/coches/renfe_8000/README.md) | Terminado. Uno de primera y otro de segunda, en verde. Primeros coches para llevar con locomotora |

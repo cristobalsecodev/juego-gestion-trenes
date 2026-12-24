@@ -28,9 +28,9 @@ El tren es **E + R + S + C + T + S + R + E**, de 200 m. Los tres últimos van gi
 
 | Nivel | E | R | S | C | T | Para qué |
 |---|---|---|---|---|---|---|
-| LOD0 | 49 145 | 41 514 | 37 748 | 31 586 | 40 612 | Primeros planos. Trae las animaciones |
-| LOD1 | 15 243 | 14 638 | 12 432 | 11 546 | 13 008 | Uso general |
-| LOD2 | 3 383 | 3 572 | 3 014 | 3 074 | 3 110 | Vista lejana |
+| LOD0 | 67 801 | 41 514 | 37 748 | 31 586 | 40 612 | Primeros planos. Trae las animaciones |
+| LOD1 | 18 361 | 14 638 | 12 432 | 11 546 | 13 008 | Uso general |
+| LOD2 | 3 845 | 3 572 | 3 014 | 3 074 | 3 110 | Vista lejana |
 
 Las cifras son triángulos. Los cinco comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 

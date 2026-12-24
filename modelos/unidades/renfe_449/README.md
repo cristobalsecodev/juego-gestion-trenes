@@ -30,9 +30,9 @@ Un coche suelto queda con un extremo en el aire: el bogie que le falta lo trae e
 
 | Nivel | A1 | A4 | A3 | Para qué |
 |---|---|---|---|---|
-| LOD0 | 46 085 | 30 344 | 12 040 | Primeros planos. Trae las animaciones |
-| LOD1 | 15 359 | 10 772 | 4 892 | Uso general |
-| LOD2 | 3 271 | 2 108 | 386 | Vista lejana |
+| LOD0 | 58 707 | 30 336 | 12 032 | Primeros planos. Trae las animaciones |
+| LOD1 | 17 519 | 10 768 | 4 888 | Uso general |
+| LOD2 | 3 429 | 2 104 | 382 | Vista lejana |
 
 Las cifras son triángulos. Los tres comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 

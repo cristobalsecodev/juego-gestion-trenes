@@ -14,21 +14,17 @@ z_ = lambda *p: [('z', d, z) for d, z in p]; x_ = lambda *p: [('x', d, x) for d,
 ANCHO = [(0, 0), (.02, .40), (.05, .62), (.10, .80), (.2, .95), (.35, 1.06), (.55, 1.16), (.8, 1.25), (1.1, 1.33), (1.5, 1.40), (2., 1.445), (2.6, 1.467), (D, 1.47)]
 ALTO = [(0, 1.02), (.02, 1.13), (.05, 1.22), (.11, 1.40), (.2, 1.53), (.30, 1.64), (.43, 1.80), (.64, 2.13), (1.01, 2.64), (1.38, 3.05), (1.8, 3.42), (2.22, 3.72), (2.54, 3.94), (2.8, 4.11), (D, 4.265)]
 BAJO = [(0, .84), (.02, .74), (.05, .66), (.11, .54), (.2, .42), (.33, .32), (.5, .27), (1., .25), (D, .27)]; CINTA = [(0, .93), (.35, 1.0), (1.2, 1.08), (D, 1.10)]
-REG = dict(luna=x_((.80, 0), (.81, .72), (.86, .79), (1.4, .75), (2.05, .70), (2.12, .63), (2.13, 0)), faro=x_((.46, .60), (.455, .82), (.48, .86), (.60, .86), (.63, .82), (.635, .62), (.61, .58), (.48, .575)), alto=x_((2.36, 0), (2.36, .30), (2.42, .40), (2.50, .40), (2.56, .30), (2.56, 0)))
+REG = dict(luna=u.redonda(x_((.80, 0), (.815, .795), (2.12, .70), (2.13, 0)), (0, .075, .11, 0), 6), faro=u.redonda(x_((.440, .585), (.452, .865), (.645, .855), (.628, .58)), .055, 6), alto=u.redonda(x_((2.35, 0), (2.36, .36), (2.565, .34), (2.57, 0)), (0, .09, .09, 0), 6))
 aa = lambda v: np.clip(v*430+.5, 0, 1); caja_ = lambda x, z, a, b, r: np.hypot(np.maximum(x-(a-r), 0), np.maximum(z-(b-r), 0))+np.minimum(np.maximum(x-(a-r), z-(b-r)), 0)-r          # distancia a un rectangulo redondo
 def pintura(X, D_, Z, A):
     c = np.broadcast_to(A.C['blanco'], X.shape+(3,)).copy(); r = np.full(X.shape, .26, np.float32); b = -.31*np.clip(2.3-D_, 0, 1.9)
     for z0, z1, k in ((1.42, 1.53, 'naranja'), (1.20, 1.38, 'franja')): c = mix(c, A.C[k], np.minimum(aa(Z-z0-b), aa(z1+b-Z)))
-    xm = np.interp(D_, (.2, .6, 1.4, 1.8, 2.1, 2.35, 2.6), (.955, .955, .93, .95, 1.02, 1.14, 1.35)); q = aa(-caja_(X, -Z, np.maximum(xm, .3), -1.62, .16))*aa(D_-.2); q = np.maximum(q, aa(Z-3.66)*aa(D_-2.2)); c = mix(c, A.C['techo'], q); r = r+.2*q
-    g = caja_(X, np.abs(Z-.6), .955, .985, .17); w = np.clip((1.45-Z)/.25, 0, 1)*np.clip((Z-.45)/.3, 0, 1); w = w*w*(3-2*w); g = g*(1-w)+(D_-.335)*w; c = mix(c, A.C['negro'], aa(.010-np.abs(g))*aa(.95-D_)); e = np.hypot(X/.40, (Z-1.86)/.135)-1; c = mix(c, A.C['negro'], aa(.010-np.abs(e)*.16)*.7*(D_ < .8)); c = mix(c, A.C['negro'], aa(.065-np.hypot(X, Z-1.80))*(D_ < .8)); return c, r
+    xm = np.interp(D_, (.2, .6, 1.2, 1.7, 2.2, 2.6), (.955, .955, .925, .905, .90, .92)); g1, g2 = xm-X, np.minimum(Z-3.655, (D_-1.9)*1.5); h = np.clip(.5+.5*(g1-g2)/.30, 0, 1); m = g2*(1-h)+g1*h+.30*h*(1-h); e = np.hypot(np.maximum(X-xm+.17, 0), np.maximum(1.62+.17-Z, 0))-.17          # mascara gris: sus lados se abren en curva hasta el borde del techo
+    q = aa(m)*aa(np.where(Z < 1.80, -e, 1.))*aa(D_-.2); c = mix(c, A.C['techo'], q); r = r+.12*q
+    g = caja_(X, np.abs(Z-.6), .925, .985, .20); c = mix(c, A.C['negro'], aa(.009-np.abs(g))*aa(1.0-D_)); e = np.hypot(X/.40, (Z-1.86)/.135)-1; c = mix(c, A.C['negro'], aa(.010-np.abs(e)*.16)*.7*(D_ < .8)); c = mix(c, A.C['negro'], aa(.065-np.hypot(X, Z-1.80))*(D_ < .8)); return c, r
 caja = lambda a, b, c, d: z_((a, c), (b, c), (b, d), (a, d))
 LIN = u.lineas_de(SEC_, D, ANCHO, ALTO, BAJO, CINTA, .75); M0 = u.Morro(D, LIN); LG = (1.04, .42, 1.285)                       # logotipo de la tapa: ancho, alto y centro
-def marca():
-    """contorno del logotipo sobre la tapa: su punto (d, z) para cada (x, z) de frente"""
-    a, b = np.meshgrid(np.linspace(.02, .55, 150), np.linspace(.2, 1, 500), indexing='ij'); q = M0(a, b).reshape(-1, 3); p = np.c_[a.ravel(), b.ravel()]; w, h, z = LG; n = 9; X = [0]*n+list(np.linspace(0, w/2, n))+[w/2]*n+list(np.linspace(w/2, 0, n)); Z = list(np.linspace(z+h/2, z-h/2, n))+[z-h/2]*n+list(np.linspace(z-h/2, z+h/2, n))+[z+h/2]*n; r = []
-    for x, y in zip(X, Z): k = p[np.argmin((q[:, 0]-x)**2+(q[:, 2]-y)**2)]; r.append(('v', D*k[0]**2, 1. if x == 0 else k[1])) if not r or abs(r[-1][1]-D*k[0]**2)+abs(r[-1][2]-k[1]) > 1e-4 else None
-    return r
-REG['marca'] = marca()
+REG['marca'] = u.marca(M0, *LG)
 M = u.Morro(D, LIN, REG, pintura, [(z_((2.39, 2.40), (2.82, 2.40), (2.82, 2.84), (2.53, 2.84), (2.39, 2.68)), True, 3), (z_((2.95, .30), (2.95, 1.5), (2.95, 3.0)), False, 4)])
 # ================= TEXTURA =================
 def r_renfe(im, D_, e): at.renfe(im, 3, 3, im.width-6, im.height-6, MO)
@@ -76,18 +72,18 @@ def comunes(o):
             [P.tube([(s*.55, Y(d), 3.55), (s*.60, Y(d-e*.06), 3.40), (s*.62, Y(d-e*(abs(d-(0 if e > 0 else L))-.03)), 3.38)], .022, 6, 'cable', bend=.05) for s in (1, -1)]
 def extraE(o):
     comunes(o); P, Y, c = o.P, o.Y, o.c; d1, d2 = P.lv == 0, P.lv < 2; B = V((0, -c.E1, 0)); esp = lambda v, s: V((s*v[0], v[1], v[2])); W = lambda t, d, a: M.param([(t, d, a)]); pt = lambda t, d, a, s=1, h=0.: esp(M(*W(t, d, a).T)[0]+M.normal(*W(t, d, a).T)[0]*h, s)+B
-    for s in (1, -1):                                                   # absorbedores de choque a cada lado de la tapa
-        q = lambda x, d, z: V((s*x, Y(d), z)); P.loft([[q(.80, .52, z0), q(1.02, d0, z0), q(1.20, d0+.06, z0), q(1.265, d0+.20, z0), q(1.285, .96, z0), q(.90, .96, z0)] for z0, d0 in ((.66, .42), (.69, .345), (1.05, .33), (1.10, .40))], 'blanco')
+    for s in (1, -1):                                                   # absorbedores de choque: bloques de cantos redondos que salen a cada lado de la tapa
+        n = 5 if d1 else 2 if d2 else 1; esq = [(1.36, 1.28), (1.445, .80), (1.425, .235), (.945, .135), (.90, .75), (1.0, 1.28)]; ct = [(a_, b_) for _, a_, b_ in u.redonda([('f', a_, b_) for a_, b_ in esq], (0, .3, .13, .07, .1, 0), n)] if d2 else esq; m = (sum(a_ for a_, _ in ct)/len(ct), .75); k = lambda e: [V((s*(m[0]+(a_-m[0])*(1-e/.26)), Y(m[1]+(b_-m[1])*(1-e/.58)), 0)) for a_, b_ in ct]
+        P.loft([[q+V((0, 0, z0)) for q in k(e)] for z0, e in (((.600, .060), (.612, .028), (.635, .008), (.675, 0), (1.035, 0), (1.075, .008), (1.098, .028), (1.110, .060)) if d1 else ((.61, .04), (.65, 0), (1.06, 0), (1.10, .04)))], 'blanco')
     for s in (1, -1): S = lambda d, z, k=0.: V((s*(o.xz(z)+k), Y(d), z)); lamina(P, [S(d, z, .003 if d2 else .008) for d, z in ((D, .27), (3.47, .27), (3.47, .55), (3.47, .985), (D, .985), (D, .55))], 'blanco', (s, 0, 0))
-    p, t, r = M.triangulos((.13, .26, .60)[P.lv]); X3 = M(p[:, 0], p[:, 1]); N = M.normal(p[:, 0], p[:, 1]); RL = A.RECT['renfeg']
-    for s in (1, -1): [o.C.cara([esp(X3[i], s)+B for i in f], [esp(N[i], s) for i in f], [A.uv_rect(RL, float(np.clip(.5+s*X3[i][0]/LG[0], 0, 1)), float(np.clip(.5+(X3[i][2]-LG[2])/LG[1], 0, 1))) for i in f]) for f, k in zip(t, r) if k == 'marca']
+    u.pon_marca(o, M, 'renfeg', *LG)
     if not d2: return
     for s in (1, -1):
         X = (s, 0, 0); S = lambda d, z, k=0.: V((s*(o.xz(z)+k), Y(d), z))
-        p, t, r = M.triangulos(.26); X3 = M(p[:, 0], p[:, 1]); N = M.normal(p[:, 0], p[:, 1])          # faros: cuenco claro y dos opticas
+        p, t, r = M.triangulos(.12 if d1 else .24); X3 = M(p[:, 0], p[:, 1]); N = M.normal(p[:, 0], p[:, 1])          # faros: cuenco claro y dos opticas
         for f, k in zip(t, r):
-            if k in ('faro', 'alto'): lamina(P, [esp(X3[i]-N[i]*(.09 if k == 'faro' else .06), s)+B for i in f], 'visor', esp(N[f[0]], s))
-        for d, x, g, k in ((.545, .72, .105, '$faro'), (2.46, .105, .085, '$faro')): a = pt('x', d, x, s, -.06); P.lathe(a, V((s*.12, -.95, .25)).normalized(), [(g+.012, -.05), (g+.012, .012), (g, .014), (0, .026)], 18, k)
+            if k in ('faro', 'alto'): lamina(P, [esp(X3[i]-N[i]*(.10 if k == 'faro' else .07), s)+B for i in f], 'mampara' if k == 'faro' else 'visor', esp(N[f[0]], s))
+        for d, x, g, k in ((.530, .760, .088, '$faro'), (.560, .632, .034, 'optroja'), (2.462, .125, .082, '$faro')): a = pt('x', d, x, s, -.03); u.optica(P, a, (s*.10, -.90, .42), g, k)
         if s < 0:                                                       # puerta de la cabina, solo en el lado derecho, con pasamanos
             marco(P, rr((3.02, 1.0), (3.72, 3.16), .08, 4 if d1 else 2), S, -.004, .006, -.002, .0018, 'negro'); P.box(S(3.62, 1.94, 0), S(3.69, 2.00, .022), 'inox', 0); P.box((s*1.10, Y(3.08), .48), (s*1.40, Y(3.66), .51), 'hierro', 0)
             for d in (3.80,): P.tube([S(d, 1.20, 0), S(d, 1.20, .05), S(d, 2.45, .05), S(d, 2.45, 0)], .014, 7 if d1 else 5, 'inox', bend=.03)
@@ -98,7 +94,7 @@ def extraE(o):
     # ---- parabrisas: letrero de destino, limpiaparabrisas
     a, b = pt('x', 1.92, 0, 1, -.06), pt('x', 2.06, 0, 1, -.06); up = (b-a).normalized(); nn = V((0, -up.z, up.y)); nn = nn if nn.y < 0 else -nn; m = (a+b)/2; q = [m+V((x, 0, 0))+up*k for x, k in ((-.66, -.16), (.66, -.16), (.63, .10), (-.63, .10))]; lamina(P, q, 'negro', nn); u.r440.rotulo(P, 'dest', m+nn*.004, (1, 0, 0), up, nn)
     q = lambda d, x, h: pt('x', d, abs(x), 1 if x >= 0 else -1, h); P.cyl(q(.70, .28, -.02), q(.70, .28, .05), .038, 12, 'negro'); P.tube([q(.70, .28, .05), q(1.05, .05, .07), q(1.45, -.16, .05)], .014, 6, 'negro', bend=.05); P.tube([q(.74, .20, .045), q(1.10, -.02, .06)], .009, 5, 'negro'); P.tube([q(1.02, -.02, .018), q(1.45, -.16, .028), q(1.92, -.34, .018)], .011, 5, 'goma')
-    P.loft([[(x*(1-k*.04), Y(d+k*.05), z) for x, d in [(-1.2, 1.9), (-1.12, 1.0), (-.95, .62), (-.60, .45), (0, .40), (.60, .45), (.95, .62), (1.12, 1.0), (1.2, 1.9), (1.1, 2.4), (-1.1, 2.4)]] for k, z in ((0, .32), (.6, .22), (1, .17))], 'faldon')
+    u.quitapiedras(P, Y, [(0, .40), (.62, .45), (1.06, .74), (1.20, 1.9)], [(.33, 0), (.24, .02), (.17, .06)], 'faldon', 2.4)
     for d, h, r in ((3.6, .12, .04), (4.2, .08, .055)): P.cyl((0, Y(d), 4.2), (0, Y(d), 4.265+h), r, 10, 'blanco', r2=r*.6)
 def extraA4(o):
     comunes(o); P, Y = o.P, o.Y

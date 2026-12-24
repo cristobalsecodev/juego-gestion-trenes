@@ -1,6 +1,6 @@
 # Automotor diésel serie 594, TRD
 
-El Tren Regional Diésel de CAF, de 1997, hecho sobre el IC3 danés. Son dos coches motores que llegan a 160 km/h sin catenaria. Aquí está con sus dos caras: el **frente de goma** con el que nació, que permitía pasar de una unidad a otra, y el **frente reformado** de 2007 y 2008. Lleva la decoración de Media Distancia, blanca con franjas naranja y morada. Está hecho desde cero con scripts de Blender, a escala real y en metros.
+El Tren Regional Diésel de CAF, de 1997, hecho sobre el IC3 danés. Son dos coches motores que llegan a 160 km/h sin catenaria. Aquí está con sus dos caras: el **frente de goma** con el que nació, que permitía pasar de una unidad a otra, y el **frente reformado** de 2007 y 2008. Los dos van de blanco, con la decoración que llevaba cada uno: franjas naranja y morada en el reformado, y banda de ventanas ribeteada en naranja con una sola franja morada en el de goma. Está hecho desde cero con scripts de Blender, a escala real y en metros.
 
 ![Reformado](renders/tres_cuartos.jpg)
 
@@ -25,9 +25,9 @@ Cada unidad lleva dos coches iguales, con el segundo girado 180°: **M + M** o *
 
 | Nivel | M | G | Para qué |
 |---|---|---|---|
-| LOD0 | 51 986 | 52 376 | Primeros planos. Trae las animaciones |
-| LOD1 | 17 472 | 17 378 | Uso general |
-| LOD2 | 3 443 | 3 617 | Vista lejana |
+| LOD0 | 70 544 | 57 012 | Primeros planos. Trae las animaciones |
+| LOD1 | 20 450 | 18 626 | Uso general |
+| LOD2 | 3 627 | 3 609 | Vista lejana |
 
 Las cifras son triángulos. Los dos comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 
@@ -45,10 +45,10 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md). Además lleva
 | Longitud de la unidad | 47,348 m, la mitad por coche | Publicada |
 | Anchura y altura | 2,937 y 3,888 m | Publicadas |
 | Puertas, ventanas, franjas, bogies, rejillas y ventiladores | — | Medidos en una foto del tren entero: como los dos coches son simétricos, se puede calcular la perspectiva |
-| Frente de goma | — | Medido en una foto lejana |
+| Frente de goma | — | Medido en una foto de frente de *Vía Libre* |
 | Entre pivotes, empate y radio de rueda | 17,60 m, 2,65 m y 440 mm | Medida la primera y supuestos los otros |
 
-Fuentes: [Wikipedia](https://es.wikipedia.org/wiki/Serie_594_de_Renfe) y fotos de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Renfe_Class_594), que no se incluyen aquí.
+Fuentes: [Wikipedia](https://es.wikipedia.org/wiki/Serie_594_de_Renfe), [Vía Libre, abril de 2008](https://vialibre-ffe.com/pdf/11626_pdf_10.pdf) y fotos de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Renfe_Class_594). Ninguna foto se incluye aquí.
 
 ## Volver a generarlo
 
@@ -65,7 +65,7 @@ La mayor parte del código está en el [molde común](../comun/README.md). No se
 
 ## Lo que es aproximado
 
-- El de goma lleva la decoración de Media Distancia, como en la foto, y no la que tenía al estrenarse.
+- El de goma lleva la decoración de 2008, como en las fotos, y no la que tenía al estrenarse.
 - Los números de los coches no están comprobados y el esfuerzo de arranque es supuesto.
 - Los dos coches son iguales; en el real cambia la distribución de los asientos.
-- El enganche y los bajos son sencillos. No se ha probado en Unity.
+- Los bajos son sencillos. No se ha probado en Unity.

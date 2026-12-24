@@ -29,12 +29,12 @@ def renfe(im, x, y, w, h, fill):
     im.paste(Image.new('RGB', (int(w), int(h)), T_(rgb(fill))), (int(x), int(y)), Image.fromarray(cv2.resize(_logo[0], (int(w), int(h)), interpolation=cv2.INTER_AREA)))
 LOGO_AN = 2.54                                       # ancho del logotipo entre su alto
 class Atlas:
-    """bandas: [(z0, z1, color)] sobre el color base del costado. lineas: [(z, px, relieve)]. zonas: {nombre: (ancho_px, alto_px, funcion(atlas, w, h) -> color, rugosidad, relieve, metal)}.
+    """bandas: [(z0, z1, color)] sobre el color base del costado. lados: {nombre: bandas}, otros dibujos del costado; un coche elige el suyo con lado='#lado_nombre'. lineas: [(z, px, relieve)]. zonas: {nombre: (ancho_px, alto_px, funcion(atlas, w, h) -> color, rugosidad, relieve, metal)}.
     rotulos: {nombre: (ancho_m, alto_m, fondo, px por metro, funcion(im, D, e))}, con fondo como nombre de la paleta o altura z del costado de la que toma el tono"""
     N = 4096; PC, PN = 64, 17
-    def __init__(s, base, sal, bandas, rotulos, pal=None, base_lado='blanco', z=(.30, 3.0), largo=6.7, K=420, KT=300, des=1.75, techo='techo', limpio=None, lineas=(), zonas=None, mugre=1., mugre_techo=1.):
-        s.base, s.sal, s.bandas, s.pal, s.bl, s.Z0, s.Z1, s.LG, s.K, s.KT, s.ct, s.limpio, s.lineas, s.zonas, s.mugre, s.mt = base, sal, bandas, {**PAL, **(pal or {})}, base_lado, z[0], z[1], largo, K, KT, techo, limpio, lineas, zonas or {}, mugre, mugre_techo; s.rot = rotulos; s.names = list(s.pal); s.C = {k: rgb(v[0]) for k, v in s.pal.items()}
-        R = {'#lado': (int(largo*K), int((z[1]-z[0])*K)), '#techo': (int(largo*KT), int(des*KT)), '#pal': (s.PN*s.PC, -(-len(s.names)//s.PN)*s.PC), **{'#'+k: (w, h) for k, (w, h, _) in s.zonas.items()}, **{k: (int(w*q), int(h*q)) for k, (w, h, _, q, _) in rotulos.items()}}; s.RECT = {}; hu = [[0, 0, s.N, s.N]]
+    def __init__(s, base, sal, bandas, rotulos, pal=None, base_lado='blanco', z=(.30, 3.0), largo=6.7, K=420, KT=300, des=1.75, techo='techo', limpio=None, lineas=(), zonas=None, mugre=1., mugre_techo=1., lados=None):
+        s.base, s.sal, s.bandas, s.pal, s.bl, s.Z0, s.Z1, s.LG, s.K, s.KT, s.ct, s.limpio, s.lineas, s.zonas, s.mugre, s.mt = base, sal, bandas, {**PAL, **(pal or {})}, base_lado, z[0], z[1], largo, K, KT, techo, limpio, lineas, zonas or {}, mugre, mugre_techo; s.rot = rotulos; s.lados = {'#lado': bandas, **{'#lado_'+k: b for k, b in (lados or {}).items()}}; s.names = list(s.pal); s.C = {k: rgb(v[0]) for k, v in s.pal.items()}
+        R = {**{k: (int(largo*K), int((z[1]-z[0])*K)) for k in s.lados}, '#techo': (int(largo*KT), int(des*KT)), '#pal': (s.PN*s.PC, -(-len(s.names)//s.PN)*s.PC), **{'#'+k: (w, h) for k, (w, h, _) in s.zonas.items()}, **{k: (int(w*q), int(h*q)) for k, (w, h, _, q, _) in rotulos.items()}}; s.RECT = {}; hu = [[0, 0, s.N, s.N]]
         for k, (w, h) in sorted(R.items(), key=lambda q: (-q[1][1], -q[1][0])):          # huecos libres: se toma el mas bajo en que cabe
             c = [i for i in hu if i[2] >= w+4 and i[3] >= h+4]; assert c, f'{k} no cabe en el atlas'; i = min(c, key=lambda i: (i[1]+h, i[0])); hu.remove(i); x, y, W, H = i; s.RECT[k] = (x, y, w, h); hu += [[x+w+4, y, W-w-4, h+4], [x, y+h+4, W, H-h-4]]
         s.L, s.T, s.P = (s.RECT[k] for k in ('#lado', '#techo', '#pal')); s.ROT = (0, 0)
@@ -49,15 +49,17 @@ class Atlas:
         N, K, C = s.N, s.K, s.C; os.makedirs(s.sal, exist_ok=True); rng = np.random.default_rng(4); s.SU = SU = rgb('#5b5144'); col = np.zeros((N, N, 3), np.float32)+C[s.bl]; rough = np.full((N, N), .5, np.float32); metal = np.zeros((N, N), np.float32); hgt = np.zeros((N, N), np.float32)
         def pon(R, c, r, h=0., m=0.): q = (slice(R[1], R[1]+c.shape[0]), slice(R[0], R[0]+c.shape[1])); col[q] = c; rough[q] = np.clip(r, .05, 1); hgt[q] = h; metal[q] = m
         w, h = s.L[2:]; A, Z = np.meshgrid(((np.arange(w)-1.5)/K).astype(np.float32), (s.Z1-(np.arange(h)+.5)/K).astype(np.float32)); aa = lambda v: np.clip(v*K+.5, 0, 1); st, n, f = ruido(h, w, 3, 80, 81), ruido(h, w, 60, 40, 82), ruido(h, w, 4, 4, 83); H = np.zeros(Z.shape, np.float32); c = np.broadcast_to(C[s.bl], Z.shape+(3,)).copy()
-        for a, b, k in s.bandas: c = mix(c, C[k], np.minimum(aa(Z-a), aa(b-Z)))
-        for z, g, v in s.lineas: cv2.line(H, (0, int((s.Z1-z)*K)), (w, int((s.Z1-z)*K)), v, g, cv2.LINE_AA)
-        c = c*(1-.55*np.clip(-H, 0, 1))[..., None]; d = np.clip(.016+.010*n+.011*st+.18*np.clip((1.05-Z)/.6, 0, 1)**1.5*(1+.35*n), 0, .5)*s.mugre; c = mix(c, SU, d)*(1+.006*f)[..., None]; pon(s.L, c, s.pal[s.bl][1]+.03*n+.25*d, H)
+        for kl, ba in s.lados.items():
+            H[:] = 0; c = np.broadcast_to(C[s.bl], Z.shape+(3,)).copy()
+            for a, b, k in ba: c = mix(c, C[k], np.minimum(aa(Z-a), aa(b-Z)))
+            for z, g, v in s.lineas: cv2.line(H, (0, int((s.Z1-z)*K)), (w, int((s.Z1-z)*K)), v, g, cv2.LINE_AA)
+            c = c*(1-.55*np.clip(-H, 0, 1))[..., None]; d = np.clip(.016+.010*n+.011*st+.18*np.clip((1.05-Z)/.6, 0, 1)**1.5*(1+.35*n), 0, .5)*s.mugre; c = mix(c, SU, d)*(1+.006*f)[..., None]; pon(s.RECT[kl], c, s.pal[s.bl][1]+.03*n+.25*d, H)
         w, h = s.T[2:]; A, S = np.meshgrid((np.arange(w)+.5)/s.KT, (np.arange(h)+.5)/s.KT); n, f, st = ruido(h, w, 60, 25, 51), ruido(h, w, 4, 4, 53), ruido(h, w, 4, 60, 55); H = np.zeros((h, w), np.float32); c = np.broadcast_to(C[s.ct], A.shape+(3,)).copy(); [cv2.line(H, (int(a*s.KT), 0), (int(a*s.KT), h), -1.2, 2) for a in (2.2, 4.4)]
         if s.limpio: q = np.clip((S-s.limpio[0])*s.KT*.25, 0, 1); c = mix(c, C[s.limpio[1]], q)          # el borde del techo, del color del costado
         c = mix(c, rgb('#3d3a35'), np.clip(.09+.06*n+.02*f+.04*st, 0, .6)*np.clip(1.6-S, .1, 1)*s.mt)*(1-.3*np.clip(-H, 0, 1))[..., None]; pon(s.T, c, .55+.04*n, H+.08*f)
         for i, k in enumerate(s.names):
             hx, r_, m_ = s.pal[k]; q = (slice(s.P[1]+(i//s.PN)*s.PC, s.P[1]+(i//s.PN+1)*s.PC), slice(s.P[0]+(i % s.PN)*s.PC, s.P[0]+(i % s.PN+1)*s.PC)); col[q] = rgb(hx); rough[q] = r_; metal[q] = m_; hgt[q] = 0
-            if k in {s.bl, s.ct, 'faldon', *(b[2] for b in s.bandas)}: col[q] = col[q]*(1-.025*s.mugre)+SU*.025*s.mugre          # la pintura suelta, algo sucia, como el costado
+            if k in {s.bl, s.ct, 'faldon', *(b[2] for q in s.lados.values() for b in q)}: col[q] = col[q]*(1-.025*s.mugre)+SU*.025*s.mugre          # la pintura suelta, algo sucia, como el costado
         for k, (w, h, fn) in s.zonas.items(): pon(s.RECT['#'+k], *fn(s, w, h))
         for k, (w, h, fo, e, fn) in s.rot.items():
             gx, gy, gw, gh = s.RECT[k]

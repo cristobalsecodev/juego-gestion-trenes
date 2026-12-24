@@ -14,7 +14,8 @@ Código común para los trenes de caja lisa y morro curvo. Lo estrenan el [102](
 2. El frente, de una de estas dos clases. Las regiones recortan lunas y faros.
    - `Morro(largo, lineas, regiones, pintura)`, para los puntiagudos: líneas que van de la punta a la caja completa. `lineas_de` las calcula para los morros redondeados.
    - `Testero(seccion, perfil, fondo, regiones, pintura)`, para los planos con las esquinas redondas o con anillo de goma. Admite rótulos pintados en la chapa.
-3. `Coche(...)` por cada coche: perfil, ventanas, puertas, filas de butacas, bogies y pantógrafos. Si el tren es articulado y el bogie extremo no es igual que el compartido, `emp` y `bogie` admiten una pareja. Las distancias se toman desde el plano de enganche delantero.
-4. `generar`, `ficha`, `verificar` y `vistas` hacen el resto.
+3. `Coche(...)` por cada coche: perfil, ventanas, puertas, filas de butacas, bogies y pantógrafos. Si el tren es articulado y el bogie extremo no es igual que el compartido, `emp` y `bogie` admiten una pareja. Con `bajo` el centro del coche tiene el piso más bajo, como en la [599](../renfe_599/README.md). Las distancias se toman desde el plano de enganche delantero.
+4. Remates que ya están hechos: `redonda` y `curva` suavizan lunas y faros, `optica` pone un faro con su parábola, `enganche` el enganche automático, `quitapiedras` la pala del morro y `marca` un letrero sobre la chapa curva. `lados` guarda varios dibujos del costado en la misma textura.
+5. `generar`, `ficha`, `verificar` y `vistas` hacen el resto.
 
 Las piezas pequeñas y los pantógrafos vienen de la 440 y la 269. Sigue el [contrato de modelos](../../../docs/contrato_modelos.md).

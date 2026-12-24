@@ -16,8 +16,8 @@ Más vistas en [`renders/`](renders).
 
 | Archivo | Triángulos | Para qué |
 |---|---|---|
-| `Renfe_321_LOD0.glb` | 88 242 | Primeros planos. Trae la animación |
-| `Renfe_321_LOD1.glb` | 23 908 | Uso general |
+| `Renfe_321_LOD0.glb` | 97 814 | Primeros planos. Trae la animación |
+| `Renfe_321_LOD1.glb` | 24 056 | Uso general |
 | `Renfe_321_LOD2.glb` | 5 818 | Vista lejana |
 
 Texturas de LOD0: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
