@@ -1,0 +1,11 @@
+{
+  "id": "trafico_limite_50",
+  "nombre": "Señal de tráfico: límite de 50",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Mira a quien llega avanzando hacia +Z.",
+  "altura_m": 2.7,
+  "modelo": "modelos/ciudad/carretera/Trafico_Limite_50"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "trafico_obras",
+  "nombre": "Señal de tráfico: obras",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Mira a quien llega avanzando hacia +Z.",
+  "altura_m": 2.83,
+  "modelo": "modelos/ciudad/carretera/Trafico_Obras"
+}

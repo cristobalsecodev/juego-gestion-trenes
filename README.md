@@ -30,7 +30,8 @@ modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros:
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
 modelos/naturaleza/<grupo>/   árboles, plantas, rocas, montañas y casas de campo, por climas
-datos/                        ficha técnica de cada vehículo, carga y objeto del escenario y de la naturaleza, mercancías y playas de vías (.json)
+modelos/ciudad/<grupo>/       edificios, calles, mobiliario y vehículos
+datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, de la naturaleza y de la ciudad, mercancías y playas de vías (.json)
 logica/                       reglas del juego en C#, con sus pruebas
 prototipo/                    «Formar trenes» jugable en el navegador, para probar ideas
 docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
@@ -123,4 +124,16 @@ Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, A
 | [Plantas](modelos/naturaleza/plantas/README.md): matas, hierbas, flores y cultivos | Terminado |
 | [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
 | [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, muros, vallas y tendidos | Terminado |
-| [Suelos](modelos/naturaleza/README.md#suelos): 17 texturas para el terreno | Terminado |
+| [Suelos](modelos/naturaleza/README.md#suelos): 20 texturas para el terreno y las calles | Terminado |
+
+## Ciudad
+
+Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Reglas: [contrato](docs/contrato_modelos.md#ciudad).
+
+| Grupo | Estado |
+|---|---|
+| [Edificios](modelos/ciudad/edificios/README.md): casas de pueblo, bloques, torres y edificios típicos de otros países de Europa | Terminado |
+| [Servicios](modelos/ciudad/servicios/README.md): ayuntamiento, iglesia, colegio, hospital, mercado, gasolinera, campo de fútbol… | Terminado |
+| [Mobiliario](modelos/ciudad/mobiliario/README.md): farolas, bancos, contenedores, marquesina, fuente, parque infantil… | Terminado |
+| [Calles y carreteras](modelos/ciudad/carretera/README.md): tramos, cruces, rotondas, semáforos y señales | Terminado |
+| [Vehículos](modelos/ciudad/vehiculos/README.md): 27, sin marcas | Terminado |

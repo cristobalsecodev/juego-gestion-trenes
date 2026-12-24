@@ -1,0 +1,37 @@
+{
+  "id": "camino_tierra",
+  "nombre": "Camino de tierra",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "seccion": "camino",
+  "ancho_m": 4.6,
+  "calzada_m": 3.4,
+  "altura_calzada_m": 0.06,
+  "doblable": true,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "camino"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "camino"
+    }
+  ],
+  "notas": "Se repite y se dobla a lo largo de cualquier línea. Se puede estirar hasta un 7 %.",
+  "altura_m": 0.05,
+  "modelo": "modelos/ciudad/carretera/Camino_Tierra"
+}

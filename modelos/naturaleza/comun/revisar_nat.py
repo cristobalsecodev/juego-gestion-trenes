@@ -6,7 +6,7 @@ NDATOS = os.path.join(BASE, '..', '..', 'datos', 'naturaleza'); CLIMAS = {'atlan
 TOPE = {'arbol': (8000, 2500, 600, 12), 'planta': (6000, 2500, 1100), 'roca': (6000, 1600, 400), 'relieve': (18000, 4500, 800), 'casa': (8000, 4500, 2000), 'otro': (7000, 1600, 900)}
 CLASE = {'fondo': 'relieve', 'relieve': 'relieve', 'cortado': 'roca', 'roca': 'roca', 'nieve': 'roca', 'casa': 'casa', 'monumento': 'casa', 'energia': 'casa'}
 PERMITIDO = ('M_Letreros', 'M_Lampara', 'M_Cristal', 'M_Pintura', 'M_Plastico', 'M_Faro', 'M_Piloto', 'M_Foco_', 'M_Hojas', 'M_Lejanos', 'M_Naturaleza', 'M_Montes', 'M_Suelo_', 'M_Escenario', 'M_Rotulos', 'M_Ventana', 'M_Agua', 'M_Via')
-TOPE.update(edificio=(20000, 14000, 6000), mueble=(3000, 1500, 700), vehiculo=(9000, 5500, 2400), via=(4000, 1500, 600)); PREFIJO = 'modelos/naturaleza'      # los modelos de ciudad cambian BASE, NDATOS y PREFIJO
+TOPE.update(edificio=(20000, 14000, 6000), mueble=(3000, 1500, 700), vehiculo=(9000, 5500, 2400), via=(4000, 1500, 600), cruce=(4500, 3000, 1500)); PREFIJO = 'modelos/naturaleza'      # los modelos de ciudad cambian BASE, NDATOS y PREFIJO
 CLASES = {}
 def cabecera(r):
     with open(r, 'rb') as f: f.read(12); n = struct.unpack('<I', f.read(4))[0]; f.read(4); return json.loads(f.read(n))

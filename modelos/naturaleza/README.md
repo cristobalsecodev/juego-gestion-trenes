@@ -23,7 +23,7 @@ Montados con estos modelos, la vía del escenario y trenes que ya había. Sirven
 
 ## Suelos
 
-En `suelos/`, 17 texturas de 4 × 4 m que se repiten sin junta: `Hierba`, `Hierba_seca`, `Hojarasca`, `Acicula`, `Musgo`, `Tierra`, `Labrado`, `Arena`, `Rambla`, `Arcilla`, `Barro_seco`, `Caliza`, `Granito`, `Arenisca`, `Esquisto`, `Nieve` y `Hielo`. Son las capas para el terreno de Unity, y las rocas usan las mismas.
+En `suelos/`, 20 texturas de 4 × 4 m que se repiten sin junta: `Hierba`, `Hierba_seca`, `Hojarasca`, `Acicula`, `Musgo`, `Tierra`, `Labrado`, `Arena`, `Rambla`, `Arcilla`, `Barro_seco`, `Caliza`, `Granito`, `Arenisca`, `Esquisto`, `Nieve` y `Hielo`, más `Calzada`, `Acera` y `Adoquin` para las calles. Son las capas para el terreno de Unity, y las rocas usan las mismas.
 
 ## Qué va en cada clima
 

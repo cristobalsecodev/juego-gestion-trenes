@@ -1,0 +1,55 @@
+{
+  "id": "calle_rotonda",
+  "nombre": "Rotonda urbana",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "cruce",
+  "ancho_m": 54.0,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0.0,
+        0,
+        -27.0
+      ],
+      "giro_grados": 180,
+      "seccion": "calle"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        27.0,
+        0,
+        0.0
+      ],
+      "giro_grados": 90,
+      "seccion": "calle"
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        0.0,
+        0,
+        27.0
+      ],
+      "giro_grados": 0,
+      "seccion": "calle"
+    },
+    {
+      "id": "D",
+      "posicion_m": [
+        -27.0,
+        0,
+        0.0
+      ],
+      "giro_grados": -90,
+      "seccion": "calle"
+    }
+  ],
+  "notas": "El centro admite un árbol, una fuente o la estatua.",
+  "altura_m": 1.1,
+  "modelo": "modelos/ciudad/carretera/Calle_Rotonda"
+}

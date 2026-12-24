@@ -1,0 +1,11 @@
+{
+  "id": "cartel_pueblo",
+  "nombre": "Cartel de entrada al pueblo",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "El juego puede cambiar el nombre escribiendo encima.",
+  "altura_m": 2.28,
+  "modelo": "modelos/ciudad/carretera/Cartel_Pueblo"
+}

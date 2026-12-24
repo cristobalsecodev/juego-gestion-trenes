@@ -349,7 +349,7 @@ Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 
 | `M_Hojas` | Hojas, hierba y flores | Recorte por transparencia (*Alpha Clip*, 0,5) y **dos caras** |
 | `M_Lejanos` | Último nivel de los árboles | Igual que el anterior |
 | `M_Naturaleza` | Cortezas, paja, pizarra, troncos de pared | Tiras, como `M_Escenario` |
-| `M_Suelo_<nombre>` | 17 suelos de 4 × 4 m que se repiten sin junta | Los usan las rocas y sirven también para el terreno |
+| `M_Suelo_<nombre>` | 20 suelos de 4 × 4 m que se repiten sin junta | Los usan las rocas y las calles, y sirven también para el terreno |
 | `M_Montes` | Montañas de fondo | Una sola textura para las ocho |
 | `M_Escenario`, `M_Via`, `M_Rotulos`, `M_Ventana`, `M_Agua` | Los del escenario | Las casas usan sus ladrillos, revocos, piedra y madera |
 
@@ -391,3 +391,29 @@ Las ocho son montañas enteras, de 2,2 a 3,6 km de lado, para el horizonte. De c
 | `Aerogenerador` | `Rotor` | `Rotor_girar`, una vuelta en 4 s |
 
 Las dos se repiten sin salto. `Torre_Electrica` lleva los puntos vacíos `Cable_1` a `Cable_6` y `Cable_Guarda`, y `Poste_Telefono`, `Hilo_1` a `Hilo_8`, donde se cuelgan los cables.
+
+## Ciudad
+
+Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`, con sus fichas en `datos/ciudad/`. Siguen las reglas de la naturaleza (altura 0 = suelo, texturas enlazadas, tres niveles) con estos añadidos.
+
+- **Frente.** La fachada de un edificio y el morro de un vehículo miran a +Z. Las señales y los semáforos, al revés: su cara mira a −Z, hacia quien llega avanzando en +Z.
+- **`huella_m`**: el suelo que ocupa un edificio, con el mismo formato que en las industrias.
+- **`Plaza_1`…**: sitios donde el juego puede aparcar un coche. En la calle con aparcamiento también dan el giro.
+- **Alturas.** La calzada queda a 0,06 m y la acera a 0,20 m. Lo que se pone encima se sube eso.
+- **Calles.** `conexiones` funciona como en las vías, con un dato más: `seccion`. Solo se unen dos bocas de la misma sección. Los tramos con `doblable` se repiten y se doblan.
+- **Pintura.** `M_Pintura` es un color liso que cambia de un vehículo a otro. No hay que unificarlo al importar: es donde el juego pone el color.
+- **Marcas.** Ningún coche, tienda ni cartel lleva marcas, nombres o logotipos reales.
+
+| Material nuevo | Para qué |
+|---|---|
+| `M_Letreros` | Tiendas, señales de tráfico, carteles y matrículas |
+| `M_Pintura`, `M_Plastico` | Carrocería y piezas negras de los vehículos |
+| `M_Faro`, `M_Piloto` | Luces de los vehículos, apagadas |
+
+| Tipo | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Edificio | 20 000 | 14 000 | 6 000 |
+| Vehículo | 9 000 | 5 500 | 2 400 |
+| Tramo de calle | 4 000 | 1 500 | 600 |
+| Cruce o rotonda | 4 500 | 3 000 | 1 500 |
+| Mobiliario, semáforo, señal | 3 000 | 1 500 | 700 |

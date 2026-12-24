@@ -1,0 +1,37 @@
+{
+  "id": "carretera",
+  "nombre": "Carretera de dos carriles",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "seccion": "carretera",
+  "ancho_m": 10.8,
+  "calzada_m": 9.0,
+  "altura_calzada_m": 0.06,
+  "doblable": true,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "carretera"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "carretera"
+    }
+  ],
+  "notas": "Se repite y se dobla a lo largo de cualquier línea. Se puede estirar hasta un 7 %.",
+  "altura_m": 0.06,
+  "modelo": "modelos/ciudad/carretera/Carretera"
+}

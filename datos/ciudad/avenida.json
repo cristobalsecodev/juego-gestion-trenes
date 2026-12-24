@@ -1,0 +1,37 @@
+{
+  "id": "avenida",
+  "nombre": "Avenida de cuatro carriles, mediana y carril bici",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "seccion": "avenida",
+  "ancho_m": 28.4,
+  "calzada_m": 17.2,
+  "altura_calzada_m": 0.06,
+  "doblable": true,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "avenida"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "avenida"
+    }
+  ],
+  "notas": "Los árboles y las farolas se ponen en la mediana y en el borde de la acera. Se repite y se dobla.",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Avenida"
+}

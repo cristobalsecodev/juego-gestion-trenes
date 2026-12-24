@@ -1,0 +1,11 @@
+{
+  "id": "hito_arista",
+  "nombre": "Hito de borde de carretera",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Cada 50 m, a los dos lados.",
+  "altura_m": 1.05,
+  "modelo": "modelos/ciudad/carretera/Hito_Arista"
+}

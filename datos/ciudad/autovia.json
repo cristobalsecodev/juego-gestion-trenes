@@ -1,0 +1,37 @@
+{
+  "id": "autovia",
+  "nombre": "Autovía de cuatro carriles con barrera central",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "seccion": "autovia",
+  "ancho_m": 26.8,
+  "calzada_m": 24.8,
+  "altura_calzada_m": 0.06,
+  "doblable": true,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "autovia"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        12
+      ],
+      "giro_grados": 0,
+      "seccion": "autovia"
+    }
+  ],
+  "notas": "Se repite y se dobla a lo largo de cualquier línea. Se puede estirar hasta un 7 %.",
+  "altura_m": 0.91,
+  "modelo": "modelos/ciudad/carretera/Autovia"
+}

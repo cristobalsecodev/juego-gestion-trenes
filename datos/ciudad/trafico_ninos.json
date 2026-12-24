@@ -1,0 +1,11 @@
+{
+  "id": "trafico_ninos",
+  "nombre": "Señal de tráfico: peligro: niños",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Mira a quien llega avanzando hacia +Z.",
+  "altura_m": 2.8,
+  "modelo": "modelos/ciudad/carretera/Trafico_Ninos"
+}

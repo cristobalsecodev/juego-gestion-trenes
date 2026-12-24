@@ -1,0 +1,11 @@
+{
+  "id": "cono",
+  "nombre": "Cono de obra",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 0.74,
+  "modelo": "modelos/ciudad/carretera/Cono"
+}

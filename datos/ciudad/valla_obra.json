@@ -1,0 +1,14 @@
+{
+  "id": "valla_obra",
+  "nombre": "Valla de obra con luz",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 1.21,
+  "modelo": "modelos/ciudad/carretera/Valla_Obra"
+}

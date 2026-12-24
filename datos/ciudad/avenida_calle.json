@@ -1,0 +1,55 @@
+{
+  "id": "avenida_calle",
+  "nombre": "Cruce de avenida y calle",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "cruce",
+  "ancho_m": 48.0,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0.0,
+        0,
+        -24.0
+      ],
+      "giro_grados": 180,
+      "seccion": "avenida"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        24.0,
+        0,
+        0.0
+      ],
+      "giro_grados": 90,
+      "seccion": "calle"
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        0.0,
+        0,
+        24.0
+      ],
+      "giro_grados": 0,
+      "seccion": "avenida"
+    },
+    {
+      "id": "D",
+      "posicion_m": [
+        -24.0,
+        0,
+        0.0
+      ],
+      "giro_grados": -90,
+      "seccion": "calle"
+    }
+  ],
+  "notas": "",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Avenida_Calle"
+}

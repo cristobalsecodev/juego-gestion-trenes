@@ -1,0 +1,24 @@
+{
+  "id": "calle_fondo",
+  "nombre": "Final de calle con vuelta",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "altura_calzada_m": 0.06,
+  "clase_": "cruce",
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "calle"
+    }
+  ],
+  "notas": "En la isleta cabe un árbol.",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Calle_Fondo"
+}

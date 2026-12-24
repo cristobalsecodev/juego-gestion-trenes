@@ -1,0 +1,33 @@
+{
+  "id": "paso_autovia_carretera",
+  "nombre": "Final de autovía: de cuatro carriles a dos",
+  "tipo": "carretera",
+  "zona": "Europa",
+  "niveles": 3,
+  "altura_calzada_m": 0.06,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "autovia"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        60
+      ],
+      "giro_grados": 0,
+      "seccion": "carretera"
+    }
+  ],
+  "notas": "",
+  "altura_m": 0.2,
+  "modelo": "modelos/ciudad/carretera/Paso_Autovia_Carretera"
+}

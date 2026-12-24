@@ -1,0 +1,11 @@
+{
+  "id": "panel_direccion",
+  "nombre": "Panel de direcciones",
+  "tipo": "trafico",
+  "zona": "Europa",
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 3.41,
+  "modelo": "modelos/ciudad/carretera/Panel_Direccion"
+}

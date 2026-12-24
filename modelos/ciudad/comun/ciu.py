@@ -16,7 +16,7 @@ def rotulo(M, k, b, u0, u1, z0, z1, n, e=.12, c='griso'):
 def senal(M, x, y, z, n, w=.7, forma='disco', h=None):
     """senal plana que mira a -y, con su dorso"""
     h = h or w; q = {'cuadro': [(0, 0), (1, 0), (1, 1), (0, 1)], 'rombo': [(.5, 0), (1, .5), (.5, 1), (0, .5)], 'tri': [(0, 0), (1, 0), (.54, 1), (.46, 1)], 'inv': [(.46, 0), (.54, 0), (1, 1), (0, 1)], 'oct': [(.293, 0), (.707, 0), (1, .293), (1, .707), (.707, 1), (.293, 1), (0, .707), (0, .293)], 'disco': [(.5+.5*cos(2*pi*(i+.5)/m), .5+.5*sin(2*pi*(i+.5)/m)) for m in (M.lados(20),) for i in range(m)]}[forma]
-    p = [V((x+(a-.5)*w, y, z+(b-.5)*h)) for a, b in q]; M._cara(p, [letreros.uv(n, *a) for a in q], 'letrero', None, True); M.cara([v+V((0, .012, 0)) for v in p[::-1]], 'metal', 'grisc'); [M.cara([p[i], p[i-1], p[i-1]+V((0, .012, 0)), p[i]+V((0, .012, 0))], 'metal', 'grisc', nuevo=False) for i in range(len(p))] if M.lv == 0 or forma == 'cuadro' else None
+    p = [V((x+(a-.5)*w, y, z+(b-.5)*h)) for a, b in q]; M._cara(p, [letreros.uv(n, *a) for a in q], 'letrero', None, True); M.cara([v+V((0, .012, 0)) for v in p[::-1]], 'metal', 'grisc'); [M.cara([p[i], p[i-1], p[i-1]+V((0, .012, 0)), p[i]+V((0, .012, 0))], 'metal', 'grisc', nuevo=False) for i in range(len(p))]
 
 # ================= FACHADAS =================
 def lienzo(M, a, u, L, z0, z1, hs, e, t, c):
