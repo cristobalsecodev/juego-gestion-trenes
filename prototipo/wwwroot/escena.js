@@ -36,8 +36,16 @@ export function crearEscena(lienzo) {
   // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
   cargador.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagenes' } });
   // El modelo viene como glTF en texto. Se rehace el GLB aquí, para no tener que pedir otra vez los datos que lleva dentro.
+  // De seis en seis y con reintentos: pedir cien ficheros de golpe puede hacer que el servidor frene.
+  let libres = 6; const cola = [];
+  async function pedir(url) {
+    if (libres > 0) libres--; else await new Promise(r => cola.push(r));
+    try {
+      for (let i = 0; ; i++) try { const q = await fetch(url, { signal: AbortSignal.timeout(90000) }); if (!q.ok) throw new Error('respuesta ' + q.status); return await q.json() } catch (e) { if (i === 2) throw e; await new Promise(r => setTimeout(r, 600 * 3 ** i)) }
+    } finally { const s = cola.shift(); if (s) s(); else libres++ }
+  }
   async function traer(url) {
-    const q = await fetch(url); if (!q.ok) throw new Error(q.status); const j = await q.json(), t = atob(j.buffers[0].uri.split(',')[1]); delete j.buffers[0].uri;
+    const j = await pedir(url), t = atob(j.buffers[0].uri.split(',')[1]); delete j.buffers[0].uri;
     const c = new TextEncoder().encode(JSON.stringify(j)); const k = (c.length + 3) & ~3, m = (t.length + 3) & ~3, b = new ArrayBuffer(28 + k + m), v = new DataView(b), u = new Uint8Array(b);
     [0x46546C67, 2, b.byteLength, k, 0x4E4F534A].forEach((x, i) => v.setUint32(i * 4, x, true)); u.fill(32, 20, 20 + k); u.set(c, 20); v.setUint32(20 + k, m, true); v.setUint32(24 + k, 0x004E4942, true);
     for (let i = 0, o = 28 + k; i < t.length; i++) u[o + i] = t.charCodeAt(i); return b;
@@ -254,7 +262,9 @@ export function crearEscena(lienzo) {
     const ms = t - ultimo; ultimo = t; if (ms < 200) { if (ms > 30) { if (++lentos > 40 && nitidez > .8) { nitidez = Math.max(.8, nitidez * .8); lentos = 0 } } else if (lentos > 0) lentos-- }
   }
   function limpiar() { for (const v of flota.values()) { v.fuera = true; trenes.remove(v.grupo) } flota.clear(); sucio = true }
+  function cerrar() { limpiar(); r.dispose(); r.forceContextLoss(); lienzo.replaceWith(lienzo.cloneNode()) }
   return {
+    cerrar,
     /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, terreno, poblar, mover, agujas, guias, fantasma, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
     fijar: f => { fija = f }, get fija() { return fija }, ensuciar: () => { sucio = reagrupar = true }, alCargar: f => alCargar = f,
     esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes, fallidas } },
