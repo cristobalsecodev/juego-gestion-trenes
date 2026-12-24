@@ -297,6 +297,15 @@ Un cargadero lleva un nodo `Carga` en el punto exacto por donde sale o se deja l
 - `punto_carga_m`: el punto, medido desde el origen. El tren se para con la boca o el centro del vagón debajo.
 - `operacion`: `carga`, `descarga` o `ambas`.
 
+### Industrias
+
+Una industria es un solo modelo, al lado derecho de su vía, con el origen en el eje de esa vía. Usa los topes de triángulos de los objetos grandes. En su ficha:
+
+- `produce` y `consume`: las mercancías que salen y las que llegan, con las mismas palabras que en los vagones. Toda mercancía tiene al menos una industria que la produce y otra que la recibe.
+- `puntos`: los sitios donde se para el vagón. Cada uno lleva el nombre de su nodo (`Carga`, `Carga_2`…), sus `mercancias`, la `operacion` y `posicion_m`.
+- `huella_m`: el suelo que ocupa, con el mismo formato que en `construcciones.json`.
+- `Humo`, `Humo_2`…, `Vapor` y `Llama` son nodos vacíos para los efectos. `Plaza_1`… son sitios donde el juego puede aparcar vehículos.
+
 ## Naturaleza
 
 Árboles, plantas, rocas, montañas y construcciones del campo. Están en `modelos/naturaleza/<grupo>/`, con sus fichas en `datos/naturaleza/`. Siguen las reglas del escenario (metros, ejes, caras hacia fuera, texturas enlazadas) con estos cambios.

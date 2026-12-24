@@ -111,6 +111,7 @@ Lo ferroviario que no es un tren. Reglas, medidas y cómo encajan las piezas: [c
 | [Catenaria](modelos/escenario/catenaria/README.md): postes, pórticos y cables | Terminado |
 | [Depósito](modelos/escenario/deposito/README.md): cochera, puente giratorio, surtidor, aguada, fuel, agua y carbonera | Terminado |
 | [Estación e infraestructura](modelos/escenario/estacion/README.md): andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles | Terminado |
+| [Industrias](modelos/escenario/industrias/README.md): mina, central, acería, cementera, refinería, fábricas, puerto… Un origen y un destino para cada mercancía | Terminado |
 
 ## Naturaleza
 

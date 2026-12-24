@@ -1,0 +1,57 @@
+{
+  "id": "cementera",
+  "nombre": "Fábrica de cemento",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "cemento"
+  ],
+  "consume": [
+    "carbon",
+    "ceniza"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "cemento"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        7
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "carbon",
+        "ceniza"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        0,
+        -21
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -34,
+      96,
+      34
+    ]
+  ],
+  "animaciones": {
+    "Horno_girar": 12.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "El horno gira con Horno_girar.",
+  "modelo": "modelos/escenario/industrias/Cementera"
+}

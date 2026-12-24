@@ -1,0 +1,21 @@
+{
+  "id": "muelle_puerto",
+  "nombre": "Muelle de puerto, 24 m",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [],
+  "consume": [],
+  "puntos": [],
+  "huella_m": [
+    [
+      2.6,
+      0,
+      26,
+      24
+    ]
+  ],
+  "borde_m": 26.0,
+  "agua_m": -3.2,
+  "notas": "Se repite cada 24 m a lo largo de la vía. El nivel del agua va a −3,2 m.",
+  "modelo": "modelos/escenario/industrias/Muelle_Puerto"
+}

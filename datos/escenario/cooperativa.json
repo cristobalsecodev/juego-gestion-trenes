@@ -1,0 +1,52 @@
+{
+  "id": "cooperativa",
+  "nombre": "Cooperativa agrícola",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "grano"
+  ],
+  "consume": [
+    "abono"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "grano"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        -7.2
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "abono"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        0,
+        13
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -28,
+      58,
+      28
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "",
+  "modelo": "modelos/escenario/industrias/Cooperativa"
+}

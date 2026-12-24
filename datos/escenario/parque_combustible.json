@@ -1,0 +1,38 @@
+{
+  "id": "parque_combustible",
+  "nombre": "Parque de combustible",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [],
+  "consume": [
+    "combustible"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "combustible"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        -0.4,
+        0
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -24,
+      52,
+      24
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "La cisterna se vacía por debajo, con mangueras.",
+  "modelo": "modelos/escenario/industrias/Parque_Combustible"
+}

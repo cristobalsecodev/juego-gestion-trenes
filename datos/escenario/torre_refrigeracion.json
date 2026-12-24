@@ -1,0 +1,18 @@
+{
+  "id": "torre_refrigeracion",
+  "nombre": "Torre de refrigeración",
+  "tipo": "industria",
+  "produce": [],
+  "consume": [],
+  "puntos": [],
+  "huella_m": [
+    [
+      -42,
+      -42,
+      42,
+      42
+    ]
+  ],
+  "notas": "Va suelta, con el origen en su centro. El nodo Vapor marca dónde sale la nube.",
+  "modelo": "modelos/escenario/industrias/Torre_Refrigeracion"
+}

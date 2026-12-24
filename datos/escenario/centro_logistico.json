@@ -1,0 +1,57 @@
+{
+  "id": "centro_logistico",
+  "nombre": "Centro logístico",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "paqueteria"
+  ],
+  "consume": [
+    "paqueteria",
+    "paletizada",
+    "contenedores"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "paqueteria",
+        "paletizada"
+      ],
+      "operacion": "ambas",
+      "posicion_m": [
+        0,
+        1.2,
+        -16
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "paqueteria",
+        "paletizada",
+        "contenedores"
+      ],
+      "operacion": "ambas",
+      "posicion_m": [
+        0,
+        1.2,
+        16
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -46,
+      74,
+      46
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Los contenedores necesitan Grua_Portico al lado.",
+  "modelo": "modelos/escenario/industrias/Centro_Logistico"
+}

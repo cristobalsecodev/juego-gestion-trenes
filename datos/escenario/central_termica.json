@@ -1,0 +1,52 @@
+{
+  "id": "central_termica",
+  "nombre": "Central térmica de carbón",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "ceniza"
+  ],
+  "consume": [
+    "carbon"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "carbon"
+      ],
+      "operacion": "descarga",
+      "posicion_m": [
+        0,
+        0,
+        -28
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "ceniza"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        24
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -42,
+      104,
+      42
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "El carbón se descarga por debajo del vagón, en un foso entre los carriles. Se acompaña de una o dos Torre_Refrigeracion.",
+  "modelo": "modelos/escenario/industrias/Central_Termica"
+}

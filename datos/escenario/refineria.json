@@ -1,0 +1,62 @@
+{
+  "id": "refineria",
+  "nombre": "Refinería",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "combustible"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "combustible"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        0
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "combustible"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        -16.8
+      ]
+    },
+    {
+      "nodo": "Carga_3",
+      "mercancias": [
+        "combustible"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.05,
+        16.8
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -42,
+      104,
+      42
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Tres bocas de carga a 16,8 m, la medida de una cisterna RR92. El nodo Llama es la punta de la antorcha.",
+  "modelo": "modelos/escenario/industrias/Refineria"
+}

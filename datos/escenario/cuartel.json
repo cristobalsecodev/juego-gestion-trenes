@@ -1,0 +1,43 @@
+{
+  "id": "cuartel",
+  "nombre": "Cuartel",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "vehiculos_militares"
+  ],
+  "consume": [
+    "vehiculos_militares"
+  ],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "vehiculos_militares"
+      ],
+      "operacion": "ambas",
+      "posicion_m": [
+        0,
+        1.2,
+        -20
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      3,
+      -40,
+      76,
+      40
+    ]
+  ],
+  "animaciones": {
+    "Barrera_subir": 3.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Los vehículos suben por Rampa_Testera, al final de una vía. Los nodos Plaza_1 a Plaza_5 son para los carros.",
+  "modelo": "modelos/escenario/industrias/Cuartel"
+}

@@ -10,6 +10,7 @@ Todo lo que es ferroviario y no es un tren. Hecho desde cero con scripts de Blen
 | [`catenaria/`](catenaria/README.md) | Postes, pórticos, soportes y cables |
 | [`deposito/`](deposito/README.md) | Cochera, puente giratorio, surtidor, aguada, depósito de agua y carbonera |
 | [`estacion/`](estacion/README.md) | Andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles |
+| [`industrias/`](industrias/README.md) | Mina, central, acería, cementera, refinería, fábricas, puerto… Un origen y un destino para cada mercancía |
 
 ## Carpetas comunes
 

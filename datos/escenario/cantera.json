@@ -1,0 +1,38 @@
+{
+  "id": "cantera",
+  "nombre": "Cantera y planta de áridos",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "balasto"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "balasto"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.5,
+        -10
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -30,
+      76,
+      30
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "El frente de la cantera se hace con el terreno y los Cortado_ de naturaleza.",
+  "modelo": "modelos/escenario/industrias/Cantera"
+}

@@ -18,7 +18,7 @@ def lin(c):
 LISOS = {'M_Cristal': ((.05, .07, .08), .08, .45), 'M_Ventana': ((.035, .05, .06), .12, 1), 'M_Lampara': ((.75, .74, .68), .3, 1), 'M_Foco_rojo': ((.20, .008, .006), .12, 1), 'M_Foco_verde': ((.006, .12, .045), .12, 1), 'M_Foco_amarillo': ((.30, .15, .006), .12, 1), 'M_Foco_blanco': ((.35, .36, .34), .12, 1), 'M_Foco_azul': ((.01, .04, .22), .12, 1), 'M_Agua': ((.02, .05, .05), .05, 1)}
 
 class Malla:
-    def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.az = np.random.default_rng(11)
+    def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.mezcla = 0; s.az = np.random.default_rng(11)
     def en(s, pos=(0, 0, 0), giro=0, eje='Z'): return _En(s, Matrix.Translation(pos) @ Matrix.Rotation(math.radians(giro), 4, eje))
     def _cara(s, p, u, tira, c, nuevo=False):
         if nuevo: s.n += 1
@@ -44,7 +44,7 @@ class Malla:
         q = [(p[i], a[i], b[i]) for i in range(len(p))]
         for k in range(k0, k1):
             r = _corta(_corta(q, k*H, 1), (k+1)*H, -1)
-            if len(r) > 2: s._cara([x[0] for x in r], [uv(tira, x[1], x[2]-k*H) for x in r], tira, c)
+            if len(r) > 2: s._cara([x[0] for x in r], [uv(tira, x[1]+s.mezcla*((k*k*1.37+k*.71) % 5), x[2]-k*H) for x in r], tira, c)
     def poli(s, p, tira, c=None, huecos=(), **k):                # poligono cualquiera, con huecos
         L = [[V(q) for q in p]]+[[V(q) for q in h] for h in huecos]; t = [q for l in L for q in l]; n = V((0, 0, 0))
         for i in range(len(p)): n += L[0][i-1].cross(L[0][i])
@@ -120,15 +120,15 @@ class Malla:
         if R < .2 or tira in LISOS: return s.piel([[o+d*t+(x*cos(a)+y*sin(a))*r for a in A] for r, t in prof], tira, c, tapas)
         s.n += 1; g = s.n; ang = [2*pi*i/n for i in range(n+1)]; H = alto(tira); L = 0; vu = max(1, round(2*pi*R*TIRAS[tira][3]/TIRAS[tira][4]))*TIRAS[tira][4]/TIRAS[tira][3] if 2*pi*R > 6 else 2*pi*R
         for (r0, t0), (r1, t1) in zip(prof, prof[1:]):
-            l = math.hypot(r1-r0, t1-t0); m = max(1, math.ceil(l/H-1e-6)) if s.lv < 2 else max(1, round(l/H/3)); e = l/m
+            l = math.hypot(r1-r0, t1-t0); m = max(1, math.ceil(l/H-1e-6)) if s.lv < 2 else max(1, round(l/H/3)); m = max(1, math.ceil(m/(1, 2, 2)[s.lv])) if s.mezcla else m; e = l/m
             if l < 1e-6: continue
             for k in range(m):
-                p, q = k/m, (k+1)/m; ra, rb = r0+(r1-r0)*p, r0+(r1-r0)*q; ta, tb = t0+(t1-t0)*p, t0+(t1-t0)*q; va, vb = (L % H, L % H+e) if L % H+e <= H else (0, min(e, H))
+                du = s.mezcla*((L*L*1.37+L*.71) % 5); p, q = k/m, (k+1)/m; ra, rb = r0+(r1-r0)*p, r0+(r1-r0)*q; ta, tb = t0+(t1-t0)*p, t0+(t1-t0)*q; va, vb = (L % H, L % H+e) if L % H+e <= H else (0, min(e, H))
                 for i in range(n):
                     P = [(ra, ta, i, va), (ra, ta, i+1, va), (rb, tb, i+1, vb), (rb, tb, i, vb)]
                     if ra < 1e-6: P.pop(0)
                     elif rb < 1e-6: P.pop(2)
-                    s._cara([o+d*h+(x*cos(ang[j % n]+gira)+y*sin(ang[j % n]+gira))*r for r, h, j, _ in P], [uv(tira, ang[j]/2/pi*vu, w) for _, _, j, w in P], tira, c)
+                    s._cara([o+d*h+(x*cos(ang[j % n]+gira)+y*sin(ang[j % n]+gira))*r for r, h, j, _ in P], [uv(tira, ang[j]/2/pi*vu+du, w) for _, _, j, w in P], tira, c)
                 L += e
         s.n = g
         if tapas:
