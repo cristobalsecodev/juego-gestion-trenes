@@ -5,7 +5,7 @@ import nat; from obra import *; from nat import *
 nat.SALIDA, nat.PREFIJO, nat.NDATOS = AGU, 'modelos/agua', os.path.join(RAIZ, 'datos', 'agua')
 _e = importlib.util.spec_from_file_location('rocas_nat', os.path.join(nat.BASE, 'rocas', 'fuente', 'modelo.py')); rocas = importlib.util.module_from_spec(_e); _e.loader.exec_module(rocas)
 class _A(nat._Modelo):
-    def pieza(s, *a, **k): M = super().pieza(*a, **k); M.mezcla = 1; return M
+    def pieza(s, *a, **k): M = super().pieza(*a, **k); M.mezcla = 1; M.bisel = .014; M.fino = 1.5; return M
 kit.Modelo = _A
 AGUA = -1.1                                                       # nivel del agua de los rios, bajo el terreno
 def onda(y, L, sem, n=3):

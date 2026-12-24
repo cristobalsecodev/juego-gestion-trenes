@@ -18,9 +18,9 @@ Los números son triángulos.
 |---|---|---|---|---|---|---|
 | `Acantilado_Caliza` | Acantilado de caliza, 18 m | — | 0,1 m | 2 172 | 620 | 334 |
 | `Acantilado_Esquisto` | Acantilado de pizarra oscura, 18 m | — | 0,1 m | 2 172 | 624 | 334 |
-| `Embarcadero` | Embarcadero de madera | — | 0,8 m | 1 248 | 696 | 424 |
+| `Embarcadero` | Embarcadero de madera | — | 0,8 m | 1 602 | 696 | 424 |
 | `Escollera` | Escollera de puerto | — | 2,0 m | 652 | 652 | 372 |
-| `Faro` | Faro | — | 23,9 m | 3 582 | 2 132 | 1 022 |
+| `Faro` | Faro | — | 23,9 m | 5 604 | 2 132 | 1 022 |
 | `Islote` | Rocas en el mar | — | 5,2 m | 1 236 | 336 | 140 |
 | `Lamina_Mar` | Mar, 48 × 48 m | — | -2,4 m | 288 | 72 | 2 |
 | `Playa_Dunas` | Playa con dunas | — | 1,8 m | 576 | 288 | 108 |

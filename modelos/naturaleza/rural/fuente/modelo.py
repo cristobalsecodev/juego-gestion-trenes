@@ -5,10 +5,22 @@ def pon(n, fn, nombre, tipo, climas, alto, notas='', **k): MODELOS[n] = (fn, {'n
 CAL, PIEDRA, MAD, OSC = '#f4f1e8', '#d8d0c0', '#8f6f4e', '#5d4632'
 
 # ================= PIEZAS =================
+class _R(nat._Modelo):
+    def pieza(s, *a, **k): M = super().pieza(*a, **k); M.bisel = .012; M.fino = 1.5; return M
+kit.Modelo = _R; _ventana = ventana
+def ventana(M, W, a, d, u0, u1, z0, z1, e, *k, **kk):
+    """la de siempre y, de cerca, con visillos detras del cristal en muchas de ellas"""
+    _ventana(M, W, a, d, u0, u1, z0, z1, e, *k, **kk); f = k[3] if len(k) > 3 else kk.get('fondo', .12)
+    if M.lv or z1-z0 < .5 or u1-u0 < .4: return
+    r = np.random.default_rng(int(abs(a[0]*131+a[1]*71+u0*53+z0*37)*10)); g = r.random(); o = V((*a, 0)); d = V((*d, 0)); n = V((d.y, -d.x, 0)); L = u1-u0; P = lambda u, z: o+d*u+Z*z-n*(f+.024)
+    if g > .75: return
+    w, zc = (r.uniform(.18, .34)*L, z0+.03) if g < .5 else (L*.5, z0+(z1-z0)*.45); cv = ('#f3efe6', '#e9e2d0', '#f7f5f0', '#c9b39a')[int(r.integers(4))]
+    for p, q in ((u0+.03, u0+w), (u1-w, u1-.03)): M.cara([P(p, zc), P(q, zc), P(q, z1-.03), P(p, z1-.03)], 'chapa', cv)
 def losa(M, p, e, t, c=None, bordes=(), canto='madera', cc=OSC, bajo=None):
     """faldon de tejado: poligono visto desde arriba en sentido antihorario. bordes: lados que quedan al aire"""
     p = [V(q) for q in p]; n = geometry.normal(p); u = Z.cross(n); u = u.normalized() if u.length > 1e-3 else V((1, 0, 0)); q = [a+Z*e for a in p]; M.cara(q, t, c, eje=u); M.cara(p[::-1], bajo or canto, cc)
     for i in bordes: a, b = i, (i+1) % len(p); M.cara([p[a], p[b], q[b], q[a]], canto, cc)
+    if t == 'teja' and 0 in bordes and abs(q[0].z-q[1].z) < .01: alero(M, q[0], q[1], c, canal=False)
 def manto(M, p, e0, g, bordes, dentro=.28):
     """capa de nieve sobre un faldon, con los bordes redondeados"""
     p = [V(q) for q in p]; n = geometry.normal(p); m = len(p); L = [((p[(i+1) % m]-p[i]).normalized()) for i in range(m)]; N = [n.cross(d) for d in L]
@@ -320,7 +332,7 @@ def isba(nieve):
 pon('Isba', isba(0), 'Isba siberiana', 'casa', [BO], 7.1); pon('Isba_Nevada', isba(1), 'Isba siberiana nevada', 'casa', [BO], 7.1)
 def lenera(nieve):
     def f(g):
-        M = g.pieza('Edificio'); [M.viga((x, y, -.3), (x, y, 2.0 if y < 0 else 2.5), .14, .14, 'madera', MAD) for x in (-1.9, 0, 1.9) for y in (-.7, .7)]; tablas(M, (1.95, .76), (-1.95, .76), .1, 2.35, .2, .03, '#7a5f45'); f_ = [(-2.3, -1.15, 1.92), (2.3, -1.15, 1.92), (2.3, 1.1, 2.6), (-2.3, 1.1, 2.6)]; losa(M, f_, .06, 'madera', '#7a5f45', (0, 1, 2, 3)); nieve and manto(g.pieza('Nieve'), f_, .06, .28, (0, 1, 2, 3)); lena(M, -1.8, -.1, -.6, .2, 1.45, 1); lena(M, .1, 1.8, -.6, .2, 1.1, 2)
+        M = g.pieza('Edificio'); M.fino = 1.; [M.viga((x, y, -.3), (x, y, 2.0 if y < 0 else 2.5), .14, .14, 'madera', MAD) for x in (-1.9, 0, 1.9) for y in (-.7, .7)]; tablas(M, (1.95, .76), (-1.95, .76), .1, 2.35, .2, .03, '#7a5f45'); f_ = [(-2.3, -1.15, 1.92), (2.3, -1.15, 1.92), (2.3, 1.1, 2.6), (-2.3, 1.1, 2.6)]; losa(M, f_, .06, 'madera', '#7a5f45', (0, 1, 2, 3)); nieve and manto(g.pieza('Nieve'), f_, .06, .28, (0, 1, 2, 3)); lena(M, -1.8, -.1, -.6, .2, 1.45, 1); lena(M, .1, 1.8, -.6, .2, 1.1, 2)
     return f
 pon('Lenera', lenera(0), 'Leñera', 'campo', [BO, AL], 2.7); pon('Lenera_Nevada', lenera(1), 'Leñera nevada', 'campo', [BO, AL], 2.95)
 def estacas(g):
@@ -344,7 +356,7 @@ pon('Aerogenerador', aero, 'Aerogenerador', 'energia', [ME, AT, BO], 122., 'La p
 BR = ((17.5, 4.2), (21.5, 5.2), (25.5, 3.8))                       # altura y vuelo de cada cruceta
 def torre(g):
     """torre de celosia de una linea de alta tension"""
-    M = g.pieza('Torre'); H = 30.; an = lambda z: 2.6*(1-z/17.5)+.75 if z < 17.5 else .75*(1-(z-17.5)/12.5*.75); zs = {0: (0, 2.6, 5, 7.3, 9.4, 11.4, 13.2, 14.8, 16.2, 17.5, 18.8, 20.1, 21.5, 22.8, 24.1, 25.5, 27.5, 29.6), 1: (0, 5, 9.4, 13.2, 17.5, 21.5, 25.5, 29.6), 2: (0, 9.4, 17.5, 25.5, 29.6)}[M.lv]; C = ((-1, -1), (1, -1), (1, 1), (-1, 1)); t = 'metal'; c = 'galva'; P = lambda i, z: V((C[i][0]*an(z), C[i][1]*an(z), z)); V_ = lambda a, b, w: M.viga(a, b, w, w*.6 if M.lv else w*.35, t, c)
+    M = g.pieza('Torre'); M.fino = 1.; H = 30.; an = lambda z: 2.6*(1-z/17.5)+.75 if z < 17.5 else .75*(1-(z-17.5)/12.5*.75); zs = {0: (0, 2.6, 5, 7.3, 9.4, 11.4, 13.2, 14.8, 16.2, 17.5, 18.8, 20.1, 21.5, 22.8, 24.1, 25.5, 27.5, 29.6), 1: (0, 5, 9.4, 13.2, 17.5, 21.5, 25.5, 29.6), 2: (0, 9.4, 17.5, 25.5, 29.6)}[M.lv]; C = ((-1, -1), (1, -1), (1, 1), (-1, 1)); t = 'metal'; c = 'galva'; P = lambda i, z: V((C[i][0]*an(z), C[i][1]*an(z), z)); V_ = lambda a, b, w: M.viga(a, b, w, w*.6 if M.lv else w*.35, t, c)
     for i in range(4):
         M.caja((C[i][0]*3.35-.4, C[i][1]*3.35-.4, -.4), (C[i][0]*3.35+.4, C[i][1]*3.35+.4, .25), 'hormigon'); V_(P(i, 0), P(i, 17.5), .20 if M.lv == 0 else .24); V_(P(i, 17.5), P(i, 29.6), .15 if M.lv == 0 else .2); j = (i+1) % 4
         for a, b in zip(zs, zs[1:]): V_(P(i, a), P(j, b), .09); M.lv < 2 and V_(P(j, a), P(i, b), .09); M.lv == 0 and V_(P(i, b), P(j, b), .08)

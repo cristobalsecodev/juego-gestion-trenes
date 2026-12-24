@@ -46,45 +46,45 @@ Los números son triángulos.
 | `Calle` | Calle de dos sentidos con aceras | 13 m | 0,2 m | 244 | 142 | 98 |
 | `Calle_Paso_Cebra` | Paso de peatones | 13 m | 0,2 m | 206 | 206 | 206 |
 | `Calle_Pueblo` | Calle de adoquín | 8 m | 0,1 m | 200 | 110 | 74 |
-| `Calle_Rotonda` | Rotonda urbana | 54 m | 1,1 m | 1 590 | 1 022 | 810 |
+| `Calle_Rotonda` | Rotonda urbana | 54 m | 1,1 m | 1 702 | 1 022 | 810 |
 | `Camino_Tierra` | Camino de tierra | 4,6 m | 0,1 m | 240 | 130 | 86 |
 | `Carretera_Cruce` | Cruce de carreteras | 42 m | 0,1 m | 650 | 502 | 458 |
 | `Carretera_Cruce_T` | Cruce de carreteras en T | 42 m | 0,1 m | 338 | 264 | 242 |
 | `Carretera` | Carretera de dos carriles | 10,8 m | 0,1 m | 280 | 162 | 118 |
-| `Carretera_Rotonda` | Rotonda de carretera | 72 m | 1,7 m | 2 002 | 1 262 | 1 012 |
+| `Carretera_Rotonda` | Rotonda de carretera | 72 m | 1,7 m | 2 114 | 1 262 | 1 012 |
 | `Cartel_Pueblo` | Cartel de entrada al pueblo | — | 2,3 m | 84 | 84 | 36 |
-| `Cono` | Cono de obra | — | 0,7 m | 176 | 116 | 80 |
+| `Cono` | Cono de obra | — | 0,7 m | 260 | 116 | 80 |
 | `Hito_Arista` | Hito de borde de carretera | — | 1,1 m | 48 | 48 | 48 |
 | `Panel_Direccion` | Panel de direcciones | — | 3,4 m | 90 | 90 | 36 |
 | `Paso_Autovia_Carretera` | Final de autovía: de cuatro carriles a dos | — | 0,2 m | 286 | 198 | 154 |
 | `Paso_Calle_Aparcamiento` | De calle a calle con aparcamiento | — | 0,2 m | 208 | 136 | 100 |
 | `Paso_Calle_Carretera` | Entrada al pueblo: de calle a carretera | — | 0,2 m | 282 | 204 | 156 |
-| `Portico_Autovia` | Pórtico de señales de autovía | — | 8,3 m | 1 440 | 792 | 520 |
-| `Quitamiedos_Final` | Final de quitamiedos | — | 0,8 m | 188 | 124 | 44 |
-| `Quitamiedos` | Quitamiedos | — | 0,8 m | 188 | 124 | 44 |
-| `Semaforo_Baculo` | Semáforo de báculo, sobre la calzada | — | 6,4 m | 1 144 | 772 | 320 |
-| `Semaforo_Calle` | Semáforo de calle | — | 3,3 m | 634 | 411 | 198 |
+| `Portico_Autovia` | Pórtico de señales de autovía | — | 8,3 m | 1 584 | 792 | 520 |
+| `Quitamiedos_Final` | Final de quitamiedos | — | 0,8 m | 212 | 124 | 44 |
+| `Quitamiedos` | Quitamiedos | — | 0,8 m | 212 | 124 | 44 |
+| `Semaforo_Baculo` | Semáforo de báculo, sobre la calzada | — | 6,4 m | 1 450 | 772 | 320 |
+| `Semaforo_Calle` | Semáforo de calle | — | 3,3 m | 803 | 411 | 198 |
 | `Trafico_Aparcamiento` | Señal de tráfico: aparcamiento | — | 2,7 m | 48 | 48 | 24 |
 | `Trafico_Ceda` | Señal de tráfico: ceda el paso | — | 2,8 m | 48 | 48 | 24 |
 | `Trafico_Curva_Derecha` | Señal de tráfico: curva a la derecha | — | 2,8 m | 52 | 52 | 24 |
 | `Trafico_Curva_Izquierda` | Señal de tráfico: curva a la izquierda | — | 2,8 m | 52 | 52 | 24 |
 | `Trafico_Estacion` | Señal de tráfico: estación de tren | — | 2,7 m | 48 | 48 | 24 |
-| `Trafico_Limite_120` | Señal de tráfico: límite de 120 | — | 2,8 m | 112 | 80 | 40 |
-| `Trafico_Limite_30` | Señal de tráfico: límite de 30 | — | 2,7 m | 112 | 80 | 40 |
-| `Trafico_Limite_50` | Señal de tráfico: límite de 50 | — | 2,7 m | 112 | 80 | 40 |
-| `Trafico_Limite_70` | Señal de tráfico: límite de 70 | — | 2,7 m | 112 | 80 | 40 |
-| `Trafico_Limite_90` | Señal de tráfico: límite de 90 | — | 2,8 m | 112 | 80 | 40 |
+| `Trafico_Limite_120` | Señal de tráfico: límite de 120 | — | 2,8 m | 152 | 80 | 40 |
+| `Trafico_Limite_30` | Señal de tráfico: límite de 30 | — | 2,7 m | 152 | 80 | 40 |
+| `Trafico_Limite_50` | Señal de tráfico: límite de 50 | — | 2,7 m | 152 | 80 | 40 |
+| `Trafico_Limite_70` | Señal de tráfico: límite de 70 | — | 2,7 m | 152 | 80 | 40 |
+| `Trafico_Limite_90` | Señal de tráfico: límite de 90 | — | 2,8 m | 152 | 80 | 40 |
 | `Trafico_Ninos` | Señal de tráfico: peligro: niños | — | 2,8 m | 48 | 48 | 24 |
-| `Trafico_No_Aparcar` | Señal de tráfico: prohibido aparcar | — | 2,6 m | 112 | 80 | 40 |
+| `Trafico_No_Aparcar` | Señal de tráfico: prohibido aparcar | — | 2,6 m | 152 | 80 | 40 |
 | `Trafico_Obras` | Señal de tráfico: obras | — | 2,8 m | 52 | 52 | 24 |
 | `Trafico_Paso_Tren` | Señal de tráfico: peligro: paso a nivel | — | 2,8 m | 52 | 52 | 24 |
 | `Trafico_Peatones` | Señal de tráfico: paso de peatones | — | 2,7 m | 48 | 48 | 24 |
 | `Trafico_Peligro` | Señal de tráfico: peligro | — | 2,8 m | 52 | 52 | 24 |
 | `Trafico_Prioridad` | Señal de tráfico: calzada con prioridad | — | 2,7 m | 48 | 48 | 24 |
-| `Trafico_Prohibido` | Señal de tráfico: dirección prohibida | — | 2,7 m | 112 | 80 | 40 |
-| `Trafico_Rotonda` | Señal de tráfico: rotonda | — | 2,7 m | 112 | 80 | 40 |
+| `Trafico_Prohibido` | Señal de tráfico: dirección prohibida | — | 2,7 m | 152 | 80 | 40 |
+| `Trafico_Rotonda` | Señal de tráfico: rotonda | — | 2,7 m | 152 | 80 | 40 |
 | `Trafico_Stop` | Señal de tráfico: stop | — | 2,7 m | 64 | 64 | 40 |
-| `Valla_Obra` | Valla de obra con luz | — | 1,2 m | 240 | 220 | 216 |
+| `Valla_Obra` | Valla de obra con luz | — | 1,2 m | 264 | 220 | 216 |
 
 ## Qué es supuesto
 

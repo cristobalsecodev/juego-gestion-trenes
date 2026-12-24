@@ -352,7 +352,7 @@ El tamaño y la silueta son los mismos en todos.
 | Planta o cultivo | 6 000 | 2 500 | 1 100 | |
 | Roca, cortado, nieve | 6 000 | 1 600 | 400 | |
 | Montaña de fondo, cárcava | 18 000 | 4 500 | 800 | |
-| Casa, molino, aerogenerador | 8 000 | 4 500 | 2 000 | |
+| Casa, molino, aerogenerador | 45 000 | 4 500 | 2 000 | |
 | Muro, valla, poste, torre eléctrica | 7 000 | 1 600 | 900 | |
 
 Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 triángulos, y a partir de unos 75 m no hace falta dibujarla.
@@ -430,11 +430,11 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 
 | Tipo | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
-| Edificio | 20 000 | 14 000 | 6 000 |
+| Edificio | 80 000 | 14 000 | 6 000 |
 | Vehículo | 32 000 | 5 500 | 2 400 |
 | Tramo de calle | 4 000 | 1 500 | 600 |
 | Cruce o rotonda | 4 500 | 3 000 | 1 500 |
-| Mobiliario, semáforo, señal | 3 000 | 1 500 | 700 |
+| Mobiliario, semáforo, señal | 8 000 | 1 500 | 700 |
 
 ## Agua
 
@@ -448,8 +448,8 @@ Están en `modelos/agua/<grupo>/`, con sus fichas en `datos/agua/`. Siguen las r
 | Tipo | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
 | Tramo de río o de costa | 7 000 | 2 600 | 900 |
-| Obra, faro, acantilado, cascada | 20 000 | 9 000 | 4 000 |
-| Barco | 14 000 | 7 000 | 3 200 |
+| Obra, faro, acantilado, cascada | 45 000 | 9 000 | 4 000 |
+| Barco | 40 000 | 7 000 | 3 200 |
 
 ## Personas y animales
 

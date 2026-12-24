@@ -19,8 +19,8 @@ Los números son triángulos.
 | Modelo | Qué es | Planta | Alto | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|---|---|---|
 | `Arroyo` | Arroyo | 12 × 8,0 m | 0,0 m | 848 | 298 | 220 |
-| `Canal` | Río encauzado por la ciudad | 12 × 12,4 m | 1,1 m | 530 | 386 | 122 |
-| `Cascada` | Cascada de 14 m | — | 14,0 m | 3 326 | 1 106 | 644 |
+| `Canal` | Río encauzado por la ciudad | 12 × 12,4 m | 1,1 m | 746 | 386 | 122 |
+| `Cascada` | Cascada de 14 m | — | 14,0 m | 3 366 | 1 106 | 644 |
 | `Lamina_Lago` | Agua de lago o embalse, 48 × 48 m | — | -1,1 m | 72 | 18 | 2 |
 | `Orilla_Lago` | Orilla de lago | — | 0,0 m | 474 | 164 | 122 |
 | `Paso_Arroyo_Rio` | De arroyo a río | — | 0,0 m | 288 | 158 | 80 |

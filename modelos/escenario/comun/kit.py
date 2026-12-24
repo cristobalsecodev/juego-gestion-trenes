@@ -18,7 +18,7 @@ def lin(c):
 LISOS = {'M_Cristal': ((.05, .07, .08), .08, .45), 'M_Ventana': ((.035, .05, .06), .12, 1), 'M_Lampara': ((.75, .74, .68), .3, 1), 'M_Foco_rojo': ((.20, .008, .006), .12, 1), 'M_Foco_verde': ((.006, .12, .045), .12, 1), 'M_Foco_amarillo': ((.30, .15, .006), .12, 1), 'M_Foco_blanco': ((.35, .36, .34), .12, 1), 'M_Foco_azul': ((.01, .04, .22), .12, 1), 'M_Agua': ((.02, .05, .05), .05, 1)}
 
 class Malla:
-    def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.mezcla = 0; s.az = np.random.default_rng(11)
+    def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.mezcla = 0; s.bisel = 0; s.fino = 1.; s.az = np.random.default_rng(11)
     def en(s, pos=(0, 0, 0), giro=0, eje='Z'): return _En(s, Matrix.Translation(pos) @ Matrix.Rotation(math.radians(giro), 4, eje))
     def _cara(s, p, u, tira, c, nuevo=False):
         if nuevo: s.n += 1
@@ -61,6 +61,7 @@ class Malla:
     def caja(s, a, b, tira, c=None, bis=0, caras='xXyYzZ', eje=None, mundo=False):
         """bis: chaflan, solo de cerca. caras: cuales se dibujan (minuscula, la del lado menor)"""
         x0, y0, z0 = (min(q) for q in zip(a, b)); x1, y1, z1 = (max(q) for q in zip(a, b))
+        bis = bis or (s.bisel if caras == 'xXyYzZ' and s.lv == 0 and .07 < min(abs(p-q) for p, q in zip(a, b)) and max(abs(p-q) for p, q in zip(a, b)) < 9 else 0)
         if bis and s.lv == 0 and min(x1-x0, y1-y0, z1-z0) > 2.2*bis:
             d = (x1-x0, y1-y0, z1-z0); e = d.index(max(d)); i, j = [q for q in range(3) if q != e]; lo, hi = (x0, y0, z0), (x1, y1, z1)
             def P(t, q): r = [0, 0, 0]; r[e] = t; r[i], r[j] = q; return r
@@ -111,7 +112,7 @@ class Malla:
         x.normalize(); y = x.cross(d); W, H, t = w/2, h/2, e/2
         q = {'I': [(W, H), (-W, H), (-W, H-e), (-t, H-e), (-t, e-H), (-W, e-H), (-W, -H), (W, -H), (W, e-H), (t, e-H), (t, H-e), (W, H-e)], 'L': [(-W, H), (-W, -H), (W, -H), (W, e-H), (e-W, e-H), (e-W, H)], 'U': [(W, H), (-W, H), (-W, -H), (W, -H), (W, e-H), (e-W, e-H), (e-W, H-e), (W, H-e)], 'T': [(W, H), (-W, H), (-W, H-e), (-t, H-e), (-t, -H), (t, -H), (t, H-e), (W, H-e)]}[forma]
         s.piel([[p+x*i+y*j for i, j in q] for p in (a, b)], tira, c)
-    def lados(s, n): return max(3 if n < 7 else 4 if n < 12 else 6, round(n*(1, .62, .4)[s.lv]))
+    def lados(s, n): return max(3 if n < 7 else 4 if n < 12 else 6, round(n*(s.fino, .62, .4)[s.lv]))
     def cil(s, a, b, r, tira, c=None, r1=None, n=12, tapas=True):
         a, b = V(a), V(b); s.torno(a, b-a, [(r, 0), (r if r1 is None else r1, (b-a).length)], tira, c, n, tapas)
     def torno(s, o, d, prof, tira, c=None, n=16, tapas=True, gira=0):
