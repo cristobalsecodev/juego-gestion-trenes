@@ -1,0 +1,10 @@
+{
+  "id": "contenedor_verde",
+  "nombre": "Contenedor de basura",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.52,
+  "modelo": "modelos/ciudad/mobiliario/Contenedor_Verde"
+}

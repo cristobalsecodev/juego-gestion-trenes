@@ -1,0 +1,18 @@
+{
+  "id": "adosados",
+  "nombre": "Casas adosadas",
+  "tipo": "vivienda",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -12,
+      -7.5,
+      12,
+      4.5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 8.6,
+  "modelo": "modelos/ciudad/edificios/Adosados"
+}

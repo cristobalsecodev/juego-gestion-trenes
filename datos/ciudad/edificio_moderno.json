@@ -1,0 +1,18 @@
+{
+  "id": "edificio_moderno",
+  "nombre": "Edificio de pisos moderno",
+  "tipo": "vivienda",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9,
+      -7.7,
+      9,
+      6.5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 27.6,
+  "modelo": "modelos/ciudad/edificios/Edificio_Moderno"
+}

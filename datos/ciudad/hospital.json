@@ -1,0 +1,18 @@
+{
+  "id": "hospital",
+  "nombre": "Hospital",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -18,
+      -11,
+      28,
+      6
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 30.2,
+  "modelo": "modelos/ciudad/servicios/Hospital"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "papelera",
+  "nombre": "Papelera",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.9,
+  "modelo": "modelos/ciudad/mobiliario/Papelera"
+}

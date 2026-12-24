@@ -1,0 +1,21 @@
+{
+  "id": "campo_futbol",
+  "nombre": "Campo de fútbol",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -32,
+      -48,
+      32.6,
+      48
+    ]
+  ],
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 16.4,
+  "modelo": "modelos/ciudad/servicios/Campo_Futbol"
+}

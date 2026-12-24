@@ -2,7 +2,7 @@
 Se dibuja en metros, con x = derecha, y = fondo y z = altura; el suelo esta en z = 0."""
 import os, sys; AQUI = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.abspath(os.path.join(AQUI, '..')); sys.path[:0] = [AQUI, os.path.join(BASE, '..', 'escenario', 'comun')]
 import hojas, tierra, follaje, kit; from kit import *; from scipy.spatial import cKDTree
-NDATOS = os.path.join(RAIZ, 'datos', 'naturaleza'); NIVELES = 4
+NDATOS = os.path.join(RAIZ, 'datos', 'naturaleza'); NIVELES = 4; SALIDA, PREFIJO = BASE, 'modelos/naturaleza'      # donde se guarda; los modelos de ciudad lo cambian
 _y = 0
 for _n, (_p, _k) in tierra.NAT.items(): TIRAS[_n] = ('Naturaleza', _y+8, _p, _k, 2048, 4096); _y += _p+16
 for _n, _m in tierra.SUELOS.items(): TIRAS['s_'+_n] = (f'Suelo_{_n.capitalize()}', 0, 2048, 2048/_m, 2048, 2048)
@@ -139,7 +139,7 @@ def lejano(g, celda, ancho, alto, x0=0., planos=2, z0=0.):
 def exporta(ob, r):
     bpy.context.view_layer.update(); bpy.ops.export_scene.gltf(filepath=r, export_format='GLB', export_yup=True, export_apply=False, export_image_format='AUTO', export_animations=any(o.animation_data for o in ob), export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False); kit._enlazar(r)
 def generar(grupo, modelos, solo=None):
-    os.makedirs(NDATOS, exist_ok=True); D = os.path.join(BASE, grupo); P = os.path.join(BASE, 'texturas', 'Lejanos.json')
+    os.makedirs(NDATOS, exist_ok=True); D = os.path.join(SALIDA, grupo); P = os.path.join(BASE, 'texturas', 'Lejanos.json')
     for n, (fn, ficha) in modelos.items():
         if solo and not any(n == s or (s.endswith('*') and n.startswith(s[:-1])) for s in solo): continue
         T = []; niv = ficha.get('niveles', 3)
@@ -149,7 +149,7 @@ def generar(grupo, modelos, solo=None):
             bpy.ops.wm.read_factory_settings(use_empty=True); f = fn if lv < 3 else (lambda g: lejano(g, n, 0, 0)); ob = monta(n, f, lv)
             if lv == 0 and n != 'Carambanos': ficha = {**ficha, 'altura_m': round(max((o.matrix_world @ v.co).z for o in ob if o.type == 'MESH' for v in o.data.vertices), 2)}      # la medida de verdad
             exporta(ob, r); T.append(tris(ob))
-        q = {'id': n.lower(), **ficha, 'modelo': f'modelos/naturaleza/{grupo}/{n}'}; open(f'{NDATOS}/{n.lower()}.json', 'w').write(json.dumps(q, ensure_ascii=False, indent=2)+'\n'); print('#', n, T, [round(os.path.getsize(f'{D}/{n}_LOD{k}.glb')/1e3) for k in range(len(T))], 'kB', flush=True)
+        q = {'id': n.lower(), **ficha, 'modelo': f'{PREFIJO}/{grupo}/{n}'}; open(f'{NDATOS}/{n.lower()}.json', 'w').write(json.dumps(q, ensure_ascii=False, indent=2)+'\n'); print('#', n, T, [round(os.path.getsize(f'{D}/{n}_LOD{k}.glb')/1e3) for k in range(len(T))], 'kB', flush=True)
 def lanzar(grupo, modelos):
     a = sys.argv[1:]
     if a: return generar(grupo, modelos, a)

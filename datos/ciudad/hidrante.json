@@ -1,0 +1,10 @@
+{
+  "id": "hidrante",
+  "nombre": "Boca de incendios",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.75,
+  "modelo": "modelos/ciudad/mobiliario/Hidrante"
+}

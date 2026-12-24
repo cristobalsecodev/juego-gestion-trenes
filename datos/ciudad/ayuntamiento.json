@@ -1,0 +1,18 @@
+{
+  "id": "ayuntamiento",
+  "nombre": "Ayuntamiento",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10,
+      -10.4,
+      10,
+      7
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 23.4,
+  "modelo": "modelos/ciudad/servicios/Ayuntamiento"
+}

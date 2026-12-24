@@ -1,0 +1,18 @@
+{
+  "id": "chale_a",
+  "nombre": "Chalé",
+  "tipo": "vivienda",
+  "zona": "España",
+  "huella_m": [
+    [
+      -5,
+      -8.5,
+      5,
+      4.5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 8.7,
+  "modelo": "modelos/ciudad/edificios/Chale_A"
+}

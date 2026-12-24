@@ -1,0 +1,13 @@
+{
+  "id": "farola_clasica",
+  "nombre": "Farola de fundición",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 4.32,
+  "modelo": "modelos/ciudad/mobiliario/Farola_Clasica"
+}

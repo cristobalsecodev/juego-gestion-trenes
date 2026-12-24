@@ -1,0 +1,18 @@
+{
+  "id": "casa_entramado_a",
+  "nombre": "Casa de entramado con panadería",
+  "tipo": "vivienda",
+  "zona": "Alemania",
+  "huella_m": [
+    [
+      -4,
+      -5.6,
+      4,
+      5
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 14.2,
+  "modelo": "modelos/ciudad/edificios/Casa_Entramado_A"
+}

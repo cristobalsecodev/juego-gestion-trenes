@@ -1,0 +1,18 @@
+{
+  "id": "nave_industrial_b",
+  "nombre": "Taller mecánico",
+  "tipo": "comercio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10,
+      -8,
+      10,
+      22
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 9.1,
+  "modelo": "modelos/ciudad/servicios/Nave_Industrial_B"
+}

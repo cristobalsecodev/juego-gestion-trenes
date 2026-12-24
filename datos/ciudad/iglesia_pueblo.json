@@ -1,0 +1,18 @@
+{
+  "id": "iglesia_pueblo",
+  "nombre": "Iglesia con torre",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10,
+      -18.7,
+      10,
+      19
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 34.6,
+  "modelo": "modelos/ciudad/servicios/Iglesia_Pueblo"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "estatua",
+  "nombre": "Estatua de bronce",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 4.73,
+  "modelo": "modelos/ciudad/mobiliario/Estatua"
+}

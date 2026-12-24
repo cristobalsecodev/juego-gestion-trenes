@@ -1,0 +1,10 @@
+{
+  "id": "buzon",
+  "nombre": "Buzón",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.31,
+  "modelo": "modelos/ciudad/mobiliario/Buzon"
+}

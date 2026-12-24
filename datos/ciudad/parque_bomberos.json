@@ -1,0 +1,18 @@
+{
+  "id": "parque_bomberos",
+  "nombre": "Parque de bomberos",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10,
+      -14,
+      12,
+      7
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 16.2,
+  "modelo": "modelos/ciudad/servicios/Parque_Bomberos"
+}

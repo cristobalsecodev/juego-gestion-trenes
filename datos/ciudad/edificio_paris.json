@@ -1,0 +1,18 @@
+{
+  "id": "edificio_paris",
+  "nombre": "Edificio parisino",
+  "tipo": "vivienda",
+  "zona": "Francia",
+  "huella_m": [
+    [
+      -8,
+      -8.3,
+      8,
+      7
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 23.9,
+  "modelo": "modelos/ciudad/edificios/Edificio_Paris"
+}

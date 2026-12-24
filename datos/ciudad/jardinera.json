@@ -1,0 +1,10 @@
+{
+  "id": "jardinera",
+  "nombre": "Jardinera con flores",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.98,
+  "modelo": "modelos/ciudad/mobiliario/Jardinera"
+}

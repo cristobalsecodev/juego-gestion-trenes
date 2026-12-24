@@ -1,0 +1,18 @@
+{
+  "id": "casa_nordica_amarilla",
+  "nombre": "Casa nórdica amarilla",
+  "tipo": "vivienda",
+  "zona": "Escandinavia",
+  "huella_m": [
+    [
+      -4,
+      -4.8,
+      4,
+      3.4
+    ]
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 9.3,
+  "modelo": "modelos/ciudad/edificios/Casa_Nordica_Amarilla"
+}

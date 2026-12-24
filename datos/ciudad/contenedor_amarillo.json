@@ -1,0 +1,10 @@
+{
+  "id": "contenedor_amarillo",
+  "nombre": "Contenedor de envases",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 1.52,
+  "modelo": "modelos/ciudad/mobiliario/Contenedor_Amarillo"
+}

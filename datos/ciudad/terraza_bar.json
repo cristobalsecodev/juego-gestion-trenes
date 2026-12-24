@@ -1,0 +1,10 @@
+{
+  "id": "terraza_bar",
+  "nombre": "Mesa de terraza",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 2.6,
+  "modelo": "modelos/ciudad/mobiliario/Terraza_Bar"
+}

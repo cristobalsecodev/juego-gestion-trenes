@@ -1,0 +1,13 @@
+{
+  "id": "marquesina_bus",
+  "nombre": "Parada de autobús",
+  "tipo": "mobiliario",
+  "zona": "Europa",
+  "niveles": 3,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 2.6,
+  "modelo": "modelos/ciudad/mobiliario/Marquesina_Bus"
+}
