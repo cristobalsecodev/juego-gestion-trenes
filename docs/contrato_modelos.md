@@ -319,7 +319,7 @@ Están en `modelos/escenario/obras/` y siguen las reglas de la vía: altura 0 en
 
 | LOD0 | LOD1 | LOD2 |
 |---|---|---|
-| 70 000 | 22 000 | 8 000 |
+| 80 000 | 22 000 | 9 000 |
 
 ## Naturaleza
 

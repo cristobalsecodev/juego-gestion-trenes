@@ -1,0 +1,12 @@
+{
+  "id": "acopio_carriles",
+  "nombre": "Carriles apilados",
+  "tipo": "material",
+  "largo_m": 18.15,
+  "ancho_m": 2.0,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 0.6,
+  "modelo": "modelos/ciudad/obra/Acopio_Carriles"
+}

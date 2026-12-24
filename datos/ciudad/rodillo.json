@@ -1,0 +1,15 @@
+{
+  "id": "rodillo",
+  "nombre": "Rodillo compactador",
+  "tipo": "maquina",
+  "largo_m": 5.2,
+  "ancho_m": 2.36,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 11,
+  "plazas": 1,
+  "pintura": true,
+  "notas": "Giran las dos ruedas y la pieza `Rodillo`.",
+  "altura_m": 3.08,
+  "modelo": "modelos/ciudad/obra/Rodillo"
+}

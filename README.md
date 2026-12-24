@@ -141,6 +141,8 @@ Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Regl
 | [Calles y carreteras](modelos/ciudad/carretera/README.md): tramos, cruces, rotondas, semáforos y señales | Terminado |
 | [Vehículos](modelos/ciudad/vehiculos/README.md): 27, sin marcas | Terminado |
 | [Época antigua](modelos/ciudad/epoca/README.md): 26 vehículos y objetos de 1900 a 1960 | Terminado |
+| [Obra y maquinaria](modelos/ciudad/obra/README.md): 29, con las máquinas animadas | Terminado |
+| [Monumentos](modelos/ciudad/monumentos/README.md): 14 | Terminado |
 
 ## Agua
 

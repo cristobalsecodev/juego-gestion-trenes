@@ -1,0 +1,12 @@
+{
+  "id": "generador",
+  "nombre": "Grupo electrógeno",
+  "tipo": "obra",
+  "largo_m": 2.2,
+  "ancho_m": 1.1,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.62,
+  "modelo": "modelos/ciudad/obra/Generador"
+}

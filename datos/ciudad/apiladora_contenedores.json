@@ -1,0 +1,15 @@
+{
+  "id": "apiladora_contenedores",
+  "nombre": "Apiladora de contenedores",
+  "tipo": "maquina",
+  "largo_m": 11.95,
+  "ancho_m": 6.24,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 70,
+  "plazas": 1,
+  "pintura": true,
+  "notas": "Lleva un contenedor de 20 pies en la pieza `Contenedor`, que se puede ocultar.",
+  "altura_m": 7.59,
+  "modelo": "modelos/ciudad/obra/Apiladora_Contenedores"
+}

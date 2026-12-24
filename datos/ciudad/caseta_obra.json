@@ -1,0 +1,12 @@
+{
+  "id": "caseta_obra",
+  "nombre": "Caseta de obra",
+  "tipo": "edificio",
+  "largo_m": 3.2,
+  "ancho_m": 6.1,
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 2.83,
+  "modelo": "modelos/ciudad/obra/Caseta_Obra"
+}

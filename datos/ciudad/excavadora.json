@@ -1,0 +1,18 @@
+{
+  "id": "excavadora",
+  "nombre": "Excavadora de cadenas",
+  "tipo": "maquina",
+  "largo_m": 9.7,
+  "ancho_m": 2.9,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 22,
+  "plazas": 1,
+  "pintura": true,
+  "animaciones": {
+    "Excavar": 8.5
+  },
+  "notas": "",
+  "altura_m": 4.52,
+  "modelo": "modelos/ciudad/obra/Excavadora"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "catedral",
+  "nombre": "Catedral gótica",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -18.5,
+      -32.7,
+      18.5,
+      38.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "Las torres llegan a 66 m: se ven desde todo el mapa.",
+  "altura_m": 66.65,
+  "modelo": "modelos/ciudad/monumentos/Catedral"
+}

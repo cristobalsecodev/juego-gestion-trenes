@@ -1,0 +1,15 @@
+{
+  "id": "grua_torre",
+  "nombre": "Grúa torre",
+  "tipo": "maquina",
+  "largo_m": 47.8,
+  "ancho_m": 4.8,
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "animaciones": {
+    "Girar": 46.0
+  },
+  "notas": "El giro necesita 36 m libres alrededor, por encima de 14 m de altura.",
+  "altura_m": 39.23,
+  "modelo": "modelos/ciudad/obra/Grua_Torre"
+}

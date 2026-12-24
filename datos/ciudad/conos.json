@@ -1,0 +1,12 @@
+{
+  "id": "conos",
+  "nombre": "Conos",
+  "tipo": "obra",
+  "largo_m": 0.63,
+  "ancho_m": 2.58,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 0.74,
+  "modelo": "modelos/ciudad/obra/Conos"
+}

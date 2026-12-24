@@ -1,0 +1,12 @@
+{
+  "id": "andamio",
+  "nombre": "Andamio de tres pisos",
+  "tipo": "obra",
+  "largo_m": 0.98,
+  "ancho_m": 5.05,
+  "niveles": 3,
+  "clase_": "via",
+  "notas": "Se puede repetir de lado cada 5 m.",
+  "altura_m": 7.02,
+  "modelo": "modelos/ciudad/obra/Andamio"
+}

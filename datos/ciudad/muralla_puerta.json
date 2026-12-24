@@ -1,0 +1,21 @@
+{
+  "id": "muralla_puerta",
+  "nombre": "Puerta de la muralla, 12 m",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.5,
+      -1.2,
+      2.0,
+      13.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "se_repite": true,
+  "largo_m": 12.0,
+  "notas": "Encaja con `Muralla`. El paso tiene 6 m de ancho y 6,2 de alto: cabe una calle.",
+  "altura_m": 12.75,
+  "modelo": "modelos/ciudad/monumentos/Muralla_Puerta"
+}

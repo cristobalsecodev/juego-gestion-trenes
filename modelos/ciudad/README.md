@@ -20,6 +20,8 @@ Montadas con estos modelos, los árboles, la vía y trenes que ya había. Sirven
 | [`carretera/`](carretera/README.md) | Calles, avenida, carretera, autovía, cruces, rotondas, semáforos y señales |
 | [`vehiculos/`](vehiculos/README.md) | 27: turismos, furgonetas, camiones, autobuses, emergencias y máquinas del campo |
 | [`epoca/`](epoca/README.md) | 26 de 1900 a 1960: carros, coches de caballos, automóviles, camiones, autobuses, surtidor, farola de gas, equipajes… |
+| [`obra/`](obra/README.md) | 29: excavadora, pala, grúa torre, apiladora de contenedores, edificio en obras, carriles y traviesas apilados, vallas… |
+| [`monumentos/`](monumentos/README.md) | 14: catedral, castillo, murallas, acueducto, plaza de toros, iglesias, torre del reloj, estatuas… |
 
 ## Carpetas comunes
 

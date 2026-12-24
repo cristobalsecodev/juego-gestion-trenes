@@ -1,0 +1,18 @@
+{
+  "id": "carretilla_elevadora",
+  "nombre": "Carretilla elevadora",
+  "tipo": "maquina",
+  "largo_m": 3.5,
+  "ancho_m": 1.16,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 3.5,
+  "plazas": 1,
+  "pintura": true,
+  "animaciones": {
+    "Subir": 7.0
+  },
+  "notas": "",
+  "altura_m": 2.31,
+  "modelo": "modelos/ciudad/obra/Carretilla_Elevadora"
+}

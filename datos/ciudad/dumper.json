@@ -1,0 +1,18 @@
+{
+  "id": "dumper",
+  "nombre": "Dumper articulado",
+  "tipo": "maquina",
+  "largo_m": 9.6,
+  "ancho_m": 2.96,
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "masa_t": 21,
+  "plazas": 1,
+  "pintura": true,
+  "animaciones": {
+    "Volcar": 9.0
+  },
+  "notas": "La tierra va en la pieza `Carga`, que se puede ocultar.",
+  "altura_m": 3.63,
+  "modelo": "modelos/ciudad/obra/Dumper"
+}

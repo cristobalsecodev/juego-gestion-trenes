@@ -1,0 +1,12 @@
+{
+  "id": "hormigonera_pequena",
+  "nombre": "Hormigonera de obra",
+  "tipo": "obra",
+  "largo_m": 1.05,
+  "ancho_m": 1.0,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "Gira la pieza `Tambor`.",
+  "altura_m": 1.3,
+  "modelo": "modelos/ciudad/obra/Hormigonera_Pequena"
+}

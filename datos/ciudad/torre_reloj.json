@@ -1,0 +1,19 @@
+{
+  "id": "torre_reloj",
+  "nombre": "Torre del reloj",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -5.2,
+      -5.2,
+      5.2,
+      5.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "Para ciudades inglesas.",
+  "altura_m": 67.05,
+  "modelo": "modelos/ciudad/monumentos/Torre_Reloj"
+}

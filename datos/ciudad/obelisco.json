@@ -1,0 +1,19 @@
+{
+  "id": "obelisco",
+  "nombre": "Obelisco",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.2,
+      -3.2,
+      3.2,
+      3.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "otro",
+  "notas": "",
+  "altura_m": 19.4,
+  "modelo": "modelos/ciudad/monumentos/Obelisco"
+}

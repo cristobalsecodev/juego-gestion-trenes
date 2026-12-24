@@ -1,0 +1,19 @@
+{
+  "id": "estatua_ecuestre",
+  "nombre": "Estatua ecuestre",
+  "tipo": "monumento",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2,
+      -2.9,
+      2,
+      2.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "otro",
+  "notas": "",
+  "altura_m": 7.21,
+  "modelo": "modelos/ciudad/monumentos/Estatua_Ecuestre"
+}

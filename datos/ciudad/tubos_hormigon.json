@@ -1,0 +1,12 @@
+{
+  "id": "tubos_hormigon",
+  "nombre": "Tubos de hormigón",
+  "tipo": "material",
+  "largo_m": 6.2,
+  "ancho_m": 3.3,
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.34,
+  "modelo": "modelos/ciudad/obra/Tubos_Hormigon"
+}
