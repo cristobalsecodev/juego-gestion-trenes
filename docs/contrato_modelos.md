@@ -422,6 +422,13 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 - **Interior.** En el LOD0 de los turismos, los cristales usan `M_Cristal` (transparente) y dentro hay asientos, volante y salpicadero. En los demás niveles son `M_Ventana`, opacos.
 - **Marcas.** Ningún coche, tienda ni cartel lleva marcas, nombres o logotipos reales.
 
+- **`epoca`**: años en que encaja un vehículo u objeto (`modelos/ciudad/epoca`).
+- **`clase_`** en la ficha dice con qué tope de triángulos se comprueba, cuando no es el de su grupo.
+- **`se_repite`** y **`largo_m`**: tramos que casan consigo mismos hacia el fondo (murallas, vallas, pasarelas, pista de aterrizaje).
+- **`colgado`**: la altura 0 no es el suelo, sino el cable del que cuelga (cabinas y sillas de telecabina).
+- **Piezas que se ocultan.** `Carga`, `Equipaje` y `Contenedor` son mallas aparte: sin ellas, el vehículo va vacío.
+- **Animaciones.** Solo en el LOD0, y la ficha dice cuántos segundos duran. Las de feria, riego, hélices y grúas se repiten sin salto.
+
 | Material nuevo | Para qué |
 |---|---|
 | `M_Letreros`, `M_Letreros2` | Tiendas, señales de tráfico, carteles y matrículas |
@@ -434,6 +441,7 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 | Vehículo | 32 000 | 5 500 | 2 400 |
 | Tramo de calle | 4 000 | 1 500 | 600 |
 | Cruce o rotonda | 4 500 | 3 000 | 1 500 |
+| Grande: catedral, estadio, noria, grúa torre | 80 000 | 22 000 | 9 000 |
 | Mobiliario, semáforo, señal | 8 000 | 1 500 | 700 |
 
 ## Agua
