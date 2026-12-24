@@ -223,6 +223,7 @@ class Modelo:
     def nodo(s, n, pos, giro=0, padre=None): s.nod.append((n, V(pos), giro, padre))           # punto vacio; giro: grados hacia la derecha de su frente
     def gira(s, pieza, pista, eje, claves): s.an.append((pieza, pista, 'g', eje, claves))         # claves: [(segundo, grados)]
     def mueve(s, pieza, pista, claves): s.an.append((pieza, pista, 'm', None, claves))           # claves: [(segundo, (x, y, z))]
+    def recorre(s, pieza, pista, claves): s.an.append((pieza, pista, 'r', None, claves))         # claves: [(segundo, desplazamiento, cuaternion)]; para lo que sigue un camino
 
 _mat = {}
 def material(n):
@@ -280,7 +281,10 @@ def _sombra(objs, extra=(), R=.9, fuerza=.7):
 
 def _animar(o, pista, tipo, eje, claves, fps=30):
     act = bpy.data.actions.new(f'{pista}|{o.name}'); o.animation_data_create(); o.animation_data.action = act; base = o.location.copy(); rot = o.rotation_euler.copy()
+    if tipo == 'r': o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (1, 0, 0, 0); ant = None
     for t, k in claves:
+        if tipo == 'r':
+            q = k[1].copy(); q.x, q.y = -q.x, -q.y; q = q if ant is None or q.dot(ant) >= 0 else -q; ant = q; o.location = base+V((-k[0].x, -k[0].y, k[0].z)); o.rotation_quaternion = q; o.keyframe_insert('location', frame=1+t*fps); o.keyframe_insert('rotation_quaternion', frame=1+t*fps); continue
         if tipo == 'g': i = 'xyz'.index(eje); o.rotation_euler[i] = rot[i]+math.radians(k)*(-1 if i < 2 else 1); o.keyframe_insert('rotation_euler', frame=1+t*fps)       # el giro de media vuelta invierte x e y
         else: o.location = base+V((-k[0], -k[1], k[2])); o.keyframe_insert('location', frame=1+t*fps)
     for l in act.layers:
@@ -289,6 +293,7 @@ def _animar(o, pista, tipo, eje, claves, fps=30):
                 for fc in cb.fcurves:
                     for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
     sl = o.animation_data.action_slot; o.animation_data.action = None; tr = o.animation_data.nla_tracks.new(); tr.name = pista; st = tr.strips.new(pista, 1, act); st.action_slot = sl; tr.mute = True; o.location = base; o.rotation_euler = rot
+    if tipo == 'r': o.rotation_quaternion = (1, 0, 0, 0)
 
 def montar(nombre, fn, lv):
     """monta un nivel en la escena y devuelve sus objetos"""
@@ -299,7 +304,7 @@ def montar(nombre, fn, lv):
         o = _objeto(M, n+q, E(o_)); O[n] = o; ori[n] = E(o_); o.parent = O[padre]; o.location = GIRO @ (ori[n]-ori[padre]); mallas += [o] if n not in g.sin_ao and all(m.name not in LISOS for m in o.data.materials) else []
     for n, p, a, padre in g.nod: o = bpy.data.objects.new(n+q, None); sc.collection.objects.link(o); o.parent = O[padre]; o.location = GIRO @ (E(p)-ori[padre]); o.rotation_euler = (0, 0, -math.radians(a*sg)); o.empty_display_size = .4; O[n] = o
     _sombra(mallas, g.vecinos)
-    if lv == 0 or (lv == 1 and getattr(g, 'anima_todo', False)): sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
+    if lv == 0 or (lv == 1 and getattr(g, 'anima_todo', False)): sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(q[0], q[1:]) for q in k] if t == 'r' else [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
     return list(O.values())
 
 RUTA = lambda n: f'{hojas.TEX}/{n}.jpg'                          # donde esta cada textura; los modelos de naturaleza anaden las suyas

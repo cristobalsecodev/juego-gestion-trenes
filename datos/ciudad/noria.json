@@ -1,0 +1,26 @@
+{
+  "id": "noria",
+  "nombre": "Noria gigante",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -19.9,
+      -8.4,
+      19.9,
+      9.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "animaciones": {
+    "Girar": 40.0
+  },
+  "luces": [
+    "Lampara",
+    "Luces"
+  ],
+  "notas": "`Girar` da una vuelta en 40 s y las cabinas siguen derechas.",
+  "altura_m": 40.74,
+  "modelo": "modelos/ciudad/feria/Noria"
+}

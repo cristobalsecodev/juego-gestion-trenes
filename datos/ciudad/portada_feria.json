@@ -1,0 +1,22 @@
+{
+  "id": "portada_feria",
+  "nombre": "Portada de la feria",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -8.6,
+      -0.7,
+      8.6,
+      0.7
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Por el arco central, de 7,2 m, cabe una calle.",
+  "altura_m": 9.8,
+  "modelo": "modelos/ciudad/feria/Portada_Feria"
+}

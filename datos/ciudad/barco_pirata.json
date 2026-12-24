@@ -1,0 +1,22 @@
+{
+  "id": "barco_pirata",
+  "nombre": "Barco pirata",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -4.4,
+      -10.2,
+      4.4,
+      7.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "animaciones": {
+    "Balancear": 4.0
+  },
+  "notas": "Se balancea 52° a cada lado; necesita libre todo su hueco.",
+  "altura_m": 9.72,
+  "modelo": "modelos/ciudad/feria/Barco_Pirata"
+}

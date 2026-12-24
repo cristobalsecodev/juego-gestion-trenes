@@ -1,0 +1,19 @@
+{
+  "id": "palacio_justicia",
+  "nombre": "Palacio de justicia",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -15.4,
+      -13.7,
+      15.4,
+      10.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "",
+  "altura_m": 19.4,
+  "modelo": "modelos/ciudad/lugares/Palacio_Justicia"
+}

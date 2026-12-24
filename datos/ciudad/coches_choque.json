@@ -1,0 +1,22 @@
+{
+  "id": "coches_choque",
+  "nombre": "Coches de choque",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10.4,
+      -7.8,
+      10.4,
+      7.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 5.8,
+  "modelo": "modelos/ciudad/feria/Coches_Choque"
+}

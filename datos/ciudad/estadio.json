@@ -1,0 +1,22 @@
+{
+  "id": "estadio",
+  "nombre": "Estadio de fútbol",
+  "tipo": "deporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -68.6,
+      -88.2,
+      68.6,
+      88.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Unos 25 000 asientos.",
+  "altura_m": 29.86,
+  "modelo": "modelos/ciudad/lugares/Estadio"
+}

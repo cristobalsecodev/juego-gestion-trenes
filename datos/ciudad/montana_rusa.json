@@ -1,0 +1,22 @@
+{
+  "id": "montana_rusa",
+  "nombre": "Montaña rusa",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -27.2,
+      -17.4,
+      24.2,
+      13.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "animaciones": {
+    "Correr": 36.36
+  },
+  "notas": "`Correr` es una vuelta completa: sube despacio y baja según la altura.",
+  "altura_m": 16.13,
+  "modelo": "modelos/ciudad/feria/Montana_Rusa"
+}

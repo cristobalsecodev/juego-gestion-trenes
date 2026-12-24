@@ -1,0 +1,24 @@
+{
+  "id": "helicoptero",
+  "nombre": "Helicóptero",
+  "tipo": "aeronave",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -5.3,
+      -5.4,
+      5.3,
+      7.7
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "largo_m": 10.9,
+  "pintura": true,
+  "animaciones": {
+    "Volar": 0.4
+  },
+  "notas": "`Volar` gira los dos rotores y se repite.",
+  "altura_m": 4.05,
+  "modelo": "modelos/ciudad/lugares/Helicoptero"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rascacielos_escalonado",
+  "nombre": "Rascacielos de los años treinta",
+  "tipo": "edificio",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -14.6,
+      -14.6,
+      14.6,
+      14.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "Unos 105 m con la aguja.",
+  "altura_m": 106.3,
+  "modelo": "modelos/ciudad/lugares/Rascacielos_Escalonado"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sillas_voladoras",
+  "nombre": "Sillas voladoras",
+  "tipo": "feria",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -8.8,
+      -11,
+      8.8,
+      8.8
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "animaciones": {
+    "Girar": 6.0
+  },
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "Las sillas están ya abiertas, como cuando gira.",
+  "altura_m": 11.7,
+  "modelo": "modelos/ciudad/feria/Sillas_Voladoras"
+}

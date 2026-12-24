@@ -22,6 +22,8 @@ Montadas con estos modelos, los árboles, la vía y trenes que ya había. Sirven
 | [`epoca/`](epoca/README.md) | 26 de 1900 a 1960: carros, coches de caballos, automóviles, camiones, autobuses, surtidor, farola de gas, equipajes… |
 | [`obra/`](obra/README.md) | 29: excavadora, pala, grúa torre, apiladora de contenedores, edificio en obras, carriles y traviesas apilados, vallas… |
 | [`monumentos/`](monumentos/README.md) | 14: catedral, castillo, murallas, acueducto, plaza de toros, iglesias, torre del reloj, estatuas… |
+| [`lugares/`](lugares/README.md) | 17: estadio, aeropuerto con aviones, universidad, museo, centro comercial, rascacielos, juzgado, comisaría y piscina |
+| [`feria/`](feria/README.md) | 11: noria, tiovivo, montaña rusa, circo, casetas… Las atracciones se mueven |
 
 ## Carpetas comunes
 

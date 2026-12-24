@@ -1,0 +1,19 @@
+{
+  "id": "comisaria",
+  "nombre": "Comisaría",
+  "tipo": "publico",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -12.4,
+      -10.3,
+      12.4,
+      7.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Los garajes dan a la derecha.",
+  "altura_m": 23.8,
+  "modelo": "modelos/ciudad/lugares/Comisaria"
+}

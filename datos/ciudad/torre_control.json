@@ -1,0 +1,19 @@
+{
+  "id": "torre_control",
+  "nombre": "Torre de control",
+  "tipo": "transporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.2,
+      -5,
+      9.2,
+      14.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 49.0,
+  "modelo": "modelos/ciudad/lugares/Torre_Control"
+}

@@ -143,6 +143,8 @@ Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Regl
 | [Época antigua](modelos/ciudad/epoca/README.md): 26 vehículos y objetos de 1900 a 1960 | Terminado |
 | [Obra y maquinaria](modelos/ciudad/obra/README.md): 29, con las máquinas animadas | Terminado |
 | [Monumentos](modelos/ciudad/monumentos/README.md): 14 | Terminado |
+| [Grandes lugares](modelos/ciudad/lugares/README.md): 17, con aeropuerto y estadio | Terminado |
+| [Feria](modelos/ciudad/feria/README.md): 11, con las atracciones en marcha | Terminado |
 
 ## Agua
 
