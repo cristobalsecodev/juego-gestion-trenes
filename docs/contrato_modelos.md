@@ -127,6 +127,31 @@ El material se dibuja por un solo lado: una cara del revés deja un hueco en el 
 
 Los vagones y los coches llevan menos porque un tren enseña muchos a la vez. El tope de un vagón incluye su carga: una plataforma tiene que dejar sitio para lo que lleve encima.
 
+## Cabinas
+
+Todo tren con puesto de conducción lleva, además de sus tres niveles, su **cabina por dentro**, para la vista del maquinista. También los que se hagan a partir de ahora: es parte de terminar el tren. Cómo se generan y cómo se añade una, en [`modelos/cabinas/`](../modelos/cabinas/README.md).
+
+- Es un fichero aparte, `<modelo>_Cabina.glb`, junto a los LOD. Solo se carga al entrar en la vista interior.
+- Tiene el mismo origen, ejes y escala que el tren: se cuelga de su raíz sin mover nada.
+- Mientras se ve, el juego **oculta `Caja`, `Detalles` y `Cristales`** de ese vehículo. Todo lo demás, incluidos sus bogies y el resto del tren, sigue a la vista.
+- Tope de 30 000 triángulos.
+
+En la ficha, `modelo_cabina` es la ruta del fichero sin `.glb`. En las unidades de tren está en cada coche con `cabina: true`. En una locomotora, `cabinas` dice cuántas tiene: si son 2, la del extremo 2 es el mismo modelo **girado 180°**. `velocimetro_kmh` es lo que marca el velocímetro con la aguja al final.
+
+| Pieza | Para qué la usa el juego |
+|---|---|
+| `Ojo_Maquinista`, `Ojo_Ayudante` | Puntos vacíos donde va la cámara. Mirando al frente, conviene inclinarla unos 12° hacia abajo para ver también el pupitre |
+| `Cabina`, `Puesto` | Paredes, techo y suelo; pupitre, asientos y aparatos |
+| `Pantallas` | Lo que da luz: pantallas y plafones. Con su propio material, para apagarlo |
+| `Parabrisas` | Las lunas de delante, aparte del resto (`Cristales`) y con su material, `M_Parabrisas`. Su UV está en metros, para dibujar encima gotas, nieve o polvo a la misma escala en todos los trenes |
+| `Limpia_1`, `Limpia_2`… | Limpiaparabrisas. En las de vapor no hay |
+| `Exterior` | El morro, la caldera o el capó que se ven por las ventanas. No siempre está |
+| `Mando_Traccion`, `Mando_Freno`, `Inversor` | Mandos. En las de vapor, la tracción es `Regulador` y el inversor es el volante del cambio de marcha |
+| `Bocina`, `Freno_Loco`, `Freno_Dinamico`, `Puerta_Hogar` | Los que tenga cada una |
+| `Aguja_Velocidad`, `Aguja_Freno`, `Aguja_Caldera` | Agujas de los relojes |
+
+**Mandos y agujas.** Cada uno tiene una animación, `<pieza>_mover`, que dura 1 segundo y hace su recorrido entero. No se reproduce: se coloca en el punto que toque. Con la tracción a la mitad, `Mando_Traccion_mover` va al 50 %. Las agujas van de cero al fondo de escala; el del velocímetro es `velocimetro_kmh`. `Limpia_barrer` mueve todos los limpiaparabrisas y sí se repite en bucle.
+
 ## Cargas sueltas
 
 Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, con las mismas reglas de formato, unidades, orientación y niveles. Cambia esto:
@@ -140,7 +165,7 @@ Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, c
 
 ## Datos técnicos
 
-Cada vehículo y cada carga suelta tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). En las unidades de tren, la ficha es una sola y trae los datos de cada coche. El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`.
+Cada vehículo y cada carga suelta tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). En las unidades de tren, la ficha es una sola y trae los datos de cada coche. El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`. `modelo_cabina` es la de su [cabina](#cabinas).
 
 **Posiciones a lo largo.** Se miden desde el origen del vehículo y **crecen hacia el extremo 2**, al revés que el avance del GLB: así van `cunas`, `huecos_carga_m`, `mitades`, `pisos` y `bogies_m`. La excepción es `apoyos_grupo_m`, en las Garratt.
 

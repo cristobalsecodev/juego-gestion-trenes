@@ -49,7 +49,7 @@ No he encontrado ningún plano de esta serie. Lo que falta se ha medido en las f
 - La trasera está hecha por simetría con el frente y con dos fotos, sin medir.
 - Las tuberías y los aparatos de cada costado son los principales, no todos. Los dos costados son distintos, como en la real.
 - La distribución está ajustada para que cierre, y no cambia al ir hacia atrás.
-- El puesto de conducción es aproximado: los aparatos del hogar están pintados.
+- El puesto de conducción que se ve desde fuera es aproximado: los aparatos del hogar están pintados. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - La letra pequeña de las placas es aproximada.
 
 ## Fuentes

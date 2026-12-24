@@ -23,7 +23,9 @@
       "radio_rueda_m": 0.44,
       "enganche_1_m": 11.95,
       "enganche_2_m": 11.724,
-      "modelo": "modelos/unidades/renfe_594/Renfe_594_M"
+      "modelo": "modelos/unidades/renfe_594/Renfe_594_M",
+      "modelo_cabina": "modelos/unidades/renfe_594/Renfe_594_M_Cabina",
+      "velocimetro_kmh": 180
     },
     "G": {
       "nombre": "Coche motor con el frente de goma de origen",
@@ -36,7 +38,9 @@
       "radio_rueda_m": 0.44,
       "enganche_1_m": 11.95,
       "enganche_2_m": 11.724,
-      "modelo": "modelos/unidades/renfe_594/Renfe_594_G"
+      "modelo": "modelos/unidades/renfe_594/Renfe_594_G",
+      "modelo_cabina": "modelos/unidades/renfe_594/Renfe_594_G_Cabina",
+      "velocimetro_kmh": 180
     }
   },
   "composiciones": [

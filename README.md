@@ -27,6 +27,7 @@ modelos/locomotoras/<tren>/   modelo .glb en tres niveles de detalle, renders y 
 modelos/vagones/<vagon>/      lo mismo, para vagones
 modelos/coches/<coche>/       lo mismo, para coches de viajeros que lleva una locomotora
 modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
+modelos/cabinas/              scripts de los puestos de conducción por dentro; cada cabina está junto a su tren
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
 modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
 modelos/naturaleza/<grupo>/   árboles, plantas, rocas, montañas y casas de campo, por climas
@@ -101,6 +102,12 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Tolva de balasto T3](modelos/vagones/renfe_t3/README.md) | Terminado. Dos mitades unidas |
 | [Portabobinas con toldo JJ5](modelos/vagones/renfe_jj5/README.md) | Terminado. El toldo se recoge |
 | [Furgón DV](modelos/vagones/renfe_dv/README.md) | Terminado. Para el jefe de tren, con puertas correderas |
+
+## Cabinas
+
+| Grupo | Estado |
+|---|---|
+| [Cabinas por dentro](modelos/cabinas/README.md): 35, para la vista del maquinista de todas las locomotoras y unidades, con mandos, agujas y limpiaparabrisas que se mueven | Terminado. Solo tres están hechas con fotos del original; las demás, por el tipo de puesto de su época |
 
 ## Cargas
 

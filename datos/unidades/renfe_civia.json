@@ -20,7 +20,9 @@
 			"enganche_1_m": 13.725,
 			"enganche_2_m": 8.675,
 			"bogies": [1, 2],
-			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A1"
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A1",
+			"modelo_cabina": "modelos/unidades/renfe_civia/Renfe_Civia_A1_Cabina",
+			"velocimetro_kmh": 160
 		},
 		"A2": {
 			"nombre": "Coche extremo trasero",
@@ -34,7 +36,9 @@
 			"enganche_1_m": 13.725,
 			"enganche_2_m": 8.675,
 			"bogies": [1],
-			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A2"
+			"modelo": "modelos/unidades/renfe_civia/Renfe_Civia_A2",
+			"modelo_cabina": "modelos/unidades/renfe_civia/Renfe_Civia_A1_Cabina",
+			"velocimetro_kmh": 160
 		},
 		"A3": {
 			"nombre": "Intermedio de piso bajo, con pantógrafos",

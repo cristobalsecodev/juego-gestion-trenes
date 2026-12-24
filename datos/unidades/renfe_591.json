@@ -21,7 +21,9 @@
       "radio_rueda_m": 0.45,
       "enganche_1_m": 6.975,
       "enganche_2_m": 6.775,
-      "modelo": "modelos/unidades/renfe_591/Renfe_591_Mc"
+      "modelo": "modelos/unidades/renfe_591/Renfe_591_Mc",
+      "modelo_cabina": "modelos/unidades/renfe_591/Renfe_591_Mc_Cabina",
+      "velocimetro_kmh": 120
     },
     "Rc": {
       "nombre": "Remolque con cabina",
@@ -34,7 +36,9 @@
       "radio_rueda_m": 0.45,
       "enganche_1_m": 6.975,
       "enganche_2_m": 6.775,
-      "modelo": "modelos/unidades/renfe_591/Renfe_591_Rc"
+      "modelo": "modelos/unidades/renfe_591/Renfe_591_Rc",
+      "modelo_cabina": "modelos/unidades/renfe_591/Renfe_591_Mc_Cabina",
+      "velocimetro_kmh": 120
     }
   },
   "composiciones": [

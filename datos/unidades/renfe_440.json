@@ -19,7 +19,9 @@
 			"radio_rueda_m": 0.5,
 			"enganche_1_m": 13.412,
 			"enganche_2_m": 13.335,
-			"modelo": "modelos/unidades/renfe_440/Renfe_440_M"
+			"modelo": "modelos/unidades/renfe_440/Renfe_440_M",
+			"modelo_cabina": "modelos/unidades/renfe_440/Renfe_440_M_Cabina",
+			"velocimetro_kmh": 160
 		},
 		"Ri": {
 			"nombre": "Remolque intermedio",
@@ -45,7 +47,9 @@
 			"radio_rueda_m": 0.47,
 			"enganche_1_m": 13.412,
 			"enganche_2_m": 13.335,
-			"modelo": "modelos/unidades/renfe_440/Renfe_440_Rc"
+			"modelo": "modelos/unidades/renfe_440/Renfe_440_Rc",
+			"modelo_cabina": "modelos/unidades/renfe_440/Renfe_440_M_Cabina",
+			"velocimetro_kmh": 160
 		}
 	},
 	"composiciones": [

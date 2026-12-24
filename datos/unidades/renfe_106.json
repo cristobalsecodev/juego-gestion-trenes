@@ -22,7 +22,9 @@
       "enganche_2_m": 8.559,
       "bogies": [1, 2],
       "pantografos": true,
-      "modelo": "modelos/unidades/renfe_106/Renfe_106_M"
+      "modelo": "modelos/unidades/renfe_106/Renfe_106_M",
+      "modelo_cabina": "modelos/unidades/renfe_106/Renfe_106_M_Cabina",
+      "velocimetro_kmh": 400
     },
     "E": {
       "nombre": "Remolque extremo, turista",

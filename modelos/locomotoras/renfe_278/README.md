@@ -63,6 +63,6 @@ Todo sale en `fuente/salida/`. El pantógrafo es el de la [276](../renfe_276/REA
 
 - El equipo del techo está aproximado: en el plano y en las fotos solo se ve de perfil.
 - Los rótulos pequeños del costado son supuestos; en la foto están casi borrados.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha encontrado publicado el esfuerzo de arranque; el de la ficha es calculado.
 - No se ha probado en Unity.

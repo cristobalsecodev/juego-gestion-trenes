@@ -28,7 +28,9 @@
         2
       ],
       "pantografos": true,
-      "modelo": "modelos/unidades/renfe_102/Renfe_102_M"
+      "modelo": "modelos/unidades/renfe_102/Renfe_102_M",
+      "modelo_cabina": "modelos/unidades/renfe_102/Renfe_102_M_Cabina",
+      "velocimetro_kmh": 350
     },
     "PE": {
       "nombre": "Remolque extremo, Club, con sala de reuniones",

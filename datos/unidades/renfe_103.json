@@ -22,7 +22,9 @@
       "radio_rueda_m": 0.46,
       "enganche_1_m": 13.2875,
       "enganche_2_m": 12.3875,
-      "modelo": "modelos/unidades/renfe_103/Renfe_103_E"
+      "modelo": "modelos/unidades/renfe_103/Renfe_103_E",
+      "modelo_cabina": "modelos/unidades/renfe_103/Renfe_103_E_Cabina",
+      "velocimetro_kmh": 400
     },
     "R": {
       "nombre": "Remolque con pantógrafo",

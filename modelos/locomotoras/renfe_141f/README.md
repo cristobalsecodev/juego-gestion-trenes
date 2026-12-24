@@ -48,7 +48,7 @@ No he encontrado ningún plano acotado ni la longitud publicada. Lo que falta se
 - Las tuberías y los aparatos de cada costado son los principales, no todos. Los dos costados son distintos, como en la real.
 - En la distribución, el radio de la contramanivela está ajustado para que el mecanismo cierre.
 - La puesta a cero de la distribución es fija: el modelo no cambia la marcha al ir hacia atrás.
-- El puesto de conducción es aproximado: los aparatos del hogar están pintados.
+- El puesto de conducción que se ve desde fuera es aproximado: los aparatos del hogar están pintados. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - La letra pequeña de las placas es aproximada.
 
 ## Fuentes

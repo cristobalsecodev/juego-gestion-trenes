@@ -66,5 +66,5 @@ Los colores están en la tabla `PAL` de `texturas.py`. La matrícula y el númer
 - El techo está aproximado: en las fotos solo se ve de perfil. La tapa bombeada, los escapes y las bocinas están en su sitio; los dos ventiladores del radiador son supuestos.
 - Los textos pequeños (la tablilla roja, los recuadros amarillos y la placa del constructor) son supuestos; no se leen en las fotos.
 - Las letras son de una tipografía parecida, no la original.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.

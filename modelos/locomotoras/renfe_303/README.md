@@ -64,5 +64,5 @@ Todo sale en `fuente/salida/`. Las herramientas de mallas y la exportación son 
 - El plano es de la primera entrega y la caja de atrás sale más estrecha: la del modelo está medida en las fotos, donde llega casi al ancho de la cabina.
 - No hay foto de la 303-032 por detrás ni por la derecha: esas partes salen de otras de la serie.
 - Los rótulos pequeños del costado son supuestos, y los bajos entre ruedas están simplificados.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.
