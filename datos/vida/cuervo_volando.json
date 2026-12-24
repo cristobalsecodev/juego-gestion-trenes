@@ -1,0 +1,20 @@
+{
+  "id": "cuervo_volando",
+  "nombre": "Cuervo, volando",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Volar": 0.65
+  },
+  "en_suelo": false,
+  "hunde_m": 1.0,
+  "notas": "El origen está en el vientre. Aletea con `Volar`.",
+  "altura_m": 0.23,
+  "modelo": "modelos/vida/animales/Cuervo_Volando"
+}

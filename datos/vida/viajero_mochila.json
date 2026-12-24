@@ -1,0 +1,15 @@
+{
+  "id": "viajero_mochila",
+  "nombre": "Viajero con mochila",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.42,
+  "notas": "",
+  "altura_m": 1.77,
+  "modelo": "modelos/vida/personas/Viajero_Mochila"
+}

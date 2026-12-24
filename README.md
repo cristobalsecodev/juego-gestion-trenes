@@ -31,7 +31,9 @@ modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataf
 modelos/escenario/<grupo>/    vías, señales, cargaderos, estaciones: lo ferroviario que no es un tren
 modelos/naturaleza/<grupo>/   árboles, plantas, rocas, montañas y casas de campo, por climas
 modelos/ciudad/<grupo>/       edificios, calles, mobiliario y vehículos
-datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, de la naturaleza y de la ciudad, mercancías y playas de vías (.json)
+modelos/agua/<grupo>/         ríos, lagos, costa, presa, puentes y barcos
+modelos/vida/<grupo>/         personas y animales, con sus animaciones
+datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, de la naturaleza, de la ciudad, del agua, personas y animales, mercancías y playas de vías (.json)
 logica/                       reglas del juego en C#, con sus pruebas
 prototipo/                    «Formar trenes» jugable en el navegador, para probar ideas
 docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
@@ -124,7 +126,7 @@ Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, A
 | [Plantas](modelos/naturaleza/plantas/README.md): matas, hierbas, flores y cultivos | Terminado |
 | [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
 | [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, muros, vallas y tendidos | Terminado |
-| [Suelos](modelos/naturaleza/README.md#suelos): 20 texturas para el terreno y las calles | Terminado |
+| [Suelos](modelos/naturaleza/README.md#suelos): 23 texturas para el terreno, las calles y el agua | Terminado |
 
 ## Ciudad
 
@@ -137,3 +139,23 @@ Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Regl
 | [Mobiliario](modelos/ciudad/mobiliario/README.md): farolas, bancos, contenedores, marquesina, fuente, parque infantil… | Terminado |
 | [Calles y carreteras](modelos/ciudad/carretera/README.md): tramos, cruces, rotondas, semáforos y señales | Terminado |
 | [Vehículos](modelos/ciudad/vehiculos/README.md): 27, sin marcas | Terminado |
+
+## Agua
+
+Ríos, lagos y mar, con [dos escenas de muestra](modelos/agua/README.md). Reglas: [contrato](docs/contrato_modelos.md#agua).
+
+| Grupo | Estado |
+|---|---|
+| [Ríos y lagos](modelos/agua/rios/README.md): tramos que se doblan, rápidos, arroyo, canal y cascada | Terminado |
+| [Costa](modelos/agua/costa/README.md): playa, dunas, acantilados, escollera, faro y mar | Terminado |
+| [Obras](modelos/agua/obras/README.md): puentes, presa, azud, molino y esclusa | Terminado |
+| [Barcos](modelos/agua/barcos/README.md): ocho, de la barca de remos al portacontenedores | Terminado |
+
+## Personas y animales
+
+[Dos escenas de muestra](modelos/vida/README.md). Reglas: [contrato](docs/contrato_modelos.md#personas-y-animales).
+
+| Grupo | Estado |
+|---|---|
+| [Personas](modelos/vida/personas/README.md): 24 viajeros, ferroviarios, obreros y vecinos, que andan o van sentados | Terminado |
+| [Animales](modelos/vida/animales/README.md): de granja, de monte, de compañía y pájaros, que andan, pastan y vuelan | Terminado |

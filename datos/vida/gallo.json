@@ -1,0 +1,15 @@
+{
+  "id": "gallo",
+  "nombre": "Gallo",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.58,
+  "modelo": "modelos/vida/animales/Gallo"
+}

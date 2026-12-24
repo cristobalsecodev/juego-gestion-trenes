@@ -1,0 +1,18 @@
+{
+  "id": "caballo_tordo",
+  "nombre": "Caballo gris",
+  "tipo": "animal",
+  "climas": [
+    "meseta",
+    "mediterraneo",
+    "atlantico"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 1.2,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 2.05,
+  "modelo": "modelos/vida/animales/Caballo_Tordo"
+}

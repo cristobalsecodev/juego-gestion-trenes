@@ -1,0 +1,34 @@
+{
+  "id": "puente_piedra",
+  "nombre": "Puente de piedra de tres arcos",
+  "tipo": "obra",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 36,
+  "hunde_m": 4.0,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "pueblo"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        36
+      ],
+      "giro_grados": 0,
+      "seccion": "pueblo"
+    }
+  ],
+  "notas": "Para la calle de adoquín (sección `pueblo`). Mide 36 m y sube 2,6 m en el centro. Salva `Rio`, que mide 26 m de orilla a orilla.",
+  "altura_m": 3.68,
+  "modelo": "modelos/agua/obras/Puente_Piedra"
+}

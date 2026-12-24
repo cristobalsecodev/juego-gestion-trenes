@@ -1,0 +1,16 @@
+{
+  "id": "reno",
+  "nombre": "Reno",
+  "tipo": "animal",
+  "climas": [
+    "boreal"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 1.1,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 2.4,
+  "modelo": "modelos/vida/animales/Reno"
+}

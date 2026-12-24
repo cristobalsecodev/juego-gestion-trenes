@@ -1,0 +1,35 @@
+{
+  "id": "cascada",
+  "nombre": "Cascada de 14 m",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "agua_m": -1.1,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        14,
+        0
+      ],
+      "giro_grados": 180,
+      "seccion": "rio"
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        24
+      ],
+      "giro_grados": 0,
+      "seccion": "rio"
+    }
+  ],
+  "clase_": "obra",
+  "notas": "El río entra por arriba (A, a 14 m) y sale por abajo (B). `Bruma` es el sitio para la nube de gotas. El terreno tiene que hacer el mismo escalón a los lados.",
+  "altura_m": 14.03,
+  "modelo": "modelos/agua/rios/Cascada"
+}

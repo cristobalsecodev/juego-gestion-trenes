@@ -1,0 +1,13 @@
+{
+  "id": "lamina_lago",
+  "nombre": "Agua de lago o embalse, 48 × 48 m",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "largo_m": 48,
+  "agua_m": -1.1,
+  "notas": "Se repite en las dos direcciones. Origen en una esquina.",
+  "altura_m": -1.1,
+  "modelo": "modelos/agua/rios/Lamina_Lago"
+}

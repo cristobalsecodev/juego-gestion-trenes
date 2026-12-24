@@ -1,0 +1,15 @@
+{
+  "id": "nina",
+  "nombre": "Niña",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 0.96,
+  "notas": "",
+  "altura_m": 1.21,
+  "modelo": "modelos/vida/personas/Nina"
+}

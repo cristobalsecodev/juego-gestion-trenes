@@ -1,0 +1,20 @@
+{
+  "id": "paloma_volando",
+  "nombre": "Paloma, volando",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "mediterraneo"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Volar": 0.4
+  },
+  "en_suelo": false,
+  "hunde_m": 1.0,
+  "notas": "El origen está en el vientre. Aletea con `Volar`.",
+  "altura_m": 0.16,
+  "modelo": "modelos/vida/animales/Paloma_Volando"
+}

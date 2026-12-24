@@ -1,0 +1,15 @@
+{
+  "id": "revisora",
+  "nombre": "Revisora",
+  "tipo": "persona",
+  "papel": "ferrocarril",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.37,
+  "notas": "",
+  "altura_m": 1.7,
+  "modelo": "modelos/vida/personas/Revisora"
+}

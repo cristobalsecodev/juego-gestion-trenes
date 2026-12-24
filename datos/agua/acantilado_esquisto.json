@@ -1,0 +1,16 @@
+{
+  "id": "acantilado_esquisto",
+  "nombre": "Acantilado de pizarra oscura, 18 m",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 20.5,
+  "mar_m": -18.0,
+  "largo_m": 24,
+  "se_repite": true,
+  "doblable": true,
+  "clase_": "obra",
+  "notas": "La altura 0 es el terreno de arriba, a la izquierda; el mar queda a −18 m. Se repite y se dobla un poco.",
+  "altura_m": 0.12,
+  "modelo": "modelos/agua/costa/Acantilado_Esquisto"
+}

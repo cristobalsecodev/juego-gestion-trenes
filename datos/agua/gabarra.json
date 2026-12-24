@@ -1,0 +1,15 @@
+{
+  "id": "gabarra",
+  "nombre": "Gabarra de río",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 67.0,
+  "ancho_m": 8.2,
+  "calado_m": 2.5,
+  "hunde_m": 2.7,
+  "carga_t": 1300,
+  "notas": "Navega por ríos y canales grandes. Lleva carbón, grano o áridos.",
+  "altura_m": 8.2,
+  "modelo": "modelos/agua/barcos/Gabarra"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "jabali",
+  "nombre": "Jabalí",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "mediterraneo",
+    "alpino"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.8,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 0.79,
+  "modelo": "modelos/vida/animales/Jabali"
+}

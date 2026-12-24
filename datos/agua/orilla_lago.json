@@ -1,0 +1,15 @@
+{
+  "id": "orilla_lago",
+  "nombre": "Orilla de lago",
+  "tipo": "agua",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 2.6,
+  "largo_m": 12,
+  "se_repite": true,
+  "doblable": true,
+  "agua_m": -1.1,
+  "notas": "El terreno queda a la izquierda (x = 0) y el agua a la derecha, hasta x = 12. Se repite y se dobla; el resto del lago se rellena con `Lamina_Lago`.",
+  "altura_m": 0.03,
+  "modelo": "modelos/agua/rios/Orilla_Lago"
+}

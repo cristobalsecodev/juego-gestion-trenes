@@ -1,0 +1,15 @@
+{
+  "id": "cuervo",
+  "nombre": "Cuervo",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta",
+    "boreal"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.33,
+  "modelo": "modelos/vida/animales/Cuervo"
+}

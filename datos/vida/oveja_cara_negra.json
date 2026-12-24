@@ -1,0 +1,17 @@
+{
+  "id": "oveja_cara_negra",
+  "nombre": "Oveja de cara negra",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "meseta"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.8,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 0.92,
+  "modelo": "modelos/vida/animales/Oveja_Cara_Negra"
+}

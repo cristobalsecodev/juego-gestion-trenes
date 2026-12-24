@@ -1,0 +1,18 @@
+{
+  "id": "esclusa",
+  "nombre": "Esclusa de canal",
+  "tipo": "obra",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 48,
+  "hunde_m": 6.0,
+  "animaciones": {
+    "Puerta_1_abrir": 6.0,
+    "Puerta_2_abrir": 6.0,
+    "Puerta_3_abrir": 6.0,
+    "Puerta_4_abrir": 6.0
+  },
+  "notas": "Cámara de 36 × 12 m entre dos parejas de puertas (`Puerta_1` a `Puerta_4`, cada una con su animación `_abrir`). El agua baja 2,5 m de un lado a otro. El nivel de la cámara lo mueve el juego con la pieza `Agua`.",
+  "altura_m": 0.71,
+  "modelo": "modelos/agua/obras/Esclusa"
+}

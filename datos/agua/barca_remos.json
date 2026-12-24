@@ -1,0 +1,15 @@
+{
+  "id": "barca_remos",
+  "nombre": "Barca de remos",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 4.2,
+  "ancho_m": 1.5,
+  "calado_m": 0.18,
+  "hunde_m": 0.38,
+  "pasajeros": 3,
+  "notas": "Para un lago o un río tranquilo.",
+  "altura_m": 0.56,
+  "modelo": "modelos/agua/barcos/Barca_Remos"
+}

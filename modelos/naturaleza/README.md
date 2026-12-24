@@ -23,7 +23,7 @@ Montados con estos modelos, la vía del escenario y trenes que ya había. Sirven
 
 ## Suelos
 
-En `suelos/`, 20 texturas de 4 × 4 m que se repiten sin junta: `Hierba`, `Hierba_seca`, `Hojarasca`, `Acicula`, `Musgo`, `Tierra`, `Labrado`, `Arena`, `Rambla`, `Arcilla`, `Barro_seco`, `Caliza`, `Granito`, `Arenisca`, `Esquisto`, `Nieve` y `Hielo`, más `Calzada`, `Acera` y `Adoquin` para las calles. Son las capas para el terreno de Unity, y las rocas usan las mismas.
+En `suelos/`, 23 texturas de 4 × 4 m que se repiten sin junta: `Hierba`, `Hierba_seca`, `Hojarasca`, `Acicula`, `Musgo`, `Tierra`, `Labrado`, `Arena`, `Rambla`, `Arcilla`, `Barro_seco`, `Caliza`, `Granito`, `Arenisca`, `Esquisto`, `Nieve` y `Hielo`, más `Calzada`, `Acera` y `Adoquin` para las calles y `Rio`, `Mar` (8 × 8 m) y `Espuma` para el [agua](../agua/README.md). Son las capas para el terreno de Unity, y las rocas usan las mismas.
 
 ## Qué va en cada clima
 
@@ -69,4 +69,4 @@ python muestrario.py arboles && python paisaje.py atlantico   # fotos
 ## Pendiente
 
 - Probarlo en Unity: las distancias de los niveles y el coste de la hierba se han elegido sin medirlo allí.
-- Otoño en más especies, y ríos con agua. Hay plantas de ribera y cantos rodados, pero no un río.
+- Otoño en más especies.

@@ -1,0 +1,15 @@
+{
+  "id": "velero",
+  "nombre": "Velero",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 10.5,
+  "ancho_m": 3.3,
+  "calado_m": 1.7,
+  "hunde_m": 1.9,
+  "pasajeros": 6,
+  "notas": "Las velas van en la pieza `Velas`: se pueden esconder en puerto.",
+  "altura_m": 14.2,
+  "modelo": "modelos/agua/barcos/Velero"
+}

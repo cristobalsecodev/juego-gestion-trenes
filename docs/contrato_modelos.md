@@ -349,7 +349,7 @@ Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 
 | `M_Hojas` | Hojas, hierba y flores | Recorte por transparencia (*Alpha Clip*, 0,5) y **dos caras** |
 | `M_Lejanos` | Último nivel de los árboles | Igual que el anterior |
 | `M_Naturaleza` | Cortezas, paja, pizarra, troncos de pared | Tiras, como `M_Escenario` |
-| `M_Suelo_<nombre>` | 20 suelos de 4 × 4 m que se repiten sin junta | Los usan las rocas y las calles, y sirven también para el terreno |
+| `M_Suelo_<nombre>` | 23 suelos de 4 × 4 m (el mar, 8 × 8) que se repiten sin junta | Los usan las rocas, las calles y el agua, y sirven también para el terreno |
 | `M_Montes` | Montañas de fondo | Una sola textura para las ocho |
 | `M_Escenario`, `M_Via`, `M_Rotulos`, `M_Ventana`, `M_Agua` | Los del escenario | Las casas usan sus ladrillos, revocos, piedra y madera |
 
@@ -417,3 +417,30 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 | Tramo de calle | 4 000 | 1 500 | 600 |
 | Cruce o rotonda | 4 500 | 3 000 | 1 500 |
 | Mobiliario, semáforo, señal | 3 000 | 1 500 | 700 |
+
+## Agua
+
+Están en `modelos/agua/<grupo>/`, con sus fichas en `datos/agua/`. Siguen las reglas de la naturaleza con estos añadidos.
+
+- **Alturas.** En ríos, costa y obras, 0 es el terreno de la orilla. En los barcos, 0 es la línea de flotación. `agua_m` y `mar_m` dan la altura del agua: −1,1 m en los ríos y −2,5 m en el mar.
+- **`hunde_m`**: lo que la pieza baja de la altura 0. El terreno tiene que dejar ese hueco.
+- **Cauces.** `conexiones` y `seccion` (`rio`, `arroyo`, `canal`), como en las calles. Los que llevan `se_repite` casan consigo mismos cada `largo_m`.
+- **Agua en movimiento.** `Agua`, `Espuma` y `Cascada` son piezas aparte y su dibujo va a lo largo de la corriente: basta con desplazar la textura.
+
+| Tipo | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Tramo de río o de costa | 7 000 | 2 600 | 900 |
+| Obra, faro, acantilado, cascada | 20 000 | 9 000 | 4 000 |
+| Barco | 14 000 | 7 000 | 3 200 |
+
+## Personas y animales
+
+Están en `modelos/vida/<grupo>/`, con sus fichas en `datos/vida/`. Pies en la altura 0 y la cara hacia +Z.
+
+- **Material.** Todo usa `M_Vida`, salvo algún objeto que llevan en la mano. Una multitud son muy pocos cambios de material.
+- **Animaciones.** `Andar`, `Pastar` y `Volar`, según el modelo. Aquí las tiene también el **LOD1**; el LOD2 va quieto. La postura de reposo es la de estar parado.
+- **`paso_m`**: metros que avanza una persona en un ciclo de `Andar`.
+
+| Tipo | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Persona o animal | 3 000 | 1 500 | 600 |

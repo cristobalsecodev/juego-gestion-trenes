@@ -1,0 +1,14 @@
+{
+  "id": "embarcadero",
+  "nombre": "Embarcadero de madera",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 4.0,
+  "mar_m": -2.5,
+  "largo_m": 18,
+  "clase_": "obra",
+  "notas": "Sale 18 m desde la orilla hacia +Z. Vale para un lago o para el mar.",
+  "altura_m": 0.75,
+  "modelo": "modelos/agua/costa/Embarcadero"
+}

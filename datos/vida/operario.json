@@ -1,0 +1,15 @@
+{
+  "id": "operario",
+  "nombre": "Operario de almacén",
+  "tipo": "persona",
+  "papel": "trabajo",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.41,
+  "notas": "",
+  "altura_m": 1.76,
+  "modelo": "modelos/vida/personas/Operario"
+}

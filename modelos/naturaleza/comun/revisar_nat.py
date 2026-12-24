@@ -5,8 +5,8 @@ NDATOS = os.path.join(BASE, '..', '..', 'datos', 'naturaleza'); CLIMAS = {'atlan
 # triangulos maximos de cada nivel (contrato)
 TOPE = {'arbol': (8000, 2500, 600, 12), 'planta': (6000, 2500, 1100), 'roca': (6000, 1600, 400), 'relieve': (18000, 4500, 800), 'casa': (8000, 4500, 2000), 'otro': (7000, 1600, 900)}
 CLASE = {'fondo': 'relieve', 'relieve': 'relieve', 'cortado': 'roca', 'roca': 'roca', 'nieve': 'roca', 'casa': 'casa', 'monumento': 'casa', 'energia': 'casa'}
-PERMITIDO = ('M_Letreros', 'M_Lampara', 'M_Cristal', 'M_Pintura', 'M_Plastico', 'M_Faro', 'M_Piloto', 'M_Foco_', 'M_Hojas', 'M_Lejanos', 'M_Naturaleza', 'M_Montes', 'M_Suelo_', 'M_Escenario', 'M_Rotulos', 'M_Ventana', 'M_Agua', 'M_Via')
-TOPE.update(edificio=(20000, 14000, 6000), mueble=(3000, 1500, 700), vehiculo=(9000, 5500, 2400), via=(4000, 1500, 600), cruce=(4500, 3000, 1500)); PREFIJO = 'modelos/naturaleza'      # los modelos de ciudad cambian BASE, NDATOS y PREFIJO
+PERMITIDO = ('M_Letreros', 'M_Vida', 'M_Lampara', 'M_Cristal', 'M_Pintura', 'M_Plastico', 'M_Faro', 'M_Piloto', 'M_Foco_', 'M_Hojas', 'M_Lejanos', 'M_Naturaleza', 'M_Montes', 'M_Suelo_', 'M_Escenario', 'M_Rotulos', 'M_Ventana', 'M_Agua', 'M_Via')
+TOPE.update(edificio=(20000, 14000, 6000), mueble=(3000, 1500, 700), vehiculo=(9000, 5500, 2400), via=(4000, 1500, 600), cruce=(4500, 3000, 1500), cauce=(7000, 2600, 900), obra=(20000, 9000, 4000), barco=(14000, 7000, 3200), persona=(3000, 1500, 600)); PREFIJO = 'modelos/naturaleza'      # los modelos de ciudad cambian BASE, NDATOS y PREFIJO
 CLASES = {}
 def cabecera(r):
     with open(r, 'rb') as f: f.read(12); n = struct.unpack('<I', f.read(4))[0]; f.read(4); return json.loads(f.read(n))
@@ -18,7 +18,7 @@ def uno(grupo, n, extra=None):
         for lv in hay:
             a = Abierto(grupo, n, lv); J = cabecera(a.ruta); T.append(a.tri); kb.append(round(os.path.getsize(a.ruta)/1e3)); pide(a.tri <= TOPE[clase][lv], n, 'LOD', lv, a.tri, 'triangulos, tope', TOPE[clase][lv]); pide(a.malos <= max(2, a.tri*.002), n, lv, a.malos, 'triangulos sin area'); pide(sum(o.parent is None for o in a.o.values()) == 1 and n in a.o, n, lv, 'la raiz')
             p = a.pts(); lo, hi = p.min(0), p.max(0); t = max(hi-lo); p_ = np.isfinite(p).all(); pide(p_, n, lv, 'puntos imposibles')
-            if lv == 0: caja = (lo, hi); pide(abs(hi[2]-F['altura_m']) < max(.25, .13*F['altura_m']) or n == 'Carambanos', n, 'mide', round(float(hi[2]), 2), 'de alto y la ficha dice', F['altura_m']); pide(-max(2.6, .04*t) < lo[2] < .08 or n in ('Carambanos', 'Cables_Electricos'), n, 'no se apoya en el suelo', lo[2])
+            if lv == 0: caja = (lo, hi); pide(abs(hi[2]-F['altura_m']) < max(.25, .13*F['altura_m']) or n == 'Carambanos', n, 'mide', round(float(hi[2]), 2), 'de alto y la ficha dice', F['altura_m']); pide(-max(2.6, .04*t, F.get('hunde_m', 0)+.1) < lo[2] < .08 or n in ('Carambanos', 'Cables_Electricos'), n, 'no se apoya en el suelo', lo[2])
             else: tol = max(.25, (0, .10, .17, .20)[lv]*t); pide(np.abs(lo-caja[0]).max() < tol and np.abs(hi-caja[1]).max() < tol, n, 'LOD', lv, 'no mide como LOD0:', lo.round(2), hi.round(2), caja[0].round(2), caja[1].round(2))
             pide(a.pistas == (set(F.get('animaciones', ())) if lv == 0 else set()) or (lv and a.pistas == set(F.get('animaciones', ()))), n, lv, 'animaciones', a.pistas)
             for i in J.get('images', ()): q = os.path.normpath(os.path.join(os.path.dirname(a.ruta), i.get('uri', '-'))); pide('uri' in i and os.path.exists(q) and ('/texturas/' in q or '/suelos/' in q), n, lv, 'textura sin enlazar', i)

@@ -1,0 +1,16 @@
+{
+  "id": "presa",
+  "nombre": "Presa con central eléctrica",
+  "tipo": "obra",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 84,
+  "hunde_m": 3.1,
+  "embalse_m": 21.5,
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "El río corre hacia +Z. Detrás (Z < 0) va el embalse, a +21,5 m: se rellena con `Lamina_Lago`. Por encima pasa un camino. Los extremos se meten en el terreno. `Cable_1` a `Cable_3` son la salida del tendido.",
+  "altura_m": 29.44,
+  "modelo": "modelos/agua/obras/Presa"
+}

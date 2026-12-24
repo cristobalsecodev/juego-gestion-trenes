@@ -1,0 +1,14 @@
+{
+  "id": "escollera",
+  "nombre": "Escollera de puerto",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 5.0,
+  "mar_m": -2.5,
+  "largo_m": 12,
+  "doblable": true,
+  "notas": "Dique para cerrar un puerto: se repite cada 12 m. El mar bate por la derecha (+X).",
+  "altura_m": 2.03,
+  "modelo": "modelos/agua/costa/Escollera"
+}

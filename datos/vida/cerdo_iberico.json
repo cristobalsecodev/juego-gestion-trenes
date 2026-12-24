@@ -1,0 +1,17 @@
+{
+  "id": "cerdo_iberico",
+  "nombre": "Cerdo ibérico",
+  "tipo": "animal",
+  "climas": [
+    "meseta",
+    "mediterraneo"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.8,
+    "Pastar": 8.0
+  },
+  "notas": "Va bien debajo de las encinas.",
+  "altura_m": 0.77,
+  "modelo": "modelos/vida/animales/Cerdo_Iberico"
+}

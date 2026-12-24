@@ -1,0 +1,15 @@
+{
+  "id": "jefe_estacion",
+  "nombre": "Jefe de estación",
+  "tipo": "persona",
+  "papel": "ferrocarril",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.43,
+  "notas": "Levanta el banderín para dar la salida.",
+  "altura_m": 1.78,
+  "modelo": "modelos/vida/personas/Jefe_Estacion"
+}

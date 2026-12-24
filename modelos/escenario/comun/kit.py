@@ -298,7 +298,7 @@ def montar(nombre, fn, lv):
         o = _objeto(M, n+q, E(o_)); O[n] = o; ori[n] = E(o_); o.parent = O[padre]; o.location = GIRO @ (ori[n]-ori[padre]); mallas += [o] if n not in g.sin_ao and all(m.name not in LISOS for m in o.data.materials) else []
     for n, p, a, padre in g.nod: o = bpy.data.objects.new(n+q, None); sc.collection.objects.link(o); o.parent = O[padre]; o.location = GIRO @ (E(p)-ori[padre]); o.rotation_euler = (0, 0, -math.radians(a*sg)); o.empty_display_size = .4; O[n] = o
     _sombra(mallas, g.vecinos)
-    if lv == 0: sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
+    if lv == 0 or (lv == 1 and getattr(g, 'anima_todo', False)): sc.render.fps = 30; [_animar(O[p], pi_, t, e, [(a, b*(sg if t == 'g' and e != 'x' else 1)) if t == 'g' else (a, (b[0]*sg, b[1], b[2])) for a, b in k]) for p, pi_, t, e, k in g.an if p in O]
     return list(O.values())
 
 RUTA = lambda n: f'{hojas.TEX}/{n}.jpg'                          # donde esta cada textura; los modelos de naturaleza anaden las suyas

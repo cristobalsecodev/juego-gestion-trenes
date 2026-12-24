@@ -1,0 +1,13 @@
+{
+  "id": "gaviota",
+  "nombre": "Gaviota",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "mediterraneo"
+  ],
+  "niveles": 3,
+  "notas": "",
+  "altura_m": 0.37,
+  "modelo": "modelos/vida/animales/Gaviota"
+}

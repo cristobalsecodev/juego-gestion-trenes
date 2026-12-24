@@ -1,0 +1,15 @@
+{
+  "id": "carguero_contenedores",
+  "nombre": "Portacontenedores",
+  "tipo": "barco",
+  "zona": "Europa",
+  "niveles": 3,
+  "largo_m": 142.0,
+  "ancho_m": 22.0,
+  "calado_m": 7.2,
+  "hunde_m": 7.4,
+  "carga_t": 9000,
+  "notas": "Atraca en `Muelle_Puerto`. Los contenedores van en su pieza (`Contenedores`): el juego puede quitarlos.",
+  "altura_m": 28.5,
+  "modelo": "modelos/agua/barcos/Carguero_Contenedores"
+}

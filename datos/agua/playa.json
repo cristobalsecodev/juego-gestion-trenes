@@ -1,0 +1,15 @@
+{
+  "id": "playa",
+  "nombre": "Playa de arena",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 4.0,
+  "mar_m": -2.5,
+  "largo_m": 24,
+  "se_repite": true,
+  "doblable": true,
+  "notas": "Ocupa 64 m hacia el mar. Se repite y se dobla. `Espuma` puede moverse aparte.",
+  "altura_m": 0.1,
+  "modelo": "modelos/agua/costa/Playa"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "islote",
+  "nombre": "Rocas en el mar",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 5.0,
+  "mar_m": -2.5,
+  "notas": "",
+  "altura_m": 5.16,
+  "modelo": "modelos/agua/costa/Islote"
+}

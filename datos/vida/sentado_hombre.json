@@ -1,0 +1,11 @@
+{
+  "id": "sentado_hombre",
+  "nombre": "Hombre sentado",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "sentado",
+  "notas": "Para bancos, trenes y autobuses: el asiento queda a 0,42 m del suelo.",
+  "altura_m": 1.38,
+  "modelo": "modelos/vida/personas/Sentado_Hombre"
+}

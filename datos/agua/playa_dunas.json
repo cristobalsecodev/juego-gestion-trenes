@@ -1,0 +1,15 @@
+{
+  "id": "playa_dunas",
+  "nombre": "Playa con dunas",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 4.0,
+  "mar_m": -2.5,
+  "largo_m": 24,
+  "se_repite": true,
+  "doblable": true,
+  "notas": "Como `Playa`, con dunas detrás. No casa con ella de un tramo a otro.",
+  "altura_m": 1.76,
+  "modelo": "modelos/agua/costa/Playa_Dunas"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "viajera_vestido",
+  "nombre": "Viajera con vestido",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "de pie",
+  "animaciones": {
+    "Andar": 1.08
+  },
+  "paso_m": 1.34,
+  "notas": "",
+  "altura_m": 1.66,
+  "modelo": "modelos/vida/personas/Viajera_Vestido"
+}

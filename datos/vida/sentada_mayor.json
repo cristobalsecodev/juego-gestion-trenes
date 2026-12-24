@@ -1,0 +1,11 @@
+{
+  "id": "sentada_mayor",
+  "nombre": "Señora mayor sentada",
+  "tipo": "persona",
+  "papel": "viajero",
+  "niveles": 3,
+  "postura": "sentado",
+  "notas": "Para bancos, trenes y autobuses: el asiento queda a 0,42 m del suelo.",
+  "altura_m": 1.23,
+  "modelo": "modelos/vida/personas/Sentada_Mayor"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "faro",
+  "nombre": "Faro",
+  "tipo": "costa",
+  "zona": "Europa",
+  "niveles": 3,
+  "hunde_m": 4.0,
+  "mar_m": -2.5,
+  "clase_": "obra",
+  "luces": [
+    "Lampara",
+    "Optica"
+  ],
+  "animaciones": {
+    "Optica_girar": 9.0
+  },
+  "notas": "La óptica gira una vuelta cada 9 s (`Optica_girar`) y es la luz (`M_Lampara`).",
+  "altura_m": 23.95,
+  "modelo": "modelos/agua/costa/Faro"
+}

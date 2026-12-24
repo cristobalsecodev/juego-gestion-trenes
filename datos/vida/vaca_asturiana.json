@@ -1,0 +1,17 @@
+{
+  "id": "vaca_asturiana",
+  "nombre": "Vaca castaña de montaña",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 1.3,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 1.7,
+  "modelo": "modelos/vida/animales/Vaca_Asturiana"
+}

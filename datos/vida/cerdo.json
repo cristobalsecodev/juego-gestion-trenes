@@ -1,0 +1,18 @@
+{
+  "id": "cerdo",
+  "nombre": "Cerdo",
+  "tipo": "animal",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "alpino"
+  ],
+  "niveles": 3,
+  "animaciones": {
+    "Andar": 0.8,
+    "Pastar": 8.0
+  },
+  "notas": "",
+  "altura_m": 0.78,
+  "modelo": "modelos/vida/animales/Cerdo"
+}
