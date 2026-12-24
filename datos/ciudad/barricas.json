@@ -1,0 +1,19 @@
+{
+  "id": "barricas",
+  "nombre": "Barricas apiladas",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.2,
+      -0.6,
+      2.2,
+      0.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 1.9,
+  "modelo": "modelos/ciudad/granja/Barricas"
+}

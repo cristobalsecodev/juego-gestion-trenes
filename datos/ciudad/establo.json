@@ -1,0 +1,19 @@
+{
+  "id": "establo",
+  "nombre": "Establo de vacas",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -12.4,
+      -18,
+      12.4,
+      18
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Está abierto por delante: dentro caben unas 40 vacas de `modelos/vida/animales`.",
+  "altura_m": 8.01,
+  "modelo": "modelos/ciudad/granja/Establo"
+}

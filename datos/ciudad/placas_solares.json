@@ -1,0 +1,19 @@
+{
+  "id": "placas_solares",
+  "nombre": "Placas solares, 10 m",
+  "tipo": "energia",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -5.1,
+      -1.7,
+      5.1,
+      1.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "Se ponen en filas cada 6 m; miran a +Z, que en el mapa debe ser el sur.",
+  "altura_m": 2.4,
+  "modelo": "modelos/ciudad/granja/Placas_Solares"
+}

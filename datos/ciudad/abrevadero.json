@@ -1,0 +1,19 @@
+{
+  "id": "abrevadero",
+  "nombre": "Abrevadero de piedra",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2,
+      -0.5,
+      1.7,
+      0.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.15,
+  "modelo": "modelos/ciudad/granja/Abrevadero"
+}

@@ -145,6 +145,7 @@ Pueblos y ciudades, con [dos escenas de muestra](modelos/ciudad/README.md). Regl
 | [Monumentos](modelos/ciudad/monumentos/README.md): 14 | Terminado |
 | [Grandes lugares](modelos/ciudad/lugares/README.md): 17, con aeropuerto y estadio | Terminado |
 | [Feria](modelos/ciudad/feria/README.md): 11, con las atracciones en marcha | Terminado |
+| [Granja, riego y energía](modelos/ciudad/granja/README.md): 29 | Terminado |
 
 ## Agua
 

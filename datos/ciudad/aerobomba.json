@@ -1,0 +1,22 @@
+{
+  "id": "aerobomba",
+  "nombre": "Molino de bombear agua",
+  "tipo": "riego",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.7,
+      -1.7,
+      4.3,
+      3.0
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "animaciones": {
+    "Girar": 3.2
+  },
+  "notas": "",
+  "altura_m": 10.68,
+  "modelo": "modelos/ciudad/granja/Aerobomba"
+}

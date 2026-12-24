@@ -1,0 +1,19 @@
+{
+  "id": "silo_pienso",
+  "nombre": "Silo de pienso",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.6,
+      -2.6,
+      1.6,
+      1.6
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 7.27,
+  "modelo": "modelos/ciudad/granja/Silo_Pienso"
+}

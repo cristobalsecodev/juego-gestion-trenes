@@ -24,6 +24,7 @@ Montadas con estos modelos, los árboles, la vía y trenes que ya había. Sirven
 | [`monumentos/`](monumentos/README.md) | 14: catedral, castillo, murallas, acueducto, plaza de toros, iglesias, torre del reloj, estatuas… |
 | [`lugares/`](lugares/README.md) | 17: estadio, aeropuerto con aviones, universidad, museo, centro comercial, rascacielos, juzgado, comisaría y piscina |
 | [`feria/`](feria/README.md) | 11: noria, tiovivo, montaña rusa, circo, casetas… Las atracciones se mueven |
+| [`granja/`](granja/README.md) | 29: establo, silos, invernaderos, bodega, riego, aperos, placas solares, biogás, subestación… |
 
 ## Carpetas comunes
 

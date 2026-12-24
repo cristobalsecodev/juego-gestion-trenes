@@ -1,0 +1,19 @@
+{
+  "id": "colmenas",
+  "nombre": "Colmenas",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.8,
+      -0.4,
+      2.8,
+      0.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 1.22,
+  "modelo": "modelos/ciudad/granja/Colmenas"
+}

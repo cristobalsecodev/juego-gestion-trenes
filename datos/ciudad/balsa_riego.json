@@ -1,0 +1,19 @@
+{
+  "id": "balsa_riego",
+  "nombre": "Balsa de riego",
+  "tipo": "riego",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -21.8,
+      -17.8,
+      21.8,
+      17.8
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "Los taludes suben 1,9 m sobre el terreno.",
+  "altura_m": 3.5,
+  "modelo": "modelos/ciudad/granja/Balsa_Riego"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "huerta",
+  "nombre": "Huerta",
+  "tipo": "cultivo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -5,
+      0,
+      5,
+      16
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "gran_obra",
+  "notas": "",
+  "altura_m": 2.1,
+  "modelo": "modelos/ciudad/granja/Huerta"
+}

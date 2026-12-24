@@ -1,0 +1,19 @@
+{
+  "id": "bolas_silo",
+  "nombre": "Bolas de forraje plastificadas",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.1,
+      -0.7,
+      2.1,
+      2.0
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 2.38,
+  "modelo": "modelos/ciudad/granja/Bolas_Silo"
+}

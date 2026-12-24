@@ -1,0 +1,19 @@
+{
+  "id": "silos_grano",
+  "nombre": "Silos de grano con elevador",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -11.4,
+      -4.8,
+      14.4,
+      3.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Los camiones descargan en la tolva de la derecha.",
+  "altura_m": 15.83,
+  "modelo": "modelos/ciudad/granja/Silos_Grano"
+}

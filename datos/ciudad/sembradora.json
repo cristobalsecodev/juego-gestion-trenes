@@ -1,0 +1,19 @@
+{
+  "id": "sembradora",
+  "nombre": "Sembradora",
+  "tipo": "apero",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -1.8,
+      -0.95,
+      1.8,
+      0.8
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "notas": "Va colgada detrás del tractor.",
+  "altura_m": 1.68,
+  "modelo": "modelos/ciudad/granja/Sembradora"
+}

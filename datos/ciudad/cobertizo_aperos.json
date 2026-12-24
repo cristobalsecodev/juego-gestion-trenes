@@ -1,0 +1,19 @@
+{
+  "id": "cobertizo_aperos",
+  "nombre": "Nave de aperos",
+  "tipo": "granja",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -10.5,
+      -5.9,
+      10.5,
+      5.5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "En los dos huecos entra un `Tractor`.",
+  "altura_m": 6.18,
+  "modelo": "modelos/ciudad/granja/Cobertizo_Aperos"
+}
