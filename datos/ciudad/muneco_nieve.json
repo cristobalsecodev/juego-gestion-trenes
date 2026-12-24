@@ -1,0 +1,19 @@
+{
+  "id": "muneco_nieve",
+  "nombre": "Muñeco de nieve",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -0.85,
+      -0.55,
+      0.85,
+      0.55
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "mueble",
+  "notas": "",
+  "altura_m": 2.11,
+  "modelo": "modelos/ciudad/turismo/Muneco_Nieve"
+}

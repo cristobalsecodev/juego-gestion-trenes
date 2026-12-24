@@ -153,7 +153,7 @@ def piscina(g):
 CRO_ = '#c9cdd0'
 def sombrilla_(M, x, y, c, z0=0., R=1.15, h=2.25, inc=.0):
     k = 8 if M.lv < 2 else 6; M.cil((x, y, z0), (x+inc, y, z0+h+.1), .025, 'metal', 'blanco', n=6); A = lambda r, z: [(x+inc+r*cos(2*pi*i/k), y+r*sin(2*pi*i/k), z0+z) for i in range(k)]
-    for i in range(k): j = (i+1) % k; cc = c if i % 2 else '#f6f2e6'; a, b = A(R, h-.35), A(R, h-.53); [M.cara(q, 'chapa', cc) for q in ([a[i], a[j], (x+inc, y, z0+h+.12)], [(x+inc, y, z0+h+.10), a[j], a[i]], [b[i], b[j], a[j], a[i]], [a[i], a[j], b[j], b[i]])]
+    for i in range(k): j = (i+1) % k; cc = c if i % 2 else '#f6f2e6'; a, b, e = A(R, h-.35), A(R, h-.53), A(R*.995, h-.38); [M.cara(q, 'chapa', cc) for q in ([a[i], a[j], (x+inc, y, z0+h+.12)], [(x+inc, y, z0+h+.09), e[j], e[i]], [b[i], b[j], a[j], a[i]], [(e[i][0], e[i][1], a[i][2]), (e[j][0], e[j][1], a[j][2]), (e[j][0], e[j][1], b[j][2]), (e[i][0], e[i][1], b[i][2])][::1])]
 def tumbona_(M, x, y, giro, c='#f0ece0'):
     with M.en((x, y, 0), giro):
         M.piel([[(a, b, z) for a, z in ((-.30, .30), (.30, .30), (.30, .36), (-.30, .36))] for b in (-1.0, .35)], 'metal', c); M.piel([[(a, .35-e*.4, .33+e) for a, e in ((-.30, -.03), (.30, -.03), (.30, .03), (-.30, .03))], [(a, .95-e*.4, .78+e) for a, e in ((-.30, -.03), (.30, -.03), (.30, .03), (-.30, .03))]], 'metal', c)

@@ -1,0 +1,22 @@
+{
+  "id": "recepcion_camping",
+  "nombre": "Recepción y entrada de camping",
+  "tipo": "camping",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -6.8,
+      -3.7,
+      13,
+      4.3
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "animaciones": {
+    "Abrir": 7.0
+  },
+  "notas": "La barrera deja un paso de 6 m.",
+  "altura_m": 4.73,
+  "modelo": "modelos/ciudad/turismo/Recepcion_Camping"
+}

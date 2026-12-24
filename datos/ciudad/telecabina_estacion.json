@@ -1,0 +1,22 @@
+{
+  "id": "telecabina_estacion",
+  "nombre": "Estación de telecabina",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -13.2,
+      -13.1,
+      6.6,
+      11.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "animaciones": {
+    "Funcionar": 4.8
+  },
+  "notas": "El cable sale hacia +Z a 6,6 m del suelo, con 5,1 m entre la ida y la vuelta. Vale para abajo y para arriba.",
+  "altura_m": 9.5,
+  "modelo": "modelos/ciudad/turismo/Telecabina_Estacion"
+}

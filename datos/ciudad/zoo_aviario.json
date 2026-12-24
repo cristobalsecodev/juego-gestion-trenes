@@ -1,0 +1,19 @@
+{
+  "id": "zoo_aviario",
+  "nombre": "Aviario",
+  "tipo": "zoo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -7.4,
+      -8.7,
+      7.4,
+      7.4
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 8.4,
+  "modelo": "modelos/ciudad/turismo/Zoo_Aviario"
+}

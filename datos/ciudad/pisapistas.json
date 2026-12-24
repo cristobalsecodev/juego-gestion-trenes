@@ -1,0 +1,23 @@
+{
+  "id": "pisapistas",
+  "nombre": "Máquina pisapistas",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.5,
+      -3.7,
+      2.5,
+      4.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "vehiculo",
+  "pintura": true,
+  "animaciones": {
+    "Subir": 4.0
+  },
+  "notas": "",
+  "altura_m": 2.98,
+  "modelo": "modelos/ciudad/turismo/Pisapistas"
+}

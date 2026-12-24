@@ -1,0 +1,19 @@
+{
+  "id": "club_golf",
+  "nombre": "Club de golf",
+  "tipo": "golf",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.9,
+      -9.0,
+      9.9,
+      5.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 9.92,
+  "modelo": "modelos/ciudad/turismo/Club_Golf"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "zoo_recinto",
+  "nombre": "Recinto de animales",
+  "tipo": "zoo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -17,
+      -18.0,
+      17,
+      14
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "Dentro se ponen los animales de `modelos/vida/animales`.",
+  "altura_m": 5.45,
+  "modelo": "modelos/ciudad/turismo/Zoo_Recinto"
+}

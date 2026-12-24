@@ -1,0 +1,22 @@
+{
+  "id": "chiringuito",
+  "nombre": "Chiringuito de playa",
+  "tipo": "playa",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -7.2,
+      -6.9,
+      7.2,
+      4.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "luces": [
+    "Lampara"
+  ],
+  "notas": "",
+  "altura_m": 4.36,
+  "modelo": "modelos/ciudad/turismo/Chiringuito"
+}

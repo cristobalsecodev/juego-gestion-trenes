@@ -1,0 +1,19 @@
+{
+  "id": "tienda_familiar",
+  "nombre": "Tienda familiar con avance",
+  "tipo": "camping",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -3.4,
+      -3.8,
+      3.4,
+      3.2
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 2.45,
+  "modelo": "modelos/ciudad/turismo/Tienda_Familiar"
+}

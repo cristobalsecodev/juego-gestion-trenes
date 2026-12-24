@@ -1,0 +1,19 @@
+{
+  "id": "casetas_playa",
+  "nombre": "Casetas de baño",
+  "tipo": "playa",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -5.6,
+      -0.6,
+      5.6,
+      2.3
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 3.13,
+  "modelo": "modelos/ciudad/turismo/Casetas_Playa"
+}

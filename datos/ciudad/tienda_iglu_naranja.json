@@ -1,0 +1,19 @@
+{
+  "id": "tienda_iglu_naranja",
+  "nombre": "Tienda de iglú",
+  "tipo": "camping",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -2.0,
+      -1.6,
+      2.0,
+      1.9
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 1.38,
+  "modelo": "modelos/ciudad/turismo/Tienda_Iglu_Naranja"
+}

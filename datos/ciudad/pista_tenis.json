@@ -1,0 +1,19 @@
+{
+  "id": "pista_tenis",
+  "nombre": "Pista de tenis",
+  "tipo": "deporte",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.1,
+      -18.1,
+      9.1,
+      18.1
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "casa",
+  "notas": "",
+  "altura_m": 3.02,
+  "modelo": "modelos/ciudad/turismo/Pista_Tenis"
+}

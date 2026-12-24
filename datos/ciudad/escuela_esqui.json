@@ -1,0 +1,19 @@
+{
+  "id": "escuela_esqui",
+  "nombre": "Escuela y alquiler de esquís",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.4,
+      -4.6,
+      9.5,
+      5
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 5.04,
+  "modelo": "modelos/ciudad/turismo/Escuela_Esqui"
+}

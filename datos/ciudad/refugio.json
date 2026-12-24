@@ -1,0 +1,19 @@
+{
+  "id": "refugio",
+  "nombre": "Refugio de montaña",
+  "tipo": "esqui",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.7,
+      -10.8,
+      9.7,
+      5.8
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 10.36,
+  "modelo": "modelos/ciudad/turismo/Refugio"
+}

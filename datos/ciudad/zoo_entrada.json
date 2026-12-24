@@ -1,0 +1,19 @@
+{
+  "id": "zoo_entrada",
+  "nombre": "Entrada del zoo",
+  "tipo": "zoo",
+  "zona": "Europa",
+  "huella_m": [
+    [
+      -9.4,
+      -2.7,
+      10.6,
+      2.7
+    ]
+  ],
+  "niveles": 3,
+  "clase_": "edificio",
+  "notas": "",
+  "altura_m": 6.6,
+  "modelo": "modelos/ciudad/turismo/Zoo_Entrada"
+}
