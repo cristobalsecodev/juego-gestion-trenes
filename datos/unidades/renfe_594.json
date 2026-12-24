@@ -1,0 +1,77 @@
+{
+  "id": "renfe_594",
+  "nombre": "Serie 594, TRD",
+  "tipo": "unidad_diesel",
+  "servicio": [
+    "media_distancia",
+    "regional"
+  ],
+  "potencia_kw": 1200,
+  "esfuerzo_arranque_kn": 96,
+  "velocidad_max_kmh": 160,
+  "ancho_variable": false,
+  "unidades_acoplables_max": 5,
+  "coches": {
+    "M": {
+      "nombre": "Coche motor con el frente reformado",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 48.5,
+      "plazas": 63,
+      "longitud_m": 23.674,
+      "distancia_pivotes_m": 17.6,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 11.95,
+      "enganche_2_m": 11.724,
+      "modelo": "modelos/unidades/renfe_594/Renfe_594_M"
+    },
+    "G": {
+      "nombre": "Coche motor con el frente de goma de origen",
+      "motor": true,
+      "cabina": true,
+      "masa_t": 48.5,
+      "plazas": 63,
+      "longitud_m": 23.674,
+      "distancia_pivotes_m": 17.6,
+      "radio_rueda_m": 0.44,
+      "enganche_1_m": 11.95,
+      "enganche_2_m": 11.724,
+      "modelo": "modelos/unidades/renfe_594/Renfe_594_G"
+    }
+  },
+  "composiciones": [
+    {
+      "nombre": "Reformada",
+      "coches": [
+        {
+          "coche": "M",
+          "girado": false
+        },
+        {
+          "coche": "M",
+          "girado": true
+        }
+      ],
+      "longitud_m": 47.348,
+      "masa_t": 97.0,
+      "plazas": 126
+    },
+    {
+      "nombre": "De origen",
+      "coches": [
+        {
+          "coche": "G",
+          "girado": false
+        },
+        {
+          "coche": "G",
+          "girado": true
+        }
+      ],
+      "longitud_m": 47.348,
+      "masa_t": 97.0,
+      "plazas": 126
+    }
+  ],
+  "notas": "Publicado: 47,348 m, 97 t, 1 200 kW, 160 km/h y 126 plazas por unidad de dos coches. El esfuerzo de arranque es supuesto. Hay dos composiciones: reformada, con dos M, y de origen, con dos G. El segundo coche va girado 180°."
+}

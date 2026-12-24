@@ -69,6 +69,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Alvia serie 130](modelos/unidades/renfe_130/README.md) | Terminado. Siete coches con rodales Talgo que forman el tren de trece, de 184 m |
 | [Avlo serie 106](modelos/unidades/renfe_106/README.md) | Terminado. Talgo Avril: siete coches con rodales Talgo que forman el tren de catorce, de 201,8 m |
 | [Automotor diésel serie 592, «Camello»](modelos/unidades/renfe_592/README.md) | Terminado. Dos coches que forman un tren de tres |
+| [Automotor diésel serie 594, TRD](modelos/unidades/renfe_594/README.md) | Terminado. Tren de dos coches, con el frente de goma de origen o con el reformado |
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Ferrobús, serie 591](modelos/unidades/renfe_591/README.md) | Terminado. Dos coches de dos ejes, con puertas de fuelle |
 | [Coches de viajeros serie 8000](modelos/coches/renfe_8000/README.md) | Terminado. Uno de primera y otro de segunda, en verde. Primeros coches para llevar con locomotora |

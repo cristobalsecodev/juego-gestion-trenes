@@ -10,7 +10,9 @@ Código común para los trenes de caja lisa y morro curvo. Lo estrenan el [102](
 ## Cómo se hace un tren nuevo
 
 1. `Atlas(...)`: franjas del costado por altura, colores que cambian y rótulos.
-2. `Morro(largo, lineas, regiones, pintura)`: nueve líneas, más o menos, que van de la punta a la caja completa. Las regiones recortan lunas y faros.
+2. El frente, de una de estas dos clases. Las regiones recortan lunas y faros.
+   - `Morro(largo, lineas, regiones, pintura)`, para los puntiagudos: líneas que van de la punta a la caja completa. `lineas_de` las calcula para los morros redondeados.
+   - `Testero(seccion, perfil, fondo, regiones, pintura)`, para los planos con las esquinas redondas o con anillo de goma. Admite rótulos pintados en la chapa.
 3. `Coche(...)` por cada coche: perfil, ventanas, puertas, filas de butacas, bogies y pantógrafos. Las distancias se toman desde el plano de enganche delantero.
 4. `generar`, `ficha`, `verificar` y `vistas` hacen el resto.
 

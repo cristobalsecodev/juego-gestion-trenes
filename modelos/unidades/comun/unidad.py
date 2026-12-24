@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 from scipy.interpolate import PchipInterpolator, RectBivariateSpline
 from scipy.spatial import Delaunay
 from mathutils import Vector as V, Matrix
-AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(AQUI+'/../../..'); sys.path.insert(0, AQUI); from atlas import ruido, mix, rgb; import cv2
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(AQUI+'/../../..'); sys.path.insert(0, AQUI); import atlas as at_; from atlas import ruido, mix, rgb; import cv2
 sin, cos, pi = math.sin, math.cos, math.pi; I4 = Matrix(); tex = None
 def cargar(nombre, ruta): sp = importlib.util.spec_from_file_location(nombre, ruta); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 def preparar(atlas):
@@ -74,16 +74,17 @@ class Morro:
         c = c*(1-.6*np.clip(-H, 0, 1))[..., None]; d = np.clip(.018+.012*n+.12*np.clip((1.0-Z)/.6, 0, 1)**1.4*(1+.4*n)+.10*(f > 2.4)*np.clip(1-D/1.5, 0, 1), 0, .5)*A.mugre; return mix(c, A.SU, d), r+.03*n+.2*d, H, 0.
 class Testero(Morro):
     """frente plano de bordes redondos (o con un anillo de goma): un punto se da por su sitio de frente (x, z). perfil: [(e, d)], la profundidad segun la distancia e al borde de la seccion, del borde hacia dentro; mas adentro manda fondo(x, z).
+    rotulos: [(funcion(im, D, e), x, z, ancho, alto)], pintados sobre la chapa; con ellos la textura ocupa el frente entero, y si no, medio.
     Parametros: (a, b), el frente desplegado, con el borde estirado para que la malla y la pintura no se aplasten en la esquina. regiones: vertices ('f', x, z)"""
-    def __init__(s, sec, perfil, fondo=None, regiones=None, pintura=None, relieve=(), zc=None):
-        s.pintura, s.relieve, s.fondo = pintura, relieve, fondo or (lambda x, z: 0*x); q = np.array([(0, sec[0][1])]+list(sec), float); q = np.vstack([q, [(0, sec[-1][1])]]) if q[-1, 0] > 0 else q; s.zc = zc or (q[0, 1]+q[-1, 1])/2; c = np.array([0, s.zc]); D = []
+    def __init__(s, sec, perfil, fondo=None, regiones=None, pintura=None, relieve=(), zc=None, rotulos=()):
+        s.pintura, s.relieve, s.rot, s.fondo = pintura, relieve, rotulos, fondo or (lambda x, z: 0*x); q = np.array([(0, sec[0][1])]+list(sec), float); q = np.vstack([q, [(0, sec[-1][1])]]) if q[-1, 0] > 0 else q; s.zc = zc or (q[0, 1]+q[-1, 1])/2; c = np.array([0, s.zc]); D = []
         for a, b in zip(q, q[1:]): D += [a+(b-a)*k/40 for k in range(40)]
         D = np.array(D+[q[-1]])-c; s.ang = np.unwrap(np.arctan2(D[:, 0], -D[:, 1])); s.lon = np.linalg.norm(D, axis=1); s.D = perfil[0][1]; e = np.array(perfil, float); w = np.linspace(e[0, 0], e[-1, 0], 400); d = PchipInterpolator(e[:, 0], e[:, 1])(w); l = np.r_[0, np.cumsum(np.hypot(np.diff(w), np.diff(d)))]; s.pe, s.pd, s.pl = w, d, l; s.x1 = l[-1]-w[-1]; s.W = q[:, 0].max()+s.x1; s.zb, s.zt = q[:, 1].min()-s.x1, q[:, 1].max()+s.x1; s.H = s.zt-s.zb; s.R = {k: s.param(v) for k, v in (regiones or {}).items()}
     def _pt(s, a, b):
         X, Z = a*s.W, s.zb+b*s.H-s.zc; r = np.hypot(X, Z); an = np.arctan2(X, -Z); L = np.interp(an, s.ang, s.lon); T = L+s.x1; l = np.clip(T-r, 0, None); e = np.where(l < s.pl[-1], np.interp(l, s.pl, s.pe), l-s.pl[-1]+s.pe[-1]); d = np.interp(e, s.pe, s.pd); ro = np.maximum(L-e, 0); f = np.where(r > 1e-9, ro/np.maximum(r, 1e-9), 0); x, z = X*f, Z*f+s.zc; w = np.clip(e/s.pe[-1], 0, 1); w = w*w*(3-2*w); return np.stack([np.where(a < 1e-7, 0, x), d+s.fondo(x, z)*w, z], -1)
     def __call__(s, a, b): return s._pt(np.asarray(a, float), np.asarray(b, float))
     def normal(s, a, b):
-        a, b = np.asarray(a, float), np.asarray(b, float); h = .004; X, Z = a*s.W, s.zb+b*s.H-s.zc; r = np.hypot(X, Z); T = np.interp(np.arctan2(X, -Z), s.ang, s.lon)+s.x1; k = np.minimum(1, (T-h*1.5)/np.maximum(r, 1e-9)); a = X*k/s.W; b = (Z*k+s.zc-s.zb)/s.H; da, db = h/s.W, h/s.H; a0 = np.maximum(a-da, 0); n = np.cross(s._pt(a, b+db)-s._pt(a, b-db), s._pt(a+da, b)-s._pt(a0, b)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9); n *= np.where(n[..., 1:2]-n[..., 0:1]*.5 > 0, -1, 1); q = np.asarray(X) < 1e-7; n[q, 0] = 0; return n/np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+        a, b = np.asarray(a, float), np.asarray(b, float); h = .004; X, Z = a*s.W, s.zb+b*s.H-s.zc; r = np.hypot(X, Z); T = np.interp(np.arctan2(X, -Z), s.ang, s.lon)+s.x1; k = np.minimum(1, (T-h*1.5)/np.maximum(r, 1e-9)); a = X*k/s.W; b = (Z*k+s.zc-s.zb)/s.H; da, db = h/s.W, h/s.H; a0 = np.maximum(a-da, 0); n = np.cross(s._pt(a, b+db)-s._pt(a, b-db), s._pt(a+da, b)-s._pt(a0, b)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9); n *= np.where(n[..., 1:2]-n[..., 0:1]*.02 > 0, -1, 1); q = np.asarray(X) < 1e-7; n[q, 0] = 0; return n/np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
     def param(s, pts):
         P = []
         for t, x, z in pts: X, Z = x, z-s.zc; ro = math.hypot(X, Z); L = float(np.interp(math.atan2(X, -Z), s.ang, s.lon)); e = max(L-ro, 0); l = float(np.interp(e, s.pe, s.pl)) if e < s.pe[-1] else e-s.pe[-1]+s.pl[-1]; f = (L+s.x1-l)/max(ro, 1e-9); P.append((X*f/s.W, (Z*f+s.zc-s.zb)/s.H))
@@ -102,7 +103,12 @@ class Testero(Morro):
     def pinta(s, A, w, h):
         a, b = np.meshgrid((np.arange(w)+.5)/w, (np.arange(h)+.5)/h); q = s._pt(a, b); X, D, Z = (q[..., k].astype(np.float32) for k in range(3)); c, r = s.pintura(X, D, Z, A); n = ruido(h, w, 50, 50, 91); f = ruido(h, w, 3, 3, 92); H = np.zeros((h, w), np.float32)
         for g in s.relieve: p = s.param(g[0]); cv2.polylines(H, [np.int32(np.c_[p[:, 0]*(w-1), p[:, 1]*(h-1)]*16)], g[1], -1.4, g[2], cv2.LINE_AA, 4)
-        c = c*(1-.6*np.clip(-H, 0, 1))[..., None]; d = np.clip(.02+.014*n+.13*np.clip((1.2-Z)/.7, 0, 1)**1.4*(1+.4*n)+.12*(f > 2.4), 0, .5)*A.mugre; return mix(c, A.SU, d), r+.03*n+.2*d, H, 0.
+        c = c*(1-.6*np.clip(-H, 0, 1))[..., None]; d = np.clip(.02+.014*n+.13*np.clip((1.2-Z)/.7, 0, 1)**1.4*(1+.4*n)+.12*(f > 2.4), 0, .5)*A.mugre; c, r = mix(c, A.SU, d), r+.03*n+.2*d
+        if not s.rot: return c, r, H, 0.
+        c, r, H = (np.concatenate([v[:, ::-1], v], 1)[:, ::2] for v in (c, r, H)); im = at_.Image.fromarray(np.uint8(np.clip(c, 0, 255)))
+        for fn, x, z, an, al in s.rot:
+            q = [s.param([('f', abs(v), z)])[0]*[1 if v >= 0 else -1, 1] for v in (x-an/2, x+an/2)]; x0, x1 = (int((.5+.5*v[0])*w) for v in q); y0, y1 = (int(s.param([('f', abs(x), v)])[0][1]*h) for v in (z-al/2, z+al/2)); k = im.crop((x0, y0, x1, y1)).transpose(at_.Image.FLIP_TOP_BOTTOM); fn(k, at_.ImageDraw.Draw(k), (x1-x0)/an); im.paste(k.transpose(at_.Image.FLIP_TOP_BOTTOM), (x0, y0))
+        return np.asarray(im, np.float32), r, H, 0.
     eje = staticmethod(lambda b: b[:, 0] < 1e-6)
 def lineas_de(sec, D, w, T, B, cinta, redondo=2.5, ds=None):
     """lineas de un morro redondeado: la seccion del coche encogida hacia la punta. w, T, B, cinta: tablas [(d, valor)] del semiancho, el alto, el bajo y la altura de la mayor anchura; hasta 'redondo' metros la seccion pasa de elipse a la del coche"""
@@ -118,6 +124,7 @@ def pon_morro(C, G, P, c, M, vidrios, zona='morro'):
     lv = P.lv; h = (.13, .26, .60)[lv]; p, t, r = M.triangulos(h); X = M(p[:, 0], p[:, 1]); N = M.normal(p[:, 0], p[:, 1]); d0 = c.morro0; UV = [tex.uv_zona(zona, *q) for q in p]
     for s in (1, -1):
         S = X*[s, 1, 1]+[0, d0-c.E1, 0]; n = N*[s, 1, 1]
+        if getattr(M, 'rot', None): UV = [tex.uv_zona(zona, .5+s*.5*a, b) for a, b in p]
         for f, k in zip(t, r):
             v = vidrios.get(k) if k else None
             if v == 'nada': continue
@@ -125,7 +132,7 @@ def pon_morro(C, G, P, c, M, vidrios, zona='morro'):
             if v is None: C.cara(q, m, [UV[i] for i in f])
             elif v == 'hueco' and lv < 2: lamina(G, [a-b*.004 for a, b in zip(q, m)], '$cristal', o)
             else: lamina(P, q, 'vidrio' if v == 'hueco' else v, o) if v[0] != '$' else lamina(G if lv < 2 else P, q, v if lv < 2 else 'optica', o)
-            if lv < 2 and v is None and (X[f][:, 1].min() > .25*M.D or isinstance(M, Testero)) and X[f][:, 2].min() > c.zcab-.1: lamina(P, [a-b*.05 for a, b in zip(q, m)], 'forro', -o)
+            if lv < 2 and v is None and c.forro and (X[f][:, 1].min() > .25*M.D or isinstance(M, Testero)) and X[f][:, 2].min() > c.zcab-.1: lamina(P, [a-b*.05 for a, b in zip(q, m)], 'forro', -o)
         if lv < 2:                                                      # junquillo de goma alrededor de cada hueco
             for k, v in vidrios.items():
                 if v != 'hueco': continue
@@ -142,7 +149,7 @@ def pon_morro(C, G, P, c, M, vidrios, zona='morro'):
 class Coche:
     """t: clave; E1, E2: del centro entre pivotes a los planos de enganche; piv: posicion Y de los dos pivotes; bogies: los que trae; sec(lv): medio perfil [(x, z)] de abajo al eje, con za y zb como puntos suyos (zona recta de ventanas y puertas); zt: altura en que empieza el techo.
     ini, fin: distancias donde empieza y acaba la chapa. ven: ventanas (d0, d1, z0, z1) de cada costado; pu: puertas (centro, media hoja, bajo, alto, sentido). cortes: tramos de textura, entre huecos. gap: medio hueco del faldon en cada bogie"""
-    def __init__(s, t, **k): s.__dict__.update(dict(motor=False, cabina=False, ven=([], []), pu=[], cortes=[], gap=1.95, zgap=.98, unico=False, banda=None, mando=None, int0=None, emp=None, eje=None, ze=1.0, zs=1.25, zc=3.2, filas=[], mamparas=[], muebles=[], techos=[], pantos=[], rotulos=[], extra=None, morro=None, morro0=0., morro_zona='morro', vidrios={}, zcab=1.8, punta='negro', bogies=(1, 2), r_ven=.10, r_pu=.08, marco='goma', onda=1, corre=1.1, sale=.075, fondo=.30, col_int='interior', cristal_corrido=None, simple=True, dibuja_puertas=True), **k); s.t = t; s.L = s.E1+s.E2
+    def __init__(s, t, **k): s.__dict__.update(dict(motor=False, cabina=False, ven=([], []), pu=[], cortes=[], gap=1.95, zgap=.98, unico=False, banda=None, mando=None, int0=None, emp=None, eje=None, ze=1.0, zs=1.25, zc=3.2, filas=[], mamparas=[], muebles=[], techos=[], pantos=[], rotulos=[], extra=None, morro=None, morro0=0., morro_zona='morro', forro=True, vidrios={}, zcab=1.8, punta='negro', bogies=(1, 2), r_ven=.10, r_pu=.08, marco='goma', onda=1, corre=1.1, sale=.075, fondo=.30, col_int='interior', cristal_corrido=None, simple=True, dibuja_puertas=True), **k); s.t = t; s.L = s.E1+s.E2
     def x(s, z, lv=0): q = s.sec(0); return float(np.interp(z, [a[1] for a in q], [a[0] for a in q]))
 def restar(a, b, huecos):
     T = [(a, b)]
@@ -177,10 +184,10 @@ def caja(C, G, P, c):
         for q, p in zip(D, c.pu):
             zz = [q[2]]+[z for _, z in K[:ia+1] if z > q[2]+.01]+([c.za] if q[2] < c.za else [])+[q[3]]; zz = sorted(set(zz))
             if d2:
-                for d, o in ((q[0], 1), (q[1], -1)): canto(P, [S(d, z) for z in zz], s*.13, 'forro', (0, o, 0))
+                for d, o in ((q[0], 1), (q[1], -1)): canto(P, [S(d, z) for z in zz], s*.13, 'forro', (0, o, 0)) if not any(abs(d-v) < .01 for g in D if g != q for v in g[:2]) else None
                 canto(P, [S(q[0], q[3]), S(q[1], q[3])], s*.13, 'forro', (0, 0, -1)); P.box(S(q[0], q[2]-.07, -.15), S(q[1], q[2]-.008, -.012), 'acero', 0); P.box((s*(xz(1.2)-.36), Y(q[0]), min(q[2], c.zs)-.06), (s*(xz(1.2)-.08), Y(q[1]), min(q[2]-.005, c.zs)), 'suelo', 0)
                 if q[2] < c.zs-.1: P.box((s*(xz(1.2)-.62), Y(q[0]), c.zs-.05), (s*(xz(1.2)-.34), Y(q[1]), c.zs), 'suelo', 0); lamina(P, [(s*(xz(1.2)-.36), Y(q[0]), q[2]-.05), (s*(xz(1.2)-.36), Y(q[1]), q[2]-.05), (s*(xz(1.2)-.36), Y(q[1]), c.zs), (s*(xz(1.2)-.36), Y(q[0]), c.zs)], 'forro', X)
-                P.box(S(q[0]-.06, q[3]+.05, -.01), S(q[1]+.06, q[3]+.062, .012), 'alu', 0); k = q[1]+.12 if p[4] < 0 else q[0]-.12; P.box(S(k-.045, 1.62, -.01), S(k+.045, 1.80, .008), 'visor', .004 if d1 else 0); P.lathe(S(k, 1.71, .008), X, [(.026, 0), (.026, .006), (0, .008)], 12, 'verde')
+                P.box(S(q[0]-.06, q[3]+.05, -.01), S(q[1]+.06, q[3]+.062, .012), 'alu', 0); k = q[0]-.12 if (p[4] > 0) == (not any(abs(q[0]-g[1]) < .01 for g in D)) else q[1]+.12; P.box(S(k-.045, 1.62, -.01), S(k+.045, 1.80, .008), 'visor', .004 if d1 else 0); P.lathe(S(k, 1.71, .008), X, [(.026, 0), (.026, .006), (0, .008)], 12, 'verde')
             elif c.dibuja_puertas:
                 for d in q[:2]: lamina(P, [S(d-.008, z, .004) for z in (c.za, q[3])]+[S(d+.008, z, .004) for z in (q[3], c.za)], 'negro', X)
                 w = p[5] if len(p) > 5 else (p[1]*.55, 1.75, 2.75); lamina(P, [S(d, z, .007) for d, z in rr((p[0]-w[0], w[1]), (p[0]+w[0], w[2]), 0 if c.r_pu < .1 else c.r_pu*.9, 1)], 'vidrio', X)
