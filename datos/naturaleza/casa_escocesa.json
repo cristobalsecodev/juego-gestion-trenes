@@ -1,0 +1,12 @@
+{
+  "id": "casa_escocesa",
+  "nombre": "Casa de campo escocesa",
+  "tipo": "casa",
+  "climas": [
+    "nordico"
+  ],
+  "altura_m": 6.42,
+  "niveles": 3,
+  "notas": "La puerta mira a la derecha (+X).",
+  "modelo": "modelos/naturaleza/rural/Casa_Escocesa"
+}

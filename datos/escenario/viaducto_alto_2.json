@@ -1,0 +1,12 @@
+{
+  "id": "viaducto_alto_2",
+  "nombre": "Arco de viaducto alto de piedra, vía doble",
+  "tipo": "puente",
+  "niveles": 3,
+  "vias": 2,
+  "largo_m": 18.0,
+  "hunde_m": 35.0,
+  "notas": "Mide 18 m y se repite en recta. Baja 34 m: se hunde en el terreno lo que haga falta. Medidas supuestas.",
+  "altura_m": 0.44,
+  "modelo": "modelos/escenario/obras/Viaducto_Alto_2"
+}

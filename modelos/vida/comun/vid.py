@@ -9,14 +9,21 @@ class _V(nat._Modelo):
     anima_todo = True
     def pieza(s, *a, **k): M = super().pieza(*a, **k); M.ang = 75; return M
 kit.Modelo = _V
-def carne(M, P, R, tira, c, n=10, tapas=True, gira=0, cx=(1, 0, 0)):
-    """volumen blando a lo largo de una linea de puntos P. R: (radio a lo ancho, radio a lo alto) en cada uno; con 4 numeros, (ancho, arriba, abajo, 0)"""
-    P = [V(p) for p in P]; R = list(R)
+from scipy.interpolate import PchipInterpolator
+TELA = {'tela', 'vaquero', 'punto'}
+def carne(M, P, R, tira, c, n=10, tapas=True, gira=0, cx=(1, 0, 0), liso=False, pliegue=None):
+    """volumen blando a lo largo de una linea de puntos P. R: (radio a lo ancho, radio a lo alto) en cada uno; con 3 numeros, (ancho, arriba, abajo).
+    De cerca se redondea entre punto y punto y la ropa hace pliegues; liso lo evita. pliegue: cuanto se arruga, en parte del radio"""
+    P = [V(p) for p in P]; R = [(r, r, r) if isinstance(r, (int, float)) else (r[0], r[1], r[2] if len(r) > 2 else r[1]) for r in R]; X = V(cx)
     if M.lv == 2 and len(P) > 3: i_ = (0, len(P)//2, len(P)-1); P, R = [P[i] for i in i_], [R[i] for i in i_]
-    n = max(4, round(n*(1, .62, .42)[M.lv])); X = V(cx); an = []
+    if M.lv == 0 and not liso:
+        n = round(n*1.75); L = np.concatenate([[0], np.cumsum([max(1e-5, (b-a).length) for a, b in zip(P, P[1:])])]); g = max(max(max(r) for r in R), .004); k = max(2, min(7, round(L[-1]/max(len(P)-1, 1)/(g*.42)))) if len(P) > 2 else max(1, min(5, round(L[-1]/(g*.6)))); s = np.concatenate([np.linspace(a, b, k, endpoint=False) for a, b in zip(L, L[1:])]+[[L[-1]]])
+        f = (lambda D: PchipInterpolator(L, D, axis=0)(s)) if len(P) > 2 else (lambda D: np.array([np.interp(s, L, q) for q in np.array(D, float).T]).T); P = [V(tuple(v)) for v in f([p[:] for p in P])]; R = [tuple(map(float, r)) for r in f(R)]
+    n = max(4, round(n*(1, .62, .42)[M.lv])); an = []; amp = (.030 if tira in TELA else 0) if pliegue is None else pliegue; amp = amp if M.lv == 0 and not liso else 0; r_ = np.random.default_rng(int(sum(abs(v) for v in P[0])*997) % 9973); q = r_.uniform(0, 6.28, 6)
     for i, p in enumerate(P):
-        d = (P[min(i+1, len(P)-1)]-P[max(i-1, 0)]).normalized(); x = (X-d*X.dot(d)).normalized(); w = x.cross(d); r = R[i]; r = (r, r) if isinstance(r, (int, float)) else r; a, b, e = r[0], r[1], r[2] if len(r) > 2 else r[1]
-        an.append([p+x*a*cos(t)+w*(b if sin(t) > 0 else e)*sin(t) for t in [2*pi*(k+.5)/n+gira for k in range(n)]])
+        d = (P[min(i+1, len(P)-1)]-P[max(i-1, 0)]).normalized(); x = (X-d*X.dot(d)).normalized(); w = x.cross(d); a, b, e = R[i]; A = [2*pi*(k+.5)/n+gira for k in range(n)]; u = p.dot(d); g = max(a, b, .01)
+        z = lambda t: 1+amp*(sin(u/g*3.1+2*sin(t+q[0])+q[1])*.6+sin(3*t+u/g*1.7+q[2])*.5+.4*sin(5*t-u/g*2.3+q[3])) if amp else 1
+        an.append([p+x*a*z(t)*cos(t)+w*(b if sin(t) > 0 else e)*z(t)*sin(t) for t in A])
     M.piel(an, tira, c, tapas)
 def redondo(p, r, k=3):
     """extremo redondeado: anade a una punta unos anillos que se cierran. Devuelve factores de radio"""

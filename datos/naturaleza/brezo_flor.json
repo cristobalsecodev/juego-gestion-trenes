@@ -1,0 +1,13 @@
+{
+  "id": "brezo_flor",
+  "nombre": "Brezo en flor, bajo",
+  "tipo": "planta",
+  "climas": [
+    "nordico",
+    "atlantico"
+  ],
+  "altura_m": 0.6,
+  "niveles": 3,
+  "notas": "Para cubrir una ladera entera.",
+  "modelo": "modelos/naturaleza/plantas/Brezo_Flor"
+}

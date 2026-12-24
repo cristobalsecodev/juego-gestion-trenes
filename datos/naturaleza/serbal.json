@@ -1,0 +1,14 @@
+{
+  "id": "serbal",
+  "nombre": "Serbal",
+  "tipo": "arbol",
+  "climas": [
+    "nordico",
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 8.73,
+  "niveles": 4,
+  "notas": "Con sus racimos rojos.",
+  "modelo": "modelos/naturaleza/arboles/Serbal"
+}

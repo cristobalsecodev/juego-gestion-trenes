@@ -1,0 +1,14 @@
+{
+  "id": "ciruelo_flor",
+  "nombre": "Ciruelo en flor",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "meseta",
+    "mediterraneo"
+  ],
+  "altura_m": 5.57,
+  "niveles": 4,
+  "notas": "También de adorno en calles y parques.",
+  "modelo": "modelos/naturaleza/arboles/Ciruelo_Flor"
+}

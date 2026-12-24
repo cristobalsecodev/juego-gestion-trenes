@@ -1,0 +1,11 @@
+{
+  "id": "tunel_montana_1",
+  "nombre": "Boca de túnel en la ladera, vía única",
+  "tipo": "tunel",
+  "niveles": 3,
+  "vias": 1,
+  "hunde_m": 1.8,
+  "notas": "La boca de siempre con un trozo de monte de 48 × 40 m alrededor, para fundirlo con el terreno. Detrás siguen los `Tunel_Tramo`.",
+  "altura_m": 21.67,
+  "modelo": "modelos/escenario/obras/Tunel_Montana_1"
+}

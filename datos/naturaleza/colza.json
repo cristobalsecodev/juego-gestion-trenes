@@ -1,0 +1,14 @@
+{
+  "id": "colza",
+  "nombre": "Colza en flor",
+  "tipo": "planta",
+  "climas": [
+    "atlantico",
+    "alpino",
+    "meseta"
+  ],
+  "altura_m": 1.08,
+  "niveles": 3,
+  "notas": "Para un campo amarillo.",
+  "modelo": "modelos/naturaleza/plantas/Colza"
+}

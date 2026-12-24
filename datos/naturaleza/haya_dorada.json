@@ -1,0 +1,13 @@
+{
+  "id": "haya_dorada",
+  "nombre": "Haya dorada",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 18.19,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Haya_Dorada"
+}

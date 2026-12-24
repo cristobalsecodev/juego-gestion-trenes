@@ -5,7 +5,8 @@
   "climas": [
     "atlantico",
     "alpino",
-    "meseta"
+    "meseta",
+    "nordico"
   ],
   "altura_m": 0.79,
   "niveles": 3,

@@ -369,4 +369,80 @@ def poste(g):
 pon('Poste_Telefono', poste, 'Poste de teléfono', 'linea', TODOS, 7.8, 'Va cada 40 o 50 m junto a la vía. Los nodos Hilo_1 a Hilo_8 dicen dónde van los hilos.')
 def palo(g): M = g.pieza('Palo'); [M.cil((0, 0, a), (0, 0, b), .035, 'metal', c, n=8) for a, b, c in ((-.4, .5, 'negro'), (.5, 1.0, 'naranja'), (1.0, 1.5, 'negro'), (1.5, 2.0, 'naranja'), (2.0, 2.4, 'negro'))]
 pon('Palo_Nieve', palo, 'Palo para marcar la nieve', 'campo', [AL, BO], 2.4)
+# ================= MEDITERRANEO =================
+NO = 'nordico'; AZU = '#2f6fa3'
+def terrado(M, b, z, c=CAL, h=.75): x0, x1, y0, y1 = b; M.caja((x0, y0, z-.02), (x1, y1, z+.1), 'hormigon', '#d9b89a', caras='Z'); [M.muro(p, q, z, z+h, .25, 'revoco', c) for p, q in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0)))]
+def casa_blanca(g):
+    """casa encalada de la costa: dos cubos con terrado, escalera por fuera y carpinteria azul"""
+    b = (-4.6, 1.4, -4, 4); casa(g, b, -.3, 6.0, .4, 'revoco', CAL, {'S': [(1., 1.9, 1., 2.3, 'k'), (3.6, 4.7, -.05, 2.2, 'p'), (1., 1.9, 3.9, 5.2, 'k'), (3.6, 4.7, 3.2, 5.3, 'p')], 'O': [(3., 3.9, 1., 2.2, 'k'), (5.4, 6.2, 3.9, 5.0, 'k')], 'N': [(2.4, 3.3, 1., 2.2, 'k'), (2.4, 3.3, 3.9, 5.0, 'k')], 'E': [(5.6, 6.5, 3.2, 5.2, 'p')]}, 'blanco', AZU, None, AZU); M = g.pieza('Edificio'); terrado(M, b, 6.0)
+    b2 = (1.4, 5.6, -3, 4); casa(g, b2, -.3, 3.05, .4, 'revoco', CAL, {'S': [(1.2, 2.9, .9, 2.2, 'k')], 'E': [(2.6, 3.5, .9, 2.1, 'k')], 'N': [(1.6, 2.5, .9, 2.1)]}, 'blanco', AZU, None, AZU); terrado(M, b2, 3.05)
+    M.caja((-1.4, -5.1, 2.98), (.6, -4., 3.1), 'hormigon', CAL); [M.viga((x, -5.05, 3.1), (x, -5.05, 4.0), .03, .03, 'metal', AZU) for x in np.linspace(-1.36, .56, 13 if M.lv == 0 else 4)]; M.viga((-1.4, -5.05, 4.0), (.6, -5.05, 4.0), .05, .05, 'metal', AZU)
+    for i in range(10): M.caja((5.6, -2.9+.32*i, -.3), (6.6, -2.9+.32*(i+1), .30*(i+1)), 'revoco', CAL)
+    M.caja((5.6, .3, -.3), (6.6, 1.6, 3.1), 'revoco', CAL); M.caja((-3.6, .8, 6.75), (-2.9, 1.5, 7.9), 'revoco', CAL); M.caja((-3.75, .65, 7.9), (-2.75, 1.65, 8.0), 'teja', None)
+    [M.viga((x, -6.6, -.1), (x, -6.6, 2.45), .12, .12, 'madera', MAD) for x in (-4.4, -1.6)]; [M.viga((-4.6+.62*i, -6.9, 2.5), (-4.6+.62*i, -4., 2.62), .07, .10, 'madera', MAD) for i in range(6)]; M.viga((-4.7, -6.6, 2.45), (-1.3, -6.6, 2.45), .12, .14, 'madera', MAD)
+pon('Casa_Blanca_Costa', casa_blanca, 'Casa blanca de la costa', 'casa', [MD], 8.0, 'La buganvilla queda muy bien en la pared.')
+def iglesia_blanca(g):
+    """iglesia encalada con cupula azul y espadana"""
+    b = (-3.6, 3.6, -7, 6); M, W = casa(g, b, -.3, 5.4, .5, 'revoco', CAL, {'S': [(2.7, 4.5, -.05, 2.9, 'g')], 'E': [(3.4, 4., 2.6, 4.2), (9., 9.6, 2.6, 4.2)], 'O': [(3.4, 4., 2.6, 4.2), (9., 9.6, 2.6, 4.2)]}, 'blanco', AZU); terrado(M, b, 5.4, h=.35); n = (24, 14, 8)[g.lv]
+    M.torno((0, 2.2, 5.4), (0, 0, 1), [(2.75, 0), (2.75, 1.5), (2.9, 1.55), (2.9, 1.7), (2.65, 1.72)], 'revoco', CAL, n); k = (8, 5, 3)[g.lv]; M.torno((0, 2.2, 7.1), (0, 0, 1), [(2.65*cos(pi/2*i/k), 2.65*sin(pi/2*i/k)) for i in range(k)]+[(.16, 2.64), (.16, 2.95), (0, 3.0)], 'metal', '#3f86bd', n); [M.viga(*q, .07, .07, 'metal', 'blanco') for q in (((0, 2.2, 10.), (0, 2.2, 10.9)), ((-.28, 2.2, 10.6), (.28, 2.2, 10.6)))]
+    M.muro((-1.7, -7.), (1.7, -7.), 5.4, 8.6, .55, 'revoco', CAL, [(.45, 1.35, 6.2, 7.9), (2.05, 2.95, 6.2, 7.9)]); M.prisma([(-1.85, 8.6), (1.85, 8.6), (0, 9.7)], 'y', -7.05, -6.4, 'revoco', CAL); [M.torno((x, -6.72, 7.55), (0, 0, -1), [(.05, -.1), (.16, 0), (.2, .35), (.32, .6), (.3, .62)], 'metal', '#8a6a3c', 12) for x in (-.8, .8)]; [M.viga((x-.45, -6.72, 7.68), (x+.45, -6.72, 7.68), .1, .1, 'madera', OSC) for x in (-.8, .8)]
+    M.caja((-1.6, -8.4, -.3), (1.6, -7., .0), 'piedra', PIEDRA); [M.caja((s*3.6-(0 if s > 0 else .7), y, -.3), (s*3.6+(.7 if s > 0 else 0), y+.8, 3.6), 'revoco', CAL) for s in (-1, 1) for y in (-1.6, 3.6)]
+pon('Iglesia_Blanca', iglesia_blanca, 'Iglesia blanca de cúpula azul', 'casa', [MD], 10.9)
+def masia(g):
+    """casa de labranza de piedra, de dos plantas, con galeria de arcos"""
+    b = (-6.4, 6.4, -5, 5); T = '#e3cda2'; M, W = casa(g, b, -.3, 6.4, .55, 'piedra', '#e8dcc2', {'S': [(1.4, 2.3, 1., 2.3, 'k'), (5.5, 7.3, -.05, 2.7, 'g'), (10.4, 11.3, 1., 2.3, 'k'), (1.4, 2.3, 3.9, 5.3, 'k'), (6., 6.8, 3.9, 5.4, 'k'), (10.4, 11.3, 3.9, 5.3, 'k')], 'E': [(2., 2.9, 1., 2.2, 'k'), (6.6, 7.5, 3.9, 5.2, 'k')], 'O': [(2., 2.9, 3.9, 5.2, 'k'), (6.6, 7.5, 1., 2.2, 'k')], 'N': [(3., 3.9, 1., 2.2), (8.4, 9.3, 3.9, 5.2)]}, 'marron', '#5d4632', ('hormigon', T), '#4d6a4c'); cubierta(g, M, b, 6.4, 1.9, .5, .4, .12); pinon(M, b, 6.4, 1.9, .55, 'piedra', '#e8dcc2')
+    b2 = (6.4, 11.4, -3.4, 4.4); M.muro((6.4, -3.4), (11.4, -3.4), -.3, 3.3, .45, 'piedra', '#e8dcc2', [(.7, 2.2, -.3, 2.5), (2.9, 4.4, -.3, 2.5)]); M.muro((11.4, -3.4), (11.4, 4.4), -.3, 3.3, .45, 'piedra', '#e8dcc2', [(1., 2.6, -.3, 2.5)]); M.muro((11.4, 4.4), (6.4, 4.4), -.3, 3.3, .45, 'piedra', '#e8dcc2'); losa(M, [(6.4, -3.9, 4.5), (11.9, -3.9, 3.1), (11.9, 4.9, 3.1), (6.4, 4.9, 4.5)], .12, 'teja', None, (0, 1, 2)); [M.prisma([(6.4, 3.3), (11.4, 3.3), (6.4, 4.45)], 'y', y, y+.4, 'piedra', '#e8dcc2') for y in (-3.4, 4.0)]; M.cara([(6.4, -3.4, .02), (11.4, -3.4, .02), (11.4, 4.4, .02), (6.4, 4.4, .02)], 's_tierra'); chimenea(g, M, -3.4, 2.6, 7., 9.2, .7, .7, 'piedra', '#e8dcc2')
+pon('Masia', masia, 'Casa de labranza mediterránea', 'casa', [MD, ME], 9.5)
+def bancal(g, L=6., H=1.5):
+    """6 m de bancal: muro de piedra seca que aguanta un trozo llano, para olivos o vinas en ladera"""
+    M = g.pieza('Bancal'); M.piel([[(0, y, -.4), (.55, y, -.4), (.55, y, H), (.14, y, H)] for y in (0, L)], 'piedra', PIEDRA); r = np.random.default_rng(4); M.cara([(.55, 0, H-.03), (4.5, 0, H+.02), (4.5, L, H+.02), (.55, L, H-.03)], 's_tierra', eje=(0, 1, 0))
+    for i in range(22 if M.lv == 0 else 8 if M.lv == 1 else 0): y = L*(i+.5)/(22 if M.lv == 0 else 8); w = L/(22 if M.lv == 0 else 8)*.46; h = r.uniform(.08, .2); M.piel([[(.10, y-w, H-.02), (.60, y-w, H-.02), (.60, y+w, H-.02), (.10, y+w, H-.02)], [(.14, y-w*.85, H+h), (.56, y-w*.85, H+h), (.56, y+w*.85, H+h*.9), (.14, y+w*.85, H+h*.9)]], 's_granito', PIEDRA)
+    [M.cara(q, 's_tierra') for q in ([(.55, 0, -.4), (4.5, 0, -.4), (4.5, 0, H+.02), (.55, 0, H-.03)], [(4.5, L, -.4), (.55, L, -.4), (.55, L, H-.03), (4.5, L, H+.02)], [(4.5, 0, -.4), (4.5, L, -.4), (4.5, L, H+.02), (4.5, 0, H+.02)])]
+pon('Bancal', bancal, 'Bancal de piedra seca, 6 m', 'cerca', [MD, AT, AL], 1.7, 'La ladera baja hacia −X. Se repite cada 6 m; varios escalonados hacen las terrazas de viñas y olivos.', largo_m=6.0)
+
+# ================= NORTE DE EUROPA =================
+FAL = '#8f2f22'
+def rorbu(g):
+    """cabana roja de pescadores, sobre pilotes en la orilla"""
+    z = 1.3; b = (-2.8, 2.8, -4.2, 4.2); M, W = casa(g, b, z, z+2.7, .2, 'madera', FAL, {'S': [(1.0, 1.9, z+.9, z+2.0), (3.4, 4.4, z, z+2.1, 'p')], 'E': [(1.4, 2.4, z+.9, z+2.0), (5.6, 6.6, z+.9, z+2.0)], 'O': [(1.4, 2.4, z+.9, z+2.0), (5.6, 6.6, z+.9, z+2.0)], 'N': [(2.3, 3.3, z+.9, z+2.0)]}, 'blanco', '#e9e4d8', ('madera', 'blanco')); cubierta(g, M, b, z+2.7, 2.5, .35, .3, .12, 'pizarra', None, False, 'madera', 'blanco'); pinon(M, b, z+2.7, 2.5, .2, 'madera', FAL, [[(-.4, z+3.3), (.4, z+3.3), (.4, z+4.2), (-.4, z+4.2)]]); W.cara([(-.4, -4.1, z+3.3), (.4, -4.1, z+3.3), (.4, -4.1, z+4.2), (-.4, -4.1, z+4.2)], 'M_Ventana'); M.cara([(.4, 4.1, z+3.3), (-.4, 4.1, z+3.3), (-.4, 4.1, z+4.2), (.4, 4.1, z+4.2)], 'madera', FAL)
+    M.caja((-3.1, -7.2, z-.2), (3.1, 4.5, z), 'madera', '#9a8f80'); [M.cil((x, y, -2.4), (x, y, z-.2), .14, 'madera', '#6b6055', n=8) for x in (-2.8, 0, 2.8) for y in (-6.9, -3.2, .5, 4.2)]; [M.viga((x, -7.1, z), (x, -7.1, z+.95), .08, .08, 'madera', 'blanco') for x in (-3., -1.5, 0, 1.5, 3.)]; M.viga((-3., -7.1, z+.95), (3., -7.1, z+.95), .08, .08, 'madera', 'blanco'); chimenea(g, M, .9, 1.4, z+3.4, z+5.6, .5, .5, 'ladrillo')
+    [M.viga((x, y, z), (x, y, z+2.7), .14, .14, 'madera', 'blanco') for x in (-2.8, 2.8) for y in (-4.2, 4.2)]
+pon('Rorbu', rorbu, 'Cabaña roja de pescadores', 'casa', [NO], 6.9, 'Con la fachada hacia el agua; los pilotes bajan 2,4 m.', hunde_m=2.4)
+def casa_turba(g):
+    """cabana de troncos con hierba en el tejado"""
+    b = (-3.4, 3.4, -4, 4); M, W = casa(g, b, .2, 2.6, .28, 'tronco_pared', '#a5876a', {'S': [(1.0, 2.0, 1.0, 1.9), (4., 5., .2, 2.1, 'p')], 'E': [(2.6, 3.6, 1.0, 1.9)], 'O': [(4.4, 5.4, 1.0, 1.9)], 'N': [(2.9, 3.9, 1.0, 1.9)]}, 'blanco', '#4d6a4c', ('madera', OSC)); M.caja((-3.5, -4.1, -.3), (3.5, 4.1, .2), 'piedra', None); pinon(M, b, 2.6, 1.7, .28, 'tronco_pared', '#a5876a'); T = g.pieza('Hierba'); k = 1.7/3.4; vx, vy = .55, .5; T.ang = 60; r = np.random.default_rng(5)
+    for s in (-1, 1): f = [(s*(3.4+vx), s*(4+vy), 2.6-vx*k), (s*(3.4+vx), -s*(4+vy), 2.6-vx*k), (0, -s*(4+vy), 4.3), (0, s*(4+vy), 4.3)]; f = f if s < 0 else f; q = [V(p) for p in f]; q = q if (q[1]-q[0]).cross(q[3]-q[0]).z > 0 else q[::-1]; losa(T, q, .26, 's_hierba', '#e6e8c8', (0, 1, 2, 3), 's_tierra', None, 'madera')
+    [M.viga((s*(3.4+vx+.02), -4.55, 2.6-vx*k+.14), (s*(3.4+vx+.02), 4.55, 2.6-vx*k+.14), .09, .32, 'madera', OSC) for s in (-1, 1)]; chimenea(g, M, .8, 1.2, 3.6, 5.5, .6, .6, 'piedra'); M.caja((-.2, -5.4, -.2), (2.2, -4., .12), 'piedra', None)
+pon('Casa_Turba', casa_turba, 'Cabaña con hierba en el tejado', 'casa', [NO], 5.8)
+def iglesia_madera(g):
+    """iglesia de tablas oscuras con tejados escalonados, como las medievales de Noruega"""
+    M = g.pieza('Edificio'); W = g.pieza('Ventanas'); C = '#4a3524'; R = '#5d4a38'
+    def cuerpo(w, l, y0, z0, z1, alto, v=.55): b = (-w, w, y0, y0+l); M.caja((b[0], b[2], z0), (b[1], b[3], z1), 'madera', C, caras='xXyY', eje=Z) ; pinon(M, b, z1, alto, .2, 'madera', C); cubierta(g, M, b, z1, alto, v, v*.8, .10, 'pizarra', '#a08a74', False, 'madera', OSC); return b
+    M.caja((-5.2, -6.2, -.3), (5.2, 8.2, .25), 'piedra', None); cuatro_aguas(g, M, (-4.6, 4.6, -5.6, 7.6), 2.3, 1.7, .4, .10, 'pizarra', '#a08a74', 4., False, 'madera', OSC); [M.cil((x, y, .2), (x, y, 2.3), .13, 'madera', C, n=8) for x in (-4.5, 4.5) for y in np.linspace(-5.5, 7.5, 7)]; [M.cil((x, y, .2), (x, y, 2.3), .13, 'madera', C, n=8) for y in (-5.5, 7.5) for x in (-1.6, 1.6)]
+    cuerpo(3.2, 9.6, -3.8, .2, 5.4, 2.9); cuerpo(1.9, 7., -2.5, 6.4, 8.4, 2.3, .4); b = (-1.1, 1.1, .0, 2.2); M.caja((b[0], b[2], 8.6), (b[1], b[3], 11.8), 'madera', C, caras='xXyY', eje=Z); cuatro_aguas(g, M, b, 11.8, 4.2, .35, .08, 'pizarra', '#a08a74', 0., False, 'madera', OSC); M.viga((0, 1.1, 15.9), (0, 1.1, 17.1), .06, .06, 'metal', 'negro'); M.viga((-.3, 1.1, 16.7), (.3, 1.1, 16.7), .06, .06, 'metal', 'negro')
+    for y, z, s in ((-4.35, 8.4, 1), (6.35, 8.4, 1), (-2.95, 10.75, .8), (4.85, 10.75, .8)): d = -1 if y < 1 else 1; M.tubo([(0, y, z-.1), (0, y+d*.35*s, z+.55*s), (0, y+d*.75*s, z+.85*s), (0, y+d*1.0*s, z+.75*s)], .09*s, 'madera', OSC, 6)
+    hoja(M, (-4.6, -5.62), (1, 0), 3.7, 5.5, .25, 2.2, .05, .06, 'madera', R, R, False) if 0 else M.caja((-.8, -3.86, .25), (.8, -3.8, 2.6), 'madera', '#6b4a30'); [W.cara([(s*3.22, y+s*-.25, 3.9), (s*3.22, y+s*.25, 3.9), (s*3.22, y+s*.25, 4.6), (s*3.22, y+s*-.25, 4.6)], 'M_Ventana') for s in (-1, 1) for y in (-1.6, 1, 3.6)]
+pon('Iglesia_Madera', iglesia_madera, 'Iglesia medieval de madera', 'casa', [NO], 17.1)
+def granero_rojo(g):
+    """granero nordico rojo con rampa"""
+    b = (-4.6, 4.6, -8, 8); M, W = casa(g, b, .4, 4.6, .25, 'madera', FAL, {'S': [(3.1, 6.1, .4, 3.8, 'g')], 'E': [(2.4, 3.3, 1.5, 2.4), (7.4, 8.4, .4, 2.5, 'p'), (12.4, 13.3, 1.5, 2.4)], 'O': [(3., 3.9, 1.5, 2.4), (12., 12.9, 1.5, 2.4)], 'N': [(4.1, 5.1, 1.5, 2.4)]}, 'blanco', '#e9e4d8', ('madera', 'blanco')); M.caja((-4.7, -8.1, -.4), (4.7, 8.1, .4), 'piedra', None); cubierta(g, M, b, 4.6, 3.6, .4, .4, .12, 'pizarra', None, False, 'madera', 'blanco'); pinon(M, b, 4.6, 3.6, .25, 'madera', FAL); M.piel([[(x, y, z) for y, z in ((-8.1, -.3), (-8.1, .4), (-11.5, .0), (-11.5, -.3))] for x in (-1.9, 1.9)], 's_tierra', None); [M.viga((x, y, .4), (x, y, 4.6), .18, .18, 'madera', 'blanco') for x in (-4.6, 4.6) for y in (-8, 8)]
+pon('Granero_Rojo', granero_rojo, 'Granero rojo', 'casa', [NO, BO], 8.3)
+def cottage(g):
+    """casa escocesa de una planta: encalada, pizarra y una chimenea en cada extremo"""
+    b = (-3., 3., -6.2, 6.2); M, W = casa(g, b, -.3, 2.6, .6, 'revoco', CAL, {'E': [(2., 3., .8, 1.9), (5.7, 6.7, -.05, 2.1, 'p'), (9.4, 10.4, .8, 1.9)], 'O': [(3., 3.9, .9, 1.8), (8.5, 9.4, .9, 1.8)], 'S': [], 'N': []}, 'blanco', '#7a2a22'); cubierta(g, M, b, 2.6, 2.5, .15, .02, .10, 'pizarra', None, False, 'revoco', CAL); pinon(M, b, 2.6, 2.5, .6, 'revoco', CAL); [chimenea(g, M, 0, y, 4.2, 6.1, 1.1, .7, 'revoco', CAL) for y in (-5.8, 5.8)]
+    for y in (-3.4, 3.8): B = (1.2, 3.1, y-.75, y+.75); M.caja((1.9, y-.7, 2.6), (3.0, y+.7, 3.7), 'revoco', CAL, caras='yYX'); W.cara([(3.02, y-.45, 2.85), (3.02, y+.45, 2.85), (3.02, y+.45, 3.6), (3.02, y-.45, 3.6)], 'M_Ventana'); M.prisma([(y-.75, 3.7), (y+.75, 3.7), (y, 4.35)], 'x', 1.2, 3.0, 'revoco', CAL); [losa(M, q, .06, 'pizarra', None, (0, 1, 3)) for q in ([(.9, y-.95, 3.52), (3.2, y-.95, 3.52), (3.2, y, 4.36), (.9, y, 4.36)], [(3.2, y+.95, 3.52), (.9, y+.95, 3.52), (.9, y, 4.36), (3.2, y, 4.36)])]
+pon('Casa_Escocesa', cottage, 'Casa de campo escocesa', 'casa', [NO], 6.4, 'La puerta mira a la derecha (+X).')
+def castillo(g):
+    """torre senorial en ruinas, con sus murallas rotas"""
+    M = g.pieza('Castillo'); W = g.pieza('Ventanas') if 0 else None; r = np.random.default_rng(6); b = (-5, 5, -6, 6); caja_muros(M, *b, -1., 11., 1.4, 'piedra', None, {'S': [(3.9, 5.7, -.1, 2.6), (4.2, 5., 6., 7.4)], 'E': [(3., 3.7, 5.6, 7.), (8., 8.7, 5.6, 7.), (5.5, 6.2, 2., 3.2)], 'N': [(4.4, 5.2, 6., 7.4)], 'O': [(3., 3.7, 5.6, 7.), (8., 8.7, 2., 3.2)]})
+    n = (9, 6, 3)[g.lv]
+    for k, (p, q) in enumerate((((-5, -6), (5, -6)), ((5, -6), (5, 6)), ((5, 6), (-5, 6)), ((-5, 6), (-5, -6)))):      # coronacion rota
+        p, q = V((*p, 0)), V((*q, 0)); d = (q-p).normalized(); L = (q-p).length; no = V((-d.y, d.x, 0)); hs = [max(0, 2.6*(.55+.55*sin(i*1.3+k*2.1)))*(1 if k != 1 else .5) for i in range(n+1)]
+        for i in range(n):
+            a, c = p+d*(L*i/n), p+d*(L*(i+1)/n); h = (hs[i]+hs[i+1])/2; h > .1 and M.piel([[a, c, c+no*1.4, a+no*1.4], [a+Z*0, c, c+no*1.4, a+no*1.4]] if 0 else [[v+Z*10.98 for v in (a, c, c+no*1.4, a+no*1.4)], [v+Z*(11+z) for v, z in ((a, hs[i]), (c, hs[i+1]), (c+no*1.4, hs[i+1]), (a+no*1.4, hs[i]))]], 'piedra', None)
+    for x, y, h in ((5, 6, 14.6), (-5, -6, 13.2)): M.torno((x, y, -1), (0, 0, 1), [(1.9, 0), (1.75, h*.6), (1.75, h), (2.05, h+.2), (2.05, h+1.1), (1.5, h+1.1), (1.5, h+.3)], 'piedra', None, 16)
+    for a, q, h0, h1 in (((-5, -6.5), (-16, -9), 3.8, 2.), ((-16, -9), (-17, 6), 2., 3.4), ((5.4, 5.6), (15, 8), 4.2, 1.2), ((-17, 6), (-9, 12), 3.4, .6)): d = (V((*q, 0))-V((*a, 0))).normalized(); no = V((-d.y, d.x, 0))*.5; A, Q = V((*a, 0)), V((*q, 0)); M.piel([[A+no, A-no, A-no+Z*h0, A+no+Z*h0], [Q+no, Q-no, Q-no+Z*h1, Q+no+Z*h1]] if 0 else [[p+no-Z, p-no-Z, p-no+Z*h, p+no+Z*h] for p, h in ((A, h0), (A.lerp(Q, .3), h0*.8), (A.lerp(Q, .45), min(h0, h1)*.6), (A.lerp(Q, .7), (h0+h1)/2), (Q, h1))], 'piedra', None)
+    M.cara([(-3.6, -4.6, .05), (3.6, -4.6, .05), (3.6, 4.6, .05), (-3.6, 4.6, .05)], 's_hierba')
+pon('Castillo_Ruinas', castillo, 'Torre señorial en ruinas', 'casa', [NO, AT, ME], 14.7)
+[MODELOS[n][1]['climas'].append(NO) for n in ('Muro_Piedra', 'Muro_Piedra_Final', 'Cerca_Madera', 'Cabana_Piedra')]
 if __name__ == '__main__': lanzar('rural', MODELOS)

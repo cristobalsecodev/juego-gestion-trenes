@@ -1,0 +1,13 @@
+{
+  "id": "pared_fiordo",
+  "nombre": "Ladera de fiordo",
+  "tipo": "relieve",
+  "climas": [
+    "nordico"
+  ],
+  "altura_m": 185.57,
+  "niveles": 3,
+  "ancho_m": 240.0,
+  "notas": "Tramo de 240 m que se repite: sale del agua casi en vertical. Por detrás es un corte plano.",
+  "modelo": "modelos/naturaleza/rocas/Pared_Fiordo"
+}

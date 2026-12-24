@@ -1,0 +1,23 @@
+{
+  "id": "cubierta_estacion",
+  "nombre": "Gran cubierta de estación, 12 m",
+  "tipo": "estacion",
+  "niveles": 3,
+  "lado": "derecha",
+  "largo_m": 12.0,
+  "vias_x_m": [
+    0,
+    9.0,
+    13.5,
+    22.5,
+    27.0,
+    36.0
+  ],
+  "luces": [
+    "Lampara"
+  ],
+  "hunde_m": 1.2,
+  "notas": "Cubre seis vías (en x = 0, 9, 13,5, 22,5, 27 y 36 m) con andenes centrales entre las parejas a 9 m y uno lateral a cada lado. Se repite en recta. Cabe la catenaria. Medidas supuestas.",
+  "altura_m": 21.68,
+  "modelo": "modelos/escenario/obras/Cubierta_Estacion"
+}

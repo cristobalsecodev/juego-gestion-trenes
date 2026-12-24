@@ -1,0 +1,13 @@
+{
+  "id": "rorbu",
+  "nombre": "Cabaña roja de pescadores",
+  "tipo": "casa",
+  "climas": [
+    "nordico"
+  ],
+  "altura_m": 7.22,
+  "niveles": 3,
+  "hunde_m": 2.4,
+  "notas": "Con la fachada hacia el agua; los pilotes bajan 2,4 m.",
+  "modelo": "modelos/naturaleza/rural/Rorbu"
+}

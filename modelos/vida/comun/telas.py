@@ -23,7 +23,7 @@ def main():
     # caras: rasgos oscuros sobre blanco. La piel la da el color de vertice
     for n, (x, y, w, h) in CARAS.items():
         c = np.full((h, w, 3), (240, 238, 240), np.uint8); e = 1.12 if n == 'nino' else 1.; oy = int(h*(.50 if n != 'nino' else .55)); d = int(w*.165)
-        som = np.zeros((h, w), np.float32); cv2.ellipse(som, (w//2, int(h*.71)), (30, 12), 0, 0, 360, 1, -1); [cv2.ellipse(som, (w//2+s*d, oy), (30, 17), 0, 0, 360, .9, -1) for s in (-1, 1)]; som = cv2.GaussianBlur(som, (0, 0), 9); c = (c*(1-.17*som[..., None])).astype(np.uint8)
+        som = np.zeros((h, w), np.float32); cv2.ellipse(som, (w//2, int(h*.71)), (30, 12), 0, 0, 360, .35, -1); [cv2.ellipse(som, (w//2+s*d, oy), (30, 17), 0, 0, 360, .9, -1) for s in (-1, 1)]; som = cv2.GaussianBlur(som, (0, 0), 9); c = (c*(1-.17*som[..., None])).astype(np.uint8)
         for s in (-1, 1):
             q = (w//2+s*d, oy); cv2.ellipse(c, q, (int(15*e), int(7*e)), 0, 0, 360, (250, 250, 250), -1, cv2.LINE_AA); cv2.circle(c, q, int(7*e), (40, 52, 70), -1, cv2.LINE_AA); cv2.circle(c, q, 3, (10, 10, 10), -1, cv2.LINE_AA); cv2.ellipse(c, q, (int(16*e), int(8*e)), 0, 185, 355, (40, 40, 45), 2+(n == 'mujer'), cv2.LINE_AA); b = (70, 80, 90) if n != 'mayor' else (170, 170, 172); cv2.ellipse(c, (q[0], q[1]-8), (20, 11), 0, 205, 335, b, 5 if n in ('hombre', 'mayor') else 3, cv2.LINE_AA)
             if n == 'mayor': cv2.ellipse(c, (w//2+s*26, int(h*.70)), (10, 26), -s*18, 90-60, 90+60, (190, 190, 196), 2, cv2.LINE_AA)

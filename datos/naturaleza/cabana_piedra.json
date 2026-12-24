@@ -4,7 +4,8 @@
   "tipo": "casa",
   "climas": [
     "atlantico",
-    "alpino"
+    "alpino",
+    "nordico"
   ],
   "altura_m": 5.32,
   "niveles": 3,

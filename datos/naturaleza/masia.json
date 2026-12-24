@@ -1,0 +1,13 @@
+{
+  "id": "masia",
+  "nombre": "Casa de labranza mediterránea",
+  "tipo": "casa",
+  "climas": [
+    "mediterraneo",
+    "meseta"
+  ],
+  "altura_m": 9.52,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Masia"
+}

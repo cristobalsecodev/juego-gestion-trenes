@@ -1,0 +1,13 @@
+{
+  "id": "roble_otono",
+  "nombre": "Roble en otoño",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "nordico"
+  ],
+  "altura_m": 15.06,
+  "niveles": 4,
+  "notas": "",
+  "modelo": "modelos/naturaleza/arboles/Roble_Otono"
+}

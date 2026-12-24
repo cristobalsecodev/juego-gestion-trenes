@@ -1,0 +1,12 @@
+{
+  "id": "viaducto_moderno_1",
+  "nombre": "Vano de viaducto de hormigón, vía única",
+  "tipo": "puente",
+  "niveles": 3,
+  "vias": 1,
+  "largo_m": 40.0,
+  "hunde_m": 35.0,
+  "notas": "Mide 40 m, con la pila al principio, y se repite en recta. La última pila es la del vano siguiente o un estribo. Baja 34 m. Medidas supuestas.",
+  "altura_m": 0.55,
+  "modelo": "modelos/escenario/obras/Viaducto_Moderno_1"
+}

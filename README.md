@@ -114,18 +114,19 @@ Lo ferroviario que no es un tren. Reglas, medidas y cómo encajan las piezas: [c
 | [Catenaria](modelos/escenario/catenaria/README.md): postes, pórticos y cables | Terminado |
 | [Depósito](modelos/escenario/deposito/README.md): cochera, puente giratorio, surtidor, aguada, fuel, agua y carbonera | Terminado |
 | [Estación e infraestructura](modelos/escenario/estacion/README.md): andenes, marquesinas, edificio de viajeros, enclavamiento, subestación, puentes y túneles | Terminado |
+| [Grandes obras](modelos/escenario/obras/README.md): viaductos, gran arco de hierro, puente levadizo, túnel en la ladera, gran estación y estación de pueblo | Terminado |
 | [Industrias](modelos/escenario/industrias/README.md): mina, central, acería, cementera, refinería, fábricas, puerto… Un origen y un destino para cada mercancía | Terminado |
 
 ## Naturaleza
 
-Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, Alpes, meseta, costa mediterránea, desierto de Tabernas y Siberia. Hay [paisajes de muestra](modelos/naturaleza/README.md) de cada uno. Reglas: [contrato](docs/contrato_modelos.md#naturaleza).
+Lo que hace que el mapa parezca un sitio de verdad, por climas: norte húmedo, Alpes, meseta, costa mediterránea, desierto de Tabernas, Siberia, Escocia y Noruega; y el norte también en otoño y en primavera. Hay [paisajes de muestra](modelos/naturaleza/README.md) de cada uno. Reglas: [contrato](docs/contrato_modelos.md#naturaleza).
 
 | Grupo | Estado |
 |---|---|
-| [Árboles](modelos/naturaleza/arboles/README.md): 49, de hoja ancha, coníferas, palmeras y nevados, con cuatro niveles de detalle | Terminado |
+| [Árboles](modelos/naturaleza/arboles/README.md): 62, de hoja ancha, coníferas, palmeras, en otoño, en flor y nevados, con cuatro niveles de detalle | Terminado |
 | [Plantas](modelos/naturaleza/plantas/README.md): matas, hierbas, flores y cultivos | Terminado |
-| [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
-| [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, muros, vallas y tendidos | Terminado |
+| [Rocas y relieve](modelos/naturaleza/rocas/README.md): piedras, cortados, ladera de fiordo, cárcavas, nieve, hielo y ocho montañas de fondo | Terminado |
+| [Casas de campo](modelos/naturaleza/rural/README.md): hórreos, chalets, molinos, isbas, casas blancas, cabañas noruegas, muros, vallas y tendidos | Terminado |
 | [Suelos](modelos/naturaleza/README.md#suelos): 23 texturas para el terreno, las calles y el agua | Terminado |
 
 ## Ciudad

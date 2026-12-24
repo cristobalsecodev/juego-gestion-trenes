@@ -1,0 +1,14 @@
+{
+  "id": "castillo_ruinas",
+  "nombre": "Torre señorial en ruinas",
+  "tipo": "casa",
+  "climas": [
+    "nordico",
+    "atlantico",
+    "meseta"
+  ],
+  "altura_m": 14.7,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Castillo_Ruinas"
+}

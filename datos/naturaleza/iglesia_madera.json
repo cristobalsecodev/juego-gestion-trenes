@@ -1,0 +1,12 @@
+{
+  "id": "iglesia_madera",
+  "nombre": "Iglesia medieval de madera",
+  "tipo": "casa",
+  "climas": [
+    "nordico"
+  ],
+  "altura_m": 17.1,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Iglesia_Madera"
+}

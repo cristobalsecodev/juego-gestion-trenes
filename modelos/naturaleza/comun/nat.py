@@ -137,7 +137,7 @@ def lejano(g, celda, ancho, alto, x0=0., planos=2, z0=0.):
     m = json.load(open(os.path.join(BASE, 'texturas', 'Lejanos.json'))); x, y, w, h, an, al = m[celda]; H = g.hojas('Lejos'); H.mat = 'M_Lejanos'; uvs = [((x+a*w)/4096, 1-(y+(1-b)*h)/4096) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
     for k in range(planos): a = pi*k/planos; d = V((cos(a), sin(a), 0)); p = [d*-an/2, d*an/2, d*an/2+Z*al, d*-an/2+Z*al]; H.v += p; n = [V((p_.x, p_.y, .0)).normalized()*.22+Z for p_ in p]; H.n += [q.normalized() for q in n]; H.uv += uvs; H.c.append((1, 1, 1))
 def exporta(ob, r):
-    bpy.context.view_layer.update(); bpy.ops.export_scene.gltf(filepath=r, export_format='GLB', export_yup=True, export_apply=False, export_image_format='AUTO', export_animations=any(o.animation_data for o in ob), export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False); kit._enlazar(r)
+    bpy.context.view_layer.update(); bpy.ops.export_scene.gltf(filepath=r, export_format='GLB', export_yup=True, export_apply=False, export_image_format='AUTO', export_animations=any(o.animation_data for o in ob), export_animation_mode='NLA_TRACKS', export_tangents=False, export_attributes=False, export_extras=False); kit._enlazar(r); kit.compacta(r)
 def generar(grupo, modelos, solo=None):
     os.makedirs(NDATOS, exist_ok=True); D = os.path.join(SALIDA, grupo); P = os.path.join(BASE, 'texturas', 'Lejanos.json')
     for n, (fn, ficha) in modelos.items():

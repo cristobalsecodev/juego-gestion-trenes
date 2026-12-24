@@ -1,0 +1,12 @@
+{
+  "id": "iglesia_blanca",
+  "nombre": "Iglesia blanca de cúpula azul",
+  "tipo": "casa",
+  "climas": [
+    "mediterraneo"
+  ],
+  "altura_m": 10.9,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/rural/Iglesia_Blanca"
+}

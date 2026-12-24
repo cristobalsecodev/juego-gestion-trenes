@@ -1,0 +1,13 @@
+{
+  "id": "romero",
+  "nombre": "Romero",
+  "tipo": "planta",
+  "climas": [
+    "mediterraneo",
+    "meseta"
+  ],
+  "altura_m": 0.84,
+  "niveles": 3,
+  "notas": "",
+  "modelo": "modelos/naturaleza/plantas/Romero"
+}

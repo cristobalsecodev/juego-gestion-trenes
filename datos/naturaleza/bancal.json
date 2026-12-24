@@ -1,0 +1,15 @@
+{
+  "id": "bancal",
+  "nombre": "Bancal de piedra seca, 6 m",
+  "tipo": "cerca",
+  "climas": [
+    "mediterraneo",
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 1.7,
+  "niveles": 3,
+  "largo_m": 6.0,
+  "notas": "La ladera baja hacia −X. Se repite cada 6 m; varios escalonados hacen las terrazas de viñas y olivos.",
+  "modelo": "modelos/naturaleza/rural/Bancal"
+}

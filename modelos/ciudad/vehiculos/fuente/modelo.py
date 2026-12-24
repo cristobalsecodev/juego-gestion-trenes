@@ -7,7 +7,7 @@ def hatch(L, W, H, e, b, rr, **k):
     """cinco puertas tipo: se afina con k"""
     C = dict(L=L, W=W, H=H, eje1=e, bat=b, rr=rr, bajo=.18, capo=[(0, H*.47), (.35, H*.545), (.9, H*.63), (L*.31, H*.67)], cintura=[(0, H*.45), (.35, H*.505), (L*.24, H*.585), (L*.35, H*.63), (L*.7, H*.655), (L*.92, H*.67), (L, H*.66)], morro=[(.18, .10), (H*.24, .015), (H*.34, .0), (H*.45, .05), (H*.50, .11)], zaga=[(.18, .12), (H*.24, .02), (H*.37, .0), (H*.52, .03), (H*.67, .09)], lb0=L*.305, lb1=L*.475, lt0=L*.88, lt1=L*.962, wt=.70, zt=[(L*.46, H*.972), (L*.60, H), (L*.75, H*.99), (L*.89, H*.945)], vent=[(.17, .48), (.51, .86)], pilar_negro=.86, radios=5, color='#8a8f94'); C.update(k); return C
 def comun(s, puertas, tir, mat, zd, zt, esp=.15, plas=None):
-    s.carroceria(); s.cabina(); s.ruedas(); s.espejos(esp); s.juntas(puertas); [s.tirador(*q) for q in tir]; plas and s.plastico(*plas); s.matricula(mat, zd, zt)
+    s.carroceria(); s.cabina(); s.ruedas(); s.espejos(esp); s.juntas(puertas); [s.tirador(*q) for q in tir]; plas and s.plastico(*plas); s.matricula(mat, zd, zt); s.detalle()
 def tras(s, z0, z1, x0=.42, x1=.86, tira=False, forma=0):
     """pilotos traseros: forma 0, en cuna; 1, verticales; 2, tira de lado a lado"""
     w = s.W; q = [(x0*w, z0+.02), (x1*w, z0), (x1*w, z1), (x0*w+.03, z1-.01)]

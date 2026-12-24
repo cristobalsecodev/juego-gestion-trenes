@@ -5,7 +5,9 @@
   "climas": [
     "alpino",
     "boreal",
-    "meseta"
+    "meseta",
+    "nordico",
+    "nordico"
   ],
   "altura_m": 14.3,
   "niveles": 4,

@@ -1,0 +1,12 @@
+{
+  "id": "puente_arco_2",
+  "nombre": "Gran arco de hierro de 120 m, vía doble",
+  "tipo": "puente",
+  "niveles": 3,
+  "vias": 2,
+  "largo_m": 120.0,
+  "hunde_m": 46.0,
+  "notas": "Para un valle hondo: necesita 45 m de altura bajo la vía. Es una pieza entera, sin repetir. Inspirado en los grandes puentes de hierro del siglo XIX, sin copiar ninguno.",
+  "altura_m": 0.37,
+  "modelo": "modelos/escenario/obras/Puente_Arco_2"
+}

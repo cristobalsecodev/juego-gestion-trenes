@@ -1,0 +1,15 @@
+{
+  "id": "platano_sombra",
+  "nombre": "Plátano de sombra",
+  "tipo": "arbol",
+  "climas": [
+    "mediterraneo",
+    "meseta",
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 14.11,
+  "niveles": 4,
+  "notas": "El árbol de paseo de media Europa.",
+  "modelo": "modelos/naturaleza/arboles/Platano_Sombra"
+}

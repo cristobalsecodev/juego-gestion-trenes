@@ -7,6 +7,7 @@ Todos los trenes siguen estas reglas. Lo que es ferroviario y no es un tren (ví
 - **glTF binario (`.glb`)** con las texturas dentro. Unity lo importa con el paquete oficial **glTFast** (`com.unity.cloud.gltfast`).
 - Un archivo por nivel de detalle: `<Tren>_LOD0.glb` (primer plano), `_LOD1` (uso general) y `_LOD2` (vista lejana).
 - Unidades en **metros**, a escala real.
+- Los modelos de naturaleza, ciudad, agua y vida guardan las normales y el color en 4 bytes (extensión `KHR_mesh_quantization`). Pesan un 40 % menos y glTFast los lee sin hacer nada.
 
 ## Orientación
 
@@ -306,6 +307,20 @@ Una industria es un solo modelo, al lado derecho de su vía, con el origen en el
 - `huella_m`: el suelo que ocupa, con el mismo formato que en `construcciones.json`.
 - `Humo`, `Humo_2`…, `Vapor` y `Llama` son nodos vacíos para los efectos. `Plaza_1`… son sitios donde el juego puede aparcar vehículos.
 
+### Grandes obras
+
+Están en `modelos/escenario/obras/` y siguen las reglas de la vía: altura 0 en la cabeza del carril y tablero a −0,70 m, para que los módulos de vía sigan por encima.
+
+- `hunde_m`: cuánto bajan las pilas de la altura 0. Se meten en el terreno lo que haga falta.
+- Viaductos: módulos que se repiten cada `largo_m`, **solo en recta**. `Galeria_Aludes` sí se dobla.
+- `Cubierta_Estacion` cubre seis vías, en las posiciones de `vias_x_m`, medidas desde la primera.
+- `Puente_Levadizo_*`: la vía de encima tiene que colgar de la pieza `Tablero`, para que suba con ella.
+- `Tunel_Montana_*` y `Galeria_Aludes` usan también los suelos de la naturaleza.
+
+| LOD0 | LOD1 | LOD2 |
+|---|---|---|
+| 70 000 | 22 000 | 8 000 |
+
 ## Naturaleza
 
 Árboles, plantas, rocas, montañas y construcciones del campo. Están en `modelos/naturaleza/<grupo>/`, con sus fichas en `datos/naturaleza/`. Siguen las reglas del escenario (metros, ejes, caras hacia fuera, texturas enlazadas) con estos cambios.
@@ -376,8 +391,10 @@ Son topes; la mayoría queda por debajo. Una mata de hierba tiene entre 20 y 30 
 | `mediterraneo` | Costa y monte bajo del sur |
 | `desierto` | Tabernas |
 | `boreal` | Siberia en invierno |
+| `atlantico_otono`, `atlantico_primavera` | El norte, en otoño y en primavera |
+| `nordico` | Escocia y Noruega |
 
-En las fichas, `alpino_invierno` no aparece: sus modelos son los `_Nevado` y `_Nevada`, marcados como `alpino` o `boreal`.
+En las fichas, `climas` solo lleva la primera palabra: `atlantico_otono` busca en los de `atlantico`. `alpino_invierno` tampoco aparece: sus modelos son los `_Nevado` y `_Nevada`, marcados como `alpino` o `boreal`.
 
 ### Montañas de fondo
 
@@ -402,6 +419,7 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 - **Alturas.** La calzada queda a 0,06 m y la acera a 0,20 m. Lo que se pone encima se sube eso.
 - **Calles.** `conexiones` funciona como en las vías, con un dato más: `seccion`. Solo se unen dos bocas de la misma sección. Los tramos con `doblable` se repiten y se doblan.
 - **Pintura.** `M_Pintura` es un color liso que cambia de un vehículo a otro. No hay que unificarlo al importar: es donde el juego pone el color.
+- **Interior.** En el LOD0 de los turismos, los cristales usan `M_Cristal` (transparente) y dentro hay asientos, volante y salpicadero. En los demás niveles son `M_Ventana`, opacos.
 - **Marcas.** Ningún coche, tienda ni cartel lleva marcas, nombres o logotipos reales.
 
 | Material nuevo | Para qué |
@@ -413,7 +431,7 @@ Edificios, calles, mobiliario y vehículos. Están en `modelos/ciudad/<grupo>/`,
 | Tipo | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
 | Edificio | 20 000 | 14 000 | 6 000 |
-| Vehículo | 9 000 | 5 500 | 2 400 |
+| Vehículo | 32 000 | 5 500 | 2 400 |
 | Tramo de calle | 4 000 | 1 500 | 600 |
 | Cruce o rotonda | 4 500 | 3 000 | 1 500 |
 | Mobiliario, semáforo, señal | 3 000 | 1 500 | 700 |
@@ -443,4 +461,6 @@ Están en `modelos/vida/<grupo>/`, con sus fichas en `datos/vida/`. Pies en la a
 
 | Tipo | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
-| Persona o animal | 3 000 | 1 500 | 600 |
+| Persona o animal | 15 000 | 1 500 | 600 |
+
+De cerca, la cara tiene relieve, las manos tienen dedos y la ropa hace pliegues. Eso solo se carga en el LOD0.

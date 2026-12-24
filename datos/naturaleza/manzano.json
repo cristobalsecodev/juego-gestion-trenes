@@ -1,0 +1,13 @@
+{
+  "id": "manzano",
+  "nombre": "Manzano",
+  "tipo": "arbol",
+  "climas": [
+    "atlantico",
+    "alpino"
+  ],
+  "altura_m": 5.41,
+  "niveles": 4,
+  "notas": "Con fruta. Va en filas: una pomarada.",
+  "modelo": "modelos/naturaleza/arboles/Manzano"
+}

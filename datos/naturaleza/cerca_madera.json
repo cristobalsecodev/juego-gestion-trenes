@@ -5,7 +5,8 @@
   "climas": [
     "atlantico",
     "alpino",
-    "boreal"
+    "boreal",
+    "nordico"
   ],
   "altura_m": 1.26,
   "niveles": 3,

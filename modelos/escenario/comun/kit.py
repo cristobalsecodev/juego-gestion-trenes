@@ -314,6 +314,34 @@ def _enlazar(ruta):
     for a in j['accessors']: a['bufferView'] = mapa[a['bufferView']]
     j['buffers'] = [{'byteLength': len(sal)}]; t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' '*(-len(t) % 4); open(ruta, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28+len(t)+len(sal))+struct.pack('<I4s', len(t), b'JSON')+t+struct.pack('<I4s', len(sal), b'BIN\0')+sal)
 
+def compacta(ruta):
+    """adelgaza un GLB sin tocar la forma: normales en 4 bytes, color en 4, sin UV ni color donde el material es liso, y vertices repetidos fuera. Usa KHR_mesh_quantization, que glTFast y three.js leen"""
+    b = open(ruta, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+n]); bn = b[28+n:]; T = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8, 5120: np.int8}; N = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+    def lee(i): a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; t, m = T[a['componentType']], N[a['type']]; o = v.get('byteOffset', 0)+a.get('byteOffset', 0); s = v.get('byteStride', 0); w = np.dtype(t).itemsize*m; assert s in (0, w); return np.frombuffer(bn, t, a['count']*m, o).reshape(-1, m)
+    sal = bytearray(); vis, acc, usa = [], [], False
+    def pon(d, tipo, forma, destino=None, **k):
+        sal.extend(b'\0'*(-len(sal) % 4)); r = d.tobytes(); vis.append({'buffer': 0, 'byteOffset': len(sal), 'byteLength': len(r), **({'target': destino} if destino else {})}); sal.extend(r); acc.append({'bufferView': len(vis)-1, 'componentType': tipo, 'count': len(d), 'type': forma, **k}); return len(acc)-1
+    for m in j.get('meshes', ()):
+        for p in m['primitives']:
+            if 'targets' in p: return
+            mt = j['materials'][p['material']] if 'material' in p else {}; liso = 'Texture' not in json.dumps(mt); A = {k: lee(i) for k, i in p['attributes'].items()}; D = {'POSITION': A['POSITION']}
+            if 'NORMAL' in A: q = A['NORMAL']/np.maximum(np.linalg.norm(A['NORMAL'], axis=1, keepdims=True), 1e-9); D['NORMAL'] = np.c_[np.round(q*127).astype(np.int8), np.zeros(len(q), np.int8)]
+            if not liso:
+                [D.__setitem__(k, A[k]) for k in A if k.startswith('TEXCOORD')]
+                if 'COLOR_0' in A: c = A['COLOR_0']; c = c.astype(np.float64)/{np.dtype(np.uint8): 255, np.dtype(np.uint16): 65535}.get(c.dtype, 1); c = c if c.shape[1] == 4 else np.c_[c, np.ones(len(c))]; D['COLOR_0'] = np.round(np.clip(c, 0, 1)*255).astype(np.uint8)
+            fila = np.concatenate([np.ascontiguousarray(v).view(np.uint8).reshape(len(v), -1) for v in D.values()], 1); _, pri, inv = np.unique(np.ascontiguousarray(fila).view(np.dtype((np.void, fila.shape[1]))).ravel(), return_index=True, return_inverse=True); orden = np.argsort(pri); pos = np.empty_like(orden); pos[orden] = np.arange(len(orden)); idx = pos[inv.ravel()][lee(p['indices']).ravel()]; V_ = {k: v[pri[orden]] for k, v in D.items()}; at = {}
+            for k, v in V_.items():
+                if k == 'POSITION': at[k] = pon(v, 5126, 'VEC3', 34962, min=[float(x) for x in v.min(0)], max=[float(x) for x in v.max(0)])
+                elif k == 'NORMAL': vis_ = pon(v, 5120, 'VEC3', 34962, normalized=True); vis[-1]['byteStride'] = 4; at[k] = vis_; usa = True
+                elif k == 'COLOR_0': at[k] = pon(v, 5121, 'VEC4', 34962, normalized=True)
+                else: at[k] = pon(v, 5126, 'VEC2', 34962)
+            p['attributes'] = at; g = np.uint16 if len(pri) < 65535 else np.uint32; p['indices'] = pon(idx.astype(g).reshape(-1, 1), 5123 if g is np.uint16 else 5125, 'SCALAR', 34963)
+    for a in j.get('animations', ()):
+        for s in a['samplers']:
+            for k in ('input', 'output'): o = j['accessors'][s[k]]; s[k] = pon(lee(s[k]), o['componentType'], o['type'], **{q: o[q] for q in ('min', 'max') if q in o})
+    j['accessors'], j['bufferViews'] = acc, vis; sal.extend(b'\0'*(-len(sal) % 4)); j['buffers'] = [{'byteLength': len(sal)}]
+    if usa: [j.__setitem__(k, sorted({*j.get(k, []), 'KHR_mesh_quantization'})) for k in ('extensionsUsed', 'extensionsRequired')]
+    t = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode(); t += b' '*(-len(t) % 4); open(ruta, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28+len(t)+len(sal))+struct.pack('<I4s', len(t), b'JSON')+t+struct.pack('<I4s', len(sal), b'BIN\0')+bytes(sal))
 def tris(objs):
     n = 0
     for o in objs:
