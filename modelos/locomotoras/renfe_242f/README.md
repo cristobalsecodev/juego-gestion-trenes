@@ -47,7 +47,7 @@ Dos cifras publicadas no encajan con las fotos y no se han usado: un empate ríg
 - Las tuberías y los aparatos de cada costado son los principales, no todos. Los dos costados son distintos, como en la real.
 - En la distribución, el radio de la contramanivela y el brazo de la corredera están deducidos para que el mecanismo cierre.
 - La puesta a cero de la distribución es fija: el modelo no cambia la marcha al ir hacia atrás.
-- El puesto de conducción es aproximado: los aparatos del hogar están pintados.
+- El puesto de conducción que se ve desde fuera es aproximado: los aparatos del hogar están pintados. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - La cubierta del ténder se ve mal en las fotos y su trasera está simplificada.
 - La letra pequeña de las placas es aproximada.
 

@@ -22,7 +22,9 @@
       "enganche_2_m": 10.065,
       "bogies": [1, 2],
       "pantografos": true,
-      "modelo": "modelos/unidades/renfe_100/Renfe_100_M"
+      "modelo": "modelos/unidades/renfe_100/Renfe_100_M",
+      "modelo_cabina": "modelos/unidades/renfe_100/Renfe_100_M_Cabina",
+      "velocimetro_kmh": 300
     },
     "R1": {
       "nombre": "Remolque extremo, preferente y club",

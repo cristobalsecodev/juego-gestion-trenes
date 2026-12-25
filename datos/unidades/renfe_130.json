@@ -23,7 +23,9 @@
       "enganche_2_m": 9.319,
       "bogies": [1, 2],
       "pantografos": true,
-      "modelo": "modelos/unidades/renfe_130/Renfe_130_M"
+      "modelo": "modelos/unidades/renfe_130/Renfe_130_M",
+      "modelo_cabina": "modelos/unidades/renfe_130/Renfe_130_M_Cabina",
+      "velocimetro_kmh": 300
     },
     "PE": {
       "nombre": "Remolque extremo, preferente",

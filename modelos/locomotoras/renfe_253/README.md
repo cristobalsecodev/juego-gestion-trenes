@@ -61,5 +61,5 @@ Todo sale en `fuente/salida/`. Los pantógrafos y la exportación son los del `m
 - Los aparatos bajo la caja salen de una foto de un costado, y el otro se ha hecho igual.
 - El pantógrafo es el de la 269 adaptado, no el Stemmann que lleva la real.
 - Los rótulos «renfe» y «Mercancías» usan letras parecidas, no las originales. Los recuadros más pequeños del bastidor son aproximados.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.

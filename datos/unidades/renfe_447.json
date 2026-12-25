@@ -19,7 +19,9 @@
       "radio_rueda_m": 0.445,
       "enganche_1_m": 13.262,
       "enganche_2_m": 12.147,
-      "modelo": "modelos/unidades/renfe_447/Renfe_447_M"
+      "modelo": "modelos/unidades/renfe_447/Renfe_447_M",
+      "modelo_cabina": "modelos/unidades/renfe_447/Renfe_447_M_Cabina",
+      "velocimetro_kmh": 140
     },
     "R": {
       "nombre": "Remolque intermedio",

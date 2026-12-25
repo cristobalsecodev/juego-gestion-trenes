@@ -15,6 +15,9 @@
 	"radio_rueda_m": 0.78,
 	"radio_rueda_libre_m": 0.45,
 	"modelo": "modelos/locomotoras/renfe_151f/Renfe_151F_Maquina",
+	"modelo_cabina": "modelos/locomotoras/renfe_151f/Renfe_151F_Maquina_Cabina",
+	"velocimetro_kmh": 100,
+	"cabinas": 1,
 	"tender": {
 		"modelo": "modelos/locomotoras/renfe_151f/Renfe_151F_Tender",
 		"masa_t": 63,

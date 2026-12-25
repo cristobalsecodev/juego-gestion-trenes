@@ -27,7 +27,9 @@
         1,
         2
       ],
-      "modelo": "modelos/unidades/renfe_449/Renfe_449_A1"
+      "modelo": "modelos/unidades/renfe_449/Renfe_449_A1",
+      "modelo_cabina": "modelos/unidades/renfe_449/Renfe_449_A1_Cabina",
+      "velocimetro_kmh": 200
     },
     "A4": {
       "nombre": "Motor intermedio con pantógrafo",

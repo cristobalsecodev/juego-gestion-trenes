@@ -73,5 +73,5 @@ La cadena completa lo deja todo en `fuente/salida/`. `capas_solidas.py` y `ensam
 
 ## Pendiente
 
-- El interior de cabina es sencillo. Parte del equipo de techo y de los bogies está aproximada a partir de fotos.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md). Parte del equipo de techo y de los bogies está aproximada a partir de fotos.
 - No se ha probado en un motor de juego.

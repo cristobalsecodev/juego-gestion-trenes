@@ -22,7 +22,9 @@
       "radio_rueda_m": 0.425,
       "enganche_1_m": 13.827,
       "enganche_2_m": 12.023,
-      "modelo": "modelos/unidades/renfe_599/Renfe_599_M"
+      "modelo": "modelos/unidades/renfe_599/Renfe_599_M",
+      "modelo_cabina": "modelos/unidades/renfe_599/Renfe_599_M_Cabina",
+      "velocimetro_kmh": 200
     },
     "R": {
       "nombre": "Remolque intermedio con piso bajo, aseo adaptado y bicicletas",

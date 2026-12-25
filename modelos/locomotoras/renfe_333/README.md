@@ -71,5 +71,5 @@ Todo sale en `fuente/salida/`. `python render.py rapido LOD1 morro` hace una pru
 
 - El emblema y las letras de RENFE están redibujados a partir de las fotos. El texto de la placa roja y las marcas del bastidor son de relleno: en las fotos no se leen.
 - Los bogies, los bajos y el equipo del techo están aproximados a partir de fotos.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.

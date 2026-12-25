@@ -15,6 +15,9 @@
 	"radio_rueda_m": 0.78,
 	"radio_rueda_libre_m": 0.4,
 	"modelo": "modelos/locomotoras/renfe_141f/Renfe_141F_Maquina",
+	"modelo_cabina": "modelos/locomotoras/renfe_141f/Renfe_141F_Maquina_Cabina",
+	"velocimetro_kmh": 120,
+	"cabinas": 1,
 	"tender": {
 		"modelo": "modelos/locomotoras/renfe_141f/Renfe_141F_Tender",
 		"masa_t": 63.5,

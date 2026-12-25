@@ -65,5 +65,5 @@ Los colores están en la tabla `PAL` de `texturas.py`.
 - Las fotos de la 7621 son en blanco y negro: el tono del verde sale de una locomotora de la serie conservada.
 - El equipo del techo está aproximado: en las fotos solo se ve de perfil.
 - El texto de la placa del constructor es supuesto; no se lee en las fotos.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.

@@ -66,5 +66,5 @@ Los colores están en la tabla `PAL` de `texturas.py`, y las rejillas de cada co
 - Los pantógrafos son los de la 269. Se parecen, pero no se ha comprobado que sean el mismo modelo.
 - El contenido de los recuadros pequeños del bastidor no se lee en las fotos: lleva datos reales de la serie, pero la redacción es supuesta.
 - El rótulo RENFE usa una letra parecida, no la original.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.

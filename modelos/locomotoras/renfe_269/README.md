@@ -71,5 +71,5 @@ Los colores están en la tabla `PAL` de `texturas.py`. Para otra decoración hay
 
 - Sin logotipos: no lleva el de Renfe ni el de Mercancías Renfe que tiene la real en las cabinas.
 - El equipo del techo entre pantógrafos y el bajo bastidor están aproximados a partir de fotos y del dibujo.
-- El interior de cabina es sencillo.
+- El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.
