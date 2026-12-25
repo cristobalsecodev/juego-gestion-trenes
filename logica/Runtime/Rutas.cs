@@ -30,17 +30,18 @@ namespace Trenes.Logica
                 var libres = coste.Where(x => !hechos.Contains(x.Key)).ToList(); if (libres.Count == 0) return null;
                 var (k, c) = libres.OrderBy(x => x.Value).Select(x => (x.Key, x.Value)).First(); hechos.Add(k);
                 var p = new Paso(k.Item1, k.Item2);
-                if (p.Tramo == meta && desde[k] != null) return Montar(red, p, desde);
+                if (p.Tramo == meta && desde[k] != null) return Montar(red, p, desde, patio, tren, cabeza);
                 foreach (var s in red.Salidas(p)) Mirar(s, c + Coste(s.Tramo), p);
                 if (desde[k] is Paso antes && antes.Tramo != p.Tramo) Mirar(p.Inverso, c + 1000 + tren.LongitudM, p);
             }
         }
 
-        static Ruta Montar(Red red, Paso fin, Dictionary<(Tramo, bool), Paso?> desde)
+        static Ruta Montar(Red red, Paso fin, Dictionary<(Tramo, bool), Paso?> desde, Patio patio, Corte tren, Paso cabeza)
         {
             var pasos = new List<Paso> { fin };
             while (desde[(pasos[0].Tramo, pasos[0].Directo)] is Paso antes) pasos.Insert(0, antes);
-            var r = new Ruta { Hacia = pasos[0].Directo ? 1 : -1 };
+            bool deCabeza = pasos[0].Tramo == cabeza.Tramo && pasos[0].Directo == cabeza.Directo;
+            var r = new Ruta { Hacia = tren.LadoDeLaCabeza(tren.Vehiculos.Contains(patio.Conducida) ? patio.Conducida : tren.Vehiculos[0]) * (deCabeza ? 1 : -1) };
             for (int i = 0; i + 1 < pasos.Count; i++)
             {
                 if (pasos[i].Tramo == pasos[i + 1].Tramo) { r.ConVuelta = true; break; }

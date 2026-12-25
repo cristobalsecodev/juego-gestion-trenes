@@ -4,27 +4,50 @@ using System.Linq;
 
 namespace Trenes.Logica
 {
-    /// <summary>Un trozo de vía de la cuadrícula. Va siempre de izquierda a derecha: recto, o en diagonal a la fila de al lado.</summary>
+    /// <summary>
+    /// Un trozo de vía. Los de la cuadrícula van siempre de izquierda a derecha: rectos, o en diagonal a la fila de al lado.
+    /// Los que son una <see cref="Curva"/> van de un punto a otro cualquiera.
+    /// </summary>
     public readonly struct Pieza : IEquatable<Pieza>
     {
         public readonly int X, Fila;
-        /// <summary>0 si es recta, 1 si acaba en la fila siguiente y -1 si acaba en la anterior.</summary>
+        /// <summary>0 si es recta, 1 si acaba en la fila siguiente y -1 si acaba en la anterior. En una curva no dice nada.</summary>
         public readonly int Baja;
-        public Pieza(int x, int fila, int baja) { X = x; Fila = fila; Baja = baja; }
-        public int FinX => X + (Baja == 0 ? 1 : Trazado.CeldasPorFila);
-        public int FinFila => Fila + Baja;
-        public double LargoM => Baja == 0 ? Trazado.CeldaM : Trazado.DiagonalM;
+        /// <summary>Null en las piezas de la cuadrícula.</summary>
+        public readonly Curva Curva;
+        public Pieza(int x, int fila, int baja) { X = x; Fila = fila; Baja = baja; Curva = null; }
+        public Pieza(Curva curva) { X = curva.X; Fila = curva.Fila; Baja = 0; Curva = curva; }
+        public int FinX => Curva != null ? Curva.HastaX : X + (Baja == 0 ? 1 : Trazado.CeldasPorFila);
+        public int FinFila => Curva != null ? Curva.HastaFila : Fila + Baja;
+        public double LargoM => Curva != null ? Curva.LargoM : Baja == 0 ? Trazado.CeldaM : Trazado.DiagonalM;
+        internal bool Recta => Curva == null && Baja == 0;
         internal (int, int) Inicio => (X, Fila);
         internal (int, int) Fin => (FinX, FinFila);
-        public bool Equals(Pieza o) => X == o.X && Fila == o.Fila && Baja == o.Baja;
+        /// <summary>Por dónde pasa, en metros a la derecha y hacia abajo en el plano. En las esquinas de en medio va un arco.</summary>
+        public IReadOnlyList<(double x, double y)> Esquinas => Curva != null ? Curva.Esquinas : new[] { (X * Trazado.CeldaM, Fila * Trazado.SeparacionM), (FinX * Trazado.CeldaM, FinFila * Trazado.SeparacionM) };
+        /// <summary>El punto que está a esos metros de su inicio.</summary>
+        internal (double x, double y) En(double metros) { var (a, b, u) = Lado(metros); return (a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u); }
+        /// <summary>Si ahí se va hacia la derecha del plano al recorrerla de su inicio a su fin. Si va justo de abajo arriba, también.</summary>
+        internal bool ALaDerecha(double metros) { if (Curva == null) return true; var (a, b, _) = Lado(metros); double dx = b.x - a.x; return Math.Abs(dx) > 1e-6 ? dx > 0 : b.y < a.y; }
+        ((double x, double y) a, (double x, double y) b, double u) Lado(double metros)
+        {
+            var e = Esquinas;
+            for (int i = 0; ; i++)
+            {
+                double dx = e[i + 1].x - e[i].x, dy = e[i + 1].y - e[i].y, l = Math.Sqrt(dx * dx + dy * dy);
+                if (metros <= l || i + 2 == e.Count) return (e[i], e[i + 1], metros / l); metros -= l;
+            }
+        }
+        public bool Equals(Pieza o) => X == o.X && Fila == o.Fila && Baja == o.Baja && (Curva == o.Curva || (Curva != null && Curva.Equals(o.Curva)));
         public override bool Equals(object o) => o is Pieza p && Equals(p);
-        public override int GetHashCode() => (X * 397 ^ Fila) * 397 ^ Baja;
-        public override string ToString() => $"{X}_{Fila}_{Baja}";
+        public override int GetHashCode() => Curva != null ? Curva.GetHashCode() : (X * 397 ^ Fila) * 397 ^ Baja;
+        public override string ToString() => Curva != null ? Curva.Clave : $"{X}_{Fila}_{Baja}";
     }
 
     /// <summary>
     /// La forma de una playa de vías, que el jugador puede cambiar. Es una cuadrícula que sale de las piezas 3D:
-    /// con tangente 1:9, dos vías a 4,50 m se unen en 40,5 m, que son tres celdas.
+    /// con tangente 1:9, dos vías a 4,50 m se unen en 40,5 m, que son tres celdas. Para ir lejos o dar la vuelta están las curvas,
+    /// que solo empiezan y acaban en la cuadrícula.
     /// De ella se sacan los tramos y los desvíos que usan las reglas: <see cref="Compilar"/>.
     /// </summary>
     public sealed class Trazado
@@ -41,8 +64,9 @@ namespace Trenes.Logica
         public sealed class Punto { public int X, Fila; }
         public sealed class PuntoSalida { public int X, Fila, ProtegidaDesdeX; }
         public sealed class Trazo { public int X, Fila, HastaX, HastaFila; public bool Electrificado; }
-        /// <summary>El nombre de la vía que pasa por la pieza recta que empieza ahí.</summary>
-        public sealed class NombreVia { public string Id, Nombre; public int X, Fila; }
+        /// <summary>El nombre de la vía que pasa por la pieza recta que empieza ahí o, si es una curva, por ella.</summary>
+        public sealed class NombreVia { public string Id, Nombre, Curva; public int X, Fila; internal bool En(Pieza p) => Curva == null ? p.Equals(new Pieza(X, Fila, 0)) : p.Curva?.Clave == Curva; }
+        public sealed class CurvaGuardada { public int X, Fila, Hacia, Baja, HastaX, HastaFila, HastaHacia, HastaBaja; public string Forma; public bool Electrificado; }
         public sealed class NombreDesvio { public string Id; public int X, Fila; }
         /// <summary>
         /// Un edificio o una instalación. Mira hacia la derecha del plano o, si está girado, hacia la izquierda; lo que va
@@ -55,7 +79,7 @@ namespace Trenes.Logica
             public string Id, Nombre;
             public double VelocidadMaxKmh = 30;
             public Terreno Terreno; public PuntoSalida Salida; public Punto Maniobras;
-            public List<Trazo> Trazos; public List<NombreVia> Vias; public List<NombreDesvio> Desvios; public List<Objeto> Objetos;
+            public List<Trazo> Trazos; public List<CurvaGuardada> Curvas; public List<NombreVia> Vias; public List<NombreDesvio> Desvios; public List<Objeto> Objetos;
         }
 
         public string Id { get; private set; }
@@ -70,8 +94,11 @@ namespace Trenes.Logica
         readonly Dictionary<Pieza, bool> piezas = new Dictionary<Pieza, bool>();
         List<NombreVia> vias; List<NombreDesvio> desvios; List<Objeto> objetos = new List<Objeto>();
         IReadOnlyDictionary<string, FichaConstruccion> construcciones;
+        // Los puntos donde empieza y acaba un puente giratorio: ahí la vía se corta aunque siga recta. Solo en ConPuentes().
+        readonly HashSet<(int, int)> bordes = new HashSet<(int, int)>();
 
         public IEnumerable<Pieza> Piezas => piezas.Keys;
+        public IEnumerable<Pieza> Curvas => piezas.Keys.Where(p => p.Curva != null);
         public IReadOnlyList<Objeto> Objetos => objetos;
         public FichaConstruccion Ficha(Objeto o) => construcciones[o.Tipo];
         public bool Tiene(Pieza p) => piezas.ContainsKey(p);
@@ -92,6 +119,11 @@ namespace Trenes.Logica
                 if (dx <= 0 || (df != 0 && dx != Math.Abs(df) * CeldasPorFila)) throw new FormatException($"Trazo imposible desde {z.X},{z.Fila}");
                 for (var p = new Pieza(z.X, z.Fila, baja); p.X < z.HastaX; p = new Pieza(p.FinX, p.FinFila, baja)) t.piezas[p] = z.Electrificado;
             }
+            foreach (var c in f.Curvas ?? new List<CurvaGuardada>())
+            {
+                var curva = new Curva(c.X, c.Fila, c.Hacia, c.Baja, c.HastaX, c.HastaFila, c.HastaHacia, c.HastaBaja, c.Forma); if (!curva.Vale) throw new FormatException($"Curva imposible desde {c.X},{c.Fila}");
+                t.piezas[new Pieza(curva)] = c.Electrificado;
+            }
             string error = t.Error(); if (error != null) throw new FormatException(error);
             t.Nombrar(); return t;
         }
@@ -99,14 +131,15 @@ namespace Trenes.Logica
         public string AJson()
         {
             var trazos = new List<Trazo>(); var hechas = new HashSet<Pieza>();
-            foreach (var p in piezas.Keys.OrderBy(p => p.X).ThenBy(p => p.Fila).ThenBy(p => p.Baja))
+            foreach (var p in piezas.Keys.Where(p => p.Curva == null).OrderBy(p => p.X).ThenBy(p => p.Fila).ThenBy(p => p.Baja))
             {
                 if (hechas.Contains(p)) continue;
                 var u = p; hechas.Add(p);
                 while (true) { var s = new Pieza(u.FinX, u.FinFila, p.Baja); if (!piezas.TryGetValue(s, out bool e) || e != piezas[p]) break; u = s; hechas.Add(s); }
                 trazos.Add(new Trazo { X = p.X, Fila = p.Fila, HastaX = u.FinX, HastaFila = u.FinFila, Electrificado = piezas[p] });
             }
-            return Json.Escribir(new Fichero { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Terreno = Limites, Salida = Salida, Maniobras = Maniobras, Trazos = trazos, Vias = vias, Desvios = desvios, Objetos = objetos.Count == 0 ? null : objetos });
+            var curvas = Curvas.Select(p => (c: p.Curva, hilo: piezas[p])).OrderBy(x => x.c.Clave, StringComparer.Ordinal).Select(x => new CurvaGuardada { X = x.c.X, Fila = x.c.Fila, Hacia = x.c.Hacia, Baja = x.c.Baja, HastaX = x.c.HastaX, HastaFila = x.c.HastaFila, HastaHacia = x.c.HastaHacia, HastaBaja = x.c.HastaBaja, Forma = x.c.Forma, Electrificado = x.hilo }).ToList();
+            return Json.Escribir(new Fichero { Curvas = curvas.Count == 0 ? null : curvas, Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Terreno = Limites, Salida = Salida, Maniobras = Maniobras, Trazos = trazos, Vias = vias, Desvios = desvios, Objetos = objetos.Count == 0 ? null : objetos });
         }
 
         Trazado Copia()
@@ -172,8 +205,8 @@ namespace Trenes.Logica
                 var antes = Cadenas(Uniones(), true);
                 t.vias = vias.Select(n =>
                 {
-                    if (t.Tiene(new Pieza(n.X, n.Fila, 0))) return n;
-                    var quedan = antes.First(l => l.Contains(new Pieza(n.X, n.Fila, 0))).Where(p => p.Baja == 0 && t.Tiene(p)).OrderBy(p => Math.Abs(p.X - n.X)).ToList();
+                    if (n.Curva != null || t.Tiene(new Pieza(n.X, n.Fila, 0))) return n;
+                    var quedan = antes.First(l => l.Contains(new Pieza(n.X, n.Fila, 0))).Where(p => p.Recta && t.Tiene(p)).OrderBy(p => Math.Abs(p.X - n.X)).ToList();
                     return quedan.Count == 0 ? n : new NombreVia { Id = n.Id, Nombre = n.Nombre, X = quedan[0].X, Fila = quedan[0].Fila };
                 }).ToList();
                 c.Error = t.Error(); if (c.Error == DosFinales) c.Error = "De ahí sale un desvío: quita antes una de sus dos vías";
@@ -208,7 +241,36 @@ namespace Trenes.Logica
 
         public Cambio QuitarObjeto(Objeto o) { var t = Copia(); return new Cambio { Objeto = o, Resultado = t.objetos.Remove(o) ? t : null }; }
 
-        bool EnLinea(Pieza p) => (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
+        public const int LetrasNombre = 20;
+
+        /// <summary>Le pone nombre a la vía que pasa por esa pieza, de desvío a desvío.</summary>
+        public Cambio Renombrar(Pieza donde, string nombre)
+        {
+            nombre = string.Join(" ", (nombre ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            var via = Cadenas(Uniones(), true).FirstOrDefault(l => l.Contains(donde)); var c = new Cambio { Piezas = via ?? new List<Pieza>() };
+            if (via == null) { c.Error = "Ahí no hay vía"; return c; }
+            var rectas = via.Where(p => p.Recta || p.Curva != null).ToList(); var t = Copia(); int i = t.vias.FindIndex(n => via.Any(n.En));
+            if (nombre == "") c.Error = "Escribe un nombre";
+            else if (nombre.Length > LetrasNombre) c.Error = $"El nombre no puede pasar de {LetrasNombre} letras";
+            else if (rectas.Count == 0) c.Error = "Ese trozo es solo el paso de una vía a otra: ponle el nombre a la vía";
+            else if (via.Any(EnLinea)) c.Error = "La línea general no se puede tocar";
+            else if (t.vias.Where((n, k) => k != i).Any(n => string.Equals(n.Nombre, nombre, StringComparison.OrdinalIgnoreCase))) c.Error = "Ya hay otra vía con ese nombre";
+            if (c.Error != null) return c;
+            if (i >= 0) t.vias[i] = new NombreVia { Id = t.vias[i].Id, Nombre = nombre, X = t.vias[i].X, Fila = t.vias[i].Fila, Curva = t.vias[i].Curva };
+            else { int k = 1; while (t.vias.Any(n => n.Id == "v" + k)) k++; var medio = rectas[rectas.Count / 2]; t.vias.Add(new NombreVia { Id = "v" + k, Nombre = nombre, X = medio.X, Fila = medio.Fila }); }
+            c.Resultado = t; return c;
+        }
+
+        /// <summary>El mismo trazado con sitio para construir al menos hasta esos límites. Para partidas que empezaron con menos terreno.</summary>
+        public Trazado ConTerreno(Terreno otro)
+        {
+            var t = Copia(); var a = Limites;
+            t.Limites = new Terreno { XMin = Math.Min(a.XMin, otro.XMin), XMax = Math.Max(a.XMax, otro.XMax), FilaMin = Math.Min(a.FilaMin, otro.FilaMin), FilaMax = Math.Max(a.FilaMax, otro.FilaMax) };
+            return t;
+        }
+
+        // Una curva puede acabar donde empieza la parte protegida, pero no tocarla más allá ni cruzarla.
+        bool EnLinea(Pieza p) => p.Curva != null ? p.Curva.Muestras.Any(m => m.sitio.X > Salida.ProtegidaDesdeX * CeldaM + 0.1 && Math.Abs(m.sitio.Z + Salida.Fila * SeparacionM) < EntreViasM) : (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
 
         static List<Pieza> Camino(int x0, int fila0, int x1, int fila1, bool diagonalAntes)
         {
@@ -226,13 +288,27 @@ namespace Trenes.Logica
 
         // ---- comprobar
 
-        internal sealed class Union { public readonly List<Pieza> Izquierda = new List<Pieza>(), Derecha = new List<Pieza>(); }
+        /// <summary>Un extremo de una pieza, con la inclinación que tiene la vía ahí.</summary>
+        internal readonly struct Punta
+        {
+            public readonly Pieza Pieza; public readonly bool Fin;
+            public Punta(Pieza pieza, bool fin) { Pieza = pieza; Fin = fin; }
+            public int Baja => Pieza.Curva == null ? Pieza.Baja : Fin ? Pieza.Curva.HastaBaja : Pieza.Curva.Baja;
+            public bool DeCurva => Pieza.Curva != null;
+        }
+        /// <summary>Lo que llega a un punto por cada lado del plano.</summary>
+        internal sealed class Union { public readonly List<Punta> Izquierda = new List<Punta>(), Derecha = new List<Punta>(); public int Total => Izquierda.Count + Derecha.Count; public IEnumerable<Punta> Todas => Izquierda.Concat(Derecha); }
 
         internal Dictionary<(int x, int fila), Union> Uniones()
         {
             var r = new Dictionary<(int, int), Union>();
             Union En((int, int) p) => r.TryGetValue(p, out var u) ? u : r[p] = new Union();
-            foreach (var p in piezas.Keys.OrderBy(p => p.X).ThenBy(p => p.Fila).ThenBy(p => p.Baja)) { En(p.Inicio).Derecha.Add(p); En(p.Fin).Izquierda.Add(p); }
+            foreach (var p in piezas.Keys.OrderBy(p => p.X).ThenBy(p => p.Fila).ThenBy(p => p.Baja).ThenBy(p => p.Curva?.Clave, StringComparer.Ordinal))
+            {
+                var inicio = En(p.Inicio); var fin = En(p.Fin);
+                (p.Curva == null || p.Curva.Hacia > 0 ? inicio.Derecha : inicio.Izquierda).Add(new Punta(p, false));
+                (p.Curva == null || p.Curva.HastaHacia > 0 ? fin.Izquierda : fin.Derecha).Add(new Punta(p, true));
+            }
             return r;
         }
 
@@ -240,7 +316,8 @@ namespace Trenes.Logica
         public string Error()
         {
             foreach (var p in piezas.Keys)
-                if (p.X < Limites.XMin || p.FinX > Limites.XMax || Math.Min(p.Fila, p.FinFila) < Limites.FilaMin || Math.Max(p.Fila, p.FinFila) > Limites.FilaMax) return "Se sale del terreno";
+                if (p.Curva != null) { if (p.Esquinas.Any(e => e.x < Limites.XMin * CeldaM - 0.1 || e.x > Limites.XMax * CeldaM + 0.1 || e.y < Limites.FilaMin * SeparacionM - 0.1 || e.y > Limites.FilaMax * SeparacionM + 0.1)) return "Se sale del terreno"; }
+                else if (p.X < Limites.XMin || p.FinX > Limites.XMax || Math.Min(p.Fila, p.FinFila) < Limites.FilaMin || Math.Max(p.Fila, p.FinFila) > Limites.FilaMax) return "Se sale del terreno";
             var uniones = Uniones();
             foreach (var u in uniones.Values)
             {
@@ -250,6 +327,7 @@ namespace Trenes.Logica
                 if (i + d > 4 || Math.Max(i, d) > 2) return "En un punto no caben tantas vías";
                 if (i == 2 && d == 2)
                 {
+                    if (u.Todas.Any(p => p.DeCurva)) return "En un punto no caben tantas vías";
                     if (!u.Izquierda.Select(p => p.Baja).OrderBy(b => b).SequenceEqual(u.Derecha.Select(p => p.Baja).OrderBy(b => b)) || Math.Abs(u.Derecha[0].Baja - u.Derecha[1].Baja) != 1) return "En un punto no caben tantas vías";
                     continue;
                 }
@@ -257,18 +335,19 @@ namespace Trenes.Logica
                 if (otras.Any(p => Math.Abs(p.Baja - solo.Baja) > 1)) return "La curva es demasiado cerrada: deja un trozo recto en medio";
                 if (otras.Count == 2 && otras.All(p => p.Baja != solo.Baja)) return "Un desvío solo puede abrirse hacia un lado";
             }
-            foreach (var p in piezas.Keys.Where(p => p.Baja != 0))
+            var cuadricula = piezas.Keys.Where(p => p.Curva == null).ToList();
+            foreach (var p in cuadricula.Where(p => p.Baja != 0))
             {
                 int arriba = Math.Min(p.Fila, p.FinFila);
-                foreach (var o in piezas.Keys)
+                foreach (var o in cuadricula)
                 {
-                    if (o.Baja != 0) { if (!o.Equals(p) && Math.Min(o.Fila, o.FinFila) == arriba && Math.Abs(o.X - p.X) < CeldasPorFila) return "Dos vías quedan demasiado juntas"; continue; }
+                    if (o.Baja != 0) { if (!o.Equals(p) && Math.Min(o.Fila, o.FinFila) == arriba && Math.Abs(o.X - p.X) < CeldasPorFila) return Juntas; continue; }
                     foreach (var (x, fila) in new[] { p.Inicio, p.Fin })
                         if (o.Fila == fila && o.FinX > x - CeldasPorFila && o.X < x + CeldasPorFila)
-                            for (int k = o.X >= x ? x : o.FinX; k < (o.X >= x ? o.X : x); k++) if (!Tiene(new Pieza(k, fila, 0))) return "Dos vías quedan demasiado juntas";
+                            for (int k = o.X >= x ? x : o.FinX; k < (o.X >= x ? o.X : x); k++) if (!Tiene(new Pieza(k, fila, 0))) return Juntas;
                 }
             }
-            foreach (var camino in Cadenas(uniones, false))         // que los desvíos y las curvas quepan uno detrás de otro
+            foreach (var camino in Cadenas(uniones, false).Where(c => c[0].Curva == null))         // que los desvíos y las curvas quepan uno detrás de otro
             {
                 double x = 0, ultimo = 0, falta = Ocupa(uniones[camino[0].Inicio], camino[0], true);
                 for (int k = 0; k < camino.Count; k++)
@@ -281,8 +360,101 @@ namespace Trenes.Logica
                     ultimo = x; falta = mio;
                 }
             }
+            foreach (var c in Curvas) { string e = ErrorDeCurva(c.Curva, uniones); if (e != null) return e; }
             foreach (var o in objetos) { string e = ErrorDeObjeto(o); if (e != null) return e; }
             return null;
+        }
+
+        // Lo que tienen que separarse dos vías, y a qué distancia de un desvío se puede cruzar otra.
+        const double EntreViasM = 4.3, DesvioDeCruceM = 15;
+        /// <summary>Cerca de donde se une a otras, a una curva le basta con irse separando de ellas.</summary>
+        const double SaliendoM = 70;
+        /// <summary>Con un ángulo menor, dos vías no se cruzan: se rozan. Es el seno de unos 24 grados.</summary>
+        const double SenoDeCruce = 0.4;
+        const string Juntas = "Dos vías quedan demasiado juntas";
+
+        // Las curvas se pueden cruzar con cualquier vía, pero no ir pegadas a ella.
+        string ErrorDeCurva(Curva c, Dictionary<(int x, int fila), Union> uniones)
+        {
+            var m = c.Muestras; int n = m.Length;
+            foreach (var otra in Lineas(c))
+            {
+                double x0 = otra.Min(e => e.x) - EntreViasM, x1 = otra.Max(e => e.x) + EntreViasM, y0 = otra.Min(e => e.y) - EntreViasM, y1 = otra.Max(e => e.y) + EntreViasM;
+                (double d, double seno) A(int k)
+                {
+                    double x = m[k].sitio.X, y = -m[k].sitio.Z; if (x < x0 || x > x1 || y < y0 || y > y1) return (double.MaxValue, 0);
+                    double mejor = double.MaxValue, seno = 0, rumbo = (m[k].sitio.Rumbo - 90) * Math.PI / 180;
+                    for (int i = 0; i + 1 < otra.Count; i++)
+                    {
+                        double dx = otra[i + 1].x - otra[i].x, dy = otra[i + 1].y - otra[i].y, l = Math.Sqrt(dx * dx + dy * dy), u = Math.Max(0, Math.Min(1, ((x - otra[i].x) * dx + (y - otra[i].y) * dy) / (l * l))), ex = x - otra[i].x - u * dx, ey = y - otra[i].y - u * dy, d = Math.Sqrt(ex * ex + ey * ey);
+                        if (d < mejor) { mejor = d; seno = Math.Abs(Math.Cos(rumbo) * dy - Math.Sin(rumbo) * dx) / l; }
+                    }
+                    return (mejor, seno);
+                }
+                for (int k = 0; k < n; k++)
+                {
+                    var (d, seno) = A(k); if (d >= EntreViasM) continue;
+                    if (k == 0 || k == n - 1) { if (d > 0.01) return Juntas; continue; }
+                    if ((m[k].s < SaliendoM && d >= A(k - 1).d - 1e-3) || (c.LargoM - m[k].s < SaliendoM && d >= A(k + 1).d - 1e-3)) continue;
+                    if (seno < SenoDeCruce) return Juntas;
+                    if (uniones.Any(u => u.Value.Total > 2 && u.Key != (c.X, c.Fila) && u.Key != (c.HastaX, c.HastaFila) && Math.Abs(u.Key.x * CeldaM - m[k].sitio.X) < DesvioDeCruceM && Math.Abs(u.Key.fila * SeparacionM + m[k].sitio.Z) < DesvioDeCruceM)) return "No se puede cruzar tan cerca de un desvío";
+                }
+            }
+            foreach (var u in uniones.Where(u => u.Value.Total == 1 && u.Key != (c.X, c.Fila) && u.Key != (c.HastaX, c.HastaFila)))
+                if (m.Any(p => Math.Abs(p.sitio.X - u.Key.x * CeldaM) < EntreViasM && Math.Abs(p.sitio.Z + u.Key.fila * SeparacionM) < EntreViasM)) return Juntas;
+            return null;
+        }
+
+        // Las demás vías: cada recta de la cuadrícula, entera aunque tenga desvíos, y cada una de las otras curvas.
+        List<IReadOnlyList<(double x, double y)>> Lineas(Curva menos)
+        {
+            var r = Curvas.Where(p => !p.Curva.Equals(menos)).Select(p => p.Esquinas).ToList();
+            foreach (var recta in piezas.Keys.Where(p => p.Curva == null).GroupBy(p => (p.Baja, p.Fila * CeldasPorFila - p.Baja * p.X)))
+            {
+                (int x, int fila)? de = null, a = null; void Cerrar() { if (de.HasValue) r.Add(new[] { (de.Value.x * CeldaM, de.Value.fila * SeparacionM), (a.Value.x * CeldaM, a.Value.fila * SeparacionM) }); }
+                foreach (var p in recta.OrderBy(p => p.X)) { if (a?.x != p.X) { Cerrar(); de = p.Inicio; } a = p.Fin; }
+                Cerrar();
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// Una curva de un punto a otro. En cada extremo sigue la vía que acaba allí o, si pasa de largo, sale de ella con un desvío.
+        /// De las que se pueden hacer se elige la más corta; con «variante», la siguiente que vaya por otro sitio, y así dando la vuelta.
+        /// </summary>
+        public Cambio Unir(int x0, int fila0, int x1, int fila1, bool electrificada, int variante = 0)
+        {
+            var uniones = Uniones(); if (x0 == x1 && fila0 == fila1) return new Cambio { Error = "Arrastra de un punto a otro" };
+            // Por dónde se puede salir de un punto: hacia qué lado y con qué inclinación.
+            List<(int lado, int baja)> Salidas(int x, int fila)
+            {
+                if (!uniones.TryGetValue((x, fila), out var u)) return new List<(int, int)> { (1, 0), (-1, 0) };
+                int i = u.Izquierda.Count, d = u.Derecha.Count;
+                if (i + d == 1) return new List<(int, int)> { i == 1 ? (1, u.Izquierda[0].Baja) : (-1, u.Derecha[0].Baja) };
+                if (i != 1 || d != 1 || u.Izquierda[0].Baja != u.Derecha[0].Baja) return new List<(int, int)>();
+                int b = u.Izquierda[0].Baja; return new[] { (1, b - 1), (1, b + 1), (-1, b - 1), (-1, b + 1) }.Where(s => Math.Abs(s.Item2) <= 1).ToList();
+            }
+            var de = Salidas(x0, fila0); var a = Salidas(x1, fila1); if (de.Count == 0 || a.Count == 0) return new Cambio { Error = "De ahí no puede salir otra vía: hay un desvío o una curva" };
+            var todas = de.SelectMany(p => a.SelectMany(q => Curva.Formas.Select(f => new Curva(x0, fila0, p.lado, p.baja, x1, fila1, -q.lado, q.baja, f)))).Where(c => c.Vale).OrderBy(c => c.LargoM).Take(variante > 0 ? int.MaxValue : CurvasAProbar).ToList();
+            var buenas = new List<Cambio>(); Cambio primero = null;
+            foreach (var curva in todas)
+            {
+                if (buenas.Any(b => Parecidas(b.Piezas[0].Curva, curva))) continue;
+                var c = new Cambio { Piezas = { new Pieza(curva) } }; var t = Copia();
+                if (EnLinea(c.Piezas[0])) c.Error = "La línea general no se puede tocar";
+                else { t.piezas[c.Piezas[0]] = electrificada; c.Error = t.ErrorDeCurva(curva, t.Uniones()) ?? t.Error(); }
+                primero = primero ?? c; if (c.Error != null) continue;
+                t.Nombrar(); c.Resultado = t; if (buenas.Count == variante) return c; buenas.Add(c);
+            }
+            return buenas.Count > 0 ? buenas[variante % buenas.Count] : primero ?? new Cambio { Error = "Ahí no cabe una curva: necesita más sitio" };
+        }
+        // Las que se prueban mientras se arrastra, y lo que tienen que separarse dos para que elegir entre ellas tenga sentido.
+        const int CurvasAProbar = 24;
+        const double OtroSitioM = 30;
+        static bool Parecidas(Curva a, Curva b)
+        {
+            bool Cerca(Curva p, Curva q) => p.Muestras.Where((_, i) => i % 5 == 0).All(m => q.Muestras.Any(n => { double x = m.sitio.X - n.sitio.X, z = m.sitio.Z - n.sitio.Z; return x * x + z * z < OtroSitioM * OtroSitioM; }));
+            return Cerca(a, b) && Cerca(b, a);
         }
 
         // Del eje de una vía a un edificio: el andén y el muelle están a 1,75 m. Y lo que puede sobresalir del terreno.
@@ -295,9 +467,13 @@ namespace Trenes.Logica
                 if (x0 < Limites.XMin * CeldaM - AlrededorM || x1 > Limites.XMax * CeldaM + AlrededorM || y0 < Limites.FilaMin * SeparacionM - AlrededorM || y1 > Limites.FilaMax * SeparacionM + AlrededorM) return $"{f.Nombre}: se sale del terreno";
             foreach (var p in piezas.Keys)
             {
-                double ax = p.X * CeldaM, ay = p.Fila * SeparacionM, bx = p.FinX * CeldaM, by = p.FinFila * SeparacionM;
-                // En el puente giratorio las vías acaban en el borde: a una celda del centro.
-                if (f.RadioM.HasValue ? Distancia(cx, cy, cx, cy, ax, ay, bx, by) < CeldaM - 0.01 : mia.Any(r => Distancia(r.x0, r.y0, r.x1, r.y1, ax, ay, bx, by) < GaliboM)) return $"{f.Nombre}: pasa una vía por en medio";
+                var e = p.Esquinas;
+                for (int i = 0; i + 1 < e.Count; i++)
+                {
+                    double ax = e[i].x, ay = e[i].y, bx = e[i + 1].x, by = e[i + 1].y;
+                    // En el puente giratorio las vías acaban en el borde: a una celda del centro.
+                    if (f.RadioM.HasValue ? Distancia(cx, cy, cx, cy, ax, ay, bx, by) < CeldaM - 0.01 : mia.Any(r => Distancia(r.x0, r.y0, r.x1, r.y1, ax, ay, bx, by) < GaliboM)) return $"{f.Nombre}: pasa una vía por en medio";
+                }
             }
             foreach (var otro in objetos)
                 if (otro != o && Huella(otro).Any(b => mia.Any(a => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1))) return $"{f.Nombre}: choca con {construcciones[otro.Tipo].Nombre}";
@@ -312,7 +488,7 @@ namespace Trenes.Logica
             foreach (var h in f.HuellaM) yield return o.Girado ? (x - h[3], y - h[2], x - h[1], y - h[0]) : (x + h[1], y + h[0], x + h[3], y + h[2]);
         }
 
-        // De un rectángulo a un segmento que va de izquierda a derecha. La distancia es convexa: basta con ir cerrando el tramo.
+        // De un rectángulo a un segmento. La distancia es convexa: basta con ir cerrando el tramo.
         static double Distancia(double x0, double y0, double x1, double y1, double ax, double ay, double bx, double by)
         {
             double D(double u) { double x = ax + (bx - ax) * u, y = ay + (by - ay) * u, dx = Math.Max(0, Math.Max(x0 - x, x - x1)), dy = Math.Max(0, Math.Max(y0 - y, y - y1)); return Math.Sqrt(dx * dx + dy * dy); }
@@ -326,28 +502,51 @@ namespace Trenes.Logica
         /// </summary>
         internal Trazado ConLinea(int celdas)
         {
+            celdas += Math.Max(0, Limites.XMax - Salida.X);
             var t = Copia(); bool hilo = Electrificada(new Pieza(Salida.X - 1, Salida.Fila, 0));
             for (int i = 0; i < celdas; i++) t.piezas.Add(new Pieza(Salida.X + i, Salida.Fila, 0), hilo);
             return t;
         }
 
+        /// <summary>
+        /// El mismo trazado con la vía que lleva encima cada puente giratorio, de una celda a cada lado de su centro. Es lo que usan
+        /// las reglas; para construir y para dibujar, ahí no hay vía.
+        /// </summary>
+        internal Trazado ConPuentes()
+        {
+            var con = objetos.Where(o => Ficha(o).RadioM.HasValue).ToList(); if (con.Count == 0) return this;
+            var t = Copia(); var uniones = Uniones();
+            foreach (var o in con)
+            {
+                var llegan = new[] { o.X - 1, o.X + 1 }.Where(x => uniones.ContainsKey((x, o.Fila))).SelectMany(x => uniones[(x, o.Fila)].Todas).ToList(); if (llegan.Count == 0) continue;
+                bool hilo = llegan.Any(p => piezas[p.Pieza]);
+                foreach (int x in new[] { o.X - 1, o.X }) t.piezas.Add(new Pieza(x, o.Fila, 0), hilo);
+                t.bordes.Add((o.X - 1, o.Fila)); t.bordes.Add((o.X + 1, o.Fila));
+                t.vias.Add(new NombreVia { Id = IdPuente(o), Nombre = "Puente giratorio", X = o.X, Fila = o.Fila });
+            }
+            return t;
+        }
+        internal static string IdPuente(Objeto o) => $"puente{o.X}_{o.Fila}";
+
         // Metros que ocupa el desvío de ese punto en una de sus vías.
         static double Ocupa(Union u, Pieza p, bool alPrincipio)
         {
-            if (u.Izquierda.Count + u.Derecha.Count == 4) return CruceM;
-            if (u.Izquierda.Count + u.Derecha.Count != 3) return 0;
+            if (u.Total == 4) return CruceM;
+            if (u.Total == 2 && u.Izquierda.Count == 1 && u.Izquierda[0].Baja != u.Derecha[0].Baja) return CurvaM;
+            if (u.Total != 3) return 0;
             return (alPrincipio ? u.Derecha : u.Izquierda).Count == 1 ? PuntaM : TalonM;
         }
 
-        // Las piezas seguidas, de desvío a desvío. Un cruce no corta: cada vía sigue recta.
+        // Las piezas seguidas, de desvío a desvío. Un cruce no corta: cada vía sigue recta. Cada curva va sola.
         internal List<List<Pieza>> Cadenas(Dictionary<(int x, int fila), Union> uniones, bool cortarPorHilo)
         {
             bool Sigue(Pieza p, out Pieza s)
             {
-                var u = uniones[p.Fin]; s = default;
-                if (u.Izquierda.Count == 1 && u.Derecha.Count == 1) s = u.Derecha[0];
-                else if (u.Izquierda.Count == 2 && u.Derecha.Count == 2) s = u.Derecha.First(o => o.Baja == p.Baja);
+                var u = uniones[p.Fin]; s = default; if (p.Curva != null || bordes.Contains(p.Fin)) return false;
+                if (u.Izquierda.Count == 1 && u.Derecha.Count == 1) s = u.Derecha[0].Pieza;
+                else if (u.Izquierda.Count == 2 && u.Derecha.Count == 2) s = u.Derecha.First(o => o.Baja == p.Baja).Pieza;
                 else return false;
+                if (s.Curva != null) return false;
                 return !cortarPorHilo || piezas[s] == piezas[p];
             }
             var siguientes = new Dictionary<Pieza, Pieza>();
@@ -371,15 +570,20 @@ namespace Trenes.Logica
         {
             var uniones = Uniones(); var cadenas = Cadenas(uniones, true); var conNombre = new HashSet<List<Pieza>>();
             var quedan = new List<NombreVia>();
-            foreach (var n in vias) { var c = cadenas.FirstOrDefault(l => l.Contains(new Pieza(n.X, n.Fila, 0))); if (c != null && conNombre.Add(c)) quedan.Add(n); }
-            foreach (var c in cadenas.Where(c => !conNombre.Contains(c) && c.Count(p => p.Baja == 0) >= CeldasConNumero))
+            foreach (var n in vias) { var c = cadenas.FirstOrDefault(l => l.Any(n.En)); if (c != null && conNombre.Add(c)) quedan.Add(n); }
+            foreach (var c in cadenas.Where(c => !conNombre.Contains(c) && (c[0].Curva != null || c.Count(p => p.Baja == 0) >= CeldasConNumero)))
             {
-                int k = 1; while (quedan.Any(n => n.Id == "v" + k)) k++;
+                if (c[0].Curva is Curva curva)
+                {
+                    int m = 1; while (quedan.Concat(vias).Any(n => n.Id == "c" + m || n.Nombre == "Curva " + m)) m++;
+                    quedan.Add(new NombreVia { Id = "c" + m, Nombre = "Curva " + m, X = curva.X, Fila = curva.Fila, Curva = curva.Clave }); continue;
+                }
+                int k = 1; while (quedan.Any(n => n.Id == "v" + k || n.Nombre == "Vía " + k)) k++;
                 var rectas = c.Where(p => p.Baja == 0).ToList(); var medio = rectas[rectas.Count / 2];
                 quedan.Add(new NombreVia { Id = "v" + k, Nombre = "Vía " + k, X = medio.X, Fila = medio.Fila });
             }
             vias = quedan;
-            var puntos = uniones.Where(u => u.Value.Izquierda.Count + u.Value.Derecha.Count == 3).Select(u => u.Key).ToList();
+            var puntos = uniones.Where(u => u.Value.Total == 3).Select(u => u.Key).ToList();
             desvios = desvios.Where(d => puntos.Contains((d.X, d.Fila))).ToList();
             foreach (var (x, fila) in puntos.Where(p => !desvios.Any(d => d.X == p.x && d.Fila == p.fila)).OrderBy(p => p.x).ThenBy(p => p.fila).ToList())
             {
@@ -390,18 +594,19 @@ namespace Trenes.Logica
 
         // ---- sacar los tramos y los desvíos
 
-        /// <summary>Lo que usan las reglas. En todos los tramos, el extremo A es el de la izquierda.</summary>
+        /// <summary>Lo que usan las reglas. El extremo A de un tramo es el de la izquierda y, si es una curva, donde se empezó a dibujar.</summary>
         public DefinicionPatio Compilar()
         {
+            if (bordes.Count == 0 && ConPuentes() is Trazado con && con != this && con.bordes.Count > 0) return con.Compilar();
             var uniones = Uniones(); var d = new DefinicionPatio { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh };
             var porInicio = new Dictionary<Pieza, Tramo>(); var porFin = new Dictionary<Pieza, Tramo>();
             foreach (var c in Cadenas(uniones, true))
             {
-                var n = vias.FirstOrDefault(v => c.Contains(new Pieza(v.X, v.Fila, 0)));
+                var n = vias.FirstOrDefault(v => c.Any(v.En));
                 var t = new Tramo { Id = n?.Id ?? "t" + c[0], Nombre = n?.Nombre, LongitudM = c.Sum(p => p.LargoM), Electrificado = piezas[c[0]], Piezas = c };
                 d.Tramos.Add(t); porInicio.Add(c[0], t); porFin.Add(c[c.Count - 1], t);
             }
-            string A(Pieza p) => porInicio[p].Id + ".A"; string B(Pieza p) => porFin[p].Id + ".B";
+            string Con(Punta p) => p.Fin ? porFin[p.Pieza].Id + ".B" : porInicio[p.Pieza].Id + ".A";
             foreach (var par in uniones.OrderBy(u => u.Key.x).ThenBy(u => u.Key.fila))
             {
                 var (x, fila) = par.Key; var iz = par.Value.Izquierda; var de = par.Value.Derecha; int total = iz.Count + de.Count;
@@ -409,23 +614,23 @@ namespace Trenes.Logica
                 if (total == 1)
                 {
                     n.Tipo = x == Salida.X && fila == Salida.Fila ? TipoNodo.Salida : TipoNodo.Topera;
-                    n.Tronco = iz.Count == 1 ? B(iz[0]) : A(de[0]);
+                    n.Tronco = Con(par.Value.Todas.First()); n.ALaDerecha = iz.Count == 1;
                 }
                 else if (total == 2)
                 {
-                    if (piezas[iz[0]] == piezas[de[0]]) continue;       // la misma vía
-                    n.Tipo = TipoNodo.Union; n.Tronco = B(iz[0]); n.Recta = A(de[0]);
+                    if (piezas[iz[0].Pieza] == piezas[de[0].Pieza] && !bordes.Contains(par.Key) && !iz[0].DeCurva && !de[0].DeCurva) continue;       // la misma vía
+                    n.Tipo = TipoNodo.Union; n.Tronco = Con(iz[0]); n.Recta = Con(de[0]);
                 }
                 else if (total == 3)
                 {
                     n.Id = desvios.First(v => v.X == x && v.Fila == fila).Id; n.Tipo = TipoNodo.Desvio;
                     bool abreDerecha = de.Count == 2; var solo = abreDerecha ? iz[0] : de[0]; var otras = abreDerecha ? de : iz;
                     var recta = otras.First(p => p.Baja == solo.Baja); var desviada = otras.First(p => p.Baja != solo.Baja);
-                    n.Tronco = abreDerecha ? B(solo) : A(solo); n.Recta = abreDerecha ? A(recta) : B(recta); n.Desviada = abreDerecha ? A(desviada) : B(desviada);
+                    n.Tronco = Con(solo); n.Recta = Con(recta); n.Desviada = Con(desviada);
                 }
                 else
                 {
-                    foreach (var p in iz) { var s = de.First(o => o.Baja == p.Baja); if (piezas[p] != piezas[s]) d.Nodos.Add(new Nodo { Id = $"n{x}_{fila}_{p.Baja}", X = x, Fila = fila, Tipo = TipoNodo.Union, Tronco = B(p), Recta = A(s) }); }
+                    foreach (var p in iz) { var s = de.First(o => o.Baja == p.Baja); if (piezas[p.Pieza] != piezas[s.Pieza]) d.Nodos.Add(new Nodo { Id = $"n{x}_{fila}_{p.Baja}", X = x, Fila = fila, Tipo = TipoNodo.Union, Tronco = Con(p), Recta = Con(s) }); }
                     continue;
                 }
                 d.Nodos.Add(n);

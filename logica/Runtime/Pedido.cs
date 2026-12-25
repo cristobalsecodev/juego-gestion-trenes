@@ -57,7 +57,8 @@ namespace Trenes.Logica
                 if (hay > l.Cantidad) faltas.Add(Cuenta("Sobra", hay - l.Cantidad) + Nombre(l));
             }
             foreach (var g in vagones.Where(v => !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
-                faltas.Add(Cuenta("Sobra", g.Count()) + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
+                if (g.Key.Mercancia != null) faltas.Add(Cuenta("Sobra", g.Count()) + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
+                else faltas.Add(g.Count() == 1 ? "Hay un vagón vacío" : $"Hay {g.Count()} vagones vacíos");
 
             if (faltas.Count == 0 && vagones.Sum(v => v.MasaT) > deLinea.Sum(l => Fisica.MasaMaxRemolcadaT(l.Locomotora, RampaMilesimas)))
                 faltas.Add("La locomotora no puede con tanto peso: hace falta otra más fuerte, o dos");
@@ -91,6 +92,7 @@ namespace Trenes.Logica
         /// <summary>Lo más que pesan los vagones de un pedido. Las locomotoras que llegan pueden siempre con ello.</summary>
         public static double MasaMaxT(int nivel) => Math.Max(700, 70 * VagonesMax(nivel));
         public static int VagonesMax(int nivel) => Datos(nivel).max;
+        public static int Mercancias(int nivel) => Datos(nivel).grupos;
         static (int grupos, int min, int max, OrdenPedido orden) Datos(int nivel) => Niveles[Math.Max(1, Math.Min(nivel, Niveles.Length)) - 1];
 
         public static Pedido Generar(int numero, int nivel, IEnumerable<Vehiculo> vagones, double largoMaxM, Azar azar)

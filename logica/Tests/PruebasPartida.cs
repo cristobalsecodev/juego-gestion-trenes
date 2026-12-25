@@ -6,8 +6,9 @@ using NUnit.Framework;
 namespace Trenes.Logica.Pruebas
 {
     /// <summary>
-    /// Un jugador automático para la playa 1, que solo usa las órdenes del jugador. Si él puede, el pedido se puede cumplir.
+    /// Un jugador automático para las playas 1 y 2, que solo usa las órdenes del jugador. Si él puede, el pedido se puede cumplir.
     /// Recibe los trenes en la vía 2, guarda los vagones en la 3, la 4 y la 5, y forma el pedido en la 1.
+    /// En la playa 2, los vagones vacíos los carga en la 6.
     /// </summary>
     sealed class Maniobrista
     {
@@ -17,12 +18,14 @@ namespace Trenes.Logica.Pruebas
         {
             ["v1"] = new[] { ("d1", false) }, ["v2"] = new[] { ("d1", true), ("d2", true) }, ["v3"] = new[] { ("d1", true), ("d2", false), ("d3", true) },
             ["v4"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", true) }, ["v5"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", false) },
+            ["v6"] = new[] { ("d1", true), ("d2", false), ("d3", false), ("d4", false), ("d7", false) },
         };
-        public int Viajes, Recibidos;
-        public Maniobrista(Partida partida) { p = partida; }
+        public int Viajes, Recibidos, Cargados;
+        readonly bool conCargaderos;
+        public Maniobrista(Partida partida) { p = partida; conCargaderos = p.Cargaderos.Any(); }
 
         void Aguja(string d, bool desviada) => Assert.That(t.PonerAguja(d, desviada), Is.True, $"aguja {d}");
-        void Agujas(string via) { foreach (var (d, desv) in Rutas[via]) Aguja(d, desv); }
+        void Agujas(string via) { if (conCargaderos && via == "v5") Aguja("d7", true); foreach (var (d, desv) in Rutas[via]) Aguja(d, desv); }
         Corte Mio => t.CorteDe(t.Conducida);
         int Signo(int lado) => Mio.Camino[0].Directo != t.Conducida.Girado ? lado : -lado;
         void Mover(int lado, double metros) => t.Desplazar(Signo(lado) * metros);
@@ -75,15 +78,38 @@ namespace Trenes.Logica.Pruebas
             }
         }
 
+        bool SePuedeCargar(Vehiculo v, LineaPedido l) => v.Vacio && p.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo));
+
+        // Lo que falta después de repartir los vagones: primero los ya cargados y, si no bastan, los vacíos que se pueden cargar.
+        List<LineaPedido> Faltan(List<Vehiculo> hay)
+        {
+            var huecos = p.Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l, Math.Max(0, l.Cantidad - hay.Count(l.Vale)))).ToList(); var de = new Dictionary<Vehiculo, int>();
+            bool Buscar(int i, HashSet<Vehiculo> vistos)
+            {
+                foreach (var v in hay.Where(v => SePuedeCargar(v, huecos[i]) && vistos.Add(v)).ToList()) if (!de.TryGetValue(v, out int j) || Buscar(j, vistos)) { de[v] = i; return true; }
+                return false;
+            }
+            return huecos.Where((l, i) => !Buscar(i, new HashSet<Vehiculo>())).Distinct().ToList();
+        }
+
+        // Lleva el último vagón hasta su cargadero, lo carga y vuelve al mango.
+        void Cargar(Vehiculo v, LineaPedido l)
+        {
+            Cargados++; Agujas("v6"); int i = 0;
+            while (!p.Ofertas().Any(o => o.Vagon == v && o.Mercancia == l.Mercancia)) { Mover(1, 2); Assert.That(++i, Is.LessThan(500), $"no llega al cargadero: {Mio}"); }
+            Assert.That(p.Cargar(v, l.Mercancia, l.Subtipo), Is.Null); var e = new List<Evento>(); for (int s = 0; s < 60 && e.Count == 0; s++) e.AddRange(p.Avanzar(1));
+            Assert.That(e.Single().Tipo, Is.EqualTo(TipoEvento.CargaTerminada)); Assert.That(l.Vale(v)); AlMango();
+        }
+
         public void Formar()
         {
             while (true)
             {
                 if (Espera() is Vehiculo e && !Puede(e)) { Despedir(); t.Conducir(p.Maniobras); }
                 var hay = Origen.SelectMany(En).ToList();
-                var faltan = p.Pedido.Lineas.Where(l => hay.Count(l.Vale) < l.Cantidad).ToList();
+                var faltan = Faltan(hay);
                 if (faltan.Count == 0 && Espera() != null) break;
-                var tren = p.Esperan.OrderByDescending(x => faltan.Sum(l => x.Vehiculos.Count(l.Vale))).ThenBy(x => x.Vehiculos.Count).FirstOrDefault();
+                var tren = p.Esperan.OrderByDescending(x => faltan.Sum(l => x.Vehiculos.Count(v => l.Vale(v) || SePuedeCargar(v, l)))).ThenBy(x => x.Vehiculos.Count).FirstOrDefault();
                 Assert.That(tren, Is.Not.Null, "faltan vagones y no espera ningún tren"); Recibir(tren);
             }
             var pedidos = p.Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l, l.Cantidad)).ToList();
@@ -92,12 +118,14 @@ namespace Trenes.Logica.Pruebas
             {
                 Viajes++;
                 // El vagón que sirve con menos vehículos delante.
-                var (via, n) = Origen.Select(o => (o, En(o).FindIndex(v => linea.Vale(v)))).Where(x => x.Item2 >= 0).OrderBy(x => x.Item2).First();
+                var sirven = Origen.Select(o => (o, En(o).FindIndex(v => linea.Vale(v)))).Where(x => x.Item2 >= 0).ToList();
+                if (sirven.Count == 0) sirven = Origen.Select(o => (o, En(o).FindIndex(v => SePuedeCargar(v, linea)))).Where(x => x.Item2 >= 0).ToList();
+                var (via, n) = sirven.OrderBy(x => x.Item2).First();
                 var quiero = En(via)[n];
                 Agujas(via); while (!Llevo().Contains(quiero)) Coger(via);
                 var llevo = Llevo(); int i = llevo.IndexOf(quiero);
                 if (i + 1 < llevo.Count) Soltar(quiero, llevo[i + 1]);
-                AlMango();
+                AlMango(); if (quiero.Vacio) Cargar(quiero, linea);
                 Agujas("v1"); if (primero) Meter("v1", t.Red.Tramos["v1"].LongitudM - 5); else Coger("v1");
                 primero = false;
                 llevo = Llevo(); Soltar(llevo[i - 1], quiero);
@@ -121,29 +149,30 @@ namespace Trenes.Logica.Pruebas
 
     public class PruebasPartida
     {
-        static Partida Nueva(ulong semilla) => Partida.Nueva(Datos.Catalogo, Datos.Trazado(), semilla);
+        static Partida Nueva(ulong semilla, int playa = 1) => Partida.Nueva(Datos.Catalogo, Datos.Trazado(playa), semilla);
 
         // En cuatro partes, para que se puedan repartir.
         [Test]
-        public void Los_pedidos_de_todos_los_niveles_se_pueden_cumplir([Values(0, 1, 2, 3)] int parte)
+        public void Los_pedidos_de_todos_los_niveles_se_pueden_cumplir([Values(1, 2)] int playa, [Values(0, 1, 2, 3)] int parte)
         {
-            int viajes = 0, pedidos = 0, recibidos = 0; double maxLargo = 0;
+            int conCarga = 0, cargados = 0, viajes = 0, pedidos = 0, recibidos = 0; double maxLargo = 0;
             for (int s = 1 + parte * 25; s <= (parte + 1) * 25; s++)
             {
-                var p = Nueva((ulong)s); var m = new Maniobrista(p);
+                var p = Nueva((ulong)s, playa); var m = new Maniobrista(p);
                 for (int i = 0; i < 2 * GeneradorPedidos.NivelMaximo + 2; i++)
                 {
                     string que = $"semilla {s}, pedido {i + 1}, nivel {p.Nivel}: {p.Pedido.Texto(p.Catalogo)}";
                     Assert.That(p.Pedido.Lineas.Count, Is.EqualTo(new[] { 1, 2, 3, 2, 3, 2, 3, 4 }[p.Nivel - 1]), que);
                     Assert.That(p.Pedido.Lineas.Sum(l => l.Cantidad), Is.GreaterThanOrEqualTo(new[] { 2, 3, 5, 4, 6, 4, 6, 8 }[p.Nivel - 1]), que);
-                    try { m.Formar(); } catch (Exception e) { throw new Exception(que, e); }
-                    pedidos++;
+                    int antes = m.Cargados; try { m.Formar(); } catch (Exception e) { throw new Exception(que, e); }
+                    pedidos++; if (m.Cargados > antes) conCarga++;
                     maxLargo = Math.Max(maxLargo, p.Patio.Vehiculos.Sum(v => v.LongitudM));
                 }
                 Assert.That(p.Estrellas, Is.EqualTo(3 * p.PedidosCumplidos));
-                viajes += m.Viajes; recibidos += m.Recibidos;
+                viajes += m.Viajes; recibidos += m.Recibidos; cargados += m.Cargados;
             }
-            TestContext.WriteLine($"{pedidos} pedidos, {recibidos} trenes recibidos, {viajes} vagones movidos, hasta {maxLargo:0} m de vehículos en la playa");
+            if (playa == 1) Assert.That(cargados, Is.Zero); else Assert.That(conCarga / (double)pedidos, Is.InRange(0.3, 0.8), "los pedidos que obligan a cargar algo");
+            TestContext.WriteLine($"{pedidos} pedidos, {recibidos} trenes recibidos, {viajes} vagones movidos, {cargados} cargados en {conCarga} pedidos, hasta {maxLargo:0} m de vehículos en la playa");
         }
 
         [Test]

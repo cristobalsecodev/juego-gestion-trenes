@@ -13,6 +13,8 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
 - El jugador construye sus propias vías de maniobra, y es gratis.
+- Los edificios se ponen donde el jugador quiera.
+- A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
 ## Una vuelta completa
@@ -20,7 +22,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 1. Hay un pedido y uno o más trenes esperando fuera. De cada uno se ve qué vagones trae y cuáles sirven.
 2. Se da entrada a un tren. Aparece en la línea y se conduce su locomotora hasta la vía que se quiera.
 3. Su locomotora se suelta y se aparta, para llevarse luego el pedido. Si no hace falta, se puede ir sola.
-4. Con la locomotora de maniobras se junta el pedido **en la vía que se quiera**.
+4. Con la locomotora de maniobras se junta el pedido **en la vía que se quiera**. Si algún vagón ha venido vacío, antes se carga: ver [Cargar vagones](#cargar-vagones).
 5. Se engancha una locomotora de línea por el lado de la salida, se ponen las agujas hacia la línea y se da la salida. Si algo está mal, el tren no sale y el juego dice qué falla. Se corrige y se vuelve a intentar.
 6. Aparece el siguiente pedido y, si hay sitio, llegan más trenes. Lo que no se usó sigue donde se dejó.
 
@@ -40,9 +42,27 @@ topera ── mango ──D1─────────── vía 1 ───�
                        └D3───── vía 3 ── topera
                           └D4── vía 4 ── topera
                              └─ vía 5 ── topera
+                                └── vía 6, con el silo de grano y el cargadero de carbón ── topera
 ```
 
-El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. Está en [`datos/patios/patio_1.json`](../datos/patios/patio_1.json): otra playa es otro fichero, sin tocar código.
+El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. La vía 6 no cuenta como sitio para guardar vagones. Está en [`datos/patios/patio_2.json`](../datos/patios/patio_2.json): otra playa es otro fichero, sin tocar código. `patio_1.json` es la misma sin la vía 6; las partidas empezadas con ella siguen valiendo.
+
+El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. Las partidas empezadas con menos ganan el resto al abrirlas. **Propuesto** el tamaño.
+
+## Mandar un tren a una vía
+
+**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo.
+
+**Propuesto** cómo:
+
+- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya** o **soltar los vagones**.
+- Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir.
+- Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
+- Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
+- De momento va un tren cada vez, y mientras tanto las agujas las lleva él. Un viaje a medias no se guarda: al volver a abrir la partida, el tren está parado donde iba.
+- Ir solo no cambia los puntos.
+
+Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
 
 ## Construir vías
 
@@ -55,10 +75,23 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 | Pasar a la vía de al lado | 40,50 m, tres celdas | Los mismos dos desvíos |
 
 - **Tender:** se arrastra de un punto a otro. Donde toca otra vía se pone el desvío solo, y donde dos se cruzan, la travesía.
+- **Curva:** une dos puntos cualesquiera; ver [Curvas](#curvas).
 - **Quitar:** una vía entera, de desvío a desvío, o solo un trozo.
 - **Catenaria:** se pone y se quita en cada vía.
 - **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
+
+### Curvas
+
+Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto** todo:
+
+- Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
+- El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
+- Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. De momento el cruce es solo de aspecto: las dos vías se ven una encima de otra y dos trenes no chocarían en él.
+- Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
+- Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
+- Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
 
 ### Edificios
 
@@ -70,6 +103,36 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 **Decidido:** construir es gratis. Los edificios de carga, el puente giratorio y las cocheras se pueden poner.
 
 **Propuesto:** se hace con todo parado y se puede deshacer.
+
+## Cargar vagones
+
+**Decidido:** algunos vagones llegan vacíos y hay que ponerlos bajo la tolva o la grúa y cargarlos antes de formar el tren.
+
+**Propuesto** todo lo demás:
+
+- El primer pedido viene siempre cargado. Desde el segundo pueden llegar vacíos, pero solo de los que se puedan cargar en algún edificio de la playa. Sin edificios de carga, todo llega cargado, como antes.
+- Al principio hay dos edificios: el silo de grano y abono, y el cargadero de carbón y balasto. Los demás se construyen, y a partir de ahí también llegan vacíos sus vagones.
+- La ayuda para el tren sola cuando el vagón está en su sitio. Entonces salen los botones para cargar, con lo que pide el pedido delante.
+- Cargar tarda de 25 a 45 segundos del juego. Si el vagón se mueve antes de acabar, se queda como estaba.
+- Todos los edificios que cargan también vacían, por si uno se equivoca de mercancía.
+- Las rampas, al final de una vía, cargan varios vagones seguidos: primero el del fondo, porque los vehículos pasan de uno a otro.
+- Un tren con un vagón vacío no sale.
+
+| Edificio | Qué carga |
+|---|---|
+| Silo de cereal y abono | Grano, abono |
+| Cargadero de carbón y balasto | Carbón, balasto |
+| Los demás | Lo que dice `carga` en [`datos/construcciones.json`](../datos/construcciones.json). Entre todos, cualquier mercancía |
+
+## Puente giratorio y cochera
+
+**Decidido:** el puente da la vuelta a una locomotora y la cochera la guarda.
+
+**Propuesto:**
+
+- El puente es un trozo de vía más y se puede cruzar. Con una locomotora sola encima y parada, da media vuelta en 20 segundos. Mientras gira no se mueve nada.
+- En la cochera se guardan las locomotoras que se quiera, de una en una y enteras dentro. Se sacan con «Cambiar de locomotora», mirando a la puerta. La de maniobras no se guarda.
+- Ninguno de los dos se quita mientras se usa.
 
 ## Reglas de las maniobras
 
@@ -114,7 +177,11 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ## Abierto
 
-- **Ayuda para mover la locomotora:** tocar una vía y que vaya sola, parando sola donde toca. Ahora un botón por vía pone las agujas, pero conduce el jugador. Sería opcional.
-- **Que los edificios sirvan para algo:** ahora son de adorno. Los vagones podrían llegar vacíos y haber que ponerlos bajo la tolva o la grúa; el puente giratorio, dar la vuelta a una locomotora; la cochera, guardarla.
+- **Varios trenes solos a la vez,** esperándose unos a otros. Y dar varias órdenes seguidas: «coge los de la vía 3, déjalos en la 5 y vuelve».
+- **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
+- **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
+- **Un mundo por zonas** alrededor de la playa: ver la [propuesta](ciudad.md).
+- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas y los montones siguen siendo de adorno.
+- **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
 - **Viajeros:** de momento, solo mercancías.

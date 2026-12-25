@@ -20,6 +20,11 @@ namespace Trenes.Logica
         [JsonProperty("enganche_2_m")] public double? Enganche2M;
         public List<double> BogiesM, ApoyosGrupoM;
         public FichaTender Tender;
+        /// <summary>El puesto de conducción por dentro. Si hay dos cabinas, la del extremo 2 es el mismo modelo girado.</summary>
+        public string ModeloCabina;
+        public int Cabinas;
+        /// <summary>Lo que marca el velocímetro con la aguja al final.</summary>
+        public double VelocimetroKmh;
 
         [JsonIgnore] public bool EsElectrica => Tipo == "electrica";
 
@@ -87,6 +92,20 @@ namespace Trenes.Logica
         public bool AlFinal;
         /// <summary>Metros de vía que caben dentro, desde su origen. Las que acaban ahí no llevan topera, sino calzos.</summary>
         public double? DentroM;
+        /// <summary>Solo en los que cargan vagones.</summary>
+        public FichaCargadero Carga;
+        /// <summary>Solo en el puente giratorio: lo que tarda en dar media vuelta.</summary>
+        public double? SegundosGiro;
+    }
+
+    /// <summary>
+    /// Qué carga un edificio, y también vacía: así una carga equivocada tiene arreglo. El punto de carga es su origen, en el eje de la vía.
+    /// </summary>
+    public sealed class FichaCargadero
+    {
+        public List<string> Mercancias = new List<string>();
+        /// <summary>Lo que tarda con cada vagón.</summary>
+        public double Segundos;
     }
 
     /// <summary>Todas las fichas que necesita el juego.</summary>

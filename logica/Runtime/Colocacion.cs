@@ -107,8 +107,14 @@ namespace Trenes.Logica
         /// <summary>Dónde va cada carga suelta. Reparte la lista igual que <see cref="Cargador"/>, que solo guarda cuáles son.</summary>
         public static List<CargaColocada> Cargas(Vehiculo v, Catalogo cat)
         {
-            var r = new List<CargaColocada>(); if (v.EsLocomotora || v.Cargas.Count == 0) return r;
-            var f = v.Vagon; var c = v.Cargas.Select(id => cat.Cargas[id]).ToList();
+            return v.EsLocomotora ? new List<CargaColocada>() : Cargas(v.Vagon, v.Cargas, cat);
+        }
+
+        /// <summary>Lo mismo, de un vagón que todavía no la lleva: el que se está cargando.</summary>
+        public static List<CargaColocada> Cargas(FichaVagon f, IReadOnlyList<string> cuales, Catalogo cat)
+        {
+            var r = new List<CargaColocada>(); if (cuales.Count == 0) return r;
+            var c = cuales.Select(id => cat.Cargas[id]).ToList();
             void Poner(FichaCarga q, double avance, double altura = 0, int cuerpo = 0, bool girada = false) => r.Add(new CargaColocada { Carga = q.Id, AvanceM = avance, AlturaM = altura, Cuerpo = cuerpo, Girada = girada });
             void EnFila(IReadOnlyList<double> largos, double hueco) { double x = (largos.Sum() + hueco * (largos.Count - 1)) / 2; for (int i = 0; i < largos.Count; i++) { Poner(c[i], x - largos[i] / 2); x -= largos[i] + hueco; } }
 
