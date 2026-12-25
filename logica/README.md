@@ -25,6 +25,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Marcha.cs` | Los mandos de cada locomotora que se mueve y el camino que tiene reservado |
 | `Runtime/Rutas.cs` | Qué agujas llevan a una vía, y si hay que ir y volver |
 | `Runtime/Viaje.cs` | Cómo llega un tren solo a una vía, mirando si cabe donde tiene que dar la vuelta |
+| `Runtime/Recorrido.cs` | Las paradas que un tren repite, y lo que lleva hecho |
 | `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta |
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
@@ -69,6 +70,10 @@ var no = conductor.Enviar(partida, locomotora, "v5", AlLlegar.Enganchar);   // p
 conductor.Mandar(partida, 0.05); partida.Avanzar(0.05);                     // en cada paso, de 0,05 s como mucho
 foreach (var viaje in partida.Patio.Viajes) { }                             // adónde va cada uno y, en Espera, a qué espera
 if (conductor.Aviso != null) { }                                            // alguno ha acabado: cómo, y si ha ido mal
+
+var r = new[] { new Parada(partida.Patio.Red.Tramos["v6"], AlLlegar.Cargar), new Parada(partida.Patio.Red.Tramos["v1"], AlLlegar.Vaciar) };
+no = conductor.Repetir(partida, locomotora, r);                             // da vueltas hasta que se le diga; Cancelar lo para y Seguir lo continúa
+foreach (var recorrido in partida.Recorridos) { }                           // por qué parada va, cuántas vueltas y, si se ha parado, por qué
 conductor.Llevar(partida, otra);                                            // pasar a otra locomotora; las que van solas siguen
 ```
 
@@ -91,7 +96,7 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 

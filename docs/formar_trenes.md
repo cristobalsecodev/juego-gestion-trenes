@@ -101,15 +101,31 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 ## Mandar un tren a una vía
 
-**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo. Puede haber varios a la vez.
+**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo. Puede haber varios a la vez, y pueden repetir sus viajes hasta que se les diga.
 
 **Propuesto** cómo:
 
-- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya** o **soltar los vagones**.
+- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya**, **soltar los vagones** o, si allí hay un cargadero, **cargar** o **vaciar**.
+- Para cargar o vaciar, va poniendo cada vagón en su sitio, uno detrás de otro. Si a alguno no llega porque falta vía para moverse, lo dice.
 - Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
 - Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
 - Ir solo no cambia los puntos.
+
+### Repetir viajes
+
+**Propuesto** cómo:
+
+- En la misma ventana, «Que lo repita». Se añaden las paradas en orden, cada una con su vía y lo que hace allí: «cargar en la mina, vaciar en el puerto». Hacen falta dos por lo menos.
+- Da vueltas hasta que se pare. Abajo se ve por cuál va, qué vagón está cargando y qué le toca después.
+- **También cambia de vagones:** «enganchar los de la vía 2, cargar en la mina, soltar en la vía 3». Solo engancha vagones sueltos, nunca un tren con su locomotora.
+- **Carga lo que luego pueda vaciar** en las otras paradas, si no se le dice qué.
+- **Si le falta algo, espera** y sale solo cuando lo hay: que haya vagones, que haya sitio, que se quite lo que estorba o que pase otro tren. Dice a qué espera.
+- **Si no tiene arreglo, se para y dice por qué,** por ejemplo si se ha quitado el cargadero. Con «Continuar» sigue por la parada que le tocaba, también después de llevarlo a mano o de mandarlo a otro sitio.
+- **No se encierra:** en una vía sin salida o en una rampa entra empujando los vagones. Si para eso la locomotora tiene que ir al otro lado, se le ponen dos paradas más, soltar y enganchar en una vía con dos salidas, y ella da la vuelta.
+- Sus vagones no cuentan para los pedidos mientras da vueltas.
+- Se guarda con la partida. Si se parte una vía al construir, va al trozo que tiene el cargadero.
+- No da estrellas ni dinero. Solo se ve lo que lleva hecho.
 
 ### Varios a la vez
 
@@ -241,7 +257,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ## Abierto
 
-- **Órdenes seguidas y que se repitan:** «coge los de la vía 3, déjalos en la 5 y vuelve».
+- **Para qué sirve lo que llevan los recorridos:** ahora los trenes van y vienen, pero nadie pide esa carga. Ver la [propuesta](ciudad.md).
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Lo que falta del mundo:** viajeros, dinero y un pueblo que crezca. Ver la [propuesta](ciudad.md).

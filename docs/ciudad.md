@@ -15,7 +15,7 @@
 | Otras | Cualquier mercancía que ya tenga vagón |
 
 - El mapa es pequeño, mediano o grande según cuántas zonas se elijan. **Esto ya funciona:** ver [«Elegir el mundo»](formar_trenes.md#elegir-el-mundo).
-- Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren, o varios a la vez. **Esto ya funciona:** ver [«Mandar un tren a una vía»](formar_trenes.md#mandar-un-tren-a-una-vía).
+- Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren, o varios a la vez, una vez o repitiendo el viaje. **Esto ya funciona:** ver [«Mandar un tren a una vía»](formar_trenes.md#mandar-un-tren-a-una-vía).
 
 Así, la playa y el mundo son la misma partida, y no dos modos separados: los trenes que ahora llegan de fuera vendrían de tus zonas. Más adelante, el pueblo puede crecer si recibe lo que necesita.
 
@@ -36,7 +36,7 @@ Así, la playa y el mundo son la misma partida, y no dos modos separados: los tr
 | «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
 | Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
 
-Lo que falta es lo más grande: que los trenes repitan sus viajes sin mandarlos cada vez, los viajeros y el crecimiento de la ciudad.
+Lo que falta es lo más grande: los viajeros, que alguien pida la carga y el crecimiento de la ciudad.
 
 ## Las decisiones
 
@@ -44,7 +44,7 @@ Ordenadas por lo que condicionan a las demás. En las abiertas va primero lo que
 
 ### 1. Quién lleva los trenes (abierto)
 
-- **Van solos, y se puede coger cualquiera.** Propuesta. Con muchos trenes no se puede llevar todo a mano, y así no se pierde lo de conducir. Ya funciona así, mandándolos uno a uno.
+- **Van solos, y se puede coger cualquiera.** Propuesta. Con muchos trenes no se puede llevar todo a mano, y así no se pierde lo de conducir. Ya funciona así: a cada uno se le da un viaje o un recorrido que repite.
 - Los lleva siempre el jugador. Solo cabría un puñado de trenes.
 - Van siempre solos. Más sencillo, pero se pierde la cabina.
 
@@ -88,6 +88,6 @@ Cada paso se puede jugar o probar antes del siguiente:
 2. ~~Vías con nombre y trenes que van solos a ellas.~~ Hecho.
 3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
 4. ~~La pantalla para elegir zonas, tamaño y montes, y el juego que inventa el mapa.~~ Hecho. Las vías van por túneles y trincheras.
-5. ~~Varios trenes solos a la vez, que se esperan.~~ Hecho. Quedan las órdenes que se repiten.
+5. ~~Varios trenes solos a la vez, que se esperan.~~ Hecho, y repiten sus viajes.
 6. Viajeros y el pueblo.
 7. Dinero y compra de trenes, si se decide que haya.
