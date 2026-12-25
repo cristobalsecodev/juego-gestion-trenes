@@ -4,8 +4,8 @@ Juego de gestión de mercancías y viajeros, con una vista parecida a la de Citi
 
 ## Modos de juego
 
-1. **Formar trenes.** El juego pide una composición, por ejemplo 3 vagones de carbón, 2 de grano, 5 de madera y 2 militares con tanques. Se monta en una zona de maniobras, el tren sale del mapa y llega el siguiente pedido. Es el primero que se va a hacer: [cómo se juega](docs/formar_trenes.md).
-2. **Ciudad.** Una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyendo infraestructura y líneas. Ya se puede jugar en un mundo inventado con las zonas que elija el jugador, alrededor de su zona de maniobras; el resto es una [propuesta](docs/ciudad.md).
+1. **Formar trenes.** El juego de maniobras. Se juega en un mapa inventado con las zonas que elija el jugador, como una mina, un puerto o un pueblo, alrededor de su playa de vías. El juego pide una composición, por ejemplo 3 vagones de carbón, 2 de grano, 5 de madera y 2 militares con tanques, o un tren de coches de viajeros: se monta en la zona de maniobras, el tren sale del mapa y llega el siguiente pedido. Además, cada zona da lo suyo y pide lo que dan las demás. Es el primero que se va a hacer: [cómo se juega](docs/formar_trenes.md).
+2. **Ciudad.** Una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyendo infraestructura y líneas. Es para más adelante: de momento solo hay una [propuesta](docs/ciudad.md).
 
 ## Tecnología
 

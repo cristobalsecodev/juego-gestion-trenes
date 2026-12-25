@@ -40,6 +40,23 @@ namespace Trenes.Logica
         /// <summary>Si ahí se puede cargar esa mercancía. Descargar se puede en cualquier sitio.</summary>
         public bool Da(Catalogo cat, int x, int fila, string mercancia) => CargarEnTodas || (ZonaEn(x, fila) is Zona z && cat.Mundo.Zona(z.Tipo).Mercancias.Contains(mercancia));
 
+        /// <summary>Las cosas distintas que necesita una zona, como mucho.</summary>
+        const int NecesitaMaximo = 3;
+
+        /// <summary>
+        /// Lo que le hace falta a cada zona, de lo que dan las demás. Primero, lo principal de cada una; después se busca quien quiera
+        /// lo que todavía no quiere nadie, empezando por lo más difícil de colocar, y al final se completa. Así, lo que da cualquier zona le sirve a otra, si puede ser.
+        /// </summary>
+        public Dictionary<Zona, List<Peticion>> Necesidades(Catalogo cat)
+        {
+            var puede = Zonas.ToDictionary(z => z, z => cat.Mundo.Zona(z.Tipo).Pide.Where(p => Zonas.Any(o => o != z && cat.Mundo.Zona(o.Tipo).Mercancias.Contains(p.Mercancia))).ToList());
+            var r = Zonas.ToDictionary(z => z, z => puede[z].Take(1).ToList());
+            foreach (string m in Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Mercancias).Distinct().Where(m => !r.Values.Any(l => l.Any(p => p.Mercancia == m))).OrderBy(m => puede.Values.Count(l => l.Any(p => p.Mercancia == m))).ToList())
+                if (Zonas.Where(z => r[z].Count < NecesitaMaximo && puede[z].Any(p => p.Mercancia == m)).OrderBy(z => r[z].Count).ThenBy(z => puede[z].FindIndex(p => p.Mercancia == m)).FirstOrDefault() is Zona quien) r[quien].Add(puede[quien].First(p => p.Mercancia == m));
+            foreach (var z in Zonas) r[z].AddRange(puede[z].Except(r[z]).Take(NecesitaMaximo - r[z].Count).ToList());
+            return r;
+        }
+
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
         /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
@@ -91,12 +108,13 @@ namespace Trenes.Logica
         static IEnumerable<Trazado.Objeto> Levantar(Zona z, FichaZona f, Azar azar)
         {
             foreach (var o in f.Objetos)
-                for (int fila = o.Fila; fila <= Math.Max(o.Fila, o.HastaFila); fila += Math.Max(1, o.Cada))
+                foreach (int fila in o.Filas)
                 {
                     if (o.Faltan > 0 && azar.Entre(1, 100) <= o.Faltan * 100) continue;
-                    yield return new Trazado.Objeto { Tipo = azar.Elegir(o.Tipos), X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
+                    yield return En(z, o, fila, azar.Elegir(o.Tipos));
                 }
         }
+        static Trazado.Objeto En(Zona z, ObjetoDeZona o, int fila, string tipo) => new Trazado.Objeto { Tipo = tipo, X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
 
         // ---- lo que solo se ve
 
@@ -151,12 +169,17 @@ namespace Trenes.Logica
         public string Rotulo;
         public List<string> Mercancias = new List<string>();
         public bool Costa;
-        /// <summary>Es para trenes de viajeros, que aún no hay.</summary>
+        /// <summary>Aquí vive gente, que viaja en los trenes de viajeros. Ver Viajeros.cs.</summary>
         public bool Viajeros;
+        /// <summary>Lo que puede pedir, si alguna otra zona lo da. Primero, lo que más falta le hace.</summary>
+        public List<Peticion> Pide = new List<Peticion>();
         public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>();
         public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>();
         public List<AdornoDeZona> Adornos = new List<AdornoDeZona>();
     }
+
+    /// <summary>Una mercancía que le hace falta a una zona, y para qué: «los hornos», «apuntalar las galerías».</summary>
+    public sealed class Peticion { public string Mercancia, Para; }
 
     /// <summary>Un edificio de una zona, o una hilera de ellos hacia abajo. De los tipos se elige uno al azar cada vez.</summary>
     public sealed class ObjetoDeZona
@@ -166,6 +189,7 @@ namespace Trenes.Logica
         public bool Girado;
         /// <summary>Qué parte de la hilera se deja sin construir, de 0 a 1.</summary>
         public double Faltan;
+        internal IEnumerable<int> Filas { get { for (int f = Fila; f <= Math.Max(Fila, HastaFila); f += Math.Max(1, Cada)) yield return f; } }
     }
 
     public sealed class AdornoDeZona { public string Modelo; public double DerechaM, AbajoM, CadaM; public int Veces; }

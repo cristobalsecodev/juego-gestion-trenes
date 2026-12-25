@@ -18,7 +18,13 @@ namespace Trenes.Logica
         /// <summary>Fichas de las cargas sueltas que lleva; vacía si va a granel.</summary>
         public IReadOnlyList<string> Cargas { get; private set; } = Array.Empty<string>();
         /// <summary>Un vagón sin nada dentro. En la playa se puede cargar: ver Edificios.cs.</summary>
-        public bool Vacio => !EsLocomotora && Mercancia == null;
+        public bool Vacio => !EsLocomotora && !EsCoche && Mercancia == null;
+        /// <summary>Un coche de viajeros de los que lleva una locomotora.</summary>
+        public bool EsCoche => Vagon?.Plazas > 0;
+        public int Plazas => EsLocomotora ? Locomotora.Plazas : Vagon.Plazas;
+        /// <summary>Quién va dentro, en grupos con el mismo billete: ver Viajeros.cs.</summary>
+        internal readonly List<Grupo> grupos = new List<Grupo>();
+        public int Viajeros => grupos.Sum(g => g.Cuantos);
         /// <summary>Si es falso, el extremo 1 mira hacia la cabeza de su corte.</summary>
         public bool Girado { get; internal set; }
 

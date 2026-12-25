@@ -15,9 +15,9 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | Fichero | Qué hace |
 |---|---|
 | `Runtime/Catalogo.cs` | Lee las fichas de `datos/` |
-| `Runtime/Vehiculo.cs` | Un vagón o una locomotora de la partida, y qué cabe en cada vagón |
+| `Runtime/Vehiculo.cs` | Un vagón, un coche, una unidad o una locomotora de la partida, y qué cabe en cada vagón |
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
-| `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da cada una |
+| `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
@@ -25,10 +25,13 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Marcha.cs` | Los mandos de cada locomotora que se mueve y el camino que tiene reservado |
 | `Runtime/Rutas.cs` | Qué agujas llevan a una vía, y si hay que ir y volver |
 | `Runtime/Viaje.cs` | Cómo llega un tren solo a una vía, mirando si cabe donde tiene que dar la vuelta |
+| `Runtime/Recorrido.cs` | Las paradas que un tren repite, y lo que lleva hecho |
 | `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta |
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
-| `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
+| `Runtime/Pedido.cs` | Los pedidos, de mercancías y de viajeros: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
+| `Runtime/Clientes.cs` | Lo que pide cada zona y lo que se le ha llevado |
+| `Runtime/Viajeros.cs` | Las estaciones, y la gente que espera y viaja |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
 | `Runtime/Fisica.cs` | Fuerza y peso, y el azar repetible |
 | `Runtime/Curva.cs` | Una vía curva entre dos puntos cualesquiera de la cuadrícula |
@@ -69,7 +72,23 @@ var no = conductor.Enviar(partida, locomotora, "v5", AlLlegar.Enganchar);   // p
 conductor.Mandar(partida, 0.05); partida.Avanzar(0.05);                     // en cada paso, de 0,05 s como mucho
 foreach (var viaje in partida.Patio.Viajes) { }                             // adónde va cada uno y, en Espera, a qué espera
 if (conductor.Aviso != null) { }                                            // alguno ha acabado: cómo, y si ha ido mal
+
+var r = new[] { new Parada(partida.Patio.Red.Tramos["v6"], AlLlegar.Cargar), new Parada(partida.Patio.Red.Tramos["v1"], AlLlegar.Vaciar) };
+no = conductor.Repetir(partida, locomotora, r);                             // da vueltas hasta que se le diga; Cancelar lo para y Seguir lo continúa
+foreach (var recorrido in partida.Recorridos) { }                           // por qué parada va, cuántas vueltas y, si se ha parado, por qué
 conductor.Llevar(partida, otra);                                            // pasar a otra locomotora; las que van solas siguen
+```
+
+Con zonas, y con viajeros si hay un pueblo:
+
+```csharp
+partida.PedirTrenDeViajeros("camello");                                     // de datos/trenes_viajeros.json; espera fuera como los demás
+foreach (var e in partida.Estaciones) { }                                   // por qué vía pasa, si sirve y cuánta gente espera
+no = conductor.Enviar(partida, unidad, partida.Estaciones[0]);              // va sola, para en el andén y abre las puertas
+no = partida.Subir(partida.Patio.CorteDe(unidad), partida.Estaciones[0]);   // lo mismo, si se ha parado a mano
+foreach (var c in partida.Clientes) { }                                     // de cada zona, qué pide, para qué y cuánto tiene
+partida.PedirVagones("carbon", 4);                                          // vagones vacíos para llevarlo, con una locomotora que puede con ellos
+while (partida.Noticia() is string que) { }                                 // lo que ha pasado en las zonas, para contarlo
 ```
 
 Para dibujar:
@@ -91,13 +110,13 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 
 ## Pendiente
 
 - Los edificios que dan agua, arena y combustible a las locomotoras ocupan sitio, pero no hacen nada.
-- Solo locomotoras y vagones. Faltan las unidades y los coches de viajeros.
+- Faltan las unidades y los coches articulados, que comparten bogie: AVE, Talgo, Civia y 449. Una unidad cuenta como un solo vehículo.
 - Los contenedores cuentan a tres cuartos de su masa máxima, y las densidades de `datos/mercancias.json` son aproximadas.
 - El vapor corre y frena como las demás: sin agua ni carbón.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Formar trenes</title>
-<meta name="claude:search" content="Prototipo de un juego de maniobras de trenes en 3D, con locomotoras y vagones españoles a escala. Llegan trenes de mercancías, se conduce una locomotora por la playa de vías, se cambian agujas y se enganchan y sueltan vagones para formar el tren que pide cada pedido. Algunos vagones se cargan en silos y cargaderos, y se puede mandar un tren a una vía para que vaya solo. También se construyen vías con nombre y edificios por un terreno amplio, se conduce desde la cabina y llueve o nieva. Parecido a un puzle de maniobras ferroviarias, en amarillo y gris.">
+<meta name="claude:search" content="Prototipo de un juego de maniobras de trenes en 3D, con locomotoras y vagones españoles a escala. Llegan trenes de mercancías, se conduce una locomotora por la playa de vías, se cambian agujas y se enganchan y sueltan vagones para formar el tren que pide cada pedido. Algunos vagones se cargan en silos y cargaderos, y se puede mandar un tren a una vía para que vaya solo. También hay trenes de viajeros, con estaciones y un pueblo del que sale la gente. Se construyen vías con nombre y edificios por un terreno amplio, se conduce desde la cabina y llueve o nieva. Parecido a un puzle de maniobras ferroviarias, en amarillo y gris.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="juego.css"></head><body>
@@ -25,7 +25,7 @@
   <div class="vel"><output id="vel">0 km/h</output><div id="velocidades" role="group" aria-label="Velocidad"></div></div>
   <button id="der" aria-label="Mover a la derecha, mantener pulsado">▶</button>
  </section>
- <section class="mas"><button id="trenes">Trenes</button><button id="mandar">Mandar a una vía</button><button id="loco">Cambiar de locomotora</button><button id="salida">Dar la salida</button><button id="construir">Construir</button><button id="menu">Ayuda</button></section>
+ <section class="mas"><button id="zonas" hidden>Zonas</button><button id="trenes">Trenes</button><button id="mandar">Mandar un tren</button><button id="loco">Cambiar de locomotora</button><button id="salida">Dar la salida</button><button id="construir">Construir</button><button id="menu">Ayuda</button></section>
  <section id="obra" aria-label="Herramientas para construir"></section>
 </footer>
 <script type="module" src="juego.js"></script></body></html>

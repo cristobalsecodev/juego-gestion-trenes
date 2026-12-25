@@ -71,7 +71,7 @@ namespace Trenes.Logica.Pruebas
             while (Llevo().Count > 1)
             {
                 string via = Almacen.OrderByDescending(Libre).First(); var llevo = Llevo(); int n = llevo.Count; double sitio = Libre(via), largo = 0;
-                while (n > 1 && largo + llevo[n - 1].LongitudM + 15 < sitio) largo += llevo[--n].LongitudM;
+                while (n > 1 && largo + llevo[n - 1].LongitudM + 6 < sitio) largo += llevo[--n].LongitudM;
                 Assert.That(n, Is.LessThan(llevo.Count), "no queda sitio para guardar vagones");
                 Agujas(via); if (En(via).Count > 0) Coger(via); else Meter(via, t.Red.Tramos[via].LongitudM - 5);
                 llevo = Llevo(); Soltar(llevo[n - 1], llevo[n]); AlMango();
@@ -155,24 +155,25 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Los_pedidos_de_todos_los_niveles_se_pueden_cumplir([Values(1, 2)] int playa, [Values(0, 1, 2, 3)] int parte)
         {
-            int conCarga = 0, cargados = 0, viajes = 0, pedidos = 0, recibidos = 0; double maxLargo = 0;
+            int conCarga = 0, cargados = 0, viajes = 0, pedidos = 0, recibidos = 0, deViajeros = 0, sobran = 0; double maxLargo = 0;
             for (int s = 1 + parte * 25; s <= (parte + 1) * 25; s++)
             {
                 var p = Nueva((ulong)s, playa); var m = new Maniobrista(p);
                 for (int i = 0; i < 2 * GeneradorPedidos.NivelMaximo + 2; i++)
                 {
                     string que = $"semilla {s}, pedido {i + 1}, nivel {p.Nivel}: {p.Pedido.Texto(p.Catalogo)}";
-                    Assert.That(p.Pedido.Lineas.Count, Is.EqualTo(new[] { 1, 2, 3, 2, 3, 2, 3, 4 }[p.Nivel - 1]), que);
-                    Assert.That(p.Pedido.Lineas.Sum(l => l.Cantidad), Is.GreaterThanOrEqualTo(new[] { 2, 3, 5, 4, 6, 4, 6, 8 }[p.Nivel - 1]), que);
+                    bool coches = (i + 1) % 3 == 0; Assert.That(p.Pedido.DeViajeros, Is.EqualTo(coches), que); if (coches) deViajeros++;
+                    Assert.That(p.Pedido.Lineas.Count, Is.EqualTo((coches ? new[] { 0, 2, 3, 0, 3, 2, 0, 3 } : new[] { 1, 2, 3, 2, 3, 2, 3, 4 })[p.Nivel - 1]), que);
+                    Assert.That(p.Pedido.Lineas.Sum(l => l.Cantidad), Is.GreaterThanOrEqualTo((coches ? new[] { 0, 3, 5, 0, 5, 4, 0, 5 } : new[] { 2, 3, 5, 4, 6, 4, 6, 8 })[p.Nivel - 1]), que);
                     int antes = m.Cargados; try { m.Formar(); } catch (Exception e) { throw new Exception(que, e); }
                     pedidos++; if (m.Cargados > antes) conCarga++;
-                    maxLargo = Math.Max(maxLargo, p.Patio.Vehiculos.Sum(v => v.LongitudM));
+                    maxLargo = Math.Max(maxLargo, p.Patio.Vehiculos.Sum(v => v.LongitudM)); sobran = Math.Max(sobran, p.Patio.Vehiculos.Count(v => v.EsCoche));
                 }
                 Assert.That(p.Estrellas, Is.EqualTo(3 * p.PedidosCumplidos));
                 viajes += m.Viajes; recibidos += m.Recibidos; cargados += m.Cargados;
             }
             if (playa == 1) Assert.That(cargados, Is.Zero); else Assert.That(conCarga / (double)pedidos, Is.InRange(0.3, 0.8), "los pedidos que obligan a cargar algo");
-            TestContext.WriteLine($"{pedidos} pedidos, {recibidos} trenes recibidos, {viajes} vagones movidos, {cargados} cargados en {conCarga} pedidos, hasta {maxLargo:0} m de vehículos en la playa");
+            TestContext.WriteLine($"{pedidos} pedidos, {recibidos} trenes recibidos, {viajes} vagones movidos, {cargados} cargados en {conCarga} pedidos, {deViajeros} de viajeros, hasta {sobran} coches de sobra, hasta {maxLargo:0} m de vehículos en la playa");
         }
 
         [Test]
