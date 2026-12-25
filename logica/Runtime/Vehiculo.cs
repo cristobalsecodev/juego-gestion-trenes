@@ -17,6 +17,8 @@ namespace Trenes.Logica
         public double MasaCargaT { get; private set; }
         /// <summary>Fichas de las cargas sueltas que lleva; vacía si va a granel.</summary>
         public IReadOnlyList<string> Cargas { get; private set; } = Array.Empty<string>();
+        /// <summary>Un vagón sin nada dentro. En la playa se puede cargar: ver Edificios.cs.</summary>
+        public bool Vacio => !EsLocomotora && Mercancia == null;
         /// <summary>Si es falso, el extremo 1 mira hacia la cabeza de su corte.</summary>
         public bool Girado { get; internal set; }
 
@@ -30,6 +32,20 @@ namespace Trenes.Logica
 
         public static Vehiculo Nuevo(string id, FichaVagon ficha, string mercancia, string subtipo, double masaT, IEnumerable<string> cargas, bool girado = false) =>
             new Vehiculo { Id = id, Vagon = ficha, Mercancia = mercancia, Subtipo = subtipo, MasaCargaT = masaT, Cargas = cargas.ToList(), Girado = girado };
+
+        public static Vehiculo SinCarga(string id, FichaVagon ficha, bool girado = false) => new Vehiculo { Id = id, Vagon = ficha, Girado = girado };
+
+        internal void Cargar(Contenido c) { Mercancia = c.Mercancia; Subtipo = c.Subtipo; MasaCargaT = c.MasaT; Cargas = c.Cargas; }
+        internal void Vaciar() { Mercancia = Subtipo = null; MasaCargaT = 0; Cargas = Array.Empty<string>(); }
+    }
+
+    /// <summary>Lo que se mete en un vagón.</summary>
+    public sealed class Contenido
+    {
+        public string Mercancia, Subtipo;
+        public double MasaT;
+        /// <summary>Fichas de las cargas sueltas; vacía si va a granel.</summary>
+        public List<string> Cargas = new List<string>();
     }
 
     /// <summary>Decide qué cabe en cada vagón.</summary>
@@ -39,15 +55,21 @@ namespace Trenes.Logica
         public static Vehiculo Cargar(string id, FichaVagon v, string mercancia, Catalogo cat, Azar azar)
         {
             if (!v.Mercancias.Contains(mercancia)) throw new ArgumentException($"{v.Id} no lleva {mercancia}");
-            bool girado = azar.Entre(0, 1) == 1;
-            var sueltas = cat.Cargas.Values.Where(c => c.Mercancia == mercancia).ToList();
-            if (sueltas.Count == 0) return Vehiculo.Nuevo(id, v, mercancia, null, MasaGranel(v, cat.Mercancias[mercancia]), Array.Empty<string>(), girado);
+            bool girado = azar.Entre(0, 1) == 1; var c = Elegir(v, mercancia, null, cat, azar);
+            return c == null ? null : Vehiculo.Nuevo(id, v, c.Mercancia, c.Subtipo, c.MasaT, c.Cargas, girado);
+        }
+
+        /// <summary>Lo que cabe en ese vagón de una mercancía y, si se dice, de un subtipo. Null si no cabe nada.</summary>
+        public static Contenido Elegir(FichaVagon v, string mercancia, string subtipo, Catalogo cat, Azar azar)
+        {
+            var sueltas = cat.Cargas.Values.Where(c => c.Mercancia == mercancia && (subtipo == null || c.Subtipo == subtipo)).ToList();
+            if (sueltas.Count == 0) return subtipo != null ? null : new Contenido { Mercancia = mercancia, MasaT = MasaGranel(v, cat.Mercancias[mercancia]) };
 
             azar.Barajar(sueltas);
             foreach (var primera in sueltas)
             {
                 var puestas = Colocar(v, primera, sueltas, azar);
-                if (puestas.Count > 0) return Vehiculo.Nuevo(id, v, mercancia, primera.Subtipo, puestas.Sum(c => c.MasaEnVagonT), puestas.Select(c => c.Id), girado);
+                if (puestas.Count > 0) return new Contenido { Mercancia = mercancia, Subtipo = primera.Subtipo, MasaT = puestas.Sum(c => c.MasaEnVagonT), Cargas = puestas.Select(c => c.Id).ToList() };
             }
             return null;
         }

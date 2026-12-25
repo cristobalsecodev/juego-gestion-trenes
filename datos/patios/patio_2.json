@@ -1,0 +1,52 @@
+{
+	"id": "patio_2",
+	"nombre": "Playa de maniobras con cargaderos",
+	"velocidad_max_kmh": 30,
+	"terreno": {"x_min": -24, "x_max": 62, "fila_min": -3, "fila_max": 8},
+	"salida": {"x": 62, "fila": 0, "protegida_desde_x": 40},
+	"maniobras": {"x": -5, "fila": 0},
+	"trazos": [
+		{"x": -20, "fila": 0, "hasta_x": 62, "hasta_fila": 0, "electrificado": true},
+		{"x": 0, "fila": 0, "hasta_x": 3, "hasta_fila": 1, "electrificado": true},
+		{"x": 3, "fila": 1, "hasta_x": 12, "hasta_fila": 4},
+		{"x": 3, "fila": 1, "hasta_x": 26, "hasta_fila": 1, "electrificado": true},
+		{"x": 26, "fila": 1, "hasta_x": 29, "hasta_fila": 0, "electrificado": true},
+		{"x": 6, "fila": 2, "hasta_x": 24, "hasta_fila": 2},
+		{"x": 9, "fila": 3, "hasta_x": 27, "hasta_fila": 3},
+		{"x": 12, "fila": 4, "hasta_x": 27, "hasta_fila": 4},
+		{"x": 12, "fila": 4, "hasta_x": 18, "hasta_fila": 6},
+		{"x": 18, "fila": 6, "hasta_x": 50, "hasta_fila": 6},
+		{"x": 26, "fila": -1, "hasta_x": 29, "hasta_fila": -1, "electrificado": true},
+		{"x": 29, "fila": -1, "hasta_x": 32, "hasta_fila": 0, "electrificado": true}
+	],
+	"vias": [
+		{"id": "mango", "nombre": "Mango", "x": -10, "fila": 0},
+		{"id": "v1", "nombre": "Vía 1", "x": 14, "fila": 0},
+		{"id": "v2", "nombre": "Vía 2", "x": 14, "fila": 1},
+		{"id": "v3", "nombre": "Vía 3", "x": 14, "fila": 2},
+		{"id": "v4", "nombre": "Vía 4", "x": 14, "fila": 3},
+		{"id": "v5", "nombre": "Vía 5", "x": 14, "fila": 4},
+		{"id": "v6", "nombre": "Vía 6", "x": 30, "fila": 6},
+		{"id": "cabecera", "nombre": "Cabecera", "x": 30, "fila": 0},
+		{"id": "apartadero", "nombre": "Apartadero", "x": 27, "fila": -1},
+		{"id": "linea", "nombre": "Línea", "x": 50, "fila": 0}
+	],
+	"desvios": [
+		{"id": "d1", "x": 0, "fila": 0},
+		{"id": "d2", "x": 3, "fila": 1},
+		{"id": "d3", "x": 6, "fila": 2},
+		{"id": "d4", "x": 9, "fila": 3},
+		{"id": "d7", "x": 12, "fila": 4},
+		{"id": "d5", "x": 29, "fila": 0},
+		{"id": "d6", "x": 32, "fila": 0}
+	],
+	"objetos": [
+		{"tipo": "silo_grano", "x": 32, "fila": 6, "girado": true},
+		{"tipo": "cargadero_carbon", "x": 42, "fila": 6},
+		{"tipo": "cabina_enclavamiento", "x": -3, "fila": 0, "girado": true},
+		{"tipo": "caseta_maniobras", "x": -9, "fila": 0, "girado": true},
+		{"tipo": "torre_alumbrado", "x": 5, "fila": 6},
+		{"tipo": "torre_alumbrado", "x": 22, "fila": 8},
+		{"tipo": "torre_alumbrado", "x": 19, "fila": -2}
+	]
+}

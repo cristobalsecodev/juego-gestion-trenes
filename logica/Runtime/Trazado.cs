@@ -70,6 +70,8 @@ namespace Trenes.Logica
         readonly Dictionary<Pieza, bool> piezas = new Dictionary<Pieza, bool>();
         List<NombreVia> vias; List<NombreDesvio> desvios; List<Objeto> objetos = new List<Objeto>();
         IReadOnlyDictionary<string, FichaConstruccion> construcciones;
+        // Los puntos donde empieza y acaba un puente giratorio: ahí la vía se corta aunque siga recta. Solo en ConPuentes().
+        readonly HashSet<(int, int)> bordes = new HashSet<(int, int)>();
 
         public IEnumerable<Pieza> Piezas => piezas.Keys;
         public IReadOnlyList<Objeto> Objetos => objetos;
@@ -331,6 +333,27 @@ namespace Trenes.Logica
             return t;
         }
 
+        /// <summary>
+        /// El mismo trazado con la vía que lleva encima cada puente giratorio, de una celda a cada lado de su centro. Es lo que usan
+        /// las reglas; para construir y para dibujar, ahí no hay vía.
+        /// </summary>
+        internal Trazado ConPuentes()
+        {
+            var con = objetos.Where(o => Ficha(o).RadioM.HasValue).ToList(); if (con.Count == 0) return this;
+            var t = Copia();
+            foreach (var o in con)
+            {
+                var izquierda = new Pieza(o.X - 2, o.Fila, 0); var derecha = new Pieza(o.X + 1, o.Fila, 0);
+                if (!Tiene(izquierda) && !Tiene(derecha)) continue;
+                bool hilo = Electrificada(izquierda) || Electrificada(derecha);
+                foreach (int x in new[] { o.X - 1, o.X }) t.piezas.Add(new Pieza(x, o.Fila, 0), hilo);
+                t.bordes.Add((o.X - 1, o.Fila)); t.bordes.Add((o.X + 1, o.Fila));
+                t.vias.Add(new NombreVia { Id = IdPuente(o), Nombre = "Puente giratorio", X = o.X, Fila = o.Fila });
+            }
+            return t;
+        }
+        internal static string IdPuente(Objeto o) => $"puente{o.X}_{o.Fila}";
+
         // Metros que ocupa el desvío de ese punto en una de sus vías.
         static double Ocupa(Union u, Pieza p, bool alPrincipio)
         {
@@ -344,7 +367,7 @@ namespace Trenes.Logica
         {
             bool Sigue(Pieza p, out Pieza s)
             {
-                var u = uniones[p.Fin]; s = default;
+                var u = uniones[p.Fin]; s = default; if (bordes.Contains(p.Fin)) return false;
                 if (u.Izquierda.Count == 1 && u.Derecha.Count == 1) s = u.Derecha[0];
                 else if (u.Izquierda.Count == 2 && u.Derecha.Count == 2) s = u.Derecha.First(o => o.Baja == p.Baja);
                 else return false;
@@ -393,6 +416,7 @@ namespace Trenes.Logica
         /// <summary>Lo que usan las reglas. En todos los tramos, el extremo A es el de la izquierda.</summary>
         public DefinicionPatio Compilar()
         {
+            if (bordes.Count == 0 && ConPuentes() is Trazado con && con != this && con.bordes.Count > 0) return con.Compilar();
             var uniones = Uniones(); var d = new DefinicionPatio { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh };
             var porInicio = new Dictionary<Pieza, Tramo>(); var porFin = new Dictionary<Pieza, Tramo>();
             foreach (var c in Cadenas(uniones, true))
@@ -413,7 +437,7 @@ namespace Trenes.Logica
                 }
                 else if (total == 2)
                 {
-                    if (piezas[iz[0]] == piezas[de[0]]) continue;       // la misma vía
+                    if (piezas[iz[0]] == piezas[de[0]] && !bordes.Contains(par.Key)) continue;       // la misma vía
                     n.Tipo = TipoNodo.Union; n.Tronco = B(iz[0]); n.Recta = A(de[0]);
                 }
                 else if (total == 3)

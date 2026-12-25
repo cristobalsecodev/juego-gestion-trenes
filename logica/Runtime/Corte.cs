@@ -45,6 +45,28 @@ namespace Trenes.Logica
             camino.Reverse(); for (int i = 0; i < camino.Count; i++) camino[i] = camino[i].Inverso;
         }
 
+        /// <summary>Media vuelta de todo a la vez, en un puente giratorio. Solo si está entero en un tramo.</summary>
+        internal void MediaVuelta()
+        {
+            if (camino.Count != 1) throw new InvalidOperationException($"{this} no está entero en un tramo");
+            InicioM = Math.Max(0, LargoCamino - InicioM - LongitudM);
+            lista.Reverse(); foreach (var v in lista) v.Girado = !v.Girado;
+        }
+
+        /// <summary>A cuántos metros de la cola está un punto de la cuadrícula; null si el camino no pasa por él.</summary>
+        internal double? MetrosHasta(int x, int fila) => MetrosHasta(camino, InicioM, x, fila);
+        internal static double? MetrosHasta(IEnumerable<Paso> camino, double inicioM, int x, int fila)
+        {
+            double s = -inicioM;
+            foreach (var p in camino)
+                foreach (var z in p.Directo ? p.Tramo.Piezas : p.Tramo.Piezas.Reverse())
+                {
+                    if ((p.Directo ? z.Inicio : z.Fin).Equals((x, fila))) return s;
+                    s += z.LargoM; if ((p.Directo ? z.Fin : z.Inicio).Equals((x, fila))) return s;
+                }
+            return null;
+        }
+
         /// <summary>Lo que ocupa en cada tramo, medido desde el extremo A.</summary>
         public IEnumerable<(Tramo tramo, double desde, double hasta)> Ocupacion()
         {

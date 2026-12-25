@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Trenes.Logica
 {
-    public enum TipoEvento { Enganche, EngancheBrusco, ChoqueTopera, Parada }
+    public enum TipoEvento { Enganche, EngancheBrusco, ChoqueTopera, Parada, CargaTerminada, DescargaTerminada, CargaInterrumpida, GiroTerminado }
 
     /// <summary>Algo que ha pasado y que el juego puede contar o hacer sonar.</summary>
     public readonly struct Evento
@@ -151,6 +151,14 @@ namespace Trenes.Logica
         {
             if (Conducida == null) return (0, Motivo.Ninguno);
             var o = Obstaculo(DeCabeza(Sentido), hastaM); return (Math.Min(o.distancia, hastaM), o.motivo);
+        }
+
+        /// <summary>El tren que se conduce, puesto en el sentido de la marcha, y la vía que pisa y la que tiene por delante.</summary>
+        internal (Corte tren, List<Paso> camino) PorDelante(double hastaM)
+        {
+            var c = DeCabeza(Sentido); var camino = c.camino.ToList(); double queda = hastaM - (c.LargoCamino - c.InicioM - c.LongitudM);
+            while (queda > 0 && camino.Count < 200 && Red.Siguiente(camino[camino.Count - 1], out var s, out _)) { camino.Add(s); queda -= s.Tramo.LongitudM; }
+            return (c, camino);
         }
 
         void Parar() { VelocidadMs = 0; Regulador = 0; }
