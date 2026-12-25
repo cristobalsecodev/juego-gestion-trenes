@@ -49,11 +49,10 @@ Ordenadas por lo que condicionan a las demás. En las abiertas va primero lo que
 - Los lleva siempre el jugador. Solo cabría un puñado de trenes.
 - Van siempre solos. Más sencillo, pero se pierde la cabina.
 
-### 2. Dinero (abierto)
+### 2. Dinero (en maniobras, decidido que no; en la ciudad, abierto)
 
-- **Los trenes ganan y se gasta en comprar otros; construir vías es gratis.** Propuesta. Respeta lo decidido en el primer modo, y las fichas de las locomotoras ya tienen precio. No se puede quebrar: sin dinero solo se espera.
-- Sin dinero. Se construye y se compra lo que se quiera.
-- Dinero para todo, con préstamos y quiebra.
+- **En maniobras no hay dinero,** tampoco en el mundo por zonas que se juega ahora: construir y pedir trenes no cuesta nada.
+- Si el pueblo llega a ser ciudad, se puede volver a mirar. Las fichas de las locomotoras tienen precio de compra y de alquiler, que no usa nadie.
 
 ### 3. El mapa (decidido y hecho)
 
@@ -90,4 +89,4 @@ Cada paso se puede jugar o probar antes del siguiente:
 4. ~~La pantalla para elegir zonas, tamaño y montes, y el juego que inventa el mapa.~~ Hecho. Las vías van por túneles y trincheras.
 5. ~~Varios trenes solos a la vez, que se esperan.~~ Hecho, y repiten sus viajes.
 6. ~~Viajeros y el pueblo, y que las demás zonas también pidan.~~ Hecho.
-7. Dinero y compra de trenes, si se decide que haya.
+7. Varios pueblos en el mismo mapa, para llevar gente de uno a otro. Sin decidir.

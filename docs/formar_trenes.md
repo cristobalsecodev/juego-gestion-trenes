@@ -13,6 +13,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
 - El jugador construye sus propias vías de maniobra, y es gratis.
+- No hay dinero: ni se gana ni se gasta.
 - Los edificios se ponen donde el jugador quiera.
 - A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
@@ -299,7 +300,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ## Puntos
 
-**Propuesto:** sin reloj y sin dinero. Cada tren da de una a tres estrellas: una por salir, otra si estaba bien a la primera y otra si no hubo golpes. No se puede perder.
+**Decidido:** sin dinero. **Propuesto:** sin reloj. Cada tren da de una a tres estrellas: una por salir, otra si estaba bien a la primera y otra si no hubo golpes. No se puede perder.
 
 ## Abierto
 
@@ -310,5 +311,4 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Lo deprisa que crecen las zonas:** una acería se llena en unos 100 minutos con un solo tren de cuatro vagones dando vueltas. Está sin probar por personas en partidas largas, y tampoco los 15 puntos por persona del pueblo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
-- **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
 - **Viajeros en los pedidos:** formar un tren de coches a mano, como los de mercancías. Ahora los trenes de viajeros vienen hechos.
