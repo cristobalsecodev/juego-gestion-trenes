@@ -1,0 +1,20 @@
+{
+  "id": "fs_e424",
+  "nombre": "FS E.424 N",
+  "tipo": "electrica",
+  "potencia_kw": 1500,
+  "esfuerzo_arranque_kn": 177,
+  "velocidad_max_kmh": 120,
+  "masa_t": 72,
+  "longitud_m": 15.5,
+  "distancia_pivotes_m": 7.35,
+  "radio_rueda_m": 0.625,
+  "precio_compra": 700000,
+  "alquiler_mensual": 10500,
+  "mantenimiento_km": 1.6,
+  "notas": "Locomotora italiana de 1943, 158 unidades. La N es la reforma «navetta» de los años ochenta, para trenes lanzadera con coche piloto; el modelo es la E.424.243. Publicado: 15,50 m, 72 t, 1 500 kW, ruedas de 1 250 mm y 120 km/h tras la reforma. El esfuerzo de arranque es una estimación. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/fs_e424/FS_E424",
+  "modelo_cabina": "modelos/locomotoras/fs_e424/FS_E424_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}

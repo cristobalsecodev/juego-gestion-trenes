@@ -230,13 +230,24 @@ def malla_casco(C, nombre):
     for p in me.polygons: p.use_smooth = True
     me.materials.append(MAT['m']); me.normals_split_custom_set([tuple(n) for n in C.n]); ob = bpy.data.objects.new(nombre, me); bpy.context.scene.collection.objects.link(ob); return ob
 def tono(obs):
-    """chapas de muchos lados: un solo tono; rotulos, limpios"""
+    """chapas de muchos lados: un solo tono; rotulos: la sombra de la chapa que tienen detras, para que no se note su recuadro"""
+    from mathutils.bvhtree import BVHTree; from mathutils.interpolate import poly_3d_calc; R = []; B = []
     for ob in obs:
-        a = ob.data.color_attributes['AO'].data; uv = ob.data.uv_layers[0].data
+        a = ob.data.color_attributes['AO'].data; uv = ob.data.uv_layers[0].data; W = ob.matrix_world; ps = []
         for p in ob.data.polygons:
             q = uv[p.loop_indices[0]].uv
-            if tex.es_rotulo(q.x, q.y): [setattr(a[i], 'color', (1, 1, 1, 1)) for i in p.loop_indices]
-            elif len(p.vertices) > 4 and p.area > .1: m = sum(a[i].color[0] for i in p.loop_indices)/len(p.loop_indices); [setattr(a[i], 'color', (m, m, m, 1)) for i in p.loop_indices]
+            if tex.es_rotulo(q.x, q.y): R.append((ob, a, p)); continue
+            if len(p.vertices) > 4 and p.area > .1: m = sum(a[i].color[0] for i in p.loop_indices)/len(p.loop_indices); [setattr(a[i], 'color', (m, m, m, 1)) for i in p.loop_indices]
+            ps.append(p)
+        ps and B.append((BVHTree.FromPolygons([W@v.co for v in ob.data.vertices], [tuple(p.vertices) for p in ps]), ps, a, [W@v.co for v in ob.data.vertices]))
+    for ob, a, p in R:
+        W = ob.matrix_world; c = W@p.center; n = (W.to_3x3()@p.normal).normalized()
+        for i in p.loop_indices:
+            v = (W@ob.data.vertices[ob.data.loops[i].vertex_index].co).lerp(c, .12); best = (.03, 1.)
+            for t, ps, a_, co in B:
+                h, _, k, d = t.ray_cast(v-n*.0004, -n, .03)
+                if h is not None and d < best[0]: q = ps[k]; best = (d, sum(w*a_[l].color[0] for w, l in zip(poly_3d_calc([co[x] for x in q.vertices], h), q.loop_indices)))
+            g = best[1]; a[i].color = (g, g, g, 1)
 def montar(U, lv):
     sc = bpy.context.scene; antes = set(bpy.data.objects); link = sc.collection.objects.link
     def vacio(n, d=.4, padre=None, loc=(0, 0, 0), giro=(0, 0, 0)): e = bpy.data.objects.new(n, None); e.empty_display_size = d; link(e); e.parent = padre; e.location = loc; e.rotation_euler = giro; return e

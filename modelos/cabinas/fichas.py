@@ -13,6 +13,7 @@ def unidad(n, c, num, familia, vel, colores, **k): return {'de': f'{U}renfe_{n.l
 def europea(carpeta, base, nombre, num, familia, vel, colores, **k): return {'de': f'{L}{carpeta}/{base}', 'nombre': nombre, 'numero': num, 'familia': familia, 'velocimetro': vel, 'colores': colores, 'x': -.68, **k}
 ALEMANA = C((172, 176, 150), (112, 118, 98), (74, 78, 72), (52, 54, 52), (138, 142, 120), (44, 40, 38))
 SUIZA = C((186, 194, 176), (118, 134, 118), (96, 104, 98), (56, 60, 58), (146, 156, 140), (58, 44, 36))
+ITALIANA = C((142, 140, 112), (112, 104, 78), (92, 86, 66), (56, 54, 48), (128, 124, 98), (52, 42, 34))
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -34,4 +35,5 @@ CABINAS = {
     'DB_140': europea('db_140', 'DB_140', 'DB E 40', 'E 40 128', 'clasica', 150, ALEMANA, volante='negro', ayudante=.72, fondo=-5.20),
     'DB_103': europea('db_103', 'DB_103', 'DB 103', '103 113-7', 'clasica', 250, GRIS, volante='negro', ayudante=.62, x=-.62, fondo=-6.80),
     'SBB_Ae66': europea('sbb_ae66', 'SBB_Ae66', 'SBB Ae 6/6', '11411', 'clasica', 150, SUIZA, volante='negro', ayudante=-.68, x=.68, fondo=-6.70),
+    'FS_E424': europea('fs_e424', 'FS_E424', 'FS E.424', 'E.424.243', 'clasica', 150, ITALIANA, volante='laton', ayudante=-.72, x=.72, fondo=-5.15),
 }

@@ -69,6 +69,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [DB serie 140 (E 40 128)](modelos/locomotoras/db_140/README.md) | Terminado. Alemana. Eléctrica de mercancías de los años cincuenta, verde botella, con pantógrafos de rombo rojos |
 | [DB serie 103.1 de caja corta (103 113-7)](modelos/locomotoras/db_103/README.md) | Terminado. Alemana. La eléctrica de los TEE y los Intercity, 200 km/h, crema y rojo |
 | [SBB Ae 6/6 (11411 «Zug»)](modelos/locomotoras/sbb_ae66/README.md) | Terminado. Suiza. Eléctrica de seis ejes del San Gotardo, verde con bigote cromado y escudo de cantón |
+| [FS E.424 N «navetta» (E.424.243)](modelos/locomotoras/fs_e424/README.md) | Terminado. Italiana. Eléctrica de los años cuarenta con la reforma «navetta», gris con flechas rojas |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |

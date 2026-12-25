@@ -41,6 +41,7 @@ Cada cabina es un fichero aparte, `<modelo>_Cabina.glb`, junto a los niveles de 
 | `DB_140` | DB 140 | Clásica, con volante | Derecha | 150 km/h |
 | `DB_103` | DB 103 | Clásica, con volante | Derecha | 250 km/h |
 | `SBB_Ae66` | SBB Ae 6/6 | Clásica, con volante | Izquierda | 150 km/h |
+| `FS_E424` | FS E.424 | Clásica, con volante | Izquierda | 150 km/h |
 | `Renfe_141F` | Renfe 141F | Vapor | Derecha | 120 km/h |
 | `Renfe_151F` | Renfe 151F | Vapor | Derecha | 100 km/h |
 | `Renfe_242F` | Renfe 242F | Vapor | Derecha | 160 km/h |
