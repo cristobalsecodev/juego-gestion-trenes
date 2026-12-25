@@ -36,4 +36,5 @@ CABINAS = {
     'DB_103': europea('db_103', 'DB_103', 'DB 103', '103 113-7', 'clasica', 250, GRIS, volante='negro', ayudante=.62, x=-.62, fondo=-6.80),
     'SBB_Ae66': europea('sbb_ae66', 'SBB_Ae66', 'SBB Ae 6/6', '11411', 'clasica', 150, SUIZA, volante='negro', ayudante=-.68, x=.68, fondo=-6.70),
     'FS_E424': europea('fs_e424', 'FS_E424', 'FS E.424', 'E.424.243', 'clasica', 150, ITALIANA, volante='laton', ayudante=-.72, x=.72, fondo=-5.15),
+    'FS_E636': europea('fs_e636', 'FS_E636', 'FS E.636', 'E.636.131', 'clasica', 150, ITALIANA, volante='laton', ayudante=-.72, x=.72, fondo=-6.52),
 }
