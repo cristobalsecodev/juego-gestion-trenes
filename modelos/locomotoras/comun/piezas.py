@@ -9,6 +9,9 @@ UNO = ((0, 0), (1, 0), (1, 1), (0, 1))
 def rotulo(P, k, c, der, arr, out):
     """rotulo plano de su tamano real; der: hacia donde se lee"""
     c, d, a = V(c), V(der)*tex.ancho(k)/2, V(arr)*tex.alto(k)/2; lamina(P, [c-d-a, c+d-a, c+d+a, c-d+a], '#uv', out, [tex.uv_rect(tex.rect(k), *q) for q in UNO])
+def rotulo_redondo(P, k, c, der, arr, out, r):
+    """la parte redonda de un rotulo, de radio r: para emblemas y placas circulares"""
+    c, d, a = V(c), V(der), V(arr).normalized(); n = (24, 12, 6)[P.lv]; T = [2*pi*i/n for i in range(n)]; R = tex.rect(k); w, h = tex.ancho(k), tex.alto(k); lamina(P, [c+d*(r*cos(t))+a*(r*sin(t)) for t in T], '#uv', out, [tex.uv_rect(R, .5+r*cos(t)/w, .5+r*sin(t)/h) for t in T])
 def r_lado(o, s, k, d, z, x=None, e=.003):
     """rotulo pegado al costado. x: semiancho ahi, o el Cuerpo, si la chapa esta inclinada"""
     e = e if o.d2 else .009; h = tex.alto(k)/2; f = x.x if hasattr(x, 'x') else lambda _: o.W if x is None else x; a = V((s*(f(z+h)-f(z-h))/2, 0, h)); rotulo(o.P, k, V((s*(max((f(z+h)+f(z-h))/2, f(z))+e), o.Y(d), z)), (0, s, 0), a.normalized(), (s, 0, 0))

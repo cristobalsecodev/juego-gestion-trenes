@@ -15,6 +15,7 @@ ALEMANA = C((172, 176, 150), (112, 118, 98), (74, 78, 72), (52, 54, 52), (138, 1
 SUIZA = C((186, 194, 176), (118, 134, 118), (96, 104, 98), (56, 60, 58), (146, 156, 140), (58, 44, 36))
 ITALIANA = C((142, 140, 112), (112, 104, 78), (92, 86, 66), (56, 54, 48), (128, 124, 98), (52, 42, 34))
 BELGA = C((150, 166, 150), (104, 122, 106), (80, 92, 82), (52, 56, 53), (132, 146, 130), (48, 40, 34))
+FRANCESA = C((168, 178, 172), (104, 118, 116), (62, 70, 72), (50, 53, 54), (128, 140, 136), (42, 40, 40))
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -42,4 +43,5 @@ CABINAS = {
     'MAV_M61': europea('mav_m61', 'MAV_M61', 'MÁV M61', 'M61.006', 'americana', 150, BELGA, volante='negro', ayudante=.66, x=-.66, fondo=-5.30),
     'OSE_A411': europea('ose_a411', 'OSE_A411', 'OSE A 411-430', 'A 420', 'clasica', 160, ALEMANA, volante='negro', ayudante=.52, x=-.52, fondo=-5.17),
     'OSE_A301': europea('ose_a301', 'OSE_A301', 'OSE A 301-310', 'A 304', 'americana', 140, BELGA, volante='negro', ayudante=.66, x=-.66, fondo=-5.04),
+    'SNCF_BB15000': europea('sncf_bb15000', 'SNCF_BB15000', 'SNCF BB 15000', 'BB 15001', 'clasica', 200, FRANCESA, volante='negro', ayudante=-.62, x=.62, fondo=-5.79),
 }

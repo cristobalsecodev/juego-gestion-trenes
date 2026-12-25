@@ -205,7 +205,7 @@ def cabina(o, d0, d1, zs, F=None, w=None, zc=None, col='interior', mesa=None, as
 # ================= MAQUINA =================
 class Maquina:
     """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio"""
-    def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None)); s.__dict__.update(k)
+    def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None, W_cornisa=None)); s.__dict__.update(k)
 class _Recto:
     def __init__(s, o): s.o = o
     def __enter__(s): s.a = (len(s.o.P.v), len(s.o.G.v))
@@ -311,7 +311,7 @@ def verificar(U, ruta, tol=.02, topes=True):
             e.data.calc_loop_triangles(); n += len(e.data.loop_triangles); co[e.name] = u.cotas(e)
         t = np.array(list(co.values())); lo, hi = t[..., 0].min(0), t[..., 1].max(0); cj = co['Caja'+q]; pis = {p.name.split('.')[0] for e in O if e.animation_data for p in e.animation_data.nla_tracks}
         print(f'LOD{k}: {n} triangulos, {hi[1]-lo[1]:.3f} m entre topes, caja {cj[1, 1]-cj[1, 0]:.3f} x {cj[0, 1]-cj[0, 0]:.3f} m, techo a {cj[2, 1]:.3f}, todo {hi[0]-lo[0]:.3f} x {hi[2]:.3f}, {os.path.getsize(g)/1e6:.1f} MB, {sorted(pis)}', flush=True)
-        assert n <= U.maximo[k], 'demasiados triangulos'; assert U.nombre+q in O, 'raiz'; assert abs(lo[1]+U.E1) < .012 and abs(hi[1]-U.E2) < .012, f'longitud {lo[1]:.3f} {hi[1]:.3f}'; assert abs(cj[0, 1]-cj[0, 0]-2*U.W) < tol and abs(cj[2, 1]-U.alto) < tol, 'medidas de la caja'; assert hi[0]-lo[0] < (U.ancho_total or 2*U.W+.24), 'algo sobresale'; m = 0
+        assert n <= U.maximo[k], 'demasiados triangulos'; assert U.nombre+q in O, 'raiz'; assert abs(lo[1]+U.E1) < .012 and abs(hi[1]-U.E2) < .012, f'longitud {lo[1]:.3f} {hi[1]:.3f}'; assert abs(cj[0, 1]-cj[0, 0]-2*(U.W_cornisa or U.W)) < tol and abs(cj[2, 1]-U.alto) < tol, 'medidas de la caja'; assert hi[0]-lo[0] < (U.ancho_total or 2*U.W+.24), 'algo sobresale'; m = 0
         for i, b in enumerate(U.bogies, 1):
             B = O[f'Bogie_{i}{q}']; assert abs(B.matrix_world.translation.y-b.y) < .001, 'pivotes'
             for y in (b.ejes if not b.giro else [y for y in b.ejes[::-1]]): m += 1; e = O[f'Eje_{m}{q}']; w = e.matrix_world.translation; assert e.parent == B and abs(w.z-b.r) < .001 and abs(w.y-b.y-y*(-1 if b.giro else 1)) < .001 and abs(co[e.name][2, 0]+.0285) < (.01, .012, .025)[k], f'eje {m}: {co[e.name][2, 0]}'
