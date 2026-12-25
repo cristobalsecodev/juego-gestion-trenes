@@ -117,6 +117,8 @@ namespace Trenes.Logica
         public readonly Dictionary<string, FichaMercancia> Mercancias = new Dictionary<string, FichaMercancia>();
 
         public readonly Dictionary<string, FichaConstruccion> Construcciones = new Dictionary<string, FichaConstruccion>();
+        /// <summary>Con qué se hacen los mundos por zonas.</summary>
+        public FichaMundo Mundo { get; private set; } = new FichaMundo();
 
         /// <summary>Lee la carpeta «datos» del repositorio.</summary>
         public static Catalogo DesdeCarpeta(string datos)
@@ -127,6 +129,7 @@ namespace Trenes.Logica
             foreach (var f in Fichas(datos, "cargas")) c.AnadirCarga(File.ReadAllText(f));
             c.AnadirMercancias(File.ReadAllText(Path.Combine(datos, "mercancias.json")));
             c.AnadirConstrucciones(File.ReadAllText(Path.Combine(datos, "construcciones.json")));
+            c.AnadirMundo(File.ReadAllText(Path.Combine(datos, "mundo.json")));
             return c;
         }
 
@@ -141,6 +144,8 @@ namespace Trenes.Logica
         public void AnadirMercancias(string json) { foreach (var f in Json.Leer<List<FichaMercancia>>(json)) Mercancias.Add(f.Id, f); }
 
         public void AnadirConstrucciones(string json) { foreach (var f in Json.Leer<List<FichaConstruccion>>(json)) Construcciones.Add(f.Id, f); }
+
+        public void AnadirMundo(string json) => Mundo = Json.Leer<FichaMundo>(json);
 
         /// <summary>Nombre para enseñar al jugador. Con subtipo, el del subtipo: «carros de combate».</summary>
         public string NombreMercancia(string mercancia, string subtipo = null)

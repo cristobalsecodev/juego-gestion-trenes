@@ -25,7 +25,9 @@ const LISTA = [
   ...[...fichas('vagones'), ...fichas('cargas')].map(f => [f.modelo, [1, 2]]),
   ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
   ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
-  ...leer('datos/construcciones.json').map(c => [c.modelo, [0, 1, 2]]),
+  // Las fábricas y las casas de las zonas no se miran tan de cerca como lo que está junto a la vía.
+  ...leer('datos/construcciones.json').map(c => [c.modelo, /industrias|ciudad/.test(c.modelo) ? [1, 2] : [0, 1, 2]]),
+  ...[...new Set(leer('datos/mundo.json').zonas.flatMap(z => (z.adornos ?? []).map(a => a.modelo)))].map(m => [m, [1, 2]]),
   ...fichas('locomotoras').filter(f => f.modelo_cabina).map(f => [f.modelo_cabina, [CABINA]]),
 ];
 const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel
@@ -38,7 +40,7 @@ function aTexto(glb) {
 async function modelo(ruta, niveles) {
   await MeshoptEncoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-  let doc = null; const escenario = ruta.includes('/escenario/');
+  let doc = null; const escenario = /\/(escenario|ciudad|agua)\//.test(ruta);
   for (const n of niveles) {
     const d = await io.read(fichero(ruta, n)); d.getRoot().listScenes()[0].setName('LOD' + (n === CABINA ? 0 : n));
     if (escenario) for (const t of d.getRoot().listTextures()) t.dispose();     // comparten las suyas: van aparte, una sola vez
@@ -60,8 +62,9 @@ await build({
   stdin: { contents: `export * from 'three'; export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'meshoptimizer/decoder';`, resolveDir: AQUI },
   bundle: true, format: 'esm', minify: true, legalComments: 'eof', outfile: path.join(AQUI, 'wwwroot/lib/tres.js'),
 });
-const T = 'modelos/escenario/texturas/';
-for (const f of fs.readdirSync(path.join(RAIZ, T))) await sharp(path.join(RAIZ, T, f)).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
+// Las casas llevan además letreros y un poco de vegetación.
+for (const [T, cuales] of [['modelos/escenario/texturas/', /./], ['modelos/ciudad/texturas/', /^Letreros_/], ['modelos/naturaleza/texturas/', /^Naturaleza_/]])
+  for (const f of fs.readdirSync(path.join(RAIZ, T)).filter(f => cuales.test(f))) await sharp(path.join(RAIZ, T, f)).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
 const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.json'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(fichero(r, l)).mtimeMs)) > fs.statSync(d).mtimeMs };
 const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);
 await Promise.all(partes.map(p => new Promise((bien, mal) => spawn(process.execPath, [YO, '--unos', JSON.stringify(p)], { stdio: 'inherit' }).on('exit', c => c ? mal(new Error('No se ha podido preparar un modelo')) : bien()))));

@@ -17,12 +17,16 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Catalogo.cs` | Lee las fichas de `datos/` |
 | `Runtime/Vehiculo.cs` | Un vagón o una locomotora de la partida, y qué cabe en cada vagón |
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
+| `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da cada una |
+| `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
 | `Runtime/Patio.cs` | Conducir, cambiar agujas, enganchar, desenganchar y chocar |
+| `Runtime/Marcha.cs` | Los mandos de cada locomotora que se mueve y el camino que tiene reservado |
 | `Runtime/Rutas.cs` | Qué agujas llevan a una vía, y si hay que ir y volver |
 | `Runtime/Viaje.cs` | Cómo llega un tren solo a una vía, mirando si cabe donde tiene que dar la vuelta |
-| `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, o lleva un tren solo |
+| `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta |
+| `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
@@ -39,6 +43,10 @@ var catalogo = Catalogo.DesdeCarpeta("datos");
 var trazado = Trazado.DesdeJson(File.ReadAllText("datos/patios/patio_2.json"), catalogo.Construcciones);
 var partida = Partida.Nueva(catalogo, trazado, semilla: 1);
 
+// O en un mundo inventado, con las zonas de datos/mundo.json:
+var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, escarpado: 40);
+var otra = Partida.Nueva(catalogo, conZonas, semilla: 1, mundo: mundo);
+
 partida.DarEntrada(partida.Esperan[0].Numero);   // devuelve por qué no puede, o null
 
 partida.Patio.PonerAguja("d1", true);
@@ -53,13 +61,15 @@ var obra = partida.Trazado.Tender(12, 4, 27, 5, electrificada: false);   // punt
 if (obra.Error == null) partida.Construir(obra.Resultado);               // cambia partida.Patio por otro
 ```
 
-Para que un tren vaya solo:
+Para que un tren vaya solo. Se puede repetir con otros sin esperar a que acabe:
 
 ```csharp
 var conductor = new Conductor { VelocidadKmh = 30 };
 var no = conductor.Enviar(partida, locomotora, "v5", AlLlegar.Enganchar);   // por qué no puede, o null
 conductor.Mandar(partida, 0.05); partida.Avanzar(0.05);                     // en cada paso, de 0,05 s como mucho
-if (conductor.Aviso != null) { }                                            // ya ha acabado: cómo, y si ha ido mal
+foreach (var viaje in partida.Patio.Viajes) { }                             // adónde va cada uno y, en Espera, a qué espera
+if (conductor.Aviso != null) { }                                            // alguno ha acabado: cómo, y si ha ido mal
+conductor.Llevar(partida, otra);                                            // pasar a otra locomotora; las que van solas siguen
 ```
 
 Para dibujar:
@@ -81,7 +91,7 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 

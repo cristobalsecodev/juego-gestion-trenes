@@ -137,7 +137,7 @@ namespace Trenes.Logica.Pruebas
         static string Llevar(Partida p, Conductor c, Vehiculo loco, string via, AlLlegar luego)
         {
             string no = c.Enviar(p, loco, p.Patio.Red.Tramos.Values.First(t => t.Nombre == via).Id, luego); if (no != null) return no;
-            for (int i = 0; i < 40000 && c.Viaje != null; i++) { c.Mandar(p); foreach (var e in p.Avanzar(0.05)) Assert.That(e.Tipo, Is.Not.EqualTo(TipoEvento.EngancheBrusco).And.Not.EqualTo(TipoEvento.ChoqueTopera)); }
+            for (int i = 0; i < 40000 && p.Patio.Viajes.Any(); i++) { c.Mandar(p); foreach (var e in p.Avanzar(0.05)) Assert.That(e.Tipo, Is.Not.EqualTo(TipoEvento.EngancheBrusco).And.Not.EqualTo(TipoEvento.ChoqueTopera)); }
             Assert.That(c.Viaje, Is.Null); Assert.That(c.AvisoMal, Is.False, c.Aviso); return null;
         }
 

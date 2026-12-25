@@ -32,6 +32,56 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - El juego solo trae vagones hasta llenar un 30 % de las vías, para que quede sitio donde maniobrar. Con más vías construidas, llegan más. Pidiendo trenes se puede pasar de ahí.
 - Vale cualquier locomotora de línea que pueda con el peso, o varias. Siempre hay una que puede, en la playa o esperando.
 
+## Elegir el mundo
+
+**Decidido:** antes de empezar se eligen las zonas del mapa según lo que se quiera cargar, y el juego inventa uno distinto cada vez. El mapa es pequeño, mediano o grande. El jugador pone los cargaderos y las vías que unen las zonas. Un cargadero solo carga en su zona. Una barra dice cómo de escarpado es el terreno.
+
+**Propuesto** lo demás:
+
+| Zona | Qué da | Qué hay |
+|---|---|---|
+| Monte maderero | Madera | Bosque, aserradero y pilas de troncos |
+| Mina de carbón | Carbón | Mina y montones |
+| Cantera | Balasto | Cantera y montones |
+| Puerto | Contenedores | Muelle, grúas, barcos y mar |
+| Campo de cereal | Grano y abono | Campos, cooperativa y silos |
+| Cementera | Cemento y ceniza | Fábrica |
+| Refinería | Combustible | Refinería y depósitos |
+| Acería | Bobinas, acero y chatarra | Acería y chatarrería |
+| Polígono industrial | Mercancía en palés y paquetería | Naves |
+| Fábrica de automóviles | Automóviles | Fábrica |
+| Cuartel | Vehículos militares | Cuartel |
+| Pueblo | Viajeros, más adelante | Casas, plaza, iglesia y estación. De momento es decorado |
+
+| Tamaño | Terreno | Zonas |
+|---|---|---|
+| Pequeño | 2,6 × 1,1 km | Hasta 3 |
+| Mediano | 3,6 × 1,6 km | Hasta 6 |
+| Grande | 4,8 × 2,2 km | Hasta 9 |
+
+- Si se eligen más zonas de las que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
+- Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
+- **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
+- Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
+- Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren. Se puede ir a 60 km/h, porque hay más distancia.
+- Los edificios de las zonas se pueden quitar, y también poner otros.
+- Se puede jugar sin zonas, como hasta ahora. Las partidas ya empezadas siguen igual.
+
+Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
+
+### Montes y túneles
+
+**Decidido:** con una barra se elige si el mapa es más o menos escarpado. Entre la playa de vías y las zonas puede haber montes, y hay que atravesarlos o rodearlos.
+
+**Propuesto** lo demás:
+
+- La barra va de **llano** a **muy escarpado**, pasando por **con lomas** y **montañoso**. El mapa se ve cambiar al moverla. Las zonas no se mueven de sitio. Al principio sale un poco por debajo de la mitad.
+- **En túnel o en trinchera, sin elegirlo.** La vía siempre es llana. Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
+- **Rodear siempre se puede.** A cada zona se llega sin túneles, por lo llano o por un puerto entre los montes, aunque se tarde más.
+- Un túnel no cuesta nada ni tiene largo máximo, como el resto de lo que se construye. Puede llevar curvas y desvíos dentro.
+- La playa de vías, las zonas y la línea general están en llano. En una ladera no se pueden poner edificios.
+- En el plano, los túneles van a rayas y los trenes que van dentro se ven más claros. Desde la cabina se ve el túnel por dentro.
+
 ## La playa de vías
 
 Así empieza:
@@ -51,16 +101,30 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 ## Mandar un tren a una vía
 
-**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo.
+**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo. Puede haber varios a la vez.
 
 **Propuesto** cómo:
 
 - Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya** o **soltar los vagones**.
-- Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir.
+- Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
 - Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
-- De momento va un tren cada vez, y mientras tanto las agujas las lleva él. Un viaje a medias no se guarda: al volver a abrir la partida, el tren está parado donde iba.
 - Ir solo no cambia los puntos.
+
+### Varios a la vez
+
+**Propuesto** cómo:
+
+- Se pueden mandar todos los que se quiera, cada uno a su velocidad, y llevar otro a mano mientras tanto. Mandar un tren no cambia el que se lleva; con «Ver» se pasa a mirar otro, que sigue yendo solo.
+- Abajo sale una línea por cada uno: adónde va, a qué espera si espera, y un botón para pararlo.
+- **Cada tren reserva su camino antes de salir,** entero, y suelta lo que va dejando atrás. Por eso no se quedan a medias tapándose el paso. Si el camino coincide con el de otro, espera a que pase, o da un rodeo si es corto.
+- **Si cada uno quiere ir adonde está el otro,** uno se aparta a una vía libre, deja pasar y luego sigue. Solo cuando no hay dónde apartarse se quedan parados, y lo dicen: hay que mandar uno a otra parte.
+- **El tren que lleva el jugador** se para solo antes de la vía por la que va a pasar otro, y sigue después si se mantiene pulsada la flecha. Con la ayuda quitada, no.
+- Las agujas de un camino reservado salen en gris y no se pueden mover. En el plano, el camino sale en azul.
+- Si algo aparece en medio, el tren se para antes y sigue cuando se quita.
+- Mientras se construye, o con una ventana abierta, todos se paran. Se puede construir con trenes de camino, menos en las vías por las que van a pasar.
+- Los viajes se guardan con la partida: al volver a abrirla, los trenes siguen a donde iban.
+- Si hay dos locomotoras iguales, cada una lleva su número.
 
 Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
 
@@ -95,7 +159,7 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 
 ### Edificios
 
-También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, grúas, muelles, puente giratorio, cocheras, surtidores, talleres, luces y montones. La lista está en [`datos/construcciones.json`](../datos/construcciones.json).
+También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, grúas, muelles, puente giratorio, cocheras, surtidores, talleres, luces, montones, fábricas y casas de pueblo. La lista está en [`datos/construcciones.json`](../datos/construcciones.json).
 
 - Los que cargan vagones van al lado de una vía, y se elige a qué lado. La cochera, el puente giratorio y las rampas, donde acaba una vía.
 - No pueden pisar una vía ni otro edificio, y donde hay uno no se puede tender vía.
@@ -130,7 +194,7 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 
 **Propuesto:**
 
-- El puente es un trozo de vía más y se puede cruzar. Con una locomotora sola encima y parada, da media vuelta en 20 segundos. Mientras gira no se mueve nada.
+- El puente es un trozo de vía más y se puede cruzar. Con una locomotora sola encima y parada, da media vuelta en 20 segundos. Mientras gira no se puede mover; los demás trenes siguen.
 - En la cochera se guardan las locomotoras que se quiera, de una en una y enteras dentro. Se sacan con «Cambiar de locomotora», mirando a la puerta. La de maniobras no se guarda.
 - Ninguno de los dos se quita mientras se usa.
 
@@ -177,11 +241,11 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ## Abierto
 
-- **Varios trenes solos a la vez,** esperándose unos a otros. Y dar varias órdenes seguidas: «coge los de la vía 3, déjalos en la 5 y vuelve».
+- **Órdenes seguidas y que se repitan:** «coge los de la vía 3, déjalos en la 5 y vuelve».
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
-- **Un mundo por zonas** alrededor de la playa: ver la [propuesta](ciudad.md).
-- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas y los montones siguen siendo de adorno.
+- **Lo que falta del mundo:** viajeros, dinero y un pueblo que crezca. Ver la [propuesta](ciudad.md).
+- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones, las fábricas y las casas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
 - **Viajeros:** de momento, solo mercancías.

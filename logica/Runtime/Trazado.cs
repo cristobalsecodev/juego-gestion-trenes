@@ -86,6 +86,8 @@ namespace Trenes.Logica
         public string Nombre { get; private set; }
         public double VelocidadMaxKmh { get; private set; }
         public Terreno Limites { get; private set; }
+        /// <summary>Los montes del mundo en el que está, o null si es llano. No se guarda con las vías, sino con el mundo.</summary>
+        public Relieve Relieve { get; private set; }
         /// <summary>Por donde llegan y se van los trenes. Desde su X protegida hasta ahí, la vía no se toca.</summary>
         public PuntoSalida Salida { get; private set; }
         /// <summary>Donde empieza la locomotora de maniobras.</summary>
@@ -144,7 +146,7 @@ namespace Trenes.Logica
 
         Trazado Copia()
         {
-            var t = new Trazado { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Limites = Limites, Salida = Salida, Maniobras = Maniobras, vias = vias.ToList(), desvios = desvios.ToList(), objetos = objetos.ToList(), construcciones = construcciones };
+            var t = new Trazado { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Limites = Limites, Relieve = Relieve, Salida = Salida, Maniobras = Maniobras, vias = vias.ToList(), desvios = desvios.ToList(), objetos = objetos.ToList(), construcciones = construcciones };
             foreach (var p in piezas) t.piezas.Add(p.Key, p.Value);
             return t;
         }
@@ -266,6 +268,22 @@ namespace Trenes.Logica
         {
             var t = Copia(); var a = Limites;
             t.Limites = new Terreno { XMin = Math.Min(a.XMin, otro.XMin), XMax = Math.Max(a.XMax, otro.XMax), FilaMin = Math.Min(a.FilaMin, otro.FilaMin), FilaMax = Math.Max(a.FilaMax, otro.FilaMax) };
+            return t;
+        }
+
+        internal Trazado ConRelieve(Relieve relieve) { if (relieve == Relieve) return this; var t = Copia(); t.Relieve = relieve; return t; }
+
+        /// <summary>Por dónde va en túnel una vía, en metros desde su extremo A.</summary>
+        public List<(double desde, double hasta)> Tuneles(Tramo t) => Relieve == null ? new List<(double, double)>() : Relieve.Tuneles(t.Piezas);
+        /// <summary>Los metros de túnel de unas piezas seguidas.</summary>
+        public double MetrosDeTunel(IReadOnlyList<Pieza> piezas) => Relieve == null || piezas.Count == 0 ? 0 : Relieve.Tuneles(piezas).Sum(x => x.hasta - x.desde);
+
+        /// <summary>Lo mismo en un mapa de otro tamaño y con lo que hay en sus zonas, sin sus edificios que cargan vagones. Lo que no cabe se queda sin poner.</summary>
+        internal Trazado EnMundo(Terreno limites, double velocidadMaxKmh, IEnumerable<Objeto> nuevos)
+        {
+            var t = Copia(); t.Limites = limites; t.VelocidadMaxKmh = velocidadMaxKmh; t.objetos.RemoveAll(o => Ficha(o).Carga != null);
+            foreach (var o in nuevos) { t.objetos.Add(o); if (t.ErrorDeObjeto(o) != null) t.objetos.RemoveAt(t.objetos.Count - 1); }
+            string error = t.Error(); if (error != null) throw new InvalidOperationException(error);
             return t;
         }
 
@@ -465,6 +483,7 @@ namespace Trenes.Logica
             var f = construcciones[o.Tipo]; var (cx, cy) = (o.X * CeldaM, o.Fila * SeparacionM); var mia = Huella(o).ToList();
             foreach (var (x0, y0, x1, y1) in mia)
                 if (x0 < Limites.XMin * CeldaM - AlrededorM || x1 > Limites.XMax * CeldaM + AlrededorM || y0 < Limites.FilaMin * SeparacionM - AlrededorM || y1 > Limites.FilaMax * SeparacionM + AlrededorM) return $"{f.Nombre}: se sale del terreno";
+            if (Relieve != null && mia.Any(r => Relieve.HayMonte(r.x0, r.y0, r.x1, r.y1))) return $"{f.Nombre}: ahí hay un monte";
             foreach (var p in piezas.Keys)
             {
                 var e = p.Esquinas;

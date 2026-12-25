@@ -152,7 +152,9 @@ namespace Trenes.Logica.Pruebas
             {
                 Assert.That(File.Exists(Path.Combine(Datos.Carpeta, "..", f.Modelo + "_LOD0.glb")), f.Id); Assert.That(f.HuellaM.Count > 0 || f.RadioM > 0, f.Id);
                 foreach (var h in f.HuellaM) Assert.That(h[0] < h[2] && h[1] < h[3], f.Id);
-                Bien(Datos.Trazado().PonerObjeto(f.Id, 50, 6, false));
+                // Las fábricas y el pueblo son más grandes que el primer terreno que hubo: caben en el que se juega ahora.
+                bool grande = f.Grupo == "Industrias" || f.Grupo == "Pueblo";
+                Bien((grande ? Datos.Trazado(2) : Datos.Trazado()).PonerObjeto(f.Id, 50, grande ? 30 : 6, false));
             }
         }
     }

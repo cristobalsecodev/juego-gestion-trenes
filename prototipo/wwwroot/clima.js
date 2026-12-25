@@ -96,12 +96,16 @@ float cRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(c
     if (cual === tipo) return; tipo = TIEMPOS[cual] ? cual : 'despejado'; meta = TIEMPOS[tipo]; pintarCielo(meta); sol.intensity = meta.sol; escena.environmentIntensity = meta.luz; escena.fog.color.set(meta.niebla[0]); escena.fog.near = meta.niebla[1]; escena.fog.far = meta.niebla[2];
     if (ya) for (const q of ['mojado', 'nieve', 'polvo']) u[q].value = meta[q] ?? 0; ensuciar();
   }
+  let techo = false, sombra = 0;
+  /** Dentro de un túnel no llueve ni entra el sol. */
+  const bajoTecho = si => techo = si;
   /** Hace pasar el tiempo. Devuelve si hay que volver a pintar. */
   function pasar(dt, camara, fija) {
     let cambia = false; u.hora.value += dt;
+    if (sombra !== +techo) { sombra = techo ? Math.min(1, sombra + dt * 2.5) : Math.max(0, sombra - dt * 2.5); sol.intensity = meta.sol * (1 - .75 * sombra); escena.environmentIntensity = meta.luz * (1 - .6 * sombra); cambia = true }
     for (const q of ['mojado', 'nieve', 'polvo']) { const m = meta[q] ?? 0, v = u[q].value; if (v !== m) { u[q].value = m > v ? Math.min(m, v + dt / SUBE[q]) : Math.max(m, v - dt / BAJA[q]); cambia = true } }
     for (const n in cae) for (const o of cae[n]) {
-      const d = o.material.uniforms, m = n === tipo ? o.userData.opaco : 0; if (d.opaco.value !== m) d.opaco.value += Math.max(-dt * .5, Math.min(dt * .5, m - d.opaco.value)); o.visible = d.opaco.value > .001; if (!o.visible) continue; cambia = true;
+      const d = o.material.uniforms, m = n === tipo ? o.userData.opaco : 0; if (d.opaco.value !== m) d.opaco.value += Math.max(-dt * .5, Math.min(dt * .5, m - d.opaco.value)); o.visible = d.opaco.value > .001 && !techo; if (!o.visible) continue; cambia = true;
       // Lejos, la caja se pone delante de la cámara para que siga viéndose caer. Dentro de una cabina no llueve.
       d.ojo.value.copy(camara.position); if (!fija) { camara.getWorldDirection(DIR); d.ojo.value.addScaledVector(DIR, 14) } d.hueco.value = dentro ? 3.2 : fija ? .3 : 0; d.alto.value = r.domElement.height;
     }
@@ -109,5 +113,5 @@ float cRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(c
     return cambia;
   }
   const DIR = new T.Vector3(); poner('despejado', true);
-  return { vestir, poner, pasar, enCabina, get tipo() { return tipo }, get limpia() { return tipo === 'lluvia' || tipo === 'nieve' } };
+  return { vestir, poner, pasar, enCabina, bajoTecho, get tipo() { return tipo }, get limpia() { return tipo === 'lluvia' || tipo === 'nieve' } };
 }
