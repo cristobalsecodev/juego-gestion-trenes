@@ -226,10 +226,12 @@ def caja(C, G, P, c):
     for s in (1, -1):
         i_ = 0 if s > 0 else 1; S = lambda d, z, o=0.: V((s*(xz(z)+o), Y(d), z)); X = (s, 0, 0); der = (0, s, 0); up = (0, 0, 1); W = c.ven[i_]; D = [(p[0]-p[1], p[0]+p[1], p[2], p[3]) for p in c.pu]
         for k, (a, b) in enumerate(zip(cx, cx[1:])):
-            uv = U(a, b, k); H = [hv(q) for q in W if a < q[0] < b] if d2 else []; dd = [q for q in D if a < q[0] < b]; e = [(a, c.za)]+[p for q in dd if d2 for p in ((q[0], c.za), (q[0], q[3]), (q[1], q[3]), (q[1], c.za))]+[(b, c.za), (b, c.zb), (a, c.zb)]; C.panel(e, H, S, X, uv)
+            uv = U(a, b, k); H = [hv(q) for q in W if a < q[0] < b] if d2 else []; dd = [q for q in D if a < q[0] < b]; T = restar(a, b, [(q[0], q[1]) for q in dd if d2 and q[3] > c.zb-.001])          # una puerta mas alta que la zona recta parte el costado en dos
+            for u, w in T: e = [(u, c.za)]+[p for q in dd if d2 and u < q[0] < w for p in ((q[0], c.za), (q[0], q[3]), (q[1], q[3]), (q[1], c.za))]+[(w, c.za), (w, c.zb), (u, c.zb)]; C.panel(e, [h for h, v in zip(H, [v for v in W if a < v[0] < b]) if u < v[0] < w], S, X, uv)
             for (x0, z0), (x1, z1) in zip(K[:ia], K[1:ia+1]):           # bajo, partido por las puertas y los bogies
                 for u, w in restar(a, b, ([(q[0], q[1]) for q in dd if q[2] < z0+.02] if d2 else [])+(GP if z1 < c.zgap+.02 else [])): n = V((s*(z1-z0), 0, x0-x1)).normalized(); C.cara([S(u, z0), S(w, z0), S(w, z1), S(u, z1)], [n]*4, [uv(u, z0), uv(w, z0), uv(w, z1), uv(u, z1)])
-            malla(C, [[(s*x, Y(d), z) for x, z in K[ib:it+1]] for d in (a, b)], lambda i, j, p: uv(p[1]+c.E1, p[2])) if it > ib else None; malla(C, [[(s*x, Y(d), z) for x, z in K[it:]] for d in np.linspace(a, b, 2)], lambda i, j, p: tex.uv_techo(p[1]+c.E1-a if k % 2 == 0 else b-p[1]-c.E1, des[it+j]))
+            for u, w in T if it > ib else (): malla(C, [[(s*x, Y(d), z) for x, z in K[ib:it+1]] for d in (u, w)], lambda i, j, p: uv(p[1]+c.E1, p[2]))
+            malla(C, [[(s*x, Y(d), z) for x, z in K[it:]] for d in np.linspace(a, b, 2)], lambda i, j, p: tex.uv_techo(p[1]+c.E1-a if k % 2 == 0 else b-p[1]-c.E1, des[it+j]))
         # ---- ventanas: junquillo y cristal; con cristal corrido, una banda oscura entre ellas
         for q in W:
             g = hv(q)
@@ -244,7 +246,7 @@ def caja(C, G, P, c):
                 if r[0]-q[1] < c.cristal_corrido and abs(q[2]-r[2]) < .01: e = .012 if d2 else 0; o = .0015 if d2 else .006; lamina(P, [S(q[1]+e, q[2]+.004, o), S(r[0]-e, q[2]+.004, o), S(r[0]-e, q[3]-.004, o), S(q[1]+e, q[3]-.004, o)], 'azul', X)
         # ---- puertas: jambas, umbral, dintel y mando
         for q, p in zip(D, c.pu):
-            zs = suelo_(c, p[0]); zz = [q[2]]+[z for _, z in K[:ia+1] if z > q[2]+.01]+([c.za] if q[2] < c.za else [])+[q[3]]; zz = sorted(set(zz))
+            zs = suelo_(c, p[0]); zz = [q[2]]+[z for _, z in K[:ia+1]+K[ib:] if q[2]+.01 < z < q[3]-.01 or z > q[2]+.01 and z <= c.za]+([c.za] if q[2] < c.za else [])+[q[3]]; zz = sorted(set(zz))
             if d2:
                 for d, o in ((q[0], 1), (q[1], -1)): canto(P, [S(d, z) for z in zz], s*.13, 'forro', (0, o, 0)) if not any(abs(d-v) < .01 for g in D if g != q for v in g[:2]) else None
                 canto(P, [S(q[0], q[3]), S(q[1], q[3])], s*.13, 'forro', (0, 0, -1)); P.box(S(q[0], q[2]-.07, -.15), S(q[1], q[2]-.008, -.012), 'acero', 0); P.box((s*(xz(1.2)-.36), Y(q[0]), min(q[2], zs)-.06), (s*(xz(1.2)-.08), Y(q[1]), min(q[2]-.005, zs)), 'suelo', 0)
@@ -298,7 +300,8 @@ def interior(P, c):
     d1 = P.lv == 0; Y = lambda d: d-c.E1; xi = lambda z: c.x(z)-.07; a, b = c.int0, c.fin-.05; zq = c.zb; hv = lambda q: rr((q[0], q[2]), (q[1], q[3]), min(c.r_ven, (q[1]-q[0])*.3), (3, 1)[P.lv]); xc = xi(zq)-.30
     for s in (1, -1):
         S = lambda d, z: V((s*xi(z), Y(d), z)); D = sorted((p[0]-p[1], p[0]+p[1], p[3]) for p in c.pu if p[0] > a); pu = [q for d0, d1_, z in D for q in ((d0, suelo_(c, d0)), (d0, z), (d1_, z), (d1_, suelo_(c, d1_)))]; pu = sorted(pu+[(d, h) for d, h in ((c.bajo[0], c.zs), (c.bajo[0], c.bajo[2]), (c.bajo[1], c.bajo[2]), (c.bajo[1], c.zs))], key=lambda q: q[0]) if c.bajo else pu
-        panel(P, [(a, c.zs)]+pu+[(b, c.zs), (b, zq), (a, zq)], [hv(q) for q in c.ven[0 if s > 0 else 1] if q[0] > a and q[2] > suelo_(c, q[0])], S, c.col_int, (-s, 0, 0)); lamina(P, [S(a, zq), S(b, zq), (s*xc, Y(b), c.zc), (s*xc, Y(a), c.zc)], c.col_int, (-s, 0, -1))
+        for u, w in restar(a, b, [(d0, d1_) for d0, d1_, z in D if z > zq-.001]): panel(P, [(u, c.zs)]+[q for q in pu if u < q[0] < w]+[(w, c.zs), (w, zq), (u, zq)], [hv(q) for q in c.ven[0 if s > 0 else 1] if u < q[0] < w and q[2] > suelo_(c, q[0])], S, c.col_int, (-s, 0, 0))
+        lamina(P, [S(a, zq), S(b, zq), (s*xc, Y(b), c.zc), (s*xc, Y(a), c.zc)], c.col_int, (-s, 0, -1))
     x = xi(c.zs); B = c.bajo
     for a_, b_, h in ((a, B[0], c.zs), (B[0], B[1], B[2]), (B[1], b, c.zs)) if B else ((a, b, c.zs),): x_ = min(x, xi(h)); lamina(P, [(-x_, Y(a_), h), (x_, Y(a_), h), (x_, Y(b_), h), (-x_, Y(b_), h)], 'suelo', (0, 0, 1))
     for d, e in ((B[0], 1), (B[1], -1)) if B else (): lamina(P, [(-x, Y(d), B[2]), (x, Y(d), B[2]), (x, Y(d), c.zs), (-x, Y(d), c.zs)], 'forro', (0, e, 0)); [P.box((-.45, Y(d+e*.28*k), B[2]), (.45, Y(d+e*.28*(k+1)), c.zs-(c.zs-B[2])*(k+1)/3), 'suelo', 0) for k in range(2)]

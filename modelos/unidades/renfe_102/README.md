@@ -33,8 +33,8 @@ Los remolques van sobre **rodales de un solo eje**, como los del [130](../renfe_
 
 | Nivel | M | PE | B | P | C | H | T | TE | Para qué |
 |---|---|---|---|---|---|---|---|---|---|
-| LOD0 | 64 697 | 18 441 | 13 386 | 14 578 | 6 898 | 13 226 | 15 586 | 18 169 | Primeros planos. Trae las animaciones |
-| LOD1 | 18 933 | 7 895 | 5 950 | 6 286 | 3 938 | 5 806 | 6 286 | 7 207 | Uso general |
+| LOD0 | 64 697 | 18 465 | 13 410 | 14 602 | 6 922 | 13 250 | 15 610 | 18 169 | Primeros planos. Trae las animaciones |
+| LOD1 | 18 933 | 7 907 | 5 962 | 6 298 | 3 950 | 5 818 | 6 298 | 7 207 | Uso general |
 | LOD2 | 4 031 | 1 585 | 874 | 886 | 362 | 874 | 886 | 1 569 | Vista lejana |
 
 Las cifras son triángulos. Los ocho comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
