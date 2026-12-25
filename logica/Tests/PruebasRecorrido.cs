@@ -162,7 +162,7 @@ namespace Trenes.Logica.Pruebas
             for (int n = 0; n < 4; n++)
             {
                 // Sale el tren que pedían y se prepara otro pedido: tiene que salir de lo que no está dando vueltas.
-                var tren = p.Pedido.Lineas.SelectMany((x, i) => Enumerable.Range(0, x.Cantidad).Select(k => Vehiculo.Nuevo($"p{n}_{i}_{k}", Datos.Catalogo.Vagones.Values.First(v => v.Mercancias.Contains(x.Mercancia)), x.Mercancia, x.Subtipo, 30, new string[0]))).ToList();
+                var tren = p.Pedido.Lineas.SelectMany((x, i) => Enumerable.Range(0, x.Cantidad).Select(k => x.Coche != null ? Vehiculo.SinCarga($"p{n}_{i}_{k}", Datos.Catalogo.Coches.Values.First(q => q.TipoDeCoche == x.Coche)) : Vehiculo.Nuevo($"p{n}_{i}_{k}", Datos.Catalogo.Vagones.Values.First(v => v.Mercancias.Contains(x.Mercancia)), x.Mercancia, x.Subtipo, 30, new string[0]))).ToList();
                 var e = Datos.Loco("E" + n, "renfe_333", false); p.Patio.Colocar(tren.Concat(new[] { e }), "linea", 390 - e.LongitudM - tren.Sum(v => v.LongitudM)); p.Patio.Conducir(e); Assert.That(p.DarSalida(), Is.Empty); Assert.That(p.EnServicio().Count(), Is.EqualTo(7));
                 var libres = p.Patio.Vehiculos.Concat(p.Esperan.SelectMany(x => x.Vehiculos)).Where(v => !v.EsLocomotora && !w.Contains(v)).ToList();
                 foreach (var linea in p.Pedido.Lineas) Assert.That(libres.Count(v => linea.Vale(v) || p.SePuedeCargar(v.Vagon).Contains((linea.Mercancia, linea.Subtipo))), Is.GreaterThanOrEqualTo(linea.Cantidad), p.Pedido.Texto(p.Catalogo));

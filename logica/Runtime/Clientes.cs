@@ -73,7 +73,7 @@ namespace Trenes.Logica
         /// </summary>
         public bool PedirVagones(string mercancia, int cuantos)
         {
-            if (DeMercancias >= EsperaMaxima) return false; cuantos = Math.Max(VaciosMinimo, Math.Min(VaciosMaximo, cuantos));
+            if (ParaPedidos >= EsperaMaxima) return false; cuantos = Math.Max(VaciosMinimo, Math.Min(VaciosMaximo, cuantos));
             var ficha = azar.Elegir(Catalogo.Vagones.Values.Where(v => v.Mercancias.Contains(mercancia) && Cargador.Cargar("", v, mercancia, Catalogo, new Azar(1)) != null).ToList()); double lleno = ficha.TaraT + ficha.CargaMaxT;
             var locos = Catalogo.Locomotoras.Values.Where(l => !l.EsUnidad && !l.EsElectrica && Puede(l)).ToList(); var fuertes = locos.Where(l => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima) >= cuantos * lleno).ToList();
             var tren = new TrenEntrante { Numero = siguienteTren++, Vehiculos = { Vehiculo.Nueva(NuevoId(), azar.Elegir(fuertes.Count > 0 ? fuertes : locos), false, true) } };

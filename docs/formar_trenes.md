@@ -6,7 +6,7 @@ Estado de cada cosa: **decidido** (lo ha elegido el responsable del proyecto), *
 
 ## La idea
 
-Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía deja cada uno y, con los vagones que han traído, le hacen un pedido: «3 vagones de carbón, 2 de grano y 5 de madera, para Sevilla». Conduce la locomotora de maniobras, cambia agujas, engancha, empuja y suelta hasta formar el tren. Luego le pone una locomotora de línea, da la salida, y llega el siguiente pedido. Si las vías se le quedan cortas, construye otras.
+Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía deja cada uno y, con los vagones que han traído, le hacen un pedido: «3 vagones de carbón, 2 de grano y 5 de madera, para Sevilla». Uno de cada tres es un tren de viajeros, que se hace igual pero con coches. Conduce la locomotora de maniobras, cambia agujas, engancha, empuja y suelta hasta formar el tren. Luego le pone una locomotora de línea, da la salida, y llega el siguiente pedido. Si las vías se le quedan cortas, construye otras.
 
 **Decidido:**
 
@@ -171,7 +171,7 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 - **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
 - **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas, que casi llenan cualquier tren. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
-- **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan por la línea como los demás. Esperan tres como mucho, y no quitan sitio a los de mercancías.
+- **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por la línea, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
 - **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
 - **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
 - Las eléctricas necesitan catenaria hasta el andén.
@@ -280,6 +280,8 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Por grupos:** los de cada mercancía, seguidos.
 - **Exacto:** los grupos, además, en el orden del pedido, empezando por la locomotora de línea.
 
+**Decidido:** también se forman trenes de viajeros. Cómo, en [Trenes de viajeros](#trenes-de-viajeros).
+
 **Propuesto:** ocho niveles, con dos pedidos en cada uno. El último se repite sin fin.
 
 | Nivel | Mercancías | Vagones | Orden |
@@ -293,6 +295,18 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 | 7 | 3 | 6 a 9 | Exacto |
 | 8 | 4 | 8 a 12 | Exacto |
 
+### Trenes de viajeros
+
+Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
+
+- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido el pueblo. Jugando solo en la playa, siempre.
+- **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual: valen los verdes, los azules y los Estrella, y se pueden mezclar.
+- **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
+- **Los coches llegan en un tren,** mezclados: los que faltan y alguno más, hasta que sobren dos contando los que ya haya en la playa. Son largos, y con más no quedaría sitio para maniobrar. Los que sobran sirven para el siguiente.
+- **Si hacen falta más,** «Que venga otro tren con coches» los trae.
+- **Los trenes de viajeros ya formados,** los que se piden para el pueblo, no cuentan: ni el pedido se hace pensando en sus coches, ni se resuelve nunca con uno de ellos tal como viene. Se pueden desmontar, si se quiere.
+- **Un tren de coches que no es el del pedido se puede ir.** Al dar la salida, el juego dice qué le falta y deja elegir entre corregirlo y que se vaya sin contar. Así se va el tren que ha llevado a la gente, o los coches que estorban. Si se va sin contar, no cuesta estrella.
+
 ## Puntos
 
 **Decidido:** sin dinero. **Propuesto:** sin reloj. Cada tren da de una a tres estrellas: una por salir, otra si estaba bien a la primera y otra si no hubo golpes. No se puede perder.
@@ -305,4 +319,4 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
-- **Viajeros en los pedidos:** formar un tren de coches a mano, como los de mercancías. Ahora los trenes de viajeros vienen hechos.
+- **Coches del mismo color:** pedir, por ejemplo, un tren todo Estrella. Ahora la decoración da igual.

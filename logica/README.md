@@ -28,7 +28,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Recorrido.cs` | Las paradas que un tren repite, y lo que lleva hecho |
 | `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta |
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
-| `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
+| `Runtime/Pedido.cs` | Los pedidos, de mercancías y de viajeros: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
 | `Runtime/Clientes.cs` | Lo que pide cada zona y lo que se le ha llevado |
 | `Runtime/Viajeros.cs` | Las estaciones, y la gente que espera y viaja |
@@ -110,7 +110,7 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 

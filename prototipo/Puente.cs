@@ -220,14 +220,14 @@ namespace Trenes.Prototipo
         /// <summary>De cada estación, dónde se pone cada persona que espera: modelo, X, Z, rumbo y altura.</summary>
         [JSExport] public static string Personas() => Json.Escribir(partida.Estaciones.ToDictionary(e => e.Id, e => Montaje.Personas(partida.Trazado, e.Edificio).Select(m => new object[] { m.Modelo, Math.Round(m.Postura.X, 2), Math.Round(m.Postura.Z, 2), Math.Round(m.Postura.Rumbo, 1), m.AlturaM })));
 
-        /// <summary>Lo que falla, una cosa por línea; vacío si el tren ha salido.</summary>
+        /// <summary>Lo que falla, una cosa por línea; vacío si el tren ha salido. Un tren de coches que no es el del pedido se puede ir sin contar.</summary>
         [JSExport]
-        public static string DarSalida()
+        public static string DarSalida(bool sinContar)
         {
             var c = P.CorteDe(P.Conducida); double largo = c.LongitudM; var tren = c.Vehiculos.Select(v => (v, centro: c.InicioDe(v) + v.LongitudM / 2, directo: !v.Girado)).ToList();
             var (camino, inicio, deCabeza) = P.HastaLaSalida(c); if (!deCabeza) tren = tren.Select(t => (t.v, largo - t.centro, !t.directo)).ToList();
             var (eje, cola) = Eje.De(P.Red, camino, inicio);
-            string faltas = string.Join("\n", partida.DarSalida());
+            string faltas = string.Join("\n", partida.DarSalida(sinContar));
             if (faltas == "") { ejeIda = eje; ida = tren.Select(t => (t.v, cola + t.centro, t.directo)).ToList(); }
             return faltas;
         }
@@ -400,7 +400,7 @@ namespace Trenes.Prototipo
             {
                 id = v.Id, corte = P.CorteDe(v).Vehiculos.Min(o => o.Id), loco = v.EsLocomotora, maniobras = v.DeManiobras, traccion = v.Locomotora?.Tipo, tipo = v.Vagon?.Tipo, ficha = v.FichaId,
                 nombre = v.EsLocomotora ? P.NombreDe(v) : v.Vagon.Nombre, mercancia = m, subtipo = s, cargas = q?.Cargas ?? v.Cargas,
-                vacio = v.Vacio, carga = v.EsLocomotora ? null : v.EsCoche ? "coche de viajeros" : NombreDe(v.Mercancia, v.Subtipo), plazas = v.Plazas, viajeros = v.Viajeros, coches = v.Locomotora?.Coches?.Select(c => c.Ficha.LongitudM),
+                vacio = v.Vacio, carga = v.EsLocomotora ? null : v.EsCoche ? "coche " + LineaPedido.DeCoche(v.Vagon.TipoDeCoche) : NombreDe(v.Mercancia, v.Subtipo), plazas = v.Plazas, viajeros = v.Viajeros, coches = v.Locomotora?.Coches?.Select(c => c.Ficha.LongitudM),
                 largo = v.LongitudM, masa = v.MasaT, sirve = Sirve(v),
             };
         }
@@ -411,7 +411,7 @@ namespace Trenes.Prototipo
         {
             var p = partida.Pedido; puedeCargarse.Clear();
             int Buenos(Corte c) => p.Lineas.Sum(l => Math.Min(l.Cantidad, c.Vehiculos.Count(l.Vale)));
-            int Sobran(Corte c) => c.Vehiculos.Count(v => !v.EsLocomotora && !v.EsCoche) - Buenos(c);
+            int Sobran(Corte c) => c.Vehiculos.Count(v => !v.EsLocomotora && (p.DeViajeros || !v.EsCoche)) - Buenos(c);
             // El tren a medio formar: el corte con más vagones del pedido y menos de los otros. Los que hacen un recorrido no cuentan para el pedido.
             var servicio = new HashSet<Vehiculo>(partida.EnServicio()); var libres = P.Vehiculos.Where(v => !servicio.Contains(v)).ToList();
             var tren = P.Cortes.Where(c => !servicio.Contains(c.Vehiculos[0]) && Buenos(c) > Sobran(c)).OrderByDescending(c => Buenos(c) - Sobran(c)).FirstOrDefault();
@@ -457,15 +457,15 @@ namespace Trenes.Prototipo
                 esperan = partida.Esperan.Select(t => new
                 {
                     numero = t.Numero, viajeros = t.DeViajeros, plazas = t.Vehiculos.Sum(v => v.Plazas), largo = t.LongitudM, loco = t.Vehiculos[0].Locomotora.Nombre, electrica = t.Vehiculos[0].Locomotora.EsElectrica,
-                    vagones = t.Vehiculos.Skip(1).Select(v => new { mercancia = v.Mercancia, subtipo = v.Subtipo, nombre = v.EsCoche ? v.Vagon.Nombre : v.Vacio ? v.Vagon.Nombre + " (vacío)" : NombreDe(v.Mercancia, v.Subtipo), vacio = v.Vacio, sirve = Sirve(v) }),
+                    coches = t.DeCoches, vagones = t.Vehiculos.Skip(1).Select(v => new { mercancia = v.EsCoche ? v.Vagon.TipoDeCoche : v.Mercancia, subtipo = v.Subtipo, nombre = v.EsCoche ? LineaPedido.DeCoche(v.Vagon.TipoDeCoche) : "de " + (v.Vacio ? v.Vagon.Nombre + " (vacío)" : NombreDe(v.Mercancia, v.Subtipo)), vacio = v.Vacio, sirve = Sirve(v) }),
                 }),
                 caben = partida.Esperan.Count(t => !t.DeViajeros) < Partida.EsperaMaxima, caben_viajeros = partida.Esperan.Count(t => t.DeViajeros) < Partida.EsperaMaxima,
                 pedido = new
                 {
-                    numero = p.Numero, destino = p.Destino, orden = p.Orden.ToString(),
-                    lineas = p.Lineas.Select(l => new { mercancia = l.Mercancia, subtipo = l.Subtipo, nombre = catalogo.NombreMercancia(l.Mercancia, l.Subtipo), cantidad = l.Cantidad, hay = tren?.Vehiculos.Count(l.Vale) ?? 0, playa = libres.Count(l.Vale), vacios = l.Cantidad <= libres.Count(l.Vale) ? 0 : libres.Concat(partida.Esperan.SelectMany(t => t.Vehiculos)).Count(v => v.Vacio && partida.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo))), llenos = partida.Esperan.SelectMany(t => t.Vehiculos).Count(l.Vale) }),
+                    numero = p.Numero, destino = p.Destino, orden = p.Orden.ToString(), viajeros = p.DeViajeros,
+                    lineas = p.Lineas.Select(l => new { mercancia = l.Coche ?? l.Mercancia, subtipo = l.Subtipo, nombre = l.De(catalogo), cantidad = l.Cantidad, hay = tren?.Vehiculos.Count(l.Vale) ?? 0, playa = libres.Count(l.Vale), vacios = l.Cantidad <= libres.Count(l.Vale) ? 0 : libres.Concat(partida.Esperan.SelectMany(t => t.Vehiculos)).Count(v => v.Vacio && partida.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo))), llenos = partida.Esperan.SelectMany(t => t.Vehiculos).Count(l.Vale) }),
                 },
-                sobran = tren == null ? 0 : tren.Vehiculos.Count(v => !v.EsLocomotora && !v.EsCoche && Sirve(v) == 0),
+                sobran = tren == null ? 0 : tren.Vehiculos.Count(v => !v.EsLocomotora && (p.DeViajeros || !v.EsCoche) && Sirve(v) == 0),
                 nivel = partida.Nivel, cumplidos = partida.PedidosCumplidos, estrellas = partida.Estrellas, golpes = partida.GolpesEnEstePedido, fallos = partida.RevisionesFallidas,
             });
         }

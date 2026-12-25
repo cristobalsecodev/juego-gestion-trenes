@@ -103,7 +103,10 @@ namespace Trenes.Logica
     {
         public string Id, Nombre, Tipo, Modelo;
         /// <summary>Solo en los coches de viajeros, de datos/coches.</summary>
-        public int Plazas;
+        public int Plazas, Clase;
+        public bool Cafeteria;
+        /// <summary>Cómo se pide un coche: «primera», «segunda» o «cafeteria». Null si es un vagón.</summary>
+        [JsonIgnore] public string TipoDeCoche => Plazas == 0 ? null : Cafeteria ? "cafeteria" : Clase == 1 ? "primera" : "segunda";
         public List<string> Mercancias = new List<string>();
         public double TaraT, CargaMaxT, VelocidadMaxKmh, LongitudM;
         public double? VolumenM3, LargoUtilM, SeparacionCochesM, DistanciaPivotesM, DistanciaEjesM;

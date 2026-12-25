@@ -27,8 +27,9 @@ const LISTA = Object.values(Object.fromEntries([
   ...[...fichas('vagones'), ...fichas('cargas')].map(f => [f.modelo, [1, 2]]),
   ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
   ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
-  // Los trenes de viajeros que se pueden pedir, con sus coches y sus cabinas; los andenes, y la gente que espera en ellos.
-  ...leer('datos/trenes_viajeros.json').flatMap(t => t.unidad ? cochesDe(t.unidad).flatMap(c => [[c.modelo, [0, 1, 2]], ...c.modelo_cabina ? [[c.modelo_cabina, [CABINA]]] : []]) : t.coches.map(c => [leer(`datos/coches/${c}.json`).modelo, [0, 1, 2]])),
+  // Los coches sueltos de los pedidos, y los trenes de viajeros que se pueden traer, con sus cabinas; los andenes, y la gente que espera en ellos.
+  ...fichas('coches').filter(f => f.tipo === 'coche_viajeros').map(f => [f.modelo, [0, 1, 2]]),
+  ...leer('datos/trenes_viajeros.json').flatMap(t => t.unidad ? cochesDe(t.unidad).flatMap(c => [[c.modelo, [0, 1, 2]], ...c.modelo_cabina ? [[c.modelo_cabina, [CABINA]]] : []]) : []),
   ...['Anden_6', 'Anden_Rampa', 'Anden_Rampa_Fin'].map(m => ['modelos/escenario/estacion/' + m, [1, 2]]),
   ...leer('datos/construcciones.json').flatMap(c => c.anden?.cosas ?? []).map(c => [c.modelo, [1, 2]]),
   ...GENTE.map(m => ['modelos/vida/personas/' + m, [1, 2]]),

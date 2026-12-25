@@ -2,6 +2,7 @@
 export const COLOR = {
   carbon: '#2b2d2f', grano: '#e2b13c', abono: '#e9e4d2', madera: '#a5682f', chatarra: '#a4502c', balasto: '#8f8b84', cemento: '#b9c0c4', ceniza: '#6f767b', combustible: '#3e7fc1',
   paqueteria: '#8e5aa8', acero: '#5f8296', bobinas: '#9fb4c2', paletizada: '#d08a4e', automoviles: '#d8413c', contenedores: '#1f8a8a', carro_combate: '#5c6b36', vehiculo_ligero: '#94a35c',
+  segunda: '#3a6ea5', primera: '#d9a514', cafeteria: '#c0392b',
 };
 // Lo que se ve de un coche desde arriba: el techo, el costado y la raya del costado.
 const LIBREA = [[/591/, '#e9e0c8', '#7b2b22', '#7b2b22'], [/592/, '#2f74c0', '#f0c93c', '#2f74c0'], [/594|599/, '#6b7074', '#f4f4f1', '#8a2f74'], [/440/, '#9aa1a5', '#2f74c0', '#f0c93c'], [/447/, '#5b6165', '#f4f4f1', '#d8322c'], [/8000|8500/, '#9aa19c', '#37492f', '#c9a23c'], [/azul/, '#a9b1b6', '#f1f2f4', '#3353b0'], [/estrella/, '#75695c', '#ead9b6', '#6b3524']];

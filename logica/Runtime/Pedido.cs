@@ -8,17 +8,23 @@ namespace Trenes.Logica
     {
         /// <summary>Da igual cómo vayan.</summary>
         Libre,
-        /// <summary>Los de cada mercancía, seguidos.</summary>
+        /// <summary>Los de cada mercancía, seguidos. En un tren de viajeros, los de cada clase.</summary>
         PorGrupos,
         /// <summary>Los grupos, además, en el orden del pedido, empezando por la locomotora.</summary>
         Exacto,
     }
 
+    /// <summary>Vagones de una mercancía o, en un tren de viajeros, coches de un tipo.</summary>
     public sealed class LineaPedido
     {
         public string Mercancia, Subtipo;
+        /// <summary>«primera», «segunda» o «cafeteria»: ver <see cref="FichaVagon.TipoDeCoche"/>. Null si pide vagones.</summary>
+        public string Coche;
         public int Cantidad;
-        public bool Vale(Vehiculo v) => !v.EsLocomotora && v.Mercancia == Mercancia && v.Subtipo == Subtipo;
+        public bool Vale(Vehiculo v) => !v.EsLocomotora && (Coche != null || v.EsCoche ? Coche == v.Vagon.TipoDeCoche : v.Mercancia == Mercancia && v.Subtipo == Subtipo);
+        /// <summary>«de carbón», «de segunda», «con cafetería».</summary>
+        public string De(Catalogo cat) => Coche != null ? DeCoche(Coche) : "de " + cat.NombreMercancia(Mercancia, Subtipo);
+        public static string DeCoche(string tipo) => tipo == "cafeteria" ? "con cafetería" : "de " + tipo;
     }
 
     /// <summary>El tren que hay que formar.</summary>
@@ -31,8 +37,12 @@ namespace Trenes.Logica
         /// <summary>La rampa más dura del camino. Decide cuánto puede llevar cada locomotora.</summary>
         public double RampaMilesimas;
 
-        /// <summary>«3 vagones de carbón, 2 de grano».</summary>
-        public string Texto(Catalogo cat) => string.Join(", ", Lineas.Select((l, i) => l.Cantidad + (i > 0 ? "" : l.Cantidad == 1 ? " vagón" : " vagones") + " de " + cat.NombreMercancia(l.Mercancia, l.Subtipo)));
+        /// <summary>Se hace con coches, y no con vagones.</summary>
+        public bool DeViajeros => Lineas.Any(l => l.Coche != null);
+
+        /// <summary>«3 vagones de carbón, 2 de grano», o «3 coches de segunda, 1 con cafetería».</summary>
+        public string Texto(Catalogo cat) => string.Join(", ", Lineas.Select((l, i) => l.Cantidad + (i > 0 ? "" : DeViajeros ? Coches(l.Cantidad) : l.Cantidad == 1 ? " vagón" : " vagones") + " " + l.De(cat)));
+        static string Coches(int n) => n == 1 ? " coche" : " coches";
 
         /// <summary>
         /// Lo que le falta al tren para poder salir; vacío si está bien.
@@ -41,8 +51,7 @@ namespace Trenes.Logica
         public List<string> Revisar(IReadOnlyList<Vehiculo> desdeCabeza, Catalogo cat)
         {
             var faltas = new List<string>();
-            string Cuenta(string verbo, int n) => $"{verbo}{(n == 1 ? "" : "n")} {n} de ";
-            string Nombre(LineaPedido l) => cat.NombreMercancia(l.Mercancia, l.Subtipo);
+            string Cuenta(string verbo, int n) => $"{verbo}{(n == 1 ? "" : "n")} {n}{(DeViajeros ? Coches(n) : "")} ";
             var vagones = desdeCabeza.Where(v => !v.EsLocomotora).ToList();
             var deLinea = desdeCabeza.Where(v => v.EsLocomotora && !v.DeManiobras).ToList();
 
@@ -53,12 +62,13 @@ namespace Trenes.Logica
             foreach (var l in Lineas)
             {
                 int hay = vagones.Count(l.Vale);
-                if (hay < l.Cantidad) faltas.Add(Cuenta("Falta", l.Cantidad - hay) + Nombre(l));
-                if (hay > l.Cantidad) faltas.Add(Cuenta("Sobra", hay - l.Cantidad) + Nombre(l));
+                if (hay < l.Cantidad) faltas.Add(Cuenta("Falta", l.Cantidad - hay) + l.De(cat));
+                if (hay > l.Cantidad) faltas.Add(Cuenta("Sobra", hay - l.Cantidad) + l.De(cat));
             }
-            if (vagones.Any(v => v.EsCoche)) faltas.Add("Los coches de viajeros no van en este tren: hay que soltarlos");
-            foreach (var g in vagones.Where(v => !v.EsCoche && !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
-                if (g.Key.Mercancia != null) faltas.Add(Cuenta("Sobra", g.Count()) + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
+            if (vagones.Any(v => v.EsCoche != DeViajeros)) faltas.Add((DeViajeros ? "Los vagones de mercancías" : "Los coches de viajeros") + " no van en este tren: hay que soltarlos");
+            if (DeViajeros) foreach (var g in vagones.Where(v => v.EsCoche && !Lineas.Any(l => l.Vale(v))).GroupBy(v => v.Vagon.TipoDeCoche)) faltas.Add(Cuenta("Sobra", g.Count()) + LineaPedido.DeCoche(g.Key) + ", que no se ha pedido");
+            else foreach (var g in vagones.Where(v => !v.EsCoche && !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
+                if (g.Key.Mercancia != null) faltas.Add(Cuenta("Sobra", g.Count()) + "de " + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
                 else faltas.Add(g.Count() == 1 ? "Hay un vagón vacío" : $"Hay {g.Count()} vagones vacíos");
 
             if (faltas.Count == 0 && vagones.Sum(v => v.MasaT) > deLinea.Sum(l => Fisica.MasaMaxRemolcadaT(l.Locomotora, RampaMilesimas)))
@@ -67,8 +77,8 @@ namespace Trenes.Logica
             {
                 var grupos = new List<LineaPedido>();
                 foreach (var v in vagones) { var l = Lineas.First(x => x.Vale(v)); if (grupos.Count == 0 || grupos[grupos.Count - 1] != l) grupos.Add(l); }
-                if (grupos.Count > Lineas.Count) faltas.Add("Los vagones de cada mercancía tienen que ir seguidos");
-                else if (Orden == OrdenPedido.Exacto && !grupos.SequenceEqual(Lineas)) faltas.Add("El orden, desde la locomotora, tiene que ser: " + string.Join(", ", Lineas.Select(Nombre)));
+                if (grupos.Count > Lineas.Count) faltas.Add(DeViajeros ? "Los coches de cada clase tienen que ir seguidos" : "Los vagones de cada mercancía tienen que ir seguidos");
+                else if (Orden == OrdenPedido.Exacto && !grupos.SequenceEqual(Lineas)) faltas.Add("El orden, desde la locomotora, tiene que ser: " + string.Join(", ", Lineas.Select(l => DeViajeros ? l.De(cat) : cat.NombreMercancia(l.Mercancia, l.Subtipo))));
             }
             return faltas;
         }
@@ -123,6 +133,27 @@ namespace Trenes.Logica
             }
             for (int i = 0; i < grupos.Count; i++)
                 if (cuantos[i] > 0) pedido.Lineas.Add(new LineaPedido { Mercancia = grupos[i][0].Mercancia, Subtipo = grupos[i][0].Subtipo, Cantidad = cuantos[i] });
+            return pedido;
+        }
+
+        // ---- trenes de viajeros
+
+        /// <summary>Uno de cada tres pedidos.</summary>
+        public const int CadaCuantos = 3;
+        const int CochesMax = 7, PrimerasMax = 2;
+
+        /// <summary>
+        /// Un tren de coches, tan difícil como uno de mercancías de ese nivel. No mira los que hay: los que falten llegan después.
+        /// Siempre lleva alguno de segunda, dos de primera como mucho y nunca más de uno con cafetería.
+        /// </summary>
+        public static Pedido DeViajeros(int numero, int nivel, double largoCocheM, double largoMaxM, Azar azar)
+        {
+            var n = Datos(nivel); int tipos = Math.Max(2, Math.Min(n.grupos, 3)), max = Math.Min(n.max, CochesMax), total = Math.Max(1, Math.Min(azar.Entre(Math.Min(n.min, CochesMax - 2), max), (int)((largoMaxM - LargoLocomotoraM) / largoCocheM)));
+            var pedido = new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = n.orden, RampaMilesimas = azar.Entre(5, (int)RampaMaxima) };
+            bool cafeteria = total >= 2 && (tipos == 3 || azar.Entre(0, 1) == 1), primera = total >= (cafeteria ? 3 : 2) && (tipos == 3 || !cafeteria); int primeras = primera ? azar.Entre(1, Math.Min(PrimerasMax, total - (cafeteria ? 2 : 1))) : 0;
+            if (cafeteria) pedido.Lineas.Add(new LineaPedido { Coche = "cafeteria", Cantidad = 1 });
+            if (primera) pedido.Lineas.Add(new LineaPedido { Coche = "primera", Cantidad = primeras });
+            pedido.Lineas.Add(new LineaPedido { Coche = "segunda", Cantidad = total - primeras - (cafeteria ? 1 : 0) }); azar.Barajar(pedido.Lineas);
             return pedido;
         }
     }

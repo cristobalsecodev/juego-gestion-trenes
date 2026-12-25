@@ -9,8 +9,11 @@ namespace Trenes.Logica
     {
         public int Numero;
         public List<Vehiculo> Vehiculos = new List<Vehiculo>();
+        /// <summary>Trae coches sueltos para un pedido, igual que otros traen vagones.</summary>
+        public bool DeCoches;
         public double LongitudM => Vehiculos.Sum(v => v.LongitudM);
-        public bool DeViajeros => Vehiculos.Any(v => v.Plazas > 0);
+        /// <summary>Un tren ya hecho, de los que se piden para llevar a la gente.</summary>
+        public bool DeViajeros => !DeCoches && Vehiculos.Any(v => v.Plazas > 0);
     }
 
     /// <summary>
@@ -25,6 +28,8 @@ namespace Trenes.Logica
         /// <summary>Mercancías distintas entre las que se elige al traer vagones. Con pocas, hay varios vagones de cada una.</summary>
         const int Surtido = 6;
         const int PedidosPorNivel = 2;
+        /// <summary>Coches que sobran en un pedido de viajeros, contando los que quedaron del anterior. Son largos: con más, no quedaría sitio para maniobrar.</summary>
+        const int CochesDeMas = 2;
         /// <summary>Trenes que pueden esperar fuera a la vez.</summary>
         public const int EsperaMaxima = 3;
         const double TrenMaximoM = 250, MargenEntradaM = 2;
@@ -107,19 +112,20 @@ namespace Trenes.Logica
             return null;
         }
 
-        /// <summary>El jugador quiere más vagones. Falso si ya esperan demasiados trenes.</summary>
-        public bool PedirTren() { if (DeMercancias >= EsperaMaxima) return false; LlegaTren(); return true; }
+        /// <summary>El jugador quiere más vagones, o más coches si el pedido es de viajeros. Falso si ya esperan demasiados trenes.</summary>
+        public bool PedirTren() { if (ParaPedidos >= EsperaMaxima) return false; if (Pedido.DeViajeros) LleganCoches(Pedido.Lineas.Select(l => l.Coche), CochesDeMas); else LlegaTren(); return true; }
 
         /// <summary>
         /// Se va el tren que se conduce. Si es el del pedido y está bien, cuenta y llega el siguiente pedido. Una locomotora
         /// sola se puede ir siempre, y un tren de viajeros también. Si algo falla, lo devuelve y no pasa nada más: se corrige y se vuelve a intentar.
+        /// Cuando el pedido es de viajeros, un tren de coches se revisa como si fuera el suyo; con <paramref name="sinContar"/> se va de todas formas, y no cuenta ni como fallo.
         /// </summary>
-        public List<string> DarSalida()
+        public List<string> DarSalida(bool sinContar = false)
         {
             if (Patio.VelocidadMs > 0) return new List<string> { "El tren tiene que estar parado" };
             if (Patio.Conducida == null || Patio.Conducida.DeManiobras) return new List<string> { "Sube a la locomotora de línea del tren que va a salir" };
             var tren = Patio.CorteDe(Patio.Conducida); if (Patio.EnMarcha(tren)) return new List<string> { "El tren tiene que estar parado" };
-            bool sola = tren.Vehiculos.All(v => v.EsCoche || v.EsLocomotora && !v.DeManiobras);
+            bool sola = tren.Vehiculos.All(v => v.EsCoche || v.EsLocomotora && !v.DeManiobras) && (sinContar || !Pedido.DeViajeros || !tren.Vehiculos.Any(v => v.EsCoche));
             if (Ocupado(tren) is string no) return new List<string> { no };
             if (!sola)
             {
@@ -137,6 +143,7 @@ namespace Trenes.Logica
             if (Patio.HastaLaSalida(tren).camino.Select(p => Patio.ReservadoPor(p.Tramo)).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
             foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Cliente de) de.Viajeros += q.Cuantos;      // los que van dentro, a otra ciudad
             Patio.Quitar(tren); recorridos.RemoveAll(r => tren.Vehiculos.Contains(r.Locomotora));
+            if (sola && sinContar && RevisionesFallidas > 0) RevisionesFallidas--;
             if (!sola)
             {
                 Estrellas += 1 + (RevisionesFallidas == 0 ? 1 : 0) + (GolpesEnEstePedido == 0 ? 1 : 0);
@@ -151,23 +158,52 @@ namespace Trenes.Logica
 
         // ---- lo que llega
 
-        int DeMercancias => esperan.Count(t => !t.DeViajeros);
+        int ParaPedidos => esperan.Count(t => !t.DeViajeros);
+
+        /// <summary>Si ese pedido es de un tren de viajeros. En un mundo sin pueblo, ninguno.</summary>
+        public bool TocanViajeros(int numero) => numero % GeneradorPedidos.CadaCuantos == 0 && (Mundo == null || clientes.Any(c => c.EsPueblo));
 
         void Preparar()
         {
             double sitio = SitioParaVagones();
             int quiero = Nivel < 3 ? 1 : Nivel < 6 ? 2 : EsperaMaxima;
-            if (Pedido == null)
-                while (DeMercancias < quiero && Disponibles.Sum(v => v.LongitudM) < sitio || Disponibles.Count() < GeneradorPedidos.VagonesMax(Nivel)) LlegaTren();
+            // Los trenes de viajeros ya hechos, estén aquí o esperando: ni sus coches ni su locomotora cuentan para los pedidos.
+            var suyas = new HashSet<Vehiculo>(Patio.Cortes.Select(c => c.Vehiculos).Where(c => c.Any(v => v.Plazas > 0) && c.Any(v => v.EsLocomotora && !v.DeManiobras)).Concat(esperan.Where(t => t.DeViajeros).Select(t => t.Vehiculos)).SelectMany(c => c));
+            var coches = Todos.Where(v => v.EsCoche && !suyas.Contains(v)).ToList();
             if (Pedido == null)
             {
-                double largo = Math.Min(300, Patio.Red.Definicion.Tramos.Where(t => t != Linea).Select(t => t.LongitudM).DefaultIfEmpty(0).Max() - 20);
-                Pedido = GeneradorPedidos.Generar(PedidosCumplidos + 1, Nivel, ComoSiCargados(), largo, azar, DeLasZonas());
+                double largo = Math.Min(300, Patio.Red.Definicion.Tramos.Where(t => t != Linea).Select(t => t.LongitudM).DefaultIfEmpty(0).Max() - 20); int numero = PedidosCumplidos + 1;
+                if (TocanViajeros(numero))
+                {
+                    // Que no sea igual que uno de los trenes de viajeros que se pueden pedir: vendría hecho.
+                    int veces = 0; do Pedido = GeneradorPedidos.DeViajeros(numero, Nivel, Catalogo.Coches.Values.Max(c => c.LongitudM), largo, azar); while (VieneHecho(Pedido) && ++veces < 50);
+                    var faltan = Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l.Coche, Math.Max(0, l.Cantidad - coches.Count(l.Vale)))).ToList(); if (faltan.Count > 0) LleganCoches(faltan, CochesDeMas - (coches.Count + faltan.Count - Pedido.Lineas.Sum(l => l.Cantidad)));
+                }
+                else
+                {
+                    while (ParaPedidos < quiero && Disponibles.Concat(coches).Sum(v => v.LongitudM) < sitio || Disponibles.Count() < GeneradorPedidos.VagonesMax(Nivel) || ComoSiCargados().Select(v => (v.Mercancia, v.Subtipo)).Distinct().Count() < GeneradorPedidos.Mercancias(Nivel)) LlegaTren();
+                    Pedido = GeneradorPedidos.Generar(numero, Nivel, ComoSiCargados(), largo, azar, DeLasZonas());
+                }
                 GolpesEnEstePedido = 0; RevisionesFallidas = 0;
             }
-            // Siempre tiene que haber una locomotora que pueda con el pedido. Las de los trenes de viajeros no cuentan.
-            var suyas = new HashSet<Vehiculo>(Patio.Cortes.Select(c => c.Vehiculos).Concat(esperan.Select(t => t.Vehiculos)).Where(c => c.Any(v => v.Plazas > 0)).SelectMany(c => c));
+            // Siempre tiene que haber una locomotora que pueda con el pedido.
             if (!Todos.Any(v => v.EsLocomotora && !v.Locomotora.EsUnidad && !v.DeManiobras && !suyas.Contains(v) && Puede(v.Locomotora))) esperan.Add(new TrenEntrante { Numero = siguienteTren++, Vehiculos = { NuevaLocomotora() } });
+        }
+
+        bool VieneHecho(Pedido p) => p.Orden == OrdenPedido.Libre && Catalogo.TrenesViajeros.Any(t => t.Coches.Count == p.Lineas.Sum(l => l.Cantidad) && p.Lineas.All(l => t.Coches.Count(c => Catalogo.Coches[c].TipoDeCoche == l.Coche) == l.Cantidad));
+
+        // Esos coches y alguno de más, mezclados, para que haya que elegirlos.
+        void LleganCoches(IEnumerable<string> hacenFalta, int deMas)
+        {
+            var tren = new TrenEntrante { Numero = siguienteTren++, DeCoches = true, Vehiculos = { NuevaLocomotora() } };
+            var tipos = hacenFalta.ToList(); for (; deMas > 0; deMas--) tipos.Add(azar.Elegir(new[] { "segunda", "segunda", "primera", "cafeteria" }));
+            var vienen = new List<Vehiculo>(); double largo = tren.LongitudM;
+            foreach (string tipo in tipos)
+            {
+                var coche = Vehiculo.SinCarga(NuevoId(), azar.Elegir(Catalogo.Coches.Values.Where(c => c.TipoDeCoche == tipo).ToList()), azar.Entre(0, 1) == 1); if (largo + coche.LongitudM > TrenMaximoM) break;
+                vienen.Add(coche); largo += coche.LongitudM;
+            }
+            azar.Barajar(vienen); tren.Vehiculos.AddRange(vienen); esperan.Add(tren);
         }
 
         bool Puede(FichaLocomotora l) => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima) >= GeneradorPedidos.MasaMaxT(Nivel);
@@ -283,7 +319,7 @@ namespace Trenes.Logica
             Pueblos = clientes.Count == 0 ? null : clientes.Select(c => new ClienteGuardado { X = c.Zona.X, Fila = c.Zona.Fila, Viajeros = c.Viajeros, Pide = c.Pide, PideVagones = c.PideVagones, Llevados = c.Llevados, Guarda = c.guarda, PedidosCumplidos = c.PedidosCumplidos }).ToList(),
             Gente = Estaciones.Count == 0 ? null : Estaciones.Select(x => x.gente).ToList(),
             Guardadas = guardadas.Count == 0 ? null : guardadas.Select(g => new LocomotoraGuardada { Cochera = IndiceDe(g.cochera), Locomotora = VehiculoGuardado.De(g.locomotora) }).ToList(),
-            Esperan = esperan.Select(t => new TrenGuardado { Numero = t.Numero, Vehiculos = t.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
+            Esperan = esperan.Select(t => new TrenGuardado { Numero = t.Numero, DeCoches = t.DeCoches, Vehiculos = t.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
         });
 
         /// <summary>Sigue una partida guardada. Un tren que estuviera en marcha queda parado, y los que iban solos vuelven a salir.</summary>
@@ -296,7 +332,7 @@ namespace Trenes.Logica
             var red = p.Patio.Red;
             foreach (var n in red.Nodos.Values) n.ADesviada = g.Desviadas.Contains(n.Id);
             foreach (var c in g.Cortes) p.Patio.Reponer(new Corte(c.Vehiculos.Select(v => v.Hacer(cat)), c.Camino.Select(s => new Paso(red.Tramos[s.Substring(0, s.Length - 1)], s.EndsWith(">"))), c.InicioM));
-            foreach (var t in g.Esperan) p.esperan.Add(new TrenEntrante { Numero = t.Numero, Vehiculos = t.Vehiculos.Select(v => v.Hacer(cat)).ToList() });
+            foreach (var t in g.Esperan) p.esperan.Add(new TrenEntrante { Numero = t.Numero, DeCoches = t.DeCoches, Vehiculos = t.Vehiculos.Select(v => v.Hacer(cat)).ToList() });
             foreach (var f in g.Faenas ?? new List<FaenaGuardada>()) p.faenas.Add(new Faena { Edificio = p.Trazado.Objetos[f.Edificio], Vagon = p.Patio.Vehiculos.First(v => v.Id == f.Vagon), Contenido = f.Contenido, FaltaS = f.FaltaS, DesvioM = f.DesvioM, TotalS = f.TotalS > 0 ? f.TotalS : p.Trazado.Ficha(p.Trazado.Objetos[f.Edificio]).Carga.Segundos });
             foreach (var x in g.Pueblos ?? new List<ClienteGuardado>())
             {
@@ -345,7 +381,7 @@ namespace Trenes.Logica
         sealed class FaenaGuardada { public int Edificio; public string Vagon; public Contenido Contenido; public double FaltaS, TotalS, DesvioM; }
         sealed class LocomotoraGuardada { public int Cochera; public VehiculoGuardado Locomotora; }
         sealed class CorteGuardado { public double InicioM; public List<string> Camino; public List<VehiculoGuardado> Vehiculos; }
-        sealed class TrenGuardado { public int Numero; public List<VehiculoGuardado> Vehiculos; }
+        sealed class TrenGuardado { public int Numero; public bool DeCoches; public List<VehiculoGuardado> Vehiculos; }
         sealed class VehiculoGuardado
         {
             public string Id, Ficha, Mercancia, Subtipo; public bool DeManiobras, Girado; public double MasaCargaT; public List<string> Cargas; public List<Grupo> Viajeros;
