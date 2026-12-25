@@ -25,9 +25,9 @@ La unidad es **M + R + M**, con el último girado 180°. Mide 75,93 m, pesa 156,
 
 | Nivel | M | R | Para qué |
 |---|---|---|---|
-| LOD0 | 60 967 | 39 632 | Primeros planos. Trae las animaciones |
-| LOD1 | 18 473 | 13 900 | Uso general |
-| LOD2 | 3 575 | 3 194 | Vista lejana |
+| LOD0 | 66 449 | 40 734 | Primeros planos. Trae las animaciones |
+| LOD1 | 19 299 | 14 626 | Uso general |
+| LOD2 | 4 331 | 3 666 | Vista lejana |
 
 Las cifras son triángulos. Los dos comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 
@@ -49,6 +49,7 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md). Además lleva
 | Masas, plazas y esfuerzo de arranque | — | Manual de conducción |
 | Longitud de cada coche | 25,85 y 24,23 m | Medida en el plano del manual. La caja del `M` lleva escrito 25,65 m, que cuadra |
 | Puertas, ventanas, bogie delantero y equipos del techo | — | Medidos en ese mismo plano |
+| Faros, rejilla y luna, vistos de frente | — | Medidos en las fotos de *Vía Libre* en las que la 449 y la 599 posan juntas |
 | Banda oscura en escalón, franjas y remates | — | Fotos |
 | Empate | 2,50 m | Medido en el plano |
 

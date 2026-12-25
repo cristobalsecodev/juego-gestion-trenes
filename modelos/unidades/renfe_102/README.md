@@ -6,6 +6,8 @@ El Talgo 350: 16 trenes que Talgo y Bombardier hicieron para la línea de Barcel
 
 ![El morro](renders/morro.jpg)
 
+![El faro](renders/faro.jpg)
+
 ![La cabeza motriz](renders/motriz.jpg)
 
 ![El tren completo](renders/tren.jpg)
@@ -33,9 +35,9 @@ Los remolques van sobre **rodales de un solo eje**, como los del [130](../renfe_
 
 | Nivel | M | PE | B | P | C | H | T | TE | Para qué |
 |---|---|---|---|---|---|---|---|---|---|
-| LOD0 | 64 697 | 18 465 | 13 410 | 14 602 | 6 922 | 13 250 | 15 610 | 18 169 | Primeros planos. Trae las animaciones |
-| LOD1 | 18 933 | 7 907 | 5 962 | 6 298 | 3 950 | 5 818 | 6 298 | 7 207 | Uso general |
-| LOD2 | 4 031 | 1 585 | 874 | 886 | 362 | 874 | 886 | 1 569 | Vista lejana |
+| LOD0 | 69 779 | 18 733 | 13 762 | 14 998 | 7 218 | 13 602 | 16 006 | 18 389 | Primeros planos. Trae las animaciones |
+| LOD1 | 18 267 | 8 055 | 6 186 | 6 542 | 4 126 | 6 042 | 6 542 | 7 323 | Uso general |
+| LOD2 | 4 165 | 1 821 | 1 122 | 1 154 | 610 | 1 122 | 1 154 | 1 725 | Vista lejana |
 
 Las cifras son triángulos. Los ocho comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 
@@ -57,10 +59,10 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md). Además lleva
 | Altura | 4,03 (`M`) y 3,365 m | Publicada la segunda; de la primera se publican 4,00 m |
 | Entre pivotes de la motriz, empate | 11,00 y 2,65 m | Publicados |
 | Suelo y radio de rueda | 0,756 m; 520 y 440 mm | Publicados, menos el radio del remolque, que es el del 130 |
-| Perfil del morro, lunas, faros, ventanas, puertas, franjas, rejillas y rótulos | — | Medidos en escaneos laterales sin perspectiva de un tren completo |
-| Morro en planta | — | Estimado, con fotos y tomando como guía el del 130 |
+| Perfil del morro, ventanas, puertas, franjas, rejillas y rótulos | — | Medidos en escaneos laterales sin perspectiva de un tren completo |
+| Morro en planta, lunas, faros y pico | — | Ajustados a seis fotos a la vez, con los escaneos como plano del costado |
 
-Fuentes: Wikipedia ([en inglés](https://en.wikipedia.org/wiki/Renfe_Class_102), [en español](https://es.wikipedia.org/wiki/Serie_102_de_Renfe) y [en alemán](https://de.wikipedia.org/wiki/RENFE-Baureihe_102)) y los [escaneos de dllu en Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Renfe_Class_102), que no se incluyen aquí.
+Fuentes: Wikipedia ([en inglés](https://en.wikipedia.org/wiki/Renfe_Class_102), [en español](https://es.wikipedia.org/wiki/Serie_102_de_Renfe) y [en alemán](https://de.wikipedia.org/wiki/RENFE-Baureihe_102)), los [escaneos de dllu en Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Renfe_Class_102) y fotos de Flickr. Ninguna imagen se incluye aquí.
 
 ## Volver a generarlo
 
