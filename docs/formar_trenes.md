@@ -148,7 +148,7 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 
 ## Lo que piden las zonas
 
-**Propuesto:** todas las zonas piden algo que dan las demás, para que cada viaje sirva de algo.
+**Decidido:** todas las zonas piden algo que dan las demás, para que cada viaje sirva de algo. **Propuesto** todo lo demás:
 
 - **Cada zona necesita hasta tres cosas,** de las que dan las otras zonas del mapa, y las va pidiendo por turno. Las primeras son las más suyas: carbón para los hornos de la acería, madera para apuntalar la mina. Con cualquier mezcla de zonas, lo que da una lo necesita alguna otra. En un mapa pequeño, alguna puede no pedir nada.
 - **Empieza por 4 vagones** y cada pedido completo tiene uno más que el anterior, hasta 12.
