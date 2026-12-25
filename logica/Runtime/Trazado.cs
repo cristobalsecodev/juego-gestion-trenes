@@ -269,6 +269,15 @@ namespace Trenes.Logica
             return t;
         }
 
+        /// <summary>Lo mismo en un mapa de otro tamaño y con lo que hay en sus zonas, sin sus edificios que cargan vagones. Lo que no cabe se queda sin poner.</summary>
+        internal Trazado EnMundo(Terreno limites, double velocidadMaxKmh, IEnumerable<Objeto> nuevos)
+        {
+            var t = Copia(); t.Limites = limites; t.VelocidadMaxKmh = velocidadMaxKmh; t.objetos.RemoveAll(o => Ficha(o).Carga != null);
+            foreach (var o in nuevos) { t.objetos.Add(o); if (t.ErrorDeObjeto(o) != null) t.objetos.RemoveAt(t.objetos.Count - 1); }
+            string error = t.Error(); if (error != null) throw new InvalidOperationException(error);
+            return t;
+        }
+
         // Una curva puede acabar donde empieza la parte protegida, pero no tocarla más allá ni cruzarla.
         bool EnLinea(Pieza p) => p.Curva != null ? p.Curva.Muestras.Any(m => m.sitio.X > Salida.ProtegidaDesdeX * CeldaM + 0.1 && Math.Abs(m.sitio.Z + Salida.Fila * SeparacionM) < EntreViasM) : (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
 

@@ -32,6 +32,8 @@ namespace Trenes.Logica
         public Trazado Trazado { get; private set; }
         /// <summary>Cambia por otro al construir: ver <see cref="Construir"/>.</summary>
         public Patio Patio { get; private set; }
+        /// <summary>Sus zonas, o null si se juega solo en la playa.</summary>
+        public Mundo Mundo { get; private set; }
         readonly Azar azar;
         readonly List<TrenEntrante> esperan = new List<TrenEntrante>();
         int siguienteId = 1, siguienteTren = 1;
@@ -53,9 +55,9 @@ namespace Trenes.Logica
         Partida(Catalogo cat, Trazado trazado, Azar azar) { Catalogo = cat; Trazado = trazado; Patio = new Patio(new Red(trazado.Compilar())); this.azar = azar; }
 
         /// <summary>Con pedidos cumplidos y estrellas, se empieza de cero en la playa pero sin perder lo ganado.</summary>
-        public static Partida Nueva(Catalogo cat, Trazado trazado, ulong semilla, string maniobras = "renfe_310", int pedidosCumplidos = 0, int estrellas = 0)
+        public static Partida Nueva(Catalogo cat, Trazado trazado, ulong semilla, string maniobras = "renfe_310", int pedidosCumplidos = 0, int estrellas = 0, Mundo mundo = null)
         {
-            var p = new Partida(cat, trazado, new Azar(semilla)) { PedidosCumplidos = pedidosCumplidos, Estrellas = estrellas };
+            var p = new Partida(cat, trazado, new Azar(semilla)) { Mundo = mundo, PedidosCumplidos = pedidosCumplidos, Estrellas = estrellas };
             var loco = Vehiculo.Nueva(p.NuevoId(), cat.Locomotoras[maniobras], true);
             var aqui = new Pieza(trazado.Maniobras.X, trazado.Maniobras.Fila, 0);
             var via = p.Patio.Red.Definicion.Tramos.First(t => t.Piezas.Contains(aqui));
@@ -136,7 +138,7 @@ namespace Trenes.Logica
             if (Pedido == null)
             {
                 double largo = Math.Min(300, Patio.Red.Definicion.Tramos.Where(t => t != Linea).Select(t => t.LongitudM).DefaultIfEmpty(0).Max() - 20);
-                Pedido = GeneradorPedidos.Generar(PedidosCumplidos + 1, Nivel, ComoSiCargados(), largo, azar);
+                Pedido = GeneradorPedidos.Generar(PedidosCumplidos + 1, Nivel, ComoSiCargados(), largo, azar, DeLasZonas());
                 GolpesEnEstePedido = 0; RevisionesFallidas = 0;
             }
             // Siempre tiene que haber una locomotora que pueda con el pedido.
@@ -156,13 +158,17 @@ namespace Trenes.Logica
             return vias.Sum() * Ocupacion;
         }
 
+        List<string> DeLasZonas() => Mundo == null ? new List<string>() : Mundo.Zonas.SelectMany(z => Catalogo.Mundo.Zona(z.Tipo).Mercancias).ToList();
+
         void LlegaTren()
         {
             var tren = new TrenEntrante { Numero = siguienteTren++, Vehiculos = { NuevaLocomotora() } };
             // Primero las mercancías que ya hay en la playa y, si faltan hasta completar el surtido, otras nuevas.
             var otras = Catalogo.Vagones.Values.SelectMany(v => v.Mercancias).Distinct().ToList(); azar.Barajar(otras);
+            // En un mundo, lo que dan sus zonas va por delante: todos los trenes traen algo de ellas.
+            var suyas = DeLasZonas(); otras = otras.OrderBy(m => suyas.Contains(m) ? 0 : 1).ToList();
             var surtido = Vagones.Where(v => !v.Vacio).GroupBy(v => v.Mercancia).OrderByDescending(g => g.Count()).Select(g => g.Key).Take(Surtido - 1).Union(otras).Take(Surtido).ToList();
-            azar.Barajar(surtido); var mercancias = surtido.Take(azar.Entre(2, 4)).ToList();
+            azar.Barajar(surtido); var mercancias = surtido.OrderBy(m => suyas.Contains(m) ? 0 : 1).Take(azar.Entre(2, 4)).ToList();
             var vacias = LlegaranVacios(mercancias);
             int cuantos = azar.Entre(4 + Nivel / 2, 6 + Nivel / 2); var vagones = new List<Vehiculo>(); double largo = tren.LongitudM;
             string mercancia = null;
@@ -218,7 +224,7 @@ namespace Trenes.Logica
         {
             Version = VersionGuardado, Azar = azar.Estado.ToString(), SiguienteId = siguienteId, SiguienteTren = siguienteTren, Pedido = Pedido,
             PedidosCumplidos = PedidosCumplidos, Estrellas = Estrellas, Golpes = GolpesEnEstePedido, RevisionesFallidas = RevisionesFallidas,
-            Trazado = Trazado.AJson(), Conducida = Patio.Conducida?.Id,
+            Trazado = Trazado.AJson(), Mundo = Mundo, Conducida = Patio.Conducida?.Id,
             Desviadas = Patio.Red.Definicion.Nodos.Where(n => n.ADesviada).Select(n => n.Id).ToList(),
             Cortes = Patio.Cortes.Select(c => new CorteGuardado { InicioM = c.InicioM, Camino = c.Camino.Select(p => p.ToString()).ToList(), Vehiculos = c.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
             Faenas = faenas.Count == 0 ? null : faenas.Select(f => new FaenaGuardada { Edificio = IndiceDe(f.Edificio), Vagon = f.Vagon.Id, Contenido = f.Contenido, FaltaS = f.FaltaS, DesvioM = f.DesvioM }).ToList(),
@@ -232,7 +238,7 @@ namespace Trenes.Logica
             var g = Json.Leer<Guardado>(json);
             if (g.Version != VersionGuardado) throw new NotSupportedException($"Partida guardada con la versión {g.Version}");
             var p = new Partida(cat, Trazado.DesdeJson(g.Trazado, cat.Construcciones), new Azar(ulong.Parse(g.Azar)))
-            { siguienteId = g.SiguienteId, siguienteTren = g.SiguienteTren, Pedido = g.Pedido, PedidosCumplidos = g.PedidosCumplidos, Estrellas = g.Estrellas, GolpesEnEstePedido = g.Golpes, RevisionesFallidas = g.RevisionesFallidas };
+            { Mundo = g.Mundo, siguienteId = g.SiguienteId, siguienteTren = g.SiguienteTren, Pedido = g.Pedido, PedidosCumplidos = g.PedidosCumplidos, Estrellas = g.Estrellas, GolpesEnEstePedido = g.Golpes, RevisionesFallidas = g.RevisionesFallidas };
             var red = p.Patio.Red;
             foreach (var n in red.Nodos.Values) n.ADesviada = g.Desviadas.Contains(n.Id);
             foreach (var c in g.Cortes) p.Patio.Reponer(new Corte(c.Vehiculos.Select(v => v.Hacer(cat)), c.Camino.Select(s => new Paso(red.Tramos[s.Substring(0, s.Length - 1)], s.EndsWith(">"))), c.InicioM));
@@ -248,6 +254,7 @@ namespace Trenes.Logica
             public int Version, SiguienteId, SiguienteTren, PedidosCumplidos, Estrellas, Golpes, RevisionesFallidas;
             public string Azar, Trazado, Conducida;
             public Pedido Pedido;
+            public Mundo Mundo;
             public List<string> Desviadas;
             public List<CorteGuardado> Cortes;
             public List<TrenGuardado> Esperan;

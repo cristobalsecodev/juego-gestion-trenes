@@ -62,13 +62,16 @@ namespace Trenes.Logica
         /// <summary>Los edificios que cargan vagones y tienen la vía puesta en su sitio.</summary>
         public IEnumerable<Trazado.Objeto> Cargaderos => Trazado.Objetos.Where(o => Trazado.Ficha(o).Carga != null && Trazado.Piezas.Any(p => p.Inicio.Equals((o.X, o.Fila)) || p.Fin.Equals((o.X, o.Fila))));
 
+        /// <summary>Las mercancías que un edificio puede cargar donde está. En un mundo, y si no se ha elegido otra cosa, solo las que da su zona.</summary>
+        public IEnumerable<string> LoQueCarga(Trazado.Objeto o) => Trazado.Ficha(o).Carga.Mercancias.Where(m => Mundo == null || Mundo.Da(Catalogo, o.X, o.Fila, m));
+
         /// <summary>Lo que un edificio le puede meter a un vagón.</summary>
-        IEnumerable<(string mercancia, string subtipo)> Cabe(FichaCargadero e, FichaVagon v) =>
-            e.Mercancias.Where(v.Mercancias.Contains).SelectMany(m => Catalogo.Mercancias[m].Subtipos.Count == 0 ? new[] { (m, (string)null) }
+        IEnumerable<(string mercancia, string subtipo)> Cabe(Trazado.Objeto o, FichaVagon v) =>
+            LoQueCarga(o).Where(v.Mercancias.Contains).SelectMany(m => Catalogo.Mercancias[m].Subtipos.Count == 0 ? new[] { (m, (string)null) }
                 : Catalogo.Mercancias[m].Subtipos.Keys.Where(s => Cargador.Elegir(v, m, s, Catalogo, new Azar(1)) != null).Select(s => (m, s)));
 
         /// <summary>Lo que se le puede meter a un vagón con los edificios que hay en la playa.</summary>
-        public IEnumerable<(string mercancia, string subtipo)> SePuedeCargar(FichaVagon v) => Cargaderos.SelectMany(o => Cabe(Trazado.Ficha(o).Carga, v)).Distinct();
+        public IEnumerable<(string mercancia, string subtipo)> SePuedeCargar(FichaVagon v) => Cargaderos.SelectMany(o => Cabe(o, v)).Distinct();
 
         /// <summary>
         /// Los vagones a los que llega un edificio. Normalmente es solo el que está en su punto de carga. Una rampa está al final de
@@ -96,7 +99,7 @@ namespace Trenes.Logica
                 var e = Trazado.Ficha(o).Carga; var alcance = AlAlcance(o).Where(v => !faenas.Any(f => f.Vagon == v)).ToList();
                 // En una rampa se llena primero el vagón del fondo y se vacía primero el de delante: no se puede saltar por encima.
                 var vacio = alcance.TakeWhile(v => v.Vacio).LastOrDefault(); var lleno = alcance.FirstOrDefault(v => !v.Vacio);
-                if (vacio != null) r.AddRange(Cabe(e, vacio.Vagon).Select(x => new Oferta { Edificio = o, Vagon = vacio, Mercancia = x.mercancia, Subtipo = x.subtipo }));
+                if (vacio != null) r.AddRange(Cabe(o, vacio.Vagon).Select(x => new Oferta { Edificio = o, Vagon = vacio, Mercancia = x.mercancia, Subtipo = x.subtipo }));
                 if (lleno != null && e.Mercancias.Contains(lleno.Mercancia)) r.Add(new Oferta { Edificio = o, Vagon = lleno });
             }
             return r;
@@ -146,7 +149,7 @@ namespace Trenes.Logica
             {
                 if (!(Corte.MetrosHasta(camino, tren.InicioM, o.X, o.Fila) is double s)) continue;
                 var util = Pedido.Lineas.Where(l => Patio.Vehiculos.Count(l.Vale) < l.Cantidad).ToList(); double desde = 0;
-                foreach (var v in tren.Vehiculos) { if (v.Vacio && Cabe(Trazado.Ficha(o).Carga, v.Vagon).Any(x => util.Any(l => l.Mercancia == x.mercancia && l.Subtipo == x.subtipo))) Mirar(s - desde - v.LongitudM / 2); desde += v.LongitudM; }
+                foreach (var v in tren.Vehiculos) { if (v.Vacio && Cabe(o, v.Vagon).Any(x => util.Any(l => l.Mercancia == x.mercancia && l.Subtipo == x.subtipo))) Mirar(s - desde - v.LongitudM / 2); desde += v.LongitudM; }
             }
             if (tren.Vehiculos.All(v => v.EsLocomotora) && tren.LongitudM <= LargoPuenteM)
                 foreach (var o in puentes) if (Corte.MetrosHasta(camino, tren.InicioM, o.X, o.Fila) is double s) Mirar(s - tren.LongitudM / 2);
@@ -159,7 +162,7 @@ namespace Trenes.Logica
         HashSet<string> LlegaranVacios(List<string> mercancias)
         {
             var r = new HashSet<string>(); if (PedidosCumplidos < PedidosSinVacios) return r;
-            var aqui = Cargaderos.SelectMany(o => Trazado.Ficha(o).Carga.Mercancias).Distinct().Where(m => Catalogo.Vagones.Values.Any(v => v.Mercancias.Contains(m))).ToList();
+            var aqui = Cargaderos.SelectMany(LoQueCarga).Distinct().Where(m => Catalogo.Vagones.Values.Any(v => v.Mercancias.Contains(m))).ToList();
             if (aqui.Count == 0) return r;
             if (!mercancias.Any(aqui.Contains) && azar.Entre(0, 3) > 0) mercancias[mercancias.Count - 1] = azar.Elegir(aqui);
             foreach (var m in mercancias.Where(aqui.Contains)) if (azar.Entre(0, 2) > 0) r.Add(m);

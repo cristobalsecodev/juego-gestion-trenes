@@ -32,6 +32,43 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - El juego solo trae vagones hasta llenar un 30 % de las vías, para que quede sitio donde maniobrar. Con más vías construidas, llegan más. Pidiendo trenes se puede pasar de ahí.
 - Vale cualquier locomotora de línea que pueda con el peso, o varias. Siempre hay una que puede, en la playa o esperando.
 
+## Elegir el mundo
+
+**Decidido:** antes de empezar se eligen las zonas del mapa según lo que se quiera cargar, y el juego inventa uno distinto cada vez. El mapa es pequeño, mediano o grande. El jugador pone los cargaderos y las vías que unen las zonas.
+
+**Propuesto** lo demás:
+
+| Zona | Qué da | Qué hay |
+|---|---|---|
+| Monte maderero | Madera | Bosque, aserradero y pilas de troncos |
+| Mina de carbón | Carbón | Mina y montones |
+| Cantera | Balasto | Cantera y montones |
+| Puerto | Contenedores | Muelle, grúas, barcos y mar |
+| Campo de cereal | Grano y abono | Campos, cooperativa y silos |
+| Cementera | Cemento y ceniza | Fábrica |
+| Refinería | Combustible | Refinería y depósitos |
+| Acería | Bobinas, acero y chatarra | Acería y chatarrería |
+| Polígono industrial | Mercancía en palés y paquetería | Naves |
+| Fábrica de automóviles | Automóviles | Fábrica |
+| Cuartel | Vehículos militares | Cuartel |
+| Pueblo | Viajeros, más adelante | Casas, plaza, iglesia y estación. De momento es decorado |
+
+| Tamaño | Terreno | Zonas |
+|---|---|---|
+| Pequeño | 2,6 × 1,1 km | Hasta 3 |
+| Mediano | 3,6 × 1,6 km | Hasta 6 |
+| Grande | 4,8 × 2,2 km | Hasta 9 |
+
+- Si se eligen más zonas de las que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
+- Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
+- **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará. Para vaciar vagones sirve en cualquier parte. Al empezar se puede elegir que cargue en cualquier sitio.
+- Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
+- Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren. Se puede ir a 60 km/h, porque hay más distancia.
+- Los edificios de las zonas se pueden quitar, y también poner otros.
+- Se puede jugar sin zonas, como hasta ahora. Las partidas ya empezadas siguen igual.
+
+Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
+
 ## La playa de vías
 
 Así empieza:
@@ -95,7 +132,7 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 
 ### Edificios
 
-También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, grúas, muelles, puente giratorio, cocheras, surtidores, talleres, luces y montones. La lista está en [`datos/construcciones.json`](../datos/construcciones.json).
+También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, grúas, muelles, puente giratorio, cocheras, surtidores, talleres, luces, montones, fábricas y casas de pueblo. La lista está en [`datos/construcciones.json`](../datos/construcciones.json).
 
 - Los que cargan vagones van al lado de una vía, y se elige a qué lado. La cochera, el puente giratorio y las rampas, donde acaba una vía.
 - No pueden pisar una vía ni otro edificio, y donde hay uno no se puede tender vía.
@@ -180,8 +217,8 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Varios trenes solos a la vez,** esperándose unos a otros. Y dar varias órdenes seguidas: «coge los de la vía 3, déjalos en la 5 y vuelve».
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
-- **Un mundo por zonas** alrededor de la playa: ver la [propuesta](ciudad.md).
-- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas y los montones siguen siendo de adorno.
+- **Lo que falta del mundo:** viajeros, dinero y un pueblo que crezca. Ver la [propuesta](ciudad.md).
+- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones, las fábricas y las casas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
 - **Viajeros:** de momento, solo mercancías.

@@ -95,15 +95,16 @@ namespace Trenes.Logica
         public static int Mercancias(int nivel) => Datos(nivel).grupos;
         static (int grupos, int min, int max, OrdenPedido orden) Datos(int nivel) => Niveles[Math.Max(1, Math.Min(nivel, Niveles.Length)) - 1];
 
-        public static Pedido Generar(int numero, int nivel, IEnumerable<Vehiculo> vagones, double largoMaxM, Azar azar)
+        public static Pedido Generar(int numero, int nivel, IEnumerable<Vehiculo> vagones, double largoMaxM, Azar azar, ICollection<string> mejor = null)
         {
             var n = Datos(nivel);
             var pedido = new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = n.orden, RampaMilesimas = azar.Entre(5, (int)RampaMaxima) };
             var grupos = vagones.GroupBy(v => (v.Mercancia, v.Subtipo)).Select(g => g.ToList()).ToList();
             azar.Barajar(grupos);
-            // Mejor mercancías de las que haya vagones de sobra para lo que pide el nivel.
+            // Mejor mercancías de las que haya vagones de sobra para lo que pide el nivel y, a casi igualdad, las de «mejor».
             int comodo = (n.max + n.grupos - 1) / n.grupos;
-            grupos = grupos.OrderByDescending(g => Math.Min(g.Count, comodo)).Take(n.grupos).ToList();
+            bool Mejor(List<Vehiculo> g) => mejor != null && mejor.Contains(g[0].Mercancia);
+            grupos = grupos.OrderByDescending(g => Math.Min(g.Count, comodo) + (Mejor(g) ? 1 : 0)).ThenByDescending(Mejor).Take(n.grupos).ToList();
             azar.Barajar(grupos);
             double masaMax = MasaMaxT(nivel), masa = 0, largo = LargoLocomotoraM;
             var cuantos = new int[grupos.Count];

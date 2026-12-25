@@ -1,0 +1,181 @@
+{
+	"celdas": 44, "filas": 66,
+	"lugares": ["Valdehierro", "Robledal", "Peñalba", "Fuentelarga", "Montejo", "Arroyohondo", "Castrillo", "Navalcorta", "Villarquemada", "Torremocha", "Salinas", "Encinar", "Matagrande", "Cerrillo", "Valdeluz", "Pozohondo", "Riofrío", "Campillo", "Hontanar", "Quintanar", "Piedrahíta", "Almendral", "Ribera", "Olmedilla"],
+	"tamanos": [
+		{"id": "pequeno", "nombre": "Pequeño", "celdas": 192, "filas": 244, "zonas": 3},
+		{"id": "mediano", "nombre": "Mediano", "celdas": 266, "filas": 356, "zonas": 6},
+		{"id": "grande", "nombre": "Grande", "celdas": 356, "filas": 488, "zonas": 9}
+	],
+	"zonas": [
+		{"id": "monte", "nombre": "Monte maderero", "rotulo": "Monte de {0}", "mercancias": ["madera"],
+			"suelos": [
+				{"tipo": "bosque", "x": 0, "fila": 0, "hasta_x": 44, "hasta_fila": 66},
+				{"tipo": "tierra", "x": 6, "fila": 11, "hasta_x": 32, "hasta_fila": 27}
+			],
+			"objetos": [
+				{"tipos": ["aserradero"], "x": 11, "fila": 26, "girado": true},
+				{"tipos": ["parque_madera"], "x": 18, "fila": 26, "girado": true},
+				{"tipos": ["pila_troncos"], "x": 22, "fila": 22},
+				{"tipos": ["pila_troncos"], "x": 22, "fila": 24},
+				{"tipos": ["pila_troncos"], "x": 24, "fila": 22},
+				{"tipos": ["pila_troncos"], "x": 24, "fila": 24},
+				{"tipos": ["pila_troncos"], "x": 26, "fila": 22},
+				{"tipos": ["pila_troncos"], "x": 26, "fila": 24},
+				{"tipos": ["pila_troncos"], "x": 28, "fila": 22},
+				{"tipos": ["pila_troncos"], "x": 28, "fila": 24}
+			]
+		},
+		{"id": "mina", "nombre": "Mina de carbón", "rotulo": "Mina de {0}", "mercancias": ["carbon"],
+			"suelos": [
+				{"tipo": "carbon", "x": 6, "fila": 9, "hasta_x": 28, "hasta_fila": 27}
+			],
+			"objetos": [
+				{"tipos": ["mina_carbon"], "x": 11, "fila": 26, "girado": true},
+				{"tipos": ["monton_carbon"], "x": 18, "fila": 17},
+				{"tipos": ["monton_carbon"], "x": 18, "fila": 22},
+				{"tipos": ["monton_carbon"], "x": 21, "fila": 17},
+				{"tipos": ["monton_carbon"], "x": 21, "fila": 22},
+				{"tipos": ["monton_carbon"], "x": 24, "fila": 17},
+				{"tipos": ["monton_carbon"], "x": 24, "fila": 22}
+			]
+		},
+		{"id": "cantera", "nombre": "Cantera", "rotulo": "Cantera de {0}", "mercancias": ["balasto"],
+			"suelos": [
+				{"tipo": "grava", "x": 6, "fila": 7, "hasta_x": 28, "hasta_fila": 27}
+			],
+			"objetos": [
+				{"tipos": ["cantera"], "x": 11, "fila": 26, "girado": true},
+				{"tipos": ["monton_balasto"], "x": 18, "fila": 17},
+				{"tipos": ["monton_balasto"], "x": 18, "fila": 22},
+				{"tipos": ["monton_balasto"], "x": 21, "fila": 17},
+				{"tipos": ["monton_balasto"], "x": 21, "fila": 22},
+				{"tipos": ["monton_balasto"], "x": 24, "fila": 17},
+				{"tipos": ["monton_balasto"], "x": 24, "fila": 22}
+			]
+		},
+		{"id": "puerto", "nombre": "Puerto", "rotulo": "Puerto de {0}", "mercancias": ["contenedores"], "costa": true,
+			"suelos": [
+				{"tipo": "cemento", "x": 0, "fila": 20, "hasta_x": 44, "hasta_fila": 66}
+			],
+			"objetos": [
+				{"tipos": ["centro_logistico"], "x": 10, "fila": 38, "girado": true},
+				{"tipos": ["centro_logistico"], "x": 26, "fila": 38, "girado": true}
+			],
+			"adornos": [
+				{"modelo": "modelos/escenario/industrias/Muelle_Puerto", "derecha_m": 3, "abajo_m": 297, "veces": 24, "cada_m": 24},
+				{"modelo": "modelos/escenario/industrias/Grua_Puerto", "derecha_m": 120, "abajo_m": 297},
+				{"modelo": "modelos/escenario/industrias/Grua_Puerto", "derecha_m": 175, "abajo_m": 297},
+				{"modelo": "modelos/agua/barcos/Carguero_Contenedores", "derecha_m": 150, "abajo_m": 337.5},
+				{"modelo": "modelos/agua/barcos/Granelero", "derecha_m": 360, "abajo_m": 335.5},
+				{"modelo": "modelos/agua/barcos/Pesquero", "derecha_m": -60, "abajo_m": 375},
+				{"modelo": "modelos/agua/barcos/Velero", "derecha_m": 300, "abajo_m": 465},
+				{"modelo": "modelos/agua/costa/Faro", "derecha_m": 640, "abajo_m": 309}
+			]
+		},
+		{"id": "campo", "nombre": "Campo de cereal", "rotulo": "Campos de {0}", "mercancias": ["grano", "abono"],
+			"suelos": [
+				{"tipo": "trigo", "x": 0, "fila": 0, "hasta_x": 17, "hasta_fila": 11},
+				{"tipo": "arado", "x": 18, "fila": 0, "hasta_x": 44, "hasta_fila": 11},
+				{"tipo": "trigo", "x": 24, "fila": 12, "hasta_x": 44, "hasta_fila": 28},
+				{"tipo": "tierra", "x": 6, "fila": 12, "hasta_x": 23, "hasta_fila": 27},
+				{"tipo": "girasoles", "x": 0, "fila": 50, "hasta_x": 20, "hasta_fila": 66},
+				{"tipo": "trigo", "x": 21, "fila": 50, "hasta_x": 44, "hasta_fila": 66}
+			],
+			"objetos": [
+				{"tipos": ["cooperativa"], "x": 10, "fila": 26, "girado": true},
+				{"tipos": ["silos_grano"], "x": 16, "fila": 22},
+				{"tipos": ["cobertizo_aperos"], "x": 20, "fila": 22}
+			]
+		},
+		{"id": "cementera", "nombre": "Cementera", "rotulo": "Cementera de {0}", "mercancias": ["cemento", "ceniza"],
+			"suelos": [
+				{"tipo": "cemento", "x": 6, "fila": 5, "hasta_x": 26, "hasta_fila": 29}
+			],
+			"objetos": [
+				{"tipos": ["cementera"], "x": 11, "fila": 28, "girado": true},
+				{"tipos": ["monton_balasto"], "x": 18, "fila": 18},
+				{"tipos": ["monton_balasto"], "x": 21, "fila": 18},
+				{"tipos": ["nave_industrial_a"], "x": 19, "fila": 25}
+			]
+		},
+		{"id": "refineria", "nombre": "Refinería", "rotulo": "Refinería de {0}", "mercancias": ["combustible"],
+			"suelos": [
+				{"tipo": "cemento", "x": 6, "fila": 5, "hasta_x": 28, "hasta_fila": 31}
+			],
+			"objetos": [
+				{"tipos": ["refineria"], "x": 11, "fila": 30, "girado": true},
+				{"tipos": ["parque_combustible"], "x": 18, "fila": 30, "girado": true},
+				{"tipos": ["parque_combustible"], "x": 23, "fila": 30, "girado": true}
+			]
+		},
+		{"id": "aceria", "nombre": "Acería", "rotulo": "Acería de {0}", "mercancias": ["bobinas", "acero", "chatarra"],
+			"suelos": [
+				{"tipo": "grava", "x": 6, "fila": 13, "hasta_x": 30, "hasta_fila": 32}
+			],
+			"objetos": [
+				{"tipos": ["aceria"], "x": 12, "fila": 30, "girado": true},
+				{"tipos": ["chatarreria"], "x": 19, "fila": 30, "girado": true},
+				{"tipos": ["pila_chatarra"], "x": 23, "fila": 22},
+				{"tipos": ["pila_chatarra"], "x": 23, "fila": 26},
+				{"tipos": ["pila_chatarra"], "x": 25, "fila": 22},
+				{"tipos": ["pila_chatarra"], "x": 25, "fila": 26},
+				{"tipos": ["pila_chatarra"], "x": 27, "fila": 22},
+				{"tipos": ["pila_chatarra"], "x": 27, "fila": 26}
+			]
+		},
+		{"id": "poligono", "nombre": "Polígono industrial", "rotulo": "Polígono de {0}", "mercancias": ["paletizada", "paqueteria"],
+			"suelos": [
+				{"tipo": "cemento", "x": 3, "fila": 7, "hasta_x": 31, "hasta_fila": 31},
+				{"tipo": "asfalto", "x": 3, "fila": 17.2, "hasta_x": 31, "hasta_fila": 20.8}
+			],
+			"objetos": [
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 5, "fila": 12},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 5, "fila": 26},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 11, "fila": 12},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 11, "fila": 26},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 17, "fila": 12},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 17, "fila": 26},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 23, "fila": 12},
+				{"tipos": ["nave_industrial_a", "nave_industrial_b"], "x": 23, "fila": 26}
+			]
+		},
+		{"id": "coches", "nombre": "Fábrica de automóviles", "rotulo": "Automóviles {0}", "mercancias": ["automoviles"],
+			"suelos": [
+				{"tipo": "cemento", "x": 7, "fila": 3, "hasta_x": 29, "hasta_fila": 32}
+			],
+			"objetos": [
+				{"tipos": ["fabrica_automoviles"], "x": 13, "fila": 31, "girado": true},
+				{"tipos": ["nave_industrial_b"], "x": 21, "fila": 12},
+				{"tipos": ["nave_industrial_b"], "x": 21, "fila": 20}
+			]
+		},
+		{"id": "cuartel", "nombre": "Cuartel", "rotulo": "Cuartel de {0}", "mercancias": ["vehiculos_militares"],
+			"suelos": [
+				{"tipo": "tierra", "x": 6, "fila": 7, "hasta_x": 26, "hasta_fila": 27}
+			],
+			"objetos": [
+				{"tipos": ["cuartel"], "x": 12, "fila": 26, "girado": true}
+			]
+		},
+		{"id": "pueblo", "nombre": "Pueblo", "rotulo": "{0}", "mercancias": [], "viajeros": true,
+			"suelos": [
+				{"tipo": "asfalto", "x": 7.7, "fila": 5, "hasta_x": 8.3, "hasta_fila": 40},
+				{"tipo": "asfalto", "x": 23.7, "fila": 5, "hasta_x": 24.3, "hasta_fila": 40},
+				{"tipo": "asfalto", "x": 15.7, "fila": 24, "hasta_x": 16.3, "hasta_fila": 40},
+				{"tipo": "asfalto", "x": 7.7, "fila": 38.6, "hasta_x": 24.3, "hasta_fila": 40.4},
+				{"tipo": "cemento", "x": 12.4, "fila": 10, "hasta_x": 21, "hasta_fila": 18.5}
+			],
+			"objetos": [
+				{"tipos": ["iglesia_pueblo"], "x": 14, "fila": 14},
+				{"tipos": ["ayuntamiento"], "x": 20, "fila": 14, "girado": true},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 7, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 9, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 23, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 25, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 15, "fila": 25, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 17, "fila": 25, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["estacion_pueblo"], "x": 16, "fila": 46, "girado": true}
+			]
+		}
+	]
+}

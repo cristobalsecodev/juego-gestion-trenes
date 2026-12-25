@@ -1,6 +1,6 @@
-# El mundo alrededor de la playa: propuesta
+# El mundo alrededor de la playa
 
-**Nada de esto está decidido ni programado.** El responsable del proyecto está dándole vueltas a la idea de abajo; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
+**Ya se puede elegir el mundo y jugar en él;** lo demás está sin decidir y sin programar. La idea de abajo es del responsable del proyecto; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
 
 ## La idea
 
@@ -14,7 +14,7 @@
 | Pueblo | Viajeros. Se genera un pueblecillo |
 | Otras | Cualquier mercancía que ya tenga vagón |
 
-- El mapa es pequeño, mediano o grande según cuántas zonas se elijan.
+- El mapa es pequeño, mediano o grande según cuántas zonas se elijan. **Esto ya funciona:** ver [«Elegir el mundo»](formar_trenes.md#elegir-el-mundo).
 - Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren. **Esto ya funciona** dentro de la playa.
 
 Así, la playa y el mundo son la misma partida, y no dos modos separados: los trenes que ahora llegan de fuera vendrían de tus zonas. Más adelante, el pueblo puede crecer si recibe lo que necesita.
@@ -36,7 +36,7 @@ Así, la playa y el mundo son la misma partida, y no dos modos separados: los tr
 | «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
 | Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
 
-Lo que falta es lo más grande: un terreno con cuestas, trenes que se conduzcan solos sin chocar, y el crecimiento de la ciudad.
+Lo que falta es lo más grande: un terreno con cuestas, varios trenes que vayan solos a la vez sin chocar, y el crecimiento de la ciudad.
 
 ## Las decisiones
 
@@ -54,15 +54,14 @@ Ordenadas por lo que condicionan a las demás. En cada una va primero lo que pro
 - Sin dinero. Se construye y se compra lo que se quiera.
 - Dinero para todo, con préstamos y quiebra.
 
-### 3. El mapa (idea del responsable, sin cerrar)
+### 3. El mapa (hecho; falta una decisión)
 
-- **Inventado por el juego con las zonas que se elijan,** en tres tamaños.
-- Antes se hablaba de uno hecho a mano o de un sitio real de España. Uno hecho a mano puede servir de prueba mientras se hace el generador.
+- **Inventado por el juego con las zonas que se elijan,** en tres tamaños. Programado.
 
-Falta elegir **dónde funciona un cargadero**:
+Falta elegir **dónde funciona un cargadero**. Se han programado las dos formas y se elige al empezar cada partida:
 
-- **En cualquier punto de su zona, que es amplia, con una opción al empezar para que valga en todo el mapa.** Propuesta. Así las zonas significan algo y queda sitio para elegir.
-- En cualquier parte del mapa, siempre. La zona sería solo decorado.
+- **En cualquier punto de su zona, que es amplia.** Propuesta, y lo que sale marcado. Así las zonas significan algo y queda sitio para elegir.
+- En cualquier parte del mapa. La zona es solo decorado.
 
 ### 4. Quién hace la ciudad (abierto)
 
@@ -91,7 +90,7 @@ Cada paso se puede jugar o probar antes del siguiente:
 1. ~~Más terreno, para poner los edificios donde se quiera.~~ Hecho.
 2. ~~Vías con nombre y trenes que van solos a ellas.~~ Hecho, un tren cada vez.
 3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
-4. La pantalla para elegir zonas y tamaño, y el juego que inventa el mapa.
+4. ~~La pantalla para elegir zonas y tamaño, y el juego que inventa el mapa.~~ Hecho.
 5. Varios trenes solos a la vez, que se esperan, y órdenes que se repiten.
 6. Viajeros y el pueblo.
 7. Dinero y compra de trenes, si se decide que haya.
