@@ -36,10 +36,14 @@ export function crearEscena(lienzo) {
   // ---- modelos
   const cargador = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), pedidos = new Map();
   // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
-  // Las texturas que comparten los coches de un tren vienen aparte: se piden una vez, y la tarjeta gráfica guarda una sola copia.
-  const deTrenes = new Map(), otraVez = (url, k = 0) => tex.loadAsync(url).catch(async e => { if (k === 2) throw e; await new Promise(r => setTimeout(r, 600 * 3 ** k)); return otraVez(url, k + 1) });
+  // Las texturas que comparten los coches de un tren vienen aparte, en un fichero por tren: se piden una vez, y la tarjeta gráfica guarda una sola copia.
+  const deTrenes = new Map(), juegos = new Map();
+  async function deTren(url) {
+    const [f, h] = url.split('#'); if (!juegos.has(f)) juegos.set(f, pedir(f).catch(e => { juegos.delete(f); throw e }));
+    const u = URL.createObjectURL(new Blob([Uint8Array.from(atob((await juegos.get(f))[h]), c => c.charCodeAt(0))], { type: 'image/webp' })); try { return await tex.loadAsync(u) } finally { URL.revokeObjectURL(u) }
+  }
   cargador.register(p => {
-    const suyo = new T.TextureLoader(p.options.manager); return p.textureLoader = { load(url, bien, _, mal) { if (!url.startsWith('modelos/')) return suyo.load(url, bien, undefined, mal); if (!deTrenes.has(url)) deTrenes.set(url, otraVez(url)); deTrenes.get(url).then(t => { const v = t.source.version, c = t.clone(); t.source.version = v; bien(c) }, e => { deTrenes.delete(url); mal(e) }) } }, { name: 'imagenes' };
+    const suyo = new T.TextureLoader(p.options.manager); return p.textureLoader = { load(url, bien, _, mal) { if (!url.startsWith('modelos/')) return suyo.load(url, bien, undefined, mal); if (!deTrenes.has(url)) deTrenes.set(url, deTren(url)); deTrenes.get(url).then(t => { const v = t.source.version, c = t.clone(); t.source.version = v; bien(c) }, e => { deTrenes.delete(url); mal(e) }) } }, { name: 'imagenes' };
   });
   // El modelo viene como glTF en texto. Se rehace el GLB aquí, para no tener que pedir otra vez los datos que lleva dentro.
   // De seis en seis y con reintentos: pedir cien ficheros de golpe puede hacer que el servidor frene.

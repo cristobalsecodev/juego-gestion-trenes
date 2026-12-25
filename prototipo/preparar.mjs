@@ -1,6 +1,6 @@
 // Deja en wwwroot lo que necesita la vista en 3D: la biblioteca three.js y los modelos del repositorio, aligerados.
 // Los niveles de detalle de cada modelo van en un solo fichero, uno por escena. No toca los originales. Los coches de un mismo tren
-// llevan todos las mismas texturas: van aparte, para bajarlas y tenerlas en memoria una sola vez.
+// llevan todos las mismas texturas: van aparte, en un fichero por tren, para bajarlas y tenerlas en memoria una sola vez.
 //   npm install && npm run preparar        (solo rehace lo que haya cambiado; «-- --todo» lo rehace entero)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.join(AQUI, '..'), DESTINO = path.join(AQUI, 'wwwroot/modelos'), YO = fileURLToPath(import.meta.url);
+const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.join(AQUI, '..'), DESTINO = path.join(AQUI, 'wwwroot/modelos'), SUELTAS = path.join(DESTINO, 'sueltas'), YO = fileURLToPath(import.meta.url);
 const leer = f => JSON.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
 const fichas = d => fs.readdirSync(path.join(RAIZ, 'datos', d)).filter(f => f.endsWith('.json')).map(f => leer(`datos/${d}/${f}`));
 const dir = d => [...new Set(fs.readdirSync(path.join(RAIZ, d)).filter(f => f.endsWith('_LOD0.glb')).map(f => d + '/' + f.slice(0, -9)))];
@@ -42,6 +42,8 @@ const LISTA = Object.values(Object.fromEntries([
 ].map(x => [x[0], x])));      // sin repetir
 const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel
 
+const deTren = ruta => /\/(unidades|coches)\//.test(ruta), json = f => JSON.parse(fs.readFileSync(path.join(DESTINO, f), 'utf8'));
+
 // De GLB a glTF en texto, con los datos dentro: hay sitios web que no sirven ficheros .glb.
 function aTexto(glb) {
   const n = glb.readUInt32LE(12), j = JSON.parse(glb.toString('utf8', 20, 20 + n)); j.buffers[0].uri = 'data:application/octet-stream;base64,' + glb.toString('base64', 28 + n, 28 + n + glb.readUInt32LE(20 + n)); return JSON.stringify(j);
@@ -50,13 +52,13 @@ function aTexto(glb) {
 async function modelo(ruta, niveles) {
   await MeshoptEncoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-  const deTren = n => n !== CABINA && /\/(unidades|coches)\//.test(ruta); let doc = null; const callado = { debug() { }, info() { }, warn() { }, error: console.error }; const escenario = /\/(escenario|ciudad|agua|vida)\//.test(ruta);
+  const aparte = deTren(ruta) && niveles[0] !== CABINA; let doc = null; const callado = { debug() { }, info() { }, warn() { }, error: console.error }; const escenario = /\/(escenario|ciudad|agua|vida)\//.test(ruta);
   for (const n of niveles) {
     const d = await io.read(fichero(ruta, n)); d.setLogger(callado); d.getRoot().listScenes()[0].setName('LOD' + (n === CABINA ? 0 : n));
     if (/\/personas\//.test(ruta)) { for (const a of d.getRoot().listAnimations()) a.dispose(); await d.transform(flatten(), join({ keepNamed: false })) }      // esperan quietas: de una pieza, para que cueste menos dibujarlas
     if (escenario) for (const t of d.getRoot().listTextures()) t.dispose();     // comparten las suyas: van aparte, una sola vez
     else for (const [k, l] of Object.entries(n === CABINA ? { '': [] } : LADO)) await d.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: k === 'Color' ? 84 : 78, resize: [l[n] ?? 1024, l[n] ?? 1024], pattern: new RegExp(k) }));
-    if (deTren(n)) for (const t of d.getRoot().listTextures()) t.setURI(`${t.getName()}_${createHash('md5').update(t.getImage()).digest('hex').slice(0, 6)}.webp`);
+    if (aparte) for (const t of d.getRoot().listTextures()) t.setURI(createHash('md5').update(t.getImage()).digest('hex').slice(0, 8));
     // Al comprimir, la malla cambia de escala. Se cuelga de un nodo propio para que los de las piezas conserven su sitio y su giro.
     for (const o of d.getRoot().listNodes()) { const m = o.getMesh(); if (m) { o.setMesh(null); o.addChild(d.createNode('').setMesh(m)); for (const a of d.getRoot().listAnimations()) for (const c of a.listChannels()) if (c.getTargetNode() === o && c.getTargetPath() === 'weights') c.dispose() } }
     if (doc) mergeDocuments(doc, d); else doc = d;
@@ -65,14 +67,14 @@ async function modelo(ruta, niveles) {
   // Los materiales iguales se juntan solo si se llaman igual: por el nombre se sabe qué textura compartida llevan y cuál es el parabrisas.
   await doc.transform(dedup({ propertyTypes: ['Accessor', 'Mesh', 'Texture', 'Skin'] }), dedup({ propertyTypes: ['Material'], keepUniqueNames: true }), prune({ keepLeaves: true, keepAttributes: true }), weld(), resample(), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }), unpartition());
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
-  const f = path.join(DESTINO, path.basename(ruta) + '.json'); if (!deTren(niveles[0])) return fs.writeFileSync(f, aTexto(Buffer.from(await io.writeBinary(doc))));
-  const { json, resources } = await io.writeJSON(doc); for (const i of json.images ?? []) fs.writeFileSync(path.join(DESTINO, i.uri), resources[i.uri]);
-  json.buffers[0].uri = 'data:application/octet-stream;base64,' + Buffer.from(resources[json.buffers[0].uri]).toString('base64'); fs.writeFileSync(f, JSON.stringify(json));
+  const f = path.join(DESTINO, path.basename(ruta) + '.json'); if (!aparte) return fs.writeFileSync(f, aTexto(Buffer.from(await io.writeBinary(doc))));
+  const { json: j, resources } = await io.writeJSON(doc); for (const i of j.images ?? []) { fs.writeFileSync(path.join(SUELTAS, i.uri), resources[i.uri]); i.uri = `Texturas_${path.basename(path.dirname(ruta))}.json#${i.uri}` }
+  j.buffers[0].uri = 'data:application/octet-stream;base64,' + Buffer.from(resources[j.buffers[0].uri]).toString('base64'); fs.writeFileSync(f, JSON.stringify(j));
 }
 
 if (process.argv[2] === '--unos') { for (const [r, n] of JSON.parse(process.argv[3])) await modelo(r, n); process.exit() }
 
-fs.mkdirSync(DESTINO, { recursive: true });
+fs.mkdirSync(SUELTAS, { recursive: true });
 await build({
   stdin: { contents: `export * from 'three'; export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'meshoptimizer/decoder';`, resolveDir: AQUI },
   bundle: true, format: 'esm', minify: true, legalComments: 'eof', outfile: path.join(AQUI, 'wwwroot/lib/tres.js'),
@@ -83,6 +85,9 @@ for (const [T, cuales] of [['modelos/escenario/texturas/', /./], ['modelos/ciuda
 const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.json'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(fichero(r, l)).mtimeMs)) > fs.statSync(d).mtimeMs };
 const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);
 await Promise.all(partes.map(p => new Promise((bien, mal) => spawn(process.execPath, [YO, '--unos', JSON.stringify(p)], { stdio: 'inherit' }).on('exit', c => c ? mal(new Error('No se ha podido preparar un modelo')) : bien()))));
-const nombres = new Set(LISTA.map(([r]) => path.basename(r) + '.json')); for (const f of fs.readdirSync(DESTINO)) if (!f.endsWith('.webp') && !nombres.has(f)) fs.rmSync(path.join(DESTINO, f));
-const suyas = new Set(LISTA.filter(([r]) => /\/(unidades|coches)\//.test(r)).flatMap(([r]) => (JSON.parse(fs.readFileSync(path.join(DESTINO, path.basename(r) + '.json'), 'utf8')).images ?? []).map(i => i.uri))); for (const f of fs.readdirSync(DESTINO)) if (/^T_.*\.webp$/.test(f) && !suyas.has(f)) fs.rmSync(path.join(DESTINO, f));
+// Las texturas de cada tren, juntas: las que usan sus coches y ninguna más. Las de los que no han cambiado ya estaban.
+const juegos = {}; for (const [r] of LISTA.filter(([r]) => deTren(r))) for (const i of json(path.basename(r) + '.json').images ?? []) if (i.uri) { const [f, h] = i.uri.split('#'); (juegos[f] ??= new Set()).add(h) }
+for (const [f, hs] of Object.entries(juegos)) { const antes = fs.existsSync(path.join(DESTINO, f)) ? json(f) : {}; fs.writeFileSync(path.join(DESTINO, f), JSON.stringify(Object.fromEntries([...hs].sort().map(h => [h, antes[h] ?? fs.readFileSync(path.join(SUELTAS, h)).toString('base64')])))) }
+fs.rmSync(SUELTAS, { recursive: true });
+const nombres = new Set([...LISTA.map(([r]) => path.basename(r) + '.json'), ...Object.keys(juegos)]); for (const f of fs.readdirSync(DESTINO)) if (!f.endsWith('.webp') && !nombres.has(f)) fs.rmSync(path.join(DESTINO, f));
 console.log(`${faltan.length} modelos preparados de ${LISTA.length}, ${(fs.readdirSync(DESTINO).reduce((s, f) => s + fs.statSync(path.join(DESTINO, f)).size, 0) / 1e6).toFixed(1)} MB en total`);
