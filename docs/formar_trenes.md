@@ -34,7 +34,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 ## Elegir el mundo
 
-**Decidido:** antes de empezar se eligen las zonas del mapa según lo que se quiera cargar, y el juego inventa uno distinto cada vez. El mapa es pequeño, mediano o grande. El jugador pone los cargaderos y las vías que unen las zonas.
+**Decidido:** antes de empezar se eligen las zonas del mapa según lo que se quiera cargar, y el juego inventa uno distinto cada vez. El mapa es pequeño, mediano o grande. El jugador pone los cargaderos y las vías que unen las zonas. Un cargadero solo carga en su zona. Una barra dice cómo de escarpado es el terreno.
 
 **Propuesto** lo demás:
 
@@ -61,13 +61,26 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 - Si se eligen más zonas de las que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
 - Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
-- **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará. Para vaciar vagones sirve en cualquier parte. Al empezar se puede elegir que cargue en cualquier sitio.
+- **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
 - Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
 - Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren. Se puede ir a 60 km/h, porque hay más distancia.
 - Los edificios de las zonas se pueden quitar, y también poner otros.
 - Se puede jugar sin zonas, como hasta ahora. Las partidas ya empezadas siguen igual.
 
 Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
+
+### Montes y túneles
+
+**Decidido:** con una barra se elige si el mapa es más o menos escarpado. Entre la playa de vías y las zonas puede haber montes, y hay que atravesarlos o rodearlos.
+
+**Propuesto** lo demás:
+
+- La barra va de **llano** a **muy escarpado**, pasando por **con lomas** y **montañoso**. El mapa se ve cambiar al moverla. Las zonas no se mueven de sitio. Al principio sale un poco por debajo de la mitad.
+- **En túnel o en trinchera, sin elegirlo.** La vía siempre es llana. Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
+- **Rodear siempre se puede.** A cada zona se llega sin túneles, por lo llano o por un puerto entre los montes, aunque se tarde más.
+- Un túnel no cuesta nada ni tiene largo máximo, como el resto de lo que se construye. Puede llevar curvas y desvíos dentro.
+- La playa de vías, las zonas y la línea general están en llano. En una ladera no se pueden poner edificios.
+- En el plano, los túneles van a rayas y los trenes que van dentro se ven más claros. Desde la cabina se ve el túnel por dentro.
 
 ## La playa de vías
 

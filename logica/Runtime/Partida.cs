@@ -52,12 +52,12 @@ namespace Trenes.Logica
         IEnumerable<Vehiculo> Vagones => Todos.Where(v => !v.EsLocomotora);
         public Vehiculo Maniobras => Patio.Vehiculos.First(v => v.DeManiobras);
 
-        Partida(Catalogo cat, Trazado trazado, Azar azar) { Catalogo = cat; Trazado = trazado; Patio = new Patio(new Red(trazado.Compilar())); this.azar = azar; }
+        Partida(Catalogo cat, Trazado trazado, Azar azar, Mundo mundo) { Catalogo = cat; Mundo = mundo; Trazado = trazado = trazado.ConRelieve(mundo?.Relieve); Patio = new Patio(new Red(trazado.Compilar())); this.azar = azar; }
 
         /// <summary>Con pedidos cumplidos y estrellas, se empieza de cero en la playa pero sin perder lo ganado.</summary>
         public static Partida Nueva(Catalogo cat, Trazado trazado, ulong semilla, string maniobras = "renfe_310", int pedidosCumplidos = 0, int estrellas = 0, Mundo mundo = null)
         {
-            var p = new Partida(cat, trazado, new Azar(semilla)) { Mundo = mundo, PedidosCumplidos = pedidosCumplidos, Estrellas = estrellas };
+            var p = new Partida(cat, trazado, new Azar(semilla), mundo) { PedidosCumplidos = pedidosCumplidos, Estrellas = estrellas };
             var loco = Vehiculo.Nueva(p.NuevoId(), cat.Locomotoras[maniobras], true);
             var aqui = new Pieza(trazado.Maniobras.X, trazado.Maniobras.Fila, 0);
             var via = p.Patio.Red.Definicion.Tramos.First(t => t.Piezas.Contains(aqui));
@@ -194,7 +194,7 @@ namespace Trenes.Logica
         public string Construir(Trazado nuevo)
         {
             if (Patio.VelocidadMs > 0) return "Primero para el tren";
-            string error = nuevo.Error(); if (error != null) return error;
+            nuevo = nuevo.ConRelieve(Mundo?.Relieve); string error = nuevo.Error(); if (error != null) return error;
             error = EdificiosEnUso(nuevo); if (error != null) return error;
             var red = new Red(nuevo.Compilar()); var antes = Trazado.ConPuentes().Uniones(); var ahora = nuevo.ConPuentes().Uniones();
             var donde = new Dictionary<Pieza, (Tramo tramo, double desde)>();
@@ -237,8 +237,8 @@ namespace Trenes.Logica
         {
             var g = Json.Leer<Guardado>(json);
             if (g.Version != VersionGuardado) throw new NotSupportedException($"Partida guardada con la versión {g.Version}");
-            var p = new Partida(cat, Trazado.DesdeJson(g.Trazado, cat.Construcciones), new Azar(ulong.Parse(g.Azar)))
-            { Mundo = g.Mundo, siguienteId = g.SiguienteId, siguienteTren = g.SiguienteTren, Pedido = g.Pedido, PedidosCumplidos = g.PedidosCumplidos, Estrellas = g.Estrellas, GolpesEnEstePedido = g.Golpes, RevisionesFallidas = g.RevisionesFallidas };
+            var p = new Partida(cat, Trazado.DesdeJson(g.Trazado, cat.Construcciones), new Azar(ulong.Parse(g.Azar)), g.Mundo)
+            { siguienteId = g.SiguienteId, siguienteTren = g.SiguienteTren, Pedido = g.Pedido, PedidosCumplidos = g.PedidosCumplidos, Estrellas = g.Estrellas, GolpesEnEstePedido = g.Golpes, RevisionesFallidas = g.RevisionesFallidas };
             var red = p.Patio.Red;
             foreach (var n in red.Nodos.Values) n.ADesviada = g.Desviadas.Contains(n.Id);
             foreach (var c in g.Cortes) p.Patio.Reponer(new Corte(c.Vehiculos.Select(v => v.Hacer(cat)), c.Camino.Select(s => new Paso(red.Tramos[s.Substring(0, s.Length - 1)], s.EndsWith(">"))), c.InicioM));

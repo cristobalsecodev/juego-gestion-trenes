@@ -118,11 +118,11 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
-        public void Un_cargadero_solo_carga_lo_que_da_su_zona_salvo_que_se_elija_otra_cosa()
+        public void Un_cargadero_solo_carga_lo_que_da_su_zona_y_las_partidas_que_eligieron_otra_cosa_siguen_igual()
         {
             foreach (bool libre in new[] { false, true })
             {
-                var (m, t) = Mundo.Inventar(Cat, Playa("patio_2"), new[] { "mina", "campo" }, "pequeno", 3, libre); var z = m.Zonas.First(o => o.Tipo == "mina"); int fila = z.Girada ? z.HastaFila - 39 : z.Fila + 39;
+                var (m, t) = Mundo.Inventar(Cat, Playa("patio_2"), new[] { "mina", "campo" }, "pequeno", 3); m.CargarEnTodas = libre; var z = m.Zonas.First(o => o.Tipo == "mina"); int fila = z.Girada ? z.HastaFila - 39 : z.Fila + 39;
                 // Uno en la mina y otro en la Vía 6, que está en la playa.
                 var v = Hecho(Hecho(Hecho(t.Tender(z.X + 6, fila, z.HastaX - 6, fila, false)).PonerObjeto("cargadero_carbon", z.X + 18, fila, false)).PonerObjeto("cargadero_carbon", 42, 6, false));
                 var p = Partida.Nueva(Cat, v, 1, mundo: m); var enMina = p.Cargaderos.First(o => o.Fila == fila); var enPlaya = p.Cargaderos.First(o => o.Fila == 6);

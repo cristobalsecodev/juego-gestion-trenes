@@ -18,6 +18,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Vehiculo.cs` | Un vagón o una locomotora de la partida, y qué cabe en cada vagón |
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
 | `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da cada una |
+| `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
 | `Runtime/Patio.cs` | Conducir, cambiar agujas, enganchar, desenganchar y chocar |
@@ -41,7 +42,7 @@ var trazado = Trazado.DesdeJson(File.ReadAllText("datos/patios/patio_2.json"), c
 var partida = Partida.Nueva(catalogo, trazado, semilla: 1);
 
 // O en un mundo inventado, con las zonas de datos/mundo.json:
-var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, cargarEnTodas: false);
+var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, escarpado: 40);
 var otra = Partida.Nueva(catalogo, conZonas, semilla: 1, mundo: mundo);
 
 partida.DarEntrada(partida.Esperan[0].Numero);   // devuelve por qué no puede, o null

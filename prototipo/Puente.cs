@@ -59,19 +59,30 @@ namespace Trenes.Prototipo
             tamanos = catalogo.Mundo.Tamanos.Select(t => new { id = t.Id, nombre = t.Nombre, zonas = t.Zonas, ancho = t.Celdas * Trazado.CeldaM, alto = t.Filas * Trazado.SeparacionM }),
             zonas = catalogo.Mundo.Zonas.Select(z => new { id = z.Id, nombre = z.Nombre, viajeros = z.Viajeros, mercancias = z.Mercancias.Select(m => new { id = m, nombre = catalogo.NombreMercancia(m) }) }),
         });
-        /// <summary>Inventa un mundo y lo enseña, sin tocar la partida. Las zonas van separadas por comas.</summary>
+        /// <summary>Inventa un mundo y lo enseña, sin tocar la partida. Las zonas van separadas por comas. «Escarpado» va de 0 a 100.</summary>
         [JSExport]
-        public static string Boceto(string zonas, string tamano, int semilla, bool cargarEnTodas, bool conPlaya)
+        public static string Boceto(string zonas, string tamano, int semilla, int escarpado, bool conPlaya)
         {
-            boceto = Mundo.Inventar(catalogo, Leer(conPlaya ? patio : soloLinea), zonas.Split(',', StringSplitOptions.RemoveEmptyEntries), tamano, (ulong)semilla, cargarEnTodas); var t = boceto.trazado;
+            boceto = Mundo.Inventar(catalogo, Leer(conPlaya ? patio : soloLinea), zonas.Split(',', StringSplitOptions.RemoveEmptyEntries), tamano, (ulong)semilla, escarpado); var t = boceto.trazado;
             return Json.Escribir(new { celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, mundo = Paisaje(boceto.mundo), lineas = t.Piezas.Select(Linea), huellas = t.Objetos.SelectMany(o => t.Huella(o)).Select(h => new[] { h.x0, h.y0, h.x1, h.y1 }) });
         }
         /// <summary>Empieza a jugar en el mundo del último boceto.</summary>
         [JSExport] public static void NuevaEnMundo(int semilla) => Empezar(Partida.Nueva(catalogo, boceto.trazado, (ulong)semilla, mundo: boceto.mundo));
 
+        /// <summary>
+        /// Los montes, del último boceto o de la partida: la columna y la fila del primer punto, cuántas hay, y la altura de cada punto
+        /// en metros, de izquierda a derecha y de arriba abajo. Hay uno cada <see cref="Trazado.CeldaM"/> metros. Vacío si es llano.
+        /// </summary>
+        [JSExport]
+        public static double[] Relieve(bool delBoceto)
+        {
+            var r = (delBoceto ? boceto.mundo : partida.Mundo)?.Relieve?.Alturas(); if (r == null) return new double[0];
+            var d = new double[4 + r.Alturas.Length]; d[0] = r.X; d[1] = r.Y; d[2] = r.Columnas; d[3] = r.Filas; for (int i = 0; i < r.Alturas.Length; i++) d[4 + i] = r.Alturas[i]; return d;
+        }
+
         static object Paisaje(Mundo m) => m == null ? null : new
         {
-            tamano = m.Tamano, libre = m.CargarEnTodas, mar = m.Mar(catalogo), suelos = m.Suelos(catalogo),
+            tamano = m.Tamano, libre = m.CargarEnTodas, semilla = m.Semilla, escarpado = m.Relieve?.Escarpado ?? 0, mar = m.Mar(catalogo), suelos = m.Suelos(catalogo),
             zonas = m.Zonas.Select(z => new { tipo = z.Tipo, nombre = z.Nombre, x = z.X, fila = z.Fila, hasta_x = z.HastaX, hasta_fila = z.HastaFila, girada = z.Girada, mercancias = catalogo.Mundo.Zona(z.Tipo).Mercancias.Select(q => new { id = q, nombre = catalogo.NombreMercancia(q) }) }),
         };
 
@@ -264,7 +275,7 @@ namespace Trenes.Prototipo
         {
             var t = partida.Trazado; string error = c.Error;
             if (error == null && hacer) { error = partida.Construir(c.Resultado); if (error == null) obras.Add(t); }
-            return Json.Escribir(new { error, lineas = c.Piezas.Select(Linea), hilo = c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada) });
+            return Json.Escribir(new { error, lineas = c.Piezas.Select(Linea), hilo = c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada), tunel = Math.Round(t.MetrosDeTunel(c.Piezas)) });
         }
         /// <summary>Le pone nombre a la vía que pasa por una pieza. Devuelve por qué no se puede, o vacío.</summary>
         [JSExport]
@@ -304,7 +315,7 @@ namespace Trenes.Prototipo
             return Json.Escribir(new
             {
                 celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, linea = partida.Linea.Id, velocidad = t.VelocidadMaxKmh, mundo = Paisaje(partida.Mundo),
-                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, curva = v.Piezas[0].Curva != null, piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
+                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, curva = v.Piezas[0].Curva != null, tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
                 desvios = d.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).Select(n => new { id = n.Id, x = n.X, fila = n.Fila, tronco = n.Tronco.Split('.'), recta = n.Recta.Split('.'), desviada = n.Desviada.Split('.') }),
                 objetos = t.Objetos.Select(o => new { nombre = t.Ficha(o).Nombre, grupo = t.Ficha(o).Grupo, de_zona = t.Ficha(o).Grupo != "Para cargar y descargar" && partida.Mundo?.ZonaEn(o.X, o.Fila) != null, huella = Huella(t, o), foso = t.Ficha(o).RadioM, x = o.X, fila = o.Fila }),
                 toperas = d.Nodos.Where(n => n.Tipo == TipoNodo.Topera).Select(n => new { x = n.X, fila = n.Fila, derecha = n.ALaDerecha }),

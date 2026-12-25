@@ -36,11 +36,11 @@ Así, la playa y el mundo son la misma partida, y no dos modos separados: los tr
 | «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
 | Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
 
-Lo que falta es lo más grande: un terreno con cuestas, varios trenes que vayan solos a la vez sin chocar, y el crecimiento de la ciudad.
+Lo que falta es lo más grande: varios trenes que vayan solos a la vez sin chocar, y el crecimiento de la ciudad.
 
 ## Las decisiones
 
-Ordenadas por lo que condicionan a las demás. En cada una va primero lo que propongo.
+Ordenadas por lo que condicionan a las demás. En las abiertas va primero lo que propongo.
 
 ### 1. Quién lleva los trenes (abierto)
 
@@ -54,14 +54,11 @@ Ordenadas por lo que condicionan a las demás. En cada una va primero lo que pro
 - Sin dinero. Se construye y se compra lo que se quiera.
 - Dinero para todo, con préstamos y quiebra.
 
-### 3. El mapa (hecho; falta una decisión)
+### 3. El mapa (decidido y hecho)
 
-- **Inventado por el juego con las zonas que se elijan,** en tres tamaños. Programado.
-
-Falta elegir **dónde funciona un cargadero**. Se han programado las dos formas y se elige al empezar cada partida:
-
-- **En cualquier punto de su zona, que es amplia.** Propuesta, y lo que sale marcado. Así las zonas significan algo y queda sitio para elegir.
-- En cualquier parte del mapa. La zona es solo decorado.
+- **Inventado por el juego con las zonas que se elijan,** en tres tamaños.
+- **Un cargadero solo funciona en su zona,** que es amplia: así las zonas significan algo y queda sitio para elegir.
+- **Más o menos escarpado, con una barra.** Para llegar a una zona hay que atravesar un monte con un túnel o rodearlo.
 
 ### 4. Quién hace la ciudad (abierto)
 
@@ -90,7 +87,7 @@ Cada paso se puede jugar o probar antes del siguiente:
 1. ~~Más terreno, para poner los edificios donde se quiera.~~ Hecho.
 2. ~~Vías con nombre y trenes que van solos a ellas.~~ Hecho, un tren cada vez.
 3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
-4. ~~La pantalla para elegir zonas y tamaño, y el juego que inventa el mapa.~~ Hecho.
+4. ~~La pantalla para elegir zonas, tamaño y montes, y el juego que inventa el mapa.~~ Hecho. Las vías van por túneles y trincheras.
 5. Varios trenes solos a la vez, que se esperan, y órdenes que se repiten.
 6. Viajeros y el pueblo.
 7. Dinero y compra de trenes, si se decide que haya.

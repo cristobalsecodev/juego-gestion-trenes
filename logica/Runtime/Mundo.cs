@@ -23,9 +23,11 @@ namespace Trenes.Logica
     {
         public string Tamano;
         public string Semilla;
-        /// <summary>Si los cargaderos valen en cualquier sitio. Si no, cada uno carga solo lo que da la zona en la que está.</summary>
+        /// <summary>Si los cargaderos valen en cualquier sitio. Ya no se puede elegir: cada uno carga solo lo que da la zona en la que está. Queda para las partidas en las que se eligió.</summary>
         public bool CargarEnTodas;
         public List<Zona> Zonas = new List<Zona>();
+        /// <summary>Sus montes, o null si es llano.</summary>
+        public Relieve Relieve;
 
         // Lo que se separan dos zonas, y lo que se deja libre alrededor de la playa, en celdas y filas.
         const int HuecoX = 6, HuecoFilas = 20, MargenX = 3, MargenFilas = 3, LadosPlaya = 14, AlrededorPlaya = 16;
@@ -40,9 +42,10 @@ namespace Trenes.Logica
 
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
-        /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador.
+        /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
+        /// cuántos montes hay por medio y lo altos que son. No cambia dónde caen las zonas.
         /// </summary>
-        public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, bool cargarEnTodas = false)
+        public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, int escarpado = 0)
         {
             var fichas = zonas.Distinct().Select(cat.Mundo.Zona).ToList(); var t = cat.Mundo.Tamanos.First(x => x.Id == tamano);
             if (fichas.Count > t.Zonas) throw new ArgumentException($"En un mapa {t.Nombre.ToLowerInvariant()} caben {t.Zonas} zonas");
@@ -58,7 +61,7 @@ namespace Trenes.Logica
 
             for (int vuelta = 0; vuelta < Vueltas; vuelta++)
             {
-                var m = new Mundo { Tamano = tamano, Semilla = semilla.ToString(), CargarEnTodas = cargarEnTodas };
+                var m = new Mundo { Tamano = tamano, Semilla = semilla.ToString() };
                 foreach (var f in fichas)
                 {
                     // De varios sitios al azar donde cabe, el que queda más lejos de lo ya puesto: así se reparten por todo el mapa.
@@ -75,7 +78,10 @@ namespace Trenes.Logica
                     if (mejor == null) break;
                     mejor.Nombre = string.Format(f.Rotulo, lugares[m.Zonas.Count]); m.Zonas.Add(mejor);
                 }
-                if (m.Zonas.Count == fichas.Count) return (m, playa.EnMundo(limites, VelocidadMaxKmh, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()));
+                if (m.Zonas.Count != fichas.Count) continue;
+                var punta = piezas.Where(p => p.Fila == playa.Salida.Fila && p.FinFila == p.Fila).OrderBy(p => p.X).First();
+                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla);
+                return (m, playa.EnMundo(limites, VelocidadMaxKmh, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
             }
             throw new InvalidOperationException("No se ha encontrado sitio para las zonas");
         }
