@@ -190,7 +190,7 @@ namespace Trenes.Logica.Pruebas
                 v = Hecho(Hecho(v.Renombrar(new Pieza(z.X + 18, fila, 0), "Mina")).PonerObjeto("cargadero_carbon", z.X + 18, fila, false));
                 var p = Partida.Nueva(Cat, v, 2, mundo: m); var c = new Conductor { VelocidadKmh = 60 }; double masDeprisa = 0; var loco = p.Maniobras;
                 string via = v.Compilar().Tramos.First(o => o.Nombre == "Mina").Id;
-                void Viajar(string a) { Assert.That(c.Enviar(p, loco, a, AlLlegar.Parar), Is.Null); for (int i = 0; i < 40000 && c.Viaje != null; i++) { c.Mandar(p); p.Avanzar(0.05); masDeprisa = Math.Max(masDeprisa, p.Patio.VelocidadKmh); } Assert.That((c.Viaje, c.AvisoMal), Is.EqualTo(((Viaje)null, false)), c.Aviso); }
+                void Viajar(string a) { Assert.That(c.Enviar(p, loco, a, AlLlegar.Parar), Is.Null); for (int i = 0; i < 40000 && p.Patio.Viajes.Any(); i++) { c.Mandar(p); p.Avanzar(0.05); masDeprisa = Math.Max(masDeprisa, p.Patio.VelocidadKmh); } Assert.That((c.Viaje, c.AvisoMal), Is.EqualTo(((Viaje)null, false)), c.Aviso); }
                 Viajar(via); Assert.That(p.Patio.CorteDe(loco).Ocupacion().First().tramo.Id, Is.EqualTo(via)); Assert.That(masDeprisa, Is.GreaterThan(45));
                 Viajar("v3"); Assert.That(p.Patio.CorteDe(loco).Ocupacion().First().tramo.Id, Is.EqualTo("v3"));
             }

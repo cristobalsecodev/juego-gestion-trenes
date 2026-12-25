@@ -82,7 +82,7 @@ namespace Trenes.Logica
             var f = Trazado.Ficha(o);
             foreach (var c in Patio.Cortes)
             {
-                if (!(c.MetrosHasta(o.X, o.Fila) is double s) || s < -AlcanceRampaM || s > c.LongitudM + AlcanceRampaM) continue;
+                if (Patio.EnMarcha(c) || !(c.MetrosHasta(o.X, o.Fila) is double s) || s < -AlcanceRampaM || s > c.LongitudM + AlcanceRampaM) continue;
                 if (f.AlFinal) return (s <= 0 ? c.Vehiculos : c.Vehiculos.Reverse()).TakeWhile(v => !v.EsLocomotora && v.Vagon.Mercancias.Any(f.Carga.Mercancias.Contains)).ToList();
                 double desde = 0;
                 foreach (var v in c.Vehiculos) { if (s >= desde && s <= desde + v.LongitudM && !v.EsLocomotora) return new List<Vehiculo> { v }; desde += v.LongitudM; }
@@ -110,7 +110,6 @@ namespace Trenes.Logica
         {
             var o = Ofertas().FirstOrDefault(x => x.Vagon == vagon && x.Mercancia == mercancia && x.Subtipo == subtipo);
             if (o == null) return mercancia == null ? "Aquí no se puede vaciar ese vagón" : "Aquí no se puede cargar eso en ese vagón";
-            if (Patio.VelocidadMs > 0 && Patio.CorteDe(vagon).Vehiculos.Contains(Patio.Conducida)) return "Primero para el tren";
             double s = Trazado.Ficha(o.Edificio).Carga.Segundos;
             faenas.Add(new Faena { Edificio = o.Edificio, Vagon = vagon, Contenido = mercancia == null ? null : Cargador.Elegir(vagon.Vagon, mercancia, subtipo, Catalogo, azar), FaltaS = s, TotalS = s, DesvioM = Desvio(vagon, o.Edificio) ?? 0 });
             return null;
@@ -137,13 +136,13 @@ namespace Trenes.Logica
         /// locomotora en el centro del puente giratorio. Sirve para ayudar a parar en el sitio. Null si no hay ninguno.
         /// Con una vía, solo cuentan los edificios que están en ella.
         /// </summary>
-        public double? HastaElSitio(double hastaM, Tramo en = null)
+        public double? HastaElSitio(double hastaM, Tramo en = null) => Patio.Conducida == null ? null : HastaElSitio(Patio.Actual, hastaM, en);
+        internal double? HastaElSitio(Marcha marcha, double hastaM, Tramo en)
         {
-            if (Patio.Conducida == null || Giro != null) return null;
             var sitios = Cargaderos.Where(o => !Trazado.Ficha(o).AlFinal).ToList(); var puentes = Trazado.Objetos.Where(o => Trazado.Ficha(o).RadioM.HasValue).ToList();
             if (en != null) { bool Aqui(Trazado.Objeto o) => Corte.MetrosHasta(new[] { new Paso(en, true) }, 0, o.X, o.Fila).HasValue; sitios = sitios.Where(Aqui).ToList(); puentes = puentes.Where(Aqui).ToList(); }
             if (sitios.Count + puentes.Count == 0) return null;
-            var (tren, camino) = Patio.PorDelante(hastaM); double? mejor = null;
+            var (tren, camino) = Patio.PorDelante(marcha, hastaM); double? mejor = null;
             void Mirar(double d) { if (d > MargenParadaM && d <= hastaM && !(mejor < d)) mejor = d; }
             foreach (var o in sitios)
             {
@@ -197,7 +196,7 @@ namespace Trenes.Logica
             return camino.Count != 1 ? null : Trazado.Objetos.FirstOrDefault(o => Trazado.Ficha(o).RadioM.HasValue && Trazado.IdPuente(o) == camino[0].Tramo.Id);
         }
 
-        /// <summary>Da media vuelta a lo que hay en el puente. Mientras gira, no se mueve ningún tren. Devuelve por qué no puede, o null.</summary>
+        /// <summary>Da media vuelta a lo que hay en el puente. Mientras gira, no se mueve; los demás trenes siguen. Devuelve por qué no puede, o null.</summary>
         public string Girar()
         {
             if (Giro != null) return "El puente ya está girando";
@@ -257,7 +256,7 @@ namespace Trenes.Logica
         /// <summary>Saca una locomotora a la vía de su cochera, y se conduce. Devuelve por qué no puede, o null.</summary>
         public string SacarLocomotora(Vehiculo locomotora)
         {
-            if (Patio.VelocidadMs > 0) return "Primero para el tren";
+            if (Patio.AMano) return "Primero para el tren";
             int i = guardadas.FindIndex(g => g.locomotora == locomotora); if (i < 0) return "Esa locomotora no está en la cochera";
             var o = guardadas[i].cochera; var f = Trazado.Ficha(o);
             foreach (var t in Patio.Red.Definicion.Tramos)

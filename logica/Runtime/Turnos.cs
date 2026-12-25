@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Trenes.Logica
+{
+    /// <summary>
+    /// Decide cuándo puede salir un tren que va solo si hay otros moviéndose. Un tren no sale hasta tener libre todo su camino, y
+    /// entonces lo reserva entero: así ninguno se queda a medias tapando a otro. Lo que deja atrás queda libre para el siguiente.
+    /// Si dos se esperan el uno al otro, uno se aparta a una vía libre.
+    /// </summary>
+    internal static class Turnos
+    {
+        /// <summary>Lo que un tren está dispuesto a alargar el viaje para no esperar.</summary>
+        const double RodeoM = 800;
+
+        /// <summary>Una de cuatro cosas: la etapa que toca, que ya ha llegado (todo null), por qué no puede llegar, o a qué hay que esperar.</summary>
+        public struct Turno
+        {
+            public Etapa Etapa; public string Error, Espera; public List<Vehiculo> AQuien; public HashSet<Tramo> Quiere;
+            /// <summary>La etapa no es para llegar, sino para apartarse a esta vía.</summary>
+            public Tramo Aparte;
+        }
+
+        /// <summary>Los demás trenes que se mueven o que están esperando para hacerlo. Los que están parados son un obstáculo más.</summary>
+        static List<Marcha> Otros(Patio p, Corte tren) => p.Marchas.Where(m => (m.Viaje != null || m.VelocidadMs > 0) && !tren.Vehiculos.Contains(m.Locomotora)).ToList();
+
+        public static Turno Pedir(Patio p, Vehiculo locomotora, Tramo meta, bool enganchar, bool seAparta = false)
+        {
+            var tren = p.CorteDe(locomotora); var otros = Otros(p, tren);
+            (Etapa etapa, string error) Buscar(ICollection<Corte> sinContar, HashSet<Tramo> prohibidos) => Planificador.Buscar(p, locomotora, meta, enganchar, sinContar, prohibidos);
+            if (otros.Count == 0) { var (e, error) = Buscar(null, null); return new Turno { Etapa = e, Error = error }; }
+
+            var suyos = otros.ToDictionary(m => m, m => new HashSet<Tramo>(m.Reservados.Concat(p.CorteDe(m.Locomotora).Camino.Select(x => x.Tramo))));
+            var (ideal, malo) = Buscar(otros.Select(m => p.CorteDe(m.Locomotora)).ToList(), null); if (ideal == null && malo == null) return new Turno();
+            // Si otro viene a pararse a su lado, tiene reservada la vía en la que está este: no se mueve hasta que llegue.
+            var viene = otros.Where(m => tren.Camino.Any(x => m.Reserva(x.Tramo))).Select(m => m.Locomotora).ToList(); if (viene.Count > 0) return new Turno { Espera = Pase(p, viene), AQuien = viene };
+            var ahora = Buscar(null, new HashSet<Tramo>(suyos.Values.SelectMany(t => t))).etapa;
+            if (ahora != null && (ideal == null || ahora.Coste <= ideal.Coste + RodeoM)) return new Turno { Etapa = ahora };
+            if (ideal == null) return new Turno { Error = malo };
+
+            var delante = otros.Where(m => ideal.Todas.Any(suyos[m].Contains)).ToList(); if (delante.Count == 0) delante = otros;
+            var quien = delante.Select(m => m.Locomotora).ToList(); var quiere = new HashSet<Tramo>(ideal.Todas);
+            // Si a quien se espera está esperando a este, nadie se mueve. Se pasa dando un rodeo o quedándose detrás, si se cabe; si no, se aparta.
+            if (SeEsperan(p, tren, quien) is Vehiculo cruzada)
+            {
+                var reservado = new HashSet<Tramo>(otros.SelectMany(m => m.Reservados));
+                var laxa = ahora ?? Buscar(null, reservado).etapa; if (laxa != null && !laxa.NoCabe) return new Turno { Etapa = laxa };
+                if (seAparta)
+                {
+                    // Donde no estorbe a los que esperan. Las vías que solo están de paso no valen: no tienen nombre.
+                    var malas = new HashSet<Tramo>(suyos.Values.SelectMany(t => t).Concat(otros.Where(m => m.Viaje != null).SelectMany(m => m.Viaje.quiere)));
+                    var aparte = p.Red.Definicion.Tramos.Where(t => t.Nombre != null && t != meta && !malas.Contains(t) && !tren.Camino.Any(x => x.Tramo == t))
+                        .Select(t => (t, e: Planificador.Buscar(p, locomotora, t, false, null, reservado).etapa)).Where(x => x.e != null && !x.e.NoCabe).OrderBy(x => x.e.Coste).FirstOrDefault();
+                    if (aparte.e != null) return new Turno { Etapa = aparte.e, Aparte = aparte.t };
+                }
+                // Mientras se mueva algún otro, puede que al irse deje sitio.
+                if (!otros.Any(m => m.VelocidadMs > 0)) return new Turno { Espera = $"Se corta el paso con la {p.NombreDe(cruzada)}: aparta una de las dos", AQuien = quien, Quiere = quiere };
+            }
+            return new Turno { Espera = Pase(p, quien), AQuien = quien, Quiere = quiere };
+        }
+        static string Pase(Patio p, List<Vehiculo> quien) => $"Espera a que pase la {p.NombreDe(quien[0])}";
+
+        // Si siguiendo a quién espera cada uno se vuelve al principio. Devuelve la primera de esa cadena.
+        static Vehiculo SeEsperan(Patio p, Corte tren, List<Vehiculo> aQuien)
+        {
+            foreach (var primera in aQuien)
+            {
+                var vistas = new HashSet<Vehiculo> { primera }; var cola = new Queue<Vehiculo>(); cola.Enqueue(primera);
+                while (cola.Count > 0)
+                {
+                    var v = p.Viajes.FirstOrDefault(x => x.Locomotora == cola.Peek()); cola.Dequeue(); if (v?.Espera == null) continue;
+                    foreach (var o in v.aQuien) { if (tren.Vehiculos.Contains(o)) return primera; if (vistas.Add(o)) cola.Enqueue(o); }
+                }
+            }
+            return null;
+        }
+    }
+}

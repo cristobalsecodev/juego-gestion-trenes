@@ -130,5 +130,5 @@ namespace Trenes.Logica
     }
 
     /// <summary>Por qué se para un movimiento.</summary>
-    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos }
+    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos, Reservada }
 }

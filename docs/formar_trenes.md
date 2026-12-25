@@ -101,16 +101,30 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 ## Mandar un tren a una vía
 
-**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo.
+**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo. Puede haber varios a la vez.
 
 **Propuesto** cómo:
 
 - Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya** o **soltar los vagones**.
-- Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir.
+- Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
 - Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
-- De momento va un tren cada vez, y mientras tanto las agujas las lleva él. Un viaje a medias no se guarda: al volver a abrir la partida, el tren está parado donde iba.
 - Ir solo no cambia los puntos.
+
+### Varios a la vez
+
+**Propuesto** cómo:
+
+- Se pueden mandar todos los que se quiera, cada uno a su velocidad, y llevar otro a mano mientras tanto. Mandar un tren no cambia el que se lleva; con «Ver» se pasa a mirar otro, que sigue yendo solo.
+- Abajo sale una línea por cada uno: adónde va, a qué espera si espera, y un botón para pararlo.
+- **Cada tren reserva su camino antes de salir,** entero, y suelta lo que va dejando atrás. Por eso no se quedan a medias tapándose el paso. Si el camino coincide con el de otro, espera a que pase, o da un rodeo si es corto.
+- **Si cada uno quiere ir adonde está el otro,** uno se aparta a una vía libre, deja pasar y luego sigue. Solo cuando no hay dónde apartarse se quedan parados, y lo dicen: hay que mandar uno a otra parte.
+- **El tren que lleva el jugador** se para solo antes de la vía por la que va a pasar otro, y sigue después si se mantiene pulsada la flecha. Con la ayuda quitada, no.
+- Las agujas de un camino reservado salen en gris y no se pueden mover. En el plano, el camino sale en azul.
+- Si algo aparece en medio, el tren se para antes y sigue cuando se quita.
+- Mientras se construye, o con una ventana abierta, todos se paran. Se puede construir con trenes de camino, menos en las vías por las que van a pasar.
+- Los viajes se guardan con la partida: al volver a abrirla, los trenes siguen a donde iban.
+- Si hay dos locomotoras iguales, cada una lleva su número.
 
 Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
 
@@ -180,7 +194,7 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 
 **Propuesto:**
 
-- El puente es un trozo de vía más y se puede cruzar. Con una locomotora sola encima y parada, da media vuelta en 20 segundos. Mientras gira no se mueve nada.
+- El puente es un trozo de vía más y se puede cruzar. Con una locomotora sola encima y parada, da media vuelta en 20 segundos. Mientras gira no se puede mover; los demás trenes siguen.
 - En la cochera se guardan las locomotoras que se quiera, de una en una y enteras dentro. Se sacan con «Cambiar de locomotora», mirando a la puerta. La de maniobras no se guarda.
 - Ninguno de los dos se quita mientras se usa.
 
@@ -227,7 +241,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ## Abierto
 
-- **Varios trenes solos a la vez,** esperándose unos a otros. Y dar varias órdenes seguidas: «coge los de la vía 3, déjalos en la 5 y vuelve».
+- **Órdenes seguidas y que se repitan:** «coge los de la vía 3, déjalos en la 5 y vuelve».
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Lo que falta del mundo:** viajeros, dinero y un pueblo que crezca. Ver la [propuesta](ciudad.md).

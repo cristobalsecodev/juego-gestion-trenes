@@ -18,12 +18,12 @@ namespace Trenes.Logica.Pruebas
         static List<Evento> Ir(Partida p, Conductor c, double maximo = 1800)
         {
             var e = new List<Evento>(); c.VelocidadKmh = 30;
-            for (double t = 0; c.Viaje != null; t += 0.05) { Assert.That(t, Is.LessThan(maximo), "no llega nunca"); c.Mandar(p); e.AddRange(p.Avanzar(0.05)); }
+            for (double t = 0; p.Patio.Viajes.Any(); t += 0.05) { Assert.That(t, Is.LessThan(maximo), "no llega nunca"); c.Mandar(p); e.AddRange(p.Avanzar(0.05)); }
             Assert.That(p.Patio.VelocidadMs, Is.Zero); return e;
         }
         static List<Evento> Mandar(Partida p, Vehiculo l, string via, AlLlegar luego = AlLlegar.Parar)
         {
-            var c = new Conductor(); Assert.That(c.Enviar(p, l, via, luego), Is.Null); var e = Ir(p, c); Assert.That(c.AvisoMal, Is.False, c.Aviso); return e;
+            var c = new Conductor { VelocidadKmh = 30 }; Assert.That(c.Enviar(p, l, via, luego), Is.Null); var e = Ir(p, c); Assert.That(c.AvisoMal, Is.False, c.Aviso); return e;
         }
 
         // ---- trenes que van solos
@@ -44,7 +44,7 @@ namespace Trenes.Logica.Pruebas
         {
             var p = Nueva(); var l = Datos.Loco("L"); var v = new[] { l, Datos.Vagon("a"), Datos.Vagon("b"), Datos.Vagon("c") }; Poner(p, "v2", 60, v); Poner(p, "cabecera", 5, Datos.Vagon("tapon"));
             // Por la derecha no hay paso, y el mango lo tapa la otra, así que primero hay que quitarla de en medio.
-            var c = new Conductor(); Assert.That(c.Enviar(p, l, "v1", AlLlegar.Parar), Does.Contain("no tiene sitio"));
+            var c = new Conductor { VelocidadKmh = 30 }; Assert.That(c.Enviar(p, l, "v1", AlLlegar.Parar), Does.Contain("no tiene sitio"));
             Mandar(p, p.Maniobras, "v3"); Mandar(p, l, "v1");
             Assert.That(Donde(p, l), Is.EqualTo(new[] { "v1" })); Assert.That(p.Patio.CorteDe(l).Vehiculos.Count, Is.EqualTo(4));
         }
@@ -62,7 +62,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Si_no_puede_llegar_lo_dice_antes_de_moverse()
         {
-            var p = Nueva(); var c = new Conductor(); var m = p.Maniobras; string Error(Vehiculo l, string via, AlLlegar luego = AlLlegar.Parar) { string e = c.Enviar(p, l, via, luego); Assert.That(c.Viaje, Is.Null); return e; }
+            var p = Nueva(); var c = new Conductor { VelocidadKmh = 30 }; var m = p.Maniobras; string Error(Vehiculo l, string via, AlLlegar luego = AlLlegar.Parar) { string e = c.Enviar(p, l, via, luego); Assert.That(c.Viaje, Is.Null); return e; }
             Assert.That(Error(m, "mango"), Does.Contain("Ya está")); Assert.That(Error(m, "v9"), Does.Contain("no existe")); Assert.That(Error(m, "v3", AlLlegar.Enganchar), Does.Contain("nada que enganchar"));
             var electrica = Datos.Loco("E", "renfe_269", false); Poner(p, "linea", 100, electrica); Assert.That(Error(electrica, "v4"), Does.Contain("catenaria"));
             Poner(p, "cabecera", 5, Datos.Vagon("a")); Poner(p, "v2", 5, Datos.Vagon("b")); Assert.That(Error(electrica, "mango"), Does.Contain("en medio"));
