@@ -280,7 +280,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Por grupos:** los de cada mercancía, seguidos.
 - **Exacto:** los grupos, además, en el orden del pedido, empezando por la locomotora de línea.
 
-**Decidido:** también se forman trenes de viajeros. Cómo, en [Trenes de viajeros](#trenes-de-viajeros).
+**Decidido:** también se forman trenes de viajeros, y sus coches pueden ser de colores distintos. Cómo, en [Trenes de viajeros](#trenes-de-viajeros).
 
 **Propuesto:** ocho niveles, con dos pedidos en cada uno. El último se repite sin fin.
 
@@ -300,7 +300,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
 
 - **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido el pueblo. Jugando solo en la playa, siempre.
-- **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual: valen los verdes, los azules y los Estrella, y se pueden mezclar.
+- **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual, y esto está decidido: los verdes, los azules y los Estrella se pueden mezclar en un tren.
 - **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
 - **Los coches llegan en un tren,** mezclados: los que faltan y alguno más, hasta que sobren dos contando los que ya haya en la playa. Son largos, y con más no quedaría sitio para maniobrar. Los que sobran sirven para el siguiente.
 - **Si hacen falta más,** «Que venga otro tren con coches» los trae.
@@ -319,4 +319,3 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 - **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
-- **Coches del mismo color:** pedir, por ejemplo, un tren todo Estrella. Ahora la decoración da igual.
