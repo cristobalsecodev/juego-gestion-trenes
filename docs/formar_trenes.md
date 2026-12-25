@@ -16,7 +16,8 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - No hay dinero: ni se gana ni se gasta.
 - Los edificios se ponen donde el jugador quiera.
 - Se juega en un mapa inventado con las zonas que elija el jugador. Es parte de las maniobras, no un modo aparte.
-- El pueblo no crece: se genera con el mapa, y su estación da viajeros como la mina da carbón.
+- Ninguna zona crece: son las que se eligen al configurar la partida, y se quedan como salen. Lo principal es hacer maniobras. Las zonas que crecen van en otro modo: [«Ciudad»](ciudad.md).
+- El pueblo es una zona más: su estación da viajeros como la mina da carbón.
 - A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
@@ -157,16 +158,15 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 - **Empieza por 4 vagones** y cada pedido completo tiene uno más que el anterior, hasta 12.
 - **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
 - **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
-- **Con cada pedido completo le sale un edificio,** como un taller, unos depósitos o una segunda acería, hasta llenar su sitio: de 7 a 10. Salen lejos de la parte libre para las vías, y nunca encima de algo del jugador. Al pueblo no le sale nada.
-- **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y qué le va a salir. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
+- **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y cuántos pedidos ha completado. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
 - **No hay prisa ni castigo.** Una zona da siempre lo suyo, aunque no reciba nada, y si no se le hace caso se queda como está. No da estrellas.
-- Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen. Si en alguna el pueblo ya había crecido, conserva sus casas.
+- Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y las que empezaron cuando las zonas crecían conservan los edificios que salieron.
 
-Lo que pide cada zona y los edificios que les salen están en [`datos/mundo.json`](../datos/mundo.json).
+Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mundo.json).
 
 ## El pueblo y los viajeros
 
-**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, da viajeros como la mina da carbón, y no crece. **Propuesto** todo lo demás:
+**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. **Propuesto** todo lo demás:
 
 - **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
@@ -303,9 +303,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
-- **Si las demás zonas crecen o se quedan como están,** igual que el pueblo. Ahora les sale un edificio con cada pedido completo.
-- **Lo que pide el pueblo:** ahora pide mercancías como las demás, pero al llevárselas no gana nada. Podría dar solo viajeros y no pedir.
-- **Lo deprisa que crecen las zonas:** una acería se llena en unos 100 minutos con un solo tren de cuatro vagones dando vueltas. Está sin probar por personas en partidas largas.
+- **Qué se gana llevando a una zona lo que pide:** ahora solo se avisa, se cuenta como pedido completo y pide otra cosa. Podrían dejar de pedir y dar solo lo suyo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Viajeros en los pedidos:** formar un tren de coches a mano, como los de mercancías. Ahora los trenes de viajeros vienen hechos.

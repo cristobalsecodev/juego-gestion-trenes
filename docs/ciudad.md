@@ -1,6 +1,6 @@
 # Modo «Ciudad»
 
-**Es una idea para más adelante: no hay nada decidido ni programado.** El mapa con zonas, los trenes que van solos y los viajeros son del juego de maniobras, y están contados en [«Formar trenes»](formar_trenes.md).
+**Es para más adelante y no hay nada programado.** Solo está **decidido** que las zonas que crecen van aquí, y no en las maniobras. El mapa con zonas, los trenes que van solos y los viajeros son del juego de maniobras, y están contados en [«Formar trenes»](formar_trenes.md).
 
 ## La idea
 
@@ -9,7 +9,8 @@ Una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyend
 | | «Formar trenes» | «Ciudad» |
 |---|---|---|
 | A qué se juega | A formar los trenes que se piden, y a llevar a cada zona lo que le falta | A mover todo lo que necesita una ciudad |
-| El pueblo | Se genera con el mapa y se queda como está. Su estación da viajeros | Crece hasta ser ciudad |
+| Las zonas | Las que se eligen al configurar la partida. No cambian | Crecen con lo que se les lleva |
+| El pueblo | Una zona más, que da viajeros | Crece hasta ser ciudad |
 | Dinero | No hay | Abierto |
 
 ## Una vuelta completa
@@ -31,6 +32,13 @@ Una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyend
 | Trenes que van solos, se esperan y repiten sus viajes | La base de las líneas |
 | Cargar y vaciar vagones, y los trenes de viajeros | Tal cual |
 | Modelos | Hay estaciones, calles, edificios, servicios, vehículos y personas |
+
+## Lo que ya se probó
+
+Las zonas llegaron a crecer en el prototipo, antes de decidir que eso no era para las maniobras. Funcionaba, y se puede recuperar del [commit `adab5eb`](https://github.com/cristobalsecodev/juego-gestion-trenes/tree/adab5eb): está en `Clientes.cs` y en los `barrios` de `datos/mundo.json`.
+
+- **A las industrias** les salía un edificio con cada pedido completo, de 7 a 10 por zona, lejos de la parte de las vías. Un solo tren de cuatro vagones llenaba una acería en unos 100 minutos.
+- **Al pueblo** le salían casas, también con cada viajero: primero en los huecos de sus calles y luego en calles nuevas, hasta pasar de unos 200 habitantes a más de 1.000.
 
 ## Las decisiones
 

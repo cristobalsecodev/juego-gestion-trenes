@@ -30,7 +30,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
-| `Runtime/Clientes.cs` | Lo que pide cada zona, lo que se le ha llevado y los edificios que le salen. Al pueblo no le sale ninguno |
+| `Runtime/Clientes.cs` | Lo que pide cada zona y lo que se le ha llevado |
 | `Runtime/Viajeros.cs` | Las estaciones, y la gente que espera y viaja |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
 | `Runtime/Fisica.cs` | Fuerza y peso, y el azar repetible |
@@ -86,7 +86,7 @@ partida.PedirTrenDeViajeros("camello");                                     // d
 foreach (var e in partida.Estaciones) { }                                   // por qué vía pasa, si sirve y cuánta gente espera
 no = conductor.Enviar(partida, unidad, partida.Estaciones[0]);              // va sola, para en el andén y abre las puertas
 no = partida.Subir(partida.Patio.CorteDe(unidad), partida.Estaciones[0]);   // lo mismo, si se ha parado a mano
-foreach (var c in partida.Clientes) { }                                     // de cada zona, qué pide, para qué, cuánto tiene y qué le saldrá al completarlo
+foreach (var c in partida.Clientes) { }                                     // de cada zona, qué pide, para qué y cuánto tiene
 partida.PedirVagones("carbon", 4);                                          // vagones vacíos para llevarlo, con una locomotora que puede con ellos
 while (partida.Noticia() is string que) { }                                 // lo que ha pasado en las zonas, para contarlo
 ```

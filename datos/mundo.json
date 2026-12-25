@@ -18,26 +18,6 @@
 				{"mercancia": "balasto", "para": "los caminos del monte"},
 				{"mercancia": "paletizada", "para": "reponer el almacén"}
 			],
-			"barrios": [
-				{"suelos": [
-					{"tipo": "tierra", "x": 32, "fila": 11, "hasta_x": 43, "hasta_fila": 27}
-				], "objetos": [
-					{"tipos": ["nave_industrial_b"], "x": 31, "fila": 15},
-					{"tipos": ["parque_madera"], "x": 33, "fila": 26, "girado": true},
-					{"tipos": ["deposito_combustible"], "x": 35, "fila": 15},
-					{"tipos": ["aserradero"], "x": 39, "fila": 26, "girado": true}
-				]},
-				{"suelos": [
-					{"tipo": "tierra", "x": 6, "fila": 2, "hasta_x": 30, "hasta_fila": 10}
-				], "objetos": [
-					{"tipos": ["parque_madera"], "x": 9, "fila": 9, "girado": true},
-					{"tipos": ["nave_industrial_a"], "x": 14, "fila": 6},
-					{"tipos": ["parque_madera"], "x": 19, "fila": 9, "girado": true},
-					{"tipos": ["pila_troncos"], "x": 24, "fila": 5},
-					{"tipos": ["pila_troncos"], "x": 26, "fila": 5},
-					{"tipos": ["pila_troncos"], "x": 28, "fila": 5}
-				]}
-			],
 			"suelos": [
 				{"tipo": "bosque", "x": 0, "fila": 0, "hasta_x": 44, "hasta_fila": 66},
 				{"tipo": "tierra", "x": 6, "fila": 11, "hasta_x": 32, "hasta_fila": 27}
@@ -67,25 +47,6 @@
 				{"mercancia": "balasto", "para": "los caminos"},
 				{"mercancia": "paletizada", "para": "reponer el almacén"}
 			],
-			"barrios": [
-				{"suelos": [
-					{"tipo": "carbon", "x": 28, "fila": 9, "hasta_x": 43, "hasta_fila": 27}
-				], "objetos": [
-					{"tipos": ["nave_industrial_b"], "x": 31, "fila": 14},
-					{"tipos": ["monton_carbon"], "x": 31, "fila": 21},
-					{"tipos": ["subestacion"], "x": 34, "fila": 14},
-					{"tipos": ["monton_carbon"], "x": 34, "fila": 21},
-					{"tipos": ["mina_carbon"], "x": 40, "fila": 26, "girado": true}
-				]},
-				{"suelos": [
-					{"tipo": "carbon", "x": 6, "fila": 1, "hasta_x": 28, "hasta_fila": 8}
-				], "objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 9, "fila": 5},
-					{"tipos": ["monton_carbon"], "x": 14, "fila": 5},
-					{"tipos": ["monton_carbon"], "x": 18, "fila": 5},
-					{"tipos": ["monton_carbon"], "x": 22, "fila": 5}
-				]}
-			],
 			"suelos": [
 				{"tipo": "carbon", "x": 6, "fila": 9, "hasta_x": 28, "hasta_fila": 27}
 			],
@@ -106,28 +67,9 @@
 				{"mercancia": "madera", "para": "los talleres"},
 				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
 				{"mercancia": "carbon", "para": "la calefacción de los talleres"},
-				{"mercancia": "cemento", "para": "las naves nuevas"},
+				{"mercancia": "cemento", "para": "arreglar las naves"},
 				{"mercancia": "paletizada", "para": "reponer el almacén"},
 				{"mercancia": "vehiculos_militares", "para": "hacer prácticas"}
-			],
-			"barrios": [
-				{"suelos": [
-					{"tipo": "grava", "x": 28, "fila": 7, "hasta_x": 43, "hasta_fila": 27}
-				], "objetos": [
-					{"tipos": ["nave_industrial_b"], "x": 31, "fila": 13},
-					{"tipos": ["monton_balasto"], "x": 31, "fila": 20},
-					{"tipos": ["deposito_combustible"], "x": 35, "fila": 13},
-					{"tipos": ["monton_balasto"], "x": 34, "fila": 20},
-					{"tipos": ["cantera"], "x": 40, "fila": 26, "girado": true}
-				]},
-				{"suelos": [
-					{"tipo": "grava", "x": 6, "fila": 0.5, "hasta_x": 28, "hasta_fila": 6.5}
-				], "objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 9, "fila": 4},
-					{"tipos": ["monton_balasto"], "x": 14, "fila": 4},
-					{"tipos": ["monton_balasto"], "x": 18, "fila": 4},
-					{"tipos": ["monton_balasto"], "x": 22, "fila": 4}
-				]}
 			],
 			"suelos": [
 				{"tipo": "grava", "x": 6, "fila": 7, "hasta_x": 28, "hasta_fila": 27}
@@ -154,23 +96,7 @@
 				{"mercancia": "combustible", "para": "los depósitos de los barcos"},
 				{"mercancia": "chatarra", "para": "embarcarla"},
 				{"mercancia": "paletizada", "para": "embarcarla"},
-				{"mercancia": "balasto", "para": "ampliar el muelle"}
-			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 16, "fila": 24},
-					{"tipos": ["silos_grano"], "x": 19, "fila": 25},
-					{"tipos": ["nave_industrial_b"], "x": 16, "fila": 33},
-					{"tipos": ["centro_logistico"], "x": 37, "fila": 38, "girado": true},
-					{"tipos": ["subestacion"], "x": 20, "fila": 33}
-				]},
-				{"suelos": [
-					{"tipo": "cemento", "x": 4, "fila": 2, "hasta_x": 42, "hasta_fila": 20}
-				], "objetos": [
-					{"tipos": ["centro_logistico"], "x": 10, "fila": 20, "girado": true},
-					{"tipos": ["centro_logistico"], "x": 26, "fila": 20, "girado": true},
-					{"tipos": ["parque_combustible"], "x": 37, "fila": 18, "girado": true}
-				]}
+				{"mercancia": "balasto", "para": "arreglar el muelle"}
 			],
 			"suelos": [
 				{"tipo": "cemento", "x": 0, "fila": 20, "hasta_x": 44, "hasta_fila": 66}
@@ -199,24 +125,8 @@
 				{"mercancia": "balasto", "para": "los caminos"},
 				{"mercancia": "cemento", "para": "las acequias"},
 				{"mercancia": "carbon", "para": "el secadero de grano"},
-				{"mercancia": "acero", "para": "los silos nuevos"},
+				{"mercancia": "acero", "para": "arreglar los silos"},
 				{"mercancia": "bobinas", "para": "los tejados de los almacenes"}
-			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["silos_grano"], "x": 18, "fila": 22},
-					{"tipos": ["cobertizo_aperos"], "x": 22, "fila": 22},
-					{"tipos": ["deposito_combustible"], "x": 14, "fila": 15},
-					{"tipos": ["nave_industrial_a"], "x": 19, "fila": 15}
-				]},
-				{"suelos": [
-					{"tipo": "tierra", "x": 30, "fila": 12, "hasta_x": 43, "hasta_fila": 27}
-				], "objetos": [
-					{"tipos": ["cooperativa"], "x": 34, "fila": 26, "girado": true},
-					{"tipos": ["silos_grano"], "x": 38, "fila": 22},
-					{"tipos": ["cobertizo_aperos"], "x": 40, "fila": 22},
-					{"tipos": ["silos_grano"], "x": 42, "fila": 22}
-				]}
 			],
 			"suelos": [
 				{"tipo": "trigo", "x": 0, "fila": 0, "hasta_x": 17, "hasta_fila": 11},
@@ -242,23 +152,6 @@
 				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
 				{"mercancia": "paletizada", "para": "reponer el almacén"}
 			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["nave_industrial_b"], "x": 24, "fila": 25},
-					{"tipos": ["monton_balasto"], "x": 24, "fila": 18},
-					{"tipos": ["subestacion"], "x": 18, "fila": 11},
-					{"tipos": ["deposito_agua"], "x": 21, "fila": 11}
-				]},
-				{"suelos": [
-					{"tipo": "cemento", "x": 26, "fila": 5, "hasta_x": 43, "hasta_fila": 29}
-				], "objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 29, "fila": 25},
-					{"tipos": ["cementera"], "x": 39, "fila": 28, "girado": true},
-					{"tipos": ["nave_industrial_b"], "x": 33, "fila": 25},
-					{"tipos": ["monton_balasto"], "x": 29, "fila": 18},
-					{"tipos": ["monton_balasto"], "x": 32, "fila": 18}
-				]}
-			],
 			"suelos": [
 				{"tipo": "cemento", "x": 6, "fila": 5, "hasta_x": 26, "hasta_fila": 29}
 			],
@@ -279,22 +172,6 @@
 				{"mercancia": "madera", "para": "los andamios"},
 				{"mercancia": "paqueteria", "para": "las oficinas"}
 			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["deposito_combustible"], "x": 18, "fila": 10},
-					{"tipos": ["nave_industrial_b"], "x": 26, "fila": 10},
-					{"tipos": ["deposito_combustible"], "x": 22, "fila": 10}
-				]},
-				{"suelos": [
-					{"tipo": "cemento", "x": 28, "fila": 5, "hasta_x": 43, "hasta_fila": 31}
-				], "objetos": [
-					{"tipos": ["parque_combustible"], "x": 31, "fila": 30, "girado": true},
-					{"tipos": ["subestacion"], "x": 31, "fila": 11},
-					{"tipos": ["refineria"], "x": 39, "fila": 30, "girado": true},
-					{"tipos": ["deposito_combustible"], "x": 29, "fila": 11},
-					{"tipos": ["deposito_combustible"], "x": 34, "fila": 11}
-				]}
-			],
 			"suelos": [
 				{"tipo": "cemento", "x": 6, "fila": 5, "hasta_x": 28, "hasta_fila": 31}
 			],
@@ -310,26 +187,9 @@
 				{"mercancia": "combustible", "para": "las grúas y los camiones"},
 				{"mercancia": "madera", "para": "calzar las bobinas"},
 				{"mercancia": "balasto", "para": "las vías de la fábrica"},
-				{"mercancia": "cemento", "para": "las naves nuevas"},
+				{"mercancia": "cemento", "para": "arreglar las naves"},
 				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
 				{"mercancia": "paletizada", "para": "reponer el almacén"}
-			],
-			"barrios": [
-				{"suelos": [
-					{"tipo": "grava", "x": 6, "fila": 2, "hasta_x": 30, "hasta_fila": 13}
-				], "objetos": [
-					{"tipos": ["chatarreria"], "x": 10, "fila": 12, "girado": true},
-					{"tipos": ["nave_industrial_b"], "x": 15, "fila": 8},
-					{"tipos": ["subestacion"], "x": 19, "fila": 8},
-					{"tipos": ["chatarreria"], "x": 24, "fila": 12, "girado": true}
-				]},
-				{"suelos": [
-					{"tipo": "grava", "x": 30, "fila": 13, "hasta_x": 43, "hasta_fila": 32}
-				], "objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 32, "fila": 17},
-					{"tipos": ["aceria"], "x": 39, "fila": 30, "girado": true},
-					{"tipos": ["nave_industrial_b"], "x": 32, "fila": 25}
-				]}
 			],
 			"suelos": [
 				{"tipo": "grava", "x": 6, "fila": 13, "hasta_x": 30, "hasta_fila": 32}
@@ -360,24 +220,6 @@
 				{"mercancia": "chatarra", "para": "los talleres"},
 				{"mercancia": "balasto", "para": "los aparcamientos"}
 			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["nave_industrial_b"], "x": 8, "fila": 12},
-					{"tipos": ["nave_industrial_a"], "x": 8, "fila": 26},
-					{"tipos": ["nave_industrial_b"], "x": 14, "fila": 26},
-					{"tipos": ["nave_industrial_a"], "x": 14, "fila": 12}
-				]},
-				{"suelos": [
-					{"tipo": "cemento", "x": 31, "fila": 0.5, "hasta_x": 43, "hasta_fila": 31},
-					{"tipo": "asfalto", "x": 31, "fila": 17.2, "hasta_x": 43, "hasta_fila": 20.8}
-				], "objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 29, "fila": 12},
-					{"tipos": ["nave_industrial_b"], "x": 29, "fila": 26},
-					{"tipos": ["centro_logistico"], "x": 36, "fila": 17, "girado": true},
-					{"tipos": ["nave_industrial_a"], "x": 35, "fila": 26},
-					{"tipos": ["nave_industrial_b"], "x": 41, "fila": 26}
-				]}
-			],
 			"suelos": [
 				{"tipo": "cemento", "x": 3, "fila": 7, "hasta_x": 31, "hasta_fila": 31},
 				{"tipo": "asfalto", "x": 3, "fila": 17.2, "hasta_x": 31, "hasta_fila": 20.8}
@@ -402,25 +244,9 @@
 				{"mercancia": "combustible", "para": "llenar el depósito de los coches"},
 				{"mercancia": "carbon", "para": "los hornos de pintura"},
 				{"mercancia": "madera", "para": "los embalajes"},
-				{"mercancia": "cemento", "para": "las naves nuevas"},
+				{"mercancia": "cemento", "para": "arreglar las naves"},
 				{"mercancia": "chatarra", "para": "la fundición"},
 				{"mercancia": "balasto", "para": "la pista de pruebas"}
-			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 21, "fila": 27},
-					{"tipos": ["nave_industrial_b"], "x": 25, "fila": 12},
-					{"tipos": ["nave_industrial_a"], "x": 25, "fila": 20},
-					{"tipos": ["nave_industrial_a"], "x": 25, "fila": 27}
-				]},
-				{"suelos": [
-					{"tipo": "cemento", "x": 29, "fila": 3, "hasta_x": 43, "hasta_fila": 32}
-				], "objetos": [
-					{"tipos": ["centro_logistico"], "x": 36, "fila": 31, "girado": true},
-					{"tipos": ["nave_industrial_b"], "x": 33, "fila": 9},
-					{"tipos": ["nave_industrial_a"], "x": 37, "fila": 9},
-					{"tipos": ["subestacion"], "x": 41, "fila": 9}
-				]}
 			],
 			"suelos": [
 				{"tipo": "cemento", "x": 7, "fila": 3, "hasta_x": 29, "hasta_fila": 32}
@@ -443,22 +269,6 @@
 				{"mercancia": "cemento", "para": "los barracones"},
 				{"mercancia": "balasto", "para": "el patio"},
 				{"mercancia": "acero", "para": "los talleres"}
-			],
-			"barrios": [
-				{"objetos": [
-					{"tipos": ["nave_industrial_a"], "x": 18, "fila": 22},
-					{"tipos": ["deposito_combustible"], "x": 18, "fila": 13},
-					{"tipos": ["nave_industrial_b"], "x": 22, "fila": 22},
-					{"tipos": ["nave_industrial_a"], "x": 22, "fila": 13}
-				]},
-				{"suelos": [
-					{"tipo": "tierra", "x": 26, "fila": 7, "hasta_x": 43, "hasta_fila": 27}
-				], "objetos": [
-					{"tipos": ["nave_industrial_b"], "x": 29, "fila": 22},
-					{"tipos": ["cuartel"], "x": 35, "fila": 26, "girado": true},
-					{"tipos": ["deposito_agua"], "x": 29, "fila": 13},
-					{"tipos": ["nave_industrial_a"], "x": 41, "fila": 22}
-				]}
 			],
 			"suelos": [
 				{"tipo": "tierra", "x": 6, "fila": 7, "hasta_x": 26, "hasta_fila": 27}

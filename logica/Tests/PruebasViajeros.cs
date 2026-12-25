@@ -132,7 +132,7 @@ namespace Trenes.Logica.Pruebas
             Assert.That(c.Repetir(p, tren[0], new[] { new Parada(dentro) }), Is.Not.Null); Assert.That(c.Repetir(p, tren[0], new[] { new Parada(dentro), new Parada(fuera) }), Is.Null); var r = p.Recorridos.Single(); var noticias = new List<string>();
             double t = Pasar(p, c, () => { while (p.Noticia() is string n) noticias.Add(n); return r.Vueltas == 8; }, 4000); Assert.That(c.Aviso, Is.Null); Assert.That(r.Viajeros, Is.GreaterThan(300)); Assert.That(pueblo.Viajeros, Is.EqualTo(r.Viajeros));
             // El pueblo da viajeros, y se queda como estaba.
-            Assert.That((p.Trazado.Objetos.Count, pueblo.Habitantes, pueblo.Nuevos), Is.EqualTo((casas, habitantes, 0))); Assert.That(noticias, Is.Empty); TestContext.WriteLine($"{t:0} s, {r.Viajeros} viajeros");
+            Assert.That((p.Trazado.Objetos.Count, pueblo.Habitantes), Is.EqualTo((casas, habitantes))); Assert.That(noticias, Is.Empty); TestContext.WriteLine($"{t:0} s, {r.Viajeros} viajeros");
         }
 
         [Test]
@@ -177,8 +177,8 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Un_pueblo_no_crece_y_las_casas_que_ponga_el_jugador_cuentan([Values(1ul, 2ul, 3ul, 4ul)] ulong semilla)
         {
-            var (p, pueblo, dentro, _, _) = Mundo_con_pueblo(semilla * 7); Assert.That(pueblo.Siguiente, Is.Null); Assert.That(dentro.Sirve); int antes = pueblo.Habitantes, hay = p.Trazado.Objetos.Count; Assert.That(antes, Is.InRange(150, 500));
-            for (int k = 0; k < 200; k++) p.Avanzar(0.05); Assert.That((pueblo.Habitantes, pueblo.Nuevos, p.Trazado.Objetos.Count), Is.EqualTo((antes, 0, hay))); Assert.That(p.Noticia(), Is.Null);
+            var (p, pueblo, dentro, _, _) = Mundo_con_pueblo(semilla * 7); Assert.That(dentro.Sirve); int antes = pueblo.Habitantes, hay = p.Trazado.Objetos.Count; Assert.That(antes, Is.InRange(150, 500));
+            for (int k = 0; k < 200; k++) p.Avanzar(0.05); Assert.That((pueblo.Habitantes, p.Trazado.Objetos.Count), Is.EqualTo((antes, hay))); Assert.That(p.Noticia(), Is.Null);
             var z = pueblo.Zona; var casa = Cat.Construcciones["chale_a"]; Trazado t = null; for (int x = z.X + 28; t == null && x < z.HastaX - 2; x++) for (int f = z.Fila + 10; t == null && f < z.HastaFila - 14; f++) t = p.Trazado.PonerObjeto(casa.Id, x, f, false) is var con && con.Error == null ? con.Resultado : null;
             Assert.That(p.Construir(t), Is.Null); Assert.That(p.Pueblos.Single().Habitantes, Is.EqualTo(antes + casa.Habitantes)); Assert.That(casa.Habitantes, Is.GreaterThan(0)); Assert.That(Partida.Cargar(Cat, p.Guardar()).Pueblos.Single().Habitantes, Is.EqualTo(antes + casa.Habitantes));
         }
@@ -190,7 +190,7 @@ namespace Trenes.Logica.Pruebas
             var c = Cat.Construcciones.Values.First(k => k.Carga != null && !k.AlFinal && k.Carga.Mercancias.Contains("madera")); foreach (int x in Enumerable.Range(z.X + 24, 14)) if (t.PonerObjeto(c.Id, x, fila, z.Girada) is var con && con.Error == null) { t = con.Resultado; break; }
             Assert.That(p.Construir(t), Is.Null); var l = Datos.Loco("L", "renfe_333", false); var f = Cat.Vagones.Values.First(v => v.Mercancias.Contains("madera")).Id; var w = Enumerable.Range(0, 4).Select(i => Datos.Vagon("m" + i, "madera", f)).ToList(); via = p.Estaciones[0].Via;
             p.Patio.Colocar(new[] { l }.Concat(w), via.Id, 5); var m = new Conductor { VelocidadKmh = 30 }; Assert.That(m.Enviar(p, l, via.Id, AlLlegar.Vaciar), Is.Null); Pasar(p, m, () => { hay = Math.Max(hay, pueblo.Llevados); return !p.Patio.Viajes.Any(); });
-            Assert.That(hay, Is.EqualTo(3)); Assert.That(pueblo.PedidosCumplidos, Is.EqualTo(1)); Assert.That(pueblo.PideVagones, Is.EqualTo(5)); var dicho = new List<string>(); while (p.Noticia() is string n) dicho.Add(n); Assert.That(dicho, Has.Some.Contains("ya tiene sus 4 vagones de madera")); Assert.That(dicho, Has.None.Contains("crece"));
+            Assert.That(hay, Is.EqualTo(3)); Assert.That(pueblo.PedidosCumplidos, Is.EqualTo(1)); Assert.That(pueblo.PideVagones, Is.EqualTo(5)); var dicho = new List<string>(); while (p.Noticia() is string n) dicho.Add(n); Assert.That(dicho, Has.Some.Contains("ya tiene sus 4 vagones de madera"));
         }
 
         // ---- con lo demás

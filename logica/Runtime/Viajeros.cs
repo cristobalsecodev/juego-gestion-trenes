@@ -71,7 +71,7 @@ namespace Trenes.Logica
                 e.Edificio = o; e.Nombre = n > 1 ? $"{nombre} {n}" : nombre; e.Via = via; e.Anden = Trazado.Anden(o); e.Pueblo = clientes.FirstOrDefault(p => p.EsPueblo && p.Zona == zona);
             }
             estaciones = nuevas;
-            foreach (var c in clientes) Medir(c);
+            foreach (var c in clientes.Where(c => c.EsPueblo)) c.Habitantes = Trazado.Objetos.Where(o => c.Zona.Contiene(o.X, o.Fila)).Sum(o => Trazado.Ficha(o).Habitantes);
         }
 
         // ---- subir y bajar
@@ -154,7 +154,7 @@ namespace Trenes.Logica
 
         // ---- el paso del tiempo
 
-        void AvanzarGente(double segundos, List<Evento> eventos)
+        void AvanzarGente(double segundos)
         {
             if ((relojGente += segundos) < 1) return; double dt = relojGente; relojGente = 0; if (clientes.Count == 0) return; Mirar();
             foreach (var p in clientes.Where(c => c.EsPueblo))
@@ -163,7 +163,6 @@ namespace Trenes.Logica
                 foreach (var e in suyas) if (e.gente.Esperan < tope) e.gente.Esperan = Math.Min(tope, e.gente.Esperan + p.Habitantes * SalenPorMinuto / 6000 * dt / suyas.Count);
             }
             foreach (var g in estaciones.Where(e => e.Pueblo == null).Select(e => e.gente)) { double n = Math.Min(g.Vuelven, Math.Max(g.Vuelven, 10) * dt / VueltaS); g.Vuelven -= n; g.Esperan += n; }
-            if (!EnObras) foreach (var c in clientes) Crecer(c, eventos);
         }
 
         // ---- pedir trenes

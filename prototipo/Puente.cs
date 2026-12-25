@@ -86,7 +86,7 @@ namespace Trenes.Prototipo
         static object Paisaje(Mundo m, Trazado t) => m == null ? null : Paisaje(m, t, m.Necesidades(catalogo));
         static object Paisaje(Mundo m, Trazado t, Dictionary<Zona, List<Peticion>> necesita) => new
         {
-            tamano = m.Tamano, libre = m.CargarEnTodas, semilla = m.Semilla, escarpado = m.Relieve?.Escarpado ?? 0, mar = m.Mar(catalogo), suelos = m.Suelos(catalogo, t),
+            tamano = m.Tamano, libre = m.CargarEnTodas, semilla = m.Semilla, escarpado = m.Relieve?.Escarpado ?? 0, mar = m.Mar(catalogo), suelos = m.Suelos(catalogo),
             zonas = m.Zonas.Select(z => new { tipo = z.Tipo, nombre = z.Nombre, x = z.X, fila = z.Fila, hasta_x = z.HastaX, hasta_fila = z.HastaFila, girada = z.Girada, mercancias = catalogo.Mundo.Zona(z.Tipo).Mercancias.Select(q => new { id = q, nombre = catalogo.NombreMercancia(q) }), necesita = necesita[z].Select(q => new { id = q.Mercancia, nombre = catalogo.NombreMercancia(q.Mercancia) }) }),
         };
 
@@ -127,8 +127,8 @@ namespace Trenes.Prototipo
                 conductor.Mandar(partida, Math.Min(t, 0.05)); if (conductor.Aviso != null) { avisos.Enqueue((conductor.AvisoMal ? "!" : "") + conductor.Aviso); conductor.Aviso = null; eventos.Add("FinViaje:Ninguno:0"); }
                 if (conductor.Cede != cede) { cede = conductor.Cede; if (cede != null) { avisos.Enqueue($"Por aquí va a pasar la {P.NombreDe(cede)}. Tu tren espera y sigue cuando haya pasado"); eventos.Add("Cede:Ninguno:0"); } }
                 if (conductor.EnSitio) { conductor.EnSitio = false; eventos.Add("EnSitio:Ninguno:0"); }
-                foreach (var e in partida.Avanzar(Math.Min(t, 0.05))) if (e.Tipo == TipoEvento.EdificioNuevo) { obras.Clear(); crecen = true; } else if (e.Tipo != TipoEvento.PedidoServido) eventos.Add($"{e.Tipo}:{e.Motivo}:{e.VelocidadKmh.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}");
-                while (partida.Noticia() is string dice) { avisos.Enqueue(dice); eventos.Add($"{(crecen ? "Crece" : "Noticia")}:Ninguno:0"); }
+                bool servido = false; foreach (var e in partida.Avanzar(Math.Min(t, 0.05))) if (e.Tipo == TipoEvento.PedidoServido) servido = true; else eventos.Add($"{e.Tipo}:{e.Motivo}:{e.VelocidadKmh.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}");
+                while (partida.Noticia() is string dice) { avisos.Enqueue(dice); eventos.Add($"{(servido ? "Servido" : "Noticia")}:Ninguno:0"); }
             }
             var r = new List<double> { P.VelocidadKmh, conductor.Hacia != 0 || conductor.Viaje?.Espera == null && conductor.Viaje != null ? P.Visibilidad(300).metros : -1, P.Sentido };
             foreach (var v in EnOrden)
@@ -197,9 +197,7 @@ namespace Trenes.Prototipo
         [JSExport] public static void Cancelar(string loco) => conductor.Cancelar(V(loco));
         /// <summary>Cambia la velocidad del tren que se mira, si va solo.</summary>
         [JSExport] public static void VelocidadDelViaje(double kmh) { if (conductor.Viaje != null) conductor.Viaje.VelocidadKmh = kmh; }
-        static readonly Queue<string> avisos = new Queue<string>(); static Vehiculo cede; static bool crecen;
-        /// <summary>Si a alguna zona le ha salido un edificio desde la última vez que se preguntó: hay que volver a dibujar lo construido.</summary>
-        [JSExport] public static bool EdificiosNuevos() { bool si = crecen; crecen = false; return si; }
+        static readonly Queue<string> avisos = new Queue<string>(); static Vehiculo cede;
         /// <summary>El siguiente aviso: cómo ha acabado un viaje, o a quién hay que esperar. Empieza por «!» si algo ha ido mal.</summary>
         [JSExport] public static string AvisoViaje() => avisos.Count > 0 ? avisos.Dequeue() : "";
 
@@ -366,8 +364,8 @@ namespace Trenes.Prototipo
         [JSExport] public static bool QuitarObjeto(int cual) { var t = partida.Trazado; if (partida.Construir(t.QuitarObjeto(t.Objetos[cual]).Resultado) != null) return false; obras.Add(t); return true; }
 
         [JSExport] public static bool Deshacer() { if (obras.Count == 0 || partida.Construir(obras[obras.Count - 1]) != null) return false; obras.RemoveAt(obras.Count - 1); return true; }
-        /// <summary>Empieza o acaba de construir. Al volver a mover trenes, las obras hechas ya no se pueden deshacer.</summary>
-        [JSExport] public static void Obras(bool si) { obras.Clear(); partida.EnObras = si; }
+        /// <summary>Al volver a mover trenes, las obras hechas ya no se pueden deshacer.</summary>
+        [JSExport] public static void FinObras() => obras.Clear();
         [JSExport] public static int ObrasHechas() => obras.Count;
 
         /// <summary>La forma de las vías. Cambia al construir y al cargar.</summary>
@@ -440,7 +438,7 @@ namespace Trenes.Prototipo
                 estaciones = partida.Estaciones.Select(e => new { id = e.Id, nombre = e.Nombre, edificio = Indice(e.Edificio), via = e.Via?.Id, nombre_via = e.Via?.Nombre, sirve = e.Sirve, falta = e.Sirve ? null : e.Via == null ? "no pasa ninguna vía" : "no queda sitio para el andén", esperan = e.Esperan, de_paso = e.DePaso, pueblo = e.Pueblo?.Nombre }),
                 zonas = partida.Clientes.Select(q => new
                 {
-                    nombre = q.Nombre, tipo = q.Zona.Tipo, pueblo = q.EsPueblo, habitantes = q.Habitantes, viajeros = q.Viajeros, nuevos = q.Nuevos, siguiente = q.Siguiente == null ? null : partida.Trazado.Ficha(q.Siguiente).Nombre,
+                    nombre = q.Nombre, tipo = q.Zona.Tipo, pueblo = q.EsPueblo, habitantes = q.Habitantes, viajeros = q.Viajeros,
                     cumplidos = q.PedidosCumplidos, pide = q.Pide, vagones = q.PideVagones, llevados = q.Llevados,
                     // De cada cosa que necesita: para qué, cuánto guarda, y si ya hay dónde cargarla en su zona y dónde vaciarla en esta.
                     necesita = q.Necesita.Select(n => new

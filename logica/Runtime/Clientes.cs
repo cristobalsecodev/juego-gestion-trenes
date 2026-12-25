@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Trenes.Logica
 {
-    /// <summary>Una zona del mundo vista como alguien que pide cosas: le van llegando vagones de lo que le hace falta, y con eso le salen edificios. Un pueblo también pide, pero no crece: se queda como sale al inventar el mapa, y da viajeros.</summary>
+    /// <summary>Una zona del mundo vista como alguien que pide cosas: le van llegando vagones de lo que le hace falta. No crece con ellos: todas se quedan como salen al inventar el mapa. Un pueblo es una zona más, que da viajeros.</summary>
     public sealed class Cliente
     {
         public Zona Zona { get; internal set; }
@@ -23,19 +23,12 @@ namespace Trenes.Logica
         public int Guardados(string mercancia) => guarda.TryGetValue(mercancia, out int n) ? n : 0;
         public bool LeSirve(string mercancia) => mercancia != null && (mercancia == Pide || Necesita.Any(n => n.Mercancia == mercancia));
 
-        /// <summary>El edificio que le saldrá con el próximo pedido completo; null si ya no le cabe nada más, y en los pueblos.</summary>
-        public Trazado.Objeto Siguiente { get; internal set; }
-        /// <summary>Los edificios que le han salido.</summary>
-        public int Nuevos { get; internal set; }
-        /// <summary>Los que se ha ganado y aún no han salido.</summary>
-        internal int Ganados;
-
         /// <summary>En un pueblo, los que viven en las casas que hay en él, también en las que pone el jugador; y los viajes que han hecho en tren los que salen de él o vienen.</summary>
         public int Habitantes { get; internal set; }
         public int Viajeros { get; internal set; }
     }
 
-    // Lo que piden las zonas y cómo crecen. Pedir no obliga a nada: no hay prisa, y lo que producen no depende de lo que reciban.
+    // Lo que piden las zonas. Pedir no obliga a nada: no hay prisa, y lo que producen no depende de lo que reciban.
     public sealed partial class Partida
     {
         const int PrimerPedido = 4, PedidoMaximo = 12;
@@ -44,8 +37,6 @@ namespace Trenes.Logica
 
         readonly List<Cliente> clientes = new List<Cliente>();
 
-        /// <summary>Mientras el jugador está haciendo obras no salen edificios: así no se mezclan con los suyos.</summary>
-        public bool EnObras;
         /// <summary>Una por zona, en el mismo orden.</summary>
         public IReadOnlyList<Cliente> Clientes { get { Mirar(); return clientes; } }
         public IEnumerable<Cliente> Pueblos => Clientes.Where(c => c.EsPueblo);
@@ -54,20 +45,6 @@ namespace Trenes.Logica
         {
             if (Mundo == null) return; var necesita = Mundo.Necesidades(Catalogo);
             foreach (var z in Mundo.Zonas) { var c = new Cliente { Zona = z, EsPueblo = Catalogo.Mundo.Zona(z.Tipo).Viajeros, Necesita = necesita[z] }; clientes.Add(c); Pedir(c); }
-        }
-
-        void Medir(Cliente c)
-        {
-            if (c.EsPueblo) c.Habitantes = Trazado.Objetos.Where(o => c.Zona.Contiene(o.X, o.Fila)).Sum(o => Trazado.Ficha(o).Habitantes);
-            c.Siguiente = Mundo.Solares(Catalogo, c.Zona).FirstOrDefault(Trazado.Cabe);
-        }
-
-        // De uno en uno, para que se vean salir.
-        void Crecer(Cliente c, List<Evento> eventos)
-        {
-            if (c.Siguiente == null || c.Ganados == 0) return; var nuevo = c.Siguiente; var con = Trazado.ConObjeto(nuevo); if (con == null) return;
-            c.Ganados--; c.Nuevos++; Trazado = con; Mirar(); eventos.Add(new Evento(TipoEvento.EdificioNuevo, Motivo.Ninguno, 0)); string que = con.Ficha(nuevo).Nombre;
-            noticias.Enqueue($"{c.Nombre} crece: {char.ToLowerInvariant(que[0]) + que.Substring(1)}" + (c.Siguiente != null ? "" : ". Ya no le cabe nada más"));
         }
 
         // Lo siguiente de lo que necesita, y cada vez algo más.
@@ -85,9 +62,7 @@ namespace Trenes.Logica
             // Con lo que ya tenía guardado puede completar también el siguiente.
             while (c.Pide != null && c.Llevados >= c.PideVagones)
             {
-                string que = Catalogo.NombreMercancia(c.Pide); int cuantos = c.PideVagones; c.guarda[c.Pide] -= cuantos; c.PedidosCumplidos++; Pedir(c);
-                // Si ya no le cabe nada, no se guarda para luego: si no, al quitar un edificio saldría otro en su sitio.
-                if (c.Siguiente != null) c.Ganados++; eventos.Add(new Evento(TipoEvento.PedidoServido, Motivo.Ninguno, 0));
+                string que = Catalogo.NombreMercancia(c.Pide); int cuantos = c.PideVagones; c.guarda[c.Pide] -= cuantos; c.PedidosCumplidos++; Pedir(c); eventos.Add(new Evento(TipoEvento.PedidoServido, Motivo.Ninguno, 0));
                 noticias.Enqueue($"{c.Nombre} ya tiene sus {cuantos} vagones de {que}. Ahora pide {c.PideVagones} de {Catalogo.NombreMercancia(c.Pide)}");
             }
         }

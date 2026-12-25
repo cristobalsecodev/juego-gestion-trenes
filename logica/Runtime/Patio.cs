@@ -11,8 +11,8 @@ namespace Trenes.Logica
         TrabajoDeOtro,
         /// <summary>Ha acabado de subir y bajar la gente del tren que lleva el jugador; o se ha ido antes de que acabara.</summary>
         ViajerosListos, SalidaAntesDeTiempo,
-        /// <summary>A una zona le ha salido un edificio, o ya tiene lo que pedía.</summary>
-        EdificioNuevo, PedidoServido,
+        /// <summary>Una zona ya tiene lo que pedía.</summary>
+        PedidoServido,
     }
 
     /// <summary>Algo que ha pasado y que el juego puede contar o hacer sonar.</summary>

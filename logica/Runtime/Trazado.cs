@@ -558,14 +558,6 @@ namespace Trenes.Logica
             return delante - atras < 2 * ModuloAndenM ? ((double, double)?)null : (atras, delante);
         }
 
-        /// <summary>Con un edificio más, sin tocar las vías; null si no cabe o si taparía un andén.</summary>
-        internal Trazado ConObjeto(Objeto o)
-        {
-            if (!Cabe(o)) return null; var t = Copia(); t.objetos.Add(o); return t;
-        }
-        internal bool Cabe(Objeto o) => !objetos.Any(q => q.X == o.X && q.Fila == o.Fila) && ErrorDeObjeto(o) == null
-            && !objetos.Where(q => construcciones[q.Tipo].Anden != null).Select(SueloDeAnden).Any(a => a is var (x0, y0, x1, y1) && Huella(o).Any(h => h.x0 < x1 && x0 < h.x1 && h.y0 < y1 && y0 < h.y1));
-
         // De un rectángulo a un segmento. La distancia es convexa: basta con ir cerrando el tramo.
         static double Distancia(double x0, double y0, double x1, double y1, double ax, double ay, double bx, double by)
         {

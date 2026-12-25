@@ -116,16 +116,6 @@ namespace Trenes.Logica
         }
         static Trazado.Objeto En(Zona z, ObjetoDeZona o, int fila, string tipo) => new Trazado.Objeto { Tipo = tipo, X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
 
-        /// <summary>
-        /// Dónde irán los edificios que le salgan a una zona, por orden. Los pueblos no tienen: se quedan como nacen.
-        /// El tipo de cada uno depende solo de su sitio. Puede que en alguno haya ya algo.
-        /// </summary>
-        internal static IEnumerable<Trazado.Objeto> Solares(Catalogo cat, Zona z)
-        {
-            foreach (var o in cat.Mundo.Zona(z.Tipo).Barrios.SelectMany(b => b.Objetos))
-                foreach (int fila in o.Filas) yield return En(z, o, fila, o.Tipos[(o.X * 7 + fila / Math.Max(1, o.Cada)) % o.Tipos.Count]);
-        }
-
         // ---- lo que solo se ve
 
         /// <summary>Un trozo de suelo distinto del campo, en celdas y filas del trazado.</summary>
@@ -133,9 +123,7 @@ namespace Trenes.Logica
         /// <summary>Un modelo suelto, en metros del plano. El rumbo es el de <see cref="Colocado"/>.</summary>
         public sealed class Adorno { public string Modelo; public double DerechaM, AbajoM, Rumbo; }
 
-        /// <summary>El suelo de un barrio sale con su primer edificio: por eso hace falta saber qué hay construido.</summary>
-        public IEnumerable<Suelo> Suelos(Catalogo cat, Trazado t) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Suelos.Concat(cat.Mundo.Zona(z.Tipo).Barrios
-            .Where(b => b.Objetos.Any(o => o.Filas.Any(fila => { var q = En(z, o, fila, null); return t.Objetos.Any(x => x.X == q.X && x.Fila == q.Fila); }))).SelectMany(b => b.Suelos)).Select(s => z.Girada
+        public IEnumerable<Suelo> Suelos(Catalogo cat) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Suelos.Select(s => z.Girada
             ? new Suelo { Tipo = s.Tipo, X = z.HastaX - s.HastaX, Fila = z.HastaFila - s.HastaFila, HastaX = z.HastaX - s.X, HastaFila = z.HastaFila - s.Fila }
             : new Suelo { Tipo = s.Tipo, X = z.X + s.X, Fila = z.Fila + s.Fila, HastaX = z.X + s.HastaX, HastaFila = z.Fila + s.HastaFila }));
 
@@ -185,8 +173,6 @@ namespace Trenes.Logica
         public bool Viajeros;
         /// <summary>Lo que puede pedir, si alguna otra zona lo da. Primero, lo que más falta le hace.</summary>
         public List<Peticion> Pide = new List<Peticion>();
-        /// <summary>Lo que se le va añadiendo al crecer, por orden.</summary>
-        public List<Barrio> Barrios = new List<Barrio>();
         public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>();
         public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>();
         public List<AdornoDeZona> Adornos = new List<AdornoDeZona>();
@@ -194,9 +180,6 @@ namespace Trenes.Logica
 
     /// <summary>Una mercancía que le hace falta a una zona, y para qué: «los hornos», «apuntalar las galerías».</summary>
     public sealed class Peticion { public string Mercancia, Para; }
-
-    /// <summary>Un trozo de zona que se construye al crecer, de edificio en edificio.</summary>
-    public sealed class Barrio { public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>(); public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>(); }
 
     /// <summary>Un edificio de una zona, o una hilera de ellos hacia abajo. De los tipos se elige uno al azar cada vez.</summary>
     public sealed class ObjetoDeZona
