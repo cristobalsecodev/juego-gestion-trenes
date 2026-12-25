@@ -14,6 +14,7 @@ def europea(carpeta, base, nombre, num, familia, vel, colores, **k): return {'de
 ALEMANA = C((172, 176, 150), (112, 118, 98), (74, 78, 72), (52, 54, 52), (138, 142, 120), (44, 40, 38))
 SUIZA = C((186, 194, 176), (118, 134, 118), (96, 104, 98), (56, 60, 58), (146, 156, 140), (58, 44, 36))
 ITALIANA = C((142, 140, 112), (112, 104, 78), (92, 86, 66), (56, 54, 48), (128, 124, 98), (52, 42, 34))
+BELGA = C((150, 166, 150), (104, 122, 106), (80, 92, 82), (52, 56, 53), (132, 146, 130), (48, 40, 34))
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -37,4 +38,7 @@ CABINAS = {
     'SBB_Ae66': europea('sbb_ae66', 'SBB_Ae66', 'SBB Ae 6/6', '11411', 'clasica', 150, SUIZA, volante='negro', ayudante=-.68, x=.68, fondo=-6.70),
     'FS_E424': europea('fs_e424', 'FS_E424', 'FS E.424', 'E.424.243', 'clasica', 150, ITALIANA, volante='laton', ayudante=-.72, x=.72, fondo=-5.15),
     'FS_E636': europea('fs_e636', 'FS_E636', 'FS E.636', 'E.636.131', 'clasica', 150, ITALIANA, volante='laton', ayudante=-.72, x=.72, fondo=-6.52),
+    'SNCB_54': europea('sncb_54', 'SNCB_54', 'SNCB 54', '5404', 'americana', 150, BELGA, volante='negro', ayudante=-.66, x=.66, fondo=-5.275),
+    'MAV_M61': europea('mav_m61', 'MAV_M61', 'MÁV M61', 'M61.006', 'americana', 150, BELGA, volante='negro', ayudante=.66, x=-.66, fondo=-5.30),
+    'OSE_A411': europea('ose_a411', 'OSE_A411', 'OSE A 411-430', 'A 420', 'clasica', 160, ALEMANA, volante='negro', ayudante=.52, x=-.52, fondo=-5.17),
 }

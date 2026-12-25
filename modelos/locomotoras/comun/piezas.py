@@ -86,11 +86,34 @@ def cinta(o, F, d0, xs, z0, z1, e=.012, col='cromo', k0=.0):
     P = o.P; B = V((0, d0-o.E1, 0)); a = z0 if callable(z0) else lambda x: z0; b = z1 if callable(z1) else lambda x: z1; R = [[(F.ed(x[0], x[1], z, k) if isinstance(x, tuple) else F.en(x, z, k))+B for z, k in ((a(x), k0-.004), (a(x), e), (b(x), e), (b(x), k0-.004))] for x in xs]
     if not o.d2: R = [R[0], R[len(R)//2], R[-1]] if len(R) > 2 else R; R = [[p+V((0, -.006, 0)) for p in r] for r in R]
     P.loft(R, col)
+def falda(P, y0, pts, zs, bajo, col, mete=None, g=.02):
+    """chapa colgada que sigue en planta la linea pts = [(x, d), ...] de un costado y su simetrica: bandejas entre las alturas zs, de arriba abajo. bajo(x, d): hasta donde baja; mete(z): lo que se retranquea hacia dentro; col(x, d, z): color de cada pano. y0: y del plano de topes"""
+    q = [V((a, b, 0)) for a, b in pts]; n = []
+    for i, c in enumerate(q): t = q[min(i+1, len(q)-1)]-q[max(i-1, 0)]; w = V((t.y, -t.x, 0)); n.append((V((0, -1, 0)) if abs(c.x) < 1e-6 else w).normalized())
+    m = mete or (lambda z: 0.); f = lambda i, z, k: (lambda z: q[i]-n[i]*(m(z)+k)+V((0, y0, z)))(max(z, bajo(q[i].x, q[i].y)))
+    for i in range(len(q)-1):
+        for a, b in zip(zs, zs[1:]):
+            if a <= min(bajo(q[j].x, q[j].y) for j in (i, i+1))+1e-6: continue
+            c = col((q[i].x+q[i+1].x)/2, (q[i].y+q[i+1].y)/2, (a+b)/2)
+            for s in (1, -1):
+                for k, e, h in ((0., 1, c), (g, -1, 'bajos')) if P.lv < 2 else ((0., 1, c),): r = [f(i, a, k), f(i+1, a, k), f(i+1, b, k), f(i, b, k)]; o = (n[i]+n[i+1])*e; lamina(P, [V((s*v.x, v.y, v.z)) for v in r], h, (s*o.x, o.y, 0))
+def ovalo(o, F, d0, x, z, a, b, n=5, col='goma', fondo='reja_o', barras='reja'):
+    """rejilla ovalada en la chapa de un frente: a, b, semiejes"""
+    P = o.P; B = V((0, d0-o.E1, 0)); m = (28, 14, 8)[o.lv]; e = lambda t, k: F.en(x+k*a*math.copysign(abs(cos(t))**.8, cos(t)), z+k*b*math.copysign(abs(sin(t))**.55, sin(t)), .005 if o.d2 else .015)+B; T = [2*pi*i/m for i in range(m)]; q = [e(t, 1) for t in T]; c = F.en(x, z, .005 if o.d2 else .015)+B
+    for u_, w in zip(q, q[1:]+q[:1]): lamina(P, [c, u_, w], fondo, (0, -1, 0))
+    if not o.d2: return
+    [P.viga(u_, w, .034, .034, (0, -1, 0), col, 0) for u_, w in zip(q, q[1:]+q[:1])]
+    if o.d1: [P.viga(F.en(x+k*a, z-b*.9*(1-abs(k)**3), .010)+B, F.en(x+k*a, z+b*.9*(1-abs(k)**3), .010)+B, a*.8/n, .012, (0, -1, 0), barras, 0) for k in np.linspace(-1, 1, n+2)[1:-1]]
 # ================= COSTADO =================
+def fino(q, paso=.18):
+    """contorno con los lados largos partidos, para que siga una chapa curva"""
+    r = []
+    for a, b in zip(q, list(q[1:])+[q[0]]): n = max(1, int(math.dist(a, b)/paso)); r += [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n) for k in range(n)]
+    return r
 def S_(o, s, c=None): return lambda d, z, k=0.: V((s*((c.x(z) if c else o.W)+k), o.Y(d), z))
 def puerta(o, s, d, a, z0, z1, c=None, vent=None, r=.05, junta='negro', manilla=True, hondo=0., col=None, bisagras=0, umbral='acero', sentido=1):
     """puerta de acceso: junta, ventanilla, manilla y umbral. d: centro; a: ancho; vent: (medio ancho, z0, z1, radio)"""
-    P = o.P; S = S_(o, s, c); X = (s, 0, 0); q = rr((d-a/2, z0), (d+a/2, z1), r if o.d1 else 0, 4 if o.d1 else 1)
+    P = o.P; S = S_(o, s, c); X = (s, 0, 0); q = rr((d-a/2, z0), (d+a/2, z1), r if o.d1 else 0, 4 if o.d1 else 1); q = fino(q) if c and o.d1 else q
     if o.d2: marco(P, q, S, -.005, .009, -.003, .002, junta); umbral and P.box(S(d-a/2, z0-.03, -.02), S(d+a/2, z0-.006, .03), umbral, 0)
     if bisagras and o.d1: [P.cyl(S(d-sentido*a/2, z-.05, .012), S(d-sentido*a/2, z+.05, .012), .013, 7, junta) for z in np.linspace(z0+.25, z1-.25, bisagras)]
     if vent and o.lv == 2: lamina(P, [S(d-vent[0], vent[1], .007), S(d+vent[0], vent[1], .007), S(d+vent[0], vent[2], .007), S(d-vent[0], vent[2], .007)], 'vidrio', X)

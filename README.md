@@ -71,6 +71,8 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [SBB Ae 6/6 (11411 «Zug»)](modelos/locomotoras/sbb_ae66/README.md) | Terminado. Suiza. Eléctrica de seis ejes del San Gotardo, verde con bigote cromado y escudo de cantón |
 | [FS E.424 N «navetta» (E.424.243)](modelos/locomotoras/fs_e424/README.md) | Terminado. Italiana. Eléctrica de los años cuarenta con la reforma «navetta», gris con flechas rojas |
 | [FS E.636 (E.636.131)](modelos/locomotoras/fs_e636/README.md) | Terminado. Italiana. Eléctrica articulada de tres bogies, en castaño e isabella |
+| [SNCB serie 54 (5404)](modelos/locomotoras/sncb_54/README.md) | Terminado. Belga. Diésel NOHAB de morro redondo, verde con bandas amarillas |
+| [MÁV serie M61 (M61.006)](modelos/locomotoras/mav_m61/README.md) | Terminado. Húngara. Diésel NOHAB de morro redondo, roja con banda crema y estrella alada |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
