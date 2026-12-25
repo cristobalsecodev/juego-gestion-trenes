@@ -3,7 +3,7 @@
 //   npm install && npm run preparar        (solo rehace lo que haya cambiado; «-- --todo» lo rehace entero)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { dedup, mergeDocuments, prune, quantize, reorder, resample, textureCompress, unpartition, weld } from '@gltf-transform/functions';
+import { dedup, flatten, join, mergeDocuments, prune, quantize, reorder, resample, textureCompress, unpartition, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import { build } from 'esbuild';
 import sharp from 'sharp';
@@ -20,16 +20,23 @@ const dir = d => [...new Set(fs.readdirSync(path.join(RAIZ, d)).filter(f => f.en
 
 const CABINA = 9, fichero = (r, n) => path.join(RAIZ, n === CABINA ? r + '.glb' : `${r}_LOD${n}.glb`);     // una cabina no tiene niveles
 // Qué modelos, y con qué niveles. El de primer plano, solo donde se va a mirar de cerca.
-const LISTA = [
+const cochesDe = u => { const f = leer(`datos/unidades/${u}.json`); return [...new Set(f.composiciones[0].coches.map(c => c.coche))].map(c => f.coches[c]) };
+const GENTE = [...fs.readFileSync(path.join(RAIZ, 'logica/Runtime/Montaje.cs'), 'utf8').match(/string\[\] Gente = \{([^}]*)\}/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]);
+const LISTA = Object.values(Object.fromEntries([
   ...fichas('locomotoras').flatMap(f => f.tender ? [f.modelo, f.tender.modelo] : [f.modelo]).map(m => [m, [0, 1, 2]]),
   ...[...fichas('vagones'), ...fichas('cargas')].map(f => [f.modelo, [1, 2]]),
   ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
   ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
+  // Los trenes de viajeros que se pueden pedir, con sus coches y sus cabinas; los andenes, y la gente que espera en ellos.
+  ...leer('datos/trenes_viajeros.json').flatMap(t => t.unidad ? cochesDe(t.unidad).flatMap(c => [[c.modelo, [0, 1, 2]], ...c.modelo_cabina ? [[c.modelo_cabina, [CABINA]]] : []]) : t.coches.map(c => [leer(`datos/coches/${c}.json`).modelo, [0, 1, 2]])),
+  ...['Anden_6', 'Anden_Rampa', 'Anden_Rampa_Fin'].map(m => ['modelos/escenario/estacion/' + m, [1, 2]]),
+  ...leer('datos/construcciones.json').flatMap(c => c.anden?.cosas ?? []).map(c => [c.modelo, [1, 2]]),
+  ...GENTE.map(m => ['modelos/vida/personas/' + m, [1, 2]]),
   // Las fábricas y las casas de las zonas no se miran tan de cerca como lo que está junto a la vía.
   ...leer('datos/construcciones.json').map(c => [c.modelo, /industrias|ciudad/.test(c.modelo) ? [1, 2] : [0, 1, 2]]),
   ...[...new Set(leer('datos/mundo.json').zonas.flatMap(z => (z.adornos ?? []).map(a => a.modelo)))].map(m => [m, [1, 2]]),
   ...fichas('locomotoras').filter(f => f.modelo_cabina).map(f => [f.modelo_cabina, [CABINA]]),
-];
+].map(x => [x[0], x])));      // sin repetir
 const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel
 
 // De GLB a glTF en texto, con los datos dentro: hay sitios web que no sirven ficheros .glb.
@@ -40,17 +47,19 @@ function aTexto(glb) {
 async function modelo(ruta, niveles) {
   await MeshoptEncoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-  let doc = null; const escenario = /\/(escenario|ciudad|agua)\//.test(ruta);
+  let doc = null; const callado = { debug() { }, info() { }, warn() { }, error: console.error }; const escenario = /\/(escenario|ciudad|agua|vida)\//.test(ruta);
   for (const n of niveles) {
-    const d = await io.read(fichero(ruta, n)); d.getRoot().listScenes()[0].setName('LOD' + (n === CABINA ? 0 : n));
+    const d = await io.read(fichero(ruta, n)); d.setLogger(callado); d.getRoot().listScenes()[0].setName('LOD' + (n === CABINA ? 0 : n));
+    if (/\/personas\//.test(ruta)) { for (const a of d.getRoot().listAnimations()) a.dispose(); await d.transform(flatten(), join({ keepNamed: false })) }      // esperan quietas: de una pieza, para que cueste menos dibujarlas
     if (escenario) for (const t of d.getRoot().listTextures()) t.dispose();     // comparten las suyas: van aparte, una sola vez
     else for (const [k, l] of Object.entries(n === CABINA ? { '': [] } : LADO)) await d.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: k === 'Color' ? 84 : 78, resize: [l[n] ?? 1024, l[n] ?? 1024], pattern: new RegExp(k) }));
     // Al comprimir, la malla cambia de escala. Se cuelga de un nodo propio para que los de las piezas conserven su sitio y su giro.
     for (const o of d.getRoot().listNodes()) { const m = o.getMesh(); if (m) { o.setMesh(null); o.addChild(d.createNode('').setMesh(m)); for (const a of d.getRoot().listAnimations()) for (const c of a.listChannels()) if (c.getTargetNode() === o && c.getTargetPath() === 'weights') c.dispose() } }
     if (doc) mergeDocuments(doc, d); else doc = d;
   }
-  doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
-  await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), weld(), resample(), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }), unpartition());
+  doc.setLogger(callado);
+  // Los materiales iguales se juntan solo si se llaman igual: por el nombre se sabe qué textura compartida llevan y cuál es el parabrisas.
+  await doc.transform(dedup({ propertyTypes: ['Accessor', 'Mesh', 'Texture', 'Skin'] }), dedup({ propertyTypes: ['Material'], keepUniqueNames: true }), prune({ keepLeaves: true, keepAttributes: true }), weld(), resample(), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }), unpartition());
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   fs.writeFileSync(path.join(DESTINO, path.basename(ruta) + '.json'), aTexto(Buffer.from(await io.writeBinary(doc))));
 }
@@ -63,7 +72,7 @@ await build({
   bundle: true, format: 'esm', minify: true, legalComments: 'eof', outfile: path.join(AQUI, 'wwwroot/lib/tres.js'),
 });
 // Las casas llevan además letreros y un poco de vegetación.
-for (const [T, cuales] of [['modelos/escenario/texturas/', /./], ['modelos/ciudad/texturas/', /^Letreros_/], ['modelos/naturaleza/texturas/', /^Naturaleza_/]])
+for (const [T, cuales] of [['modelos/escenario/texturas/', /./], ['modelos/ciudad/texturas/', /^Letreros_/], ['modelos/naturaleza/texturas/', /^Naturaleza_/], ['modelos/vida/texturas/', /./]])
   for (const f of fs.readdirSync(path.join(RAIZ, T)).filter(f => cuales.test(f))) await sharp(path.join(RAIZ, T, f)).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
 const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.json'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(fichero(r, l)).mtimeMs)) > fs.statSync(d).mtimeMs };
 const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);

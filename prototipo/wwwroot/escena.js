@@ -29,7 +29,7 @@ export function crearEscena(lienzo) {
   const tex = new T.TextureLoader(), comunes = {};
   const textura = (f, color) => { const t = tex.load('modelos/' + f + '.webp', () => sucio = true); t.wrapS = t.wrapT = T.RepeatWrapping; t.flipY = false; t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t };
   function comun(m, conColor) {
-    const base = { M_Via: 'Via', M_Escenario: 'Escenario', M_Rotulos: 'Rotulos', M_Letreros: 'Letreros', M_Naturaleza: 'Naturaleza' }[m.name]; if (!base) return m;
+    const base = { M_Via: 'Via', M_Escenario: 'Escenario', M_Rotulos: 'Rotulos', M_Letreros: 'Letreros', M_Naturaleza: 'Naturaleza', M_Vida: 'Vida' }[m.name]; if (!base) return m;
     return comunes[base + conColor] ??= (() => { const o = comunes[base + !conColor], n = o ? o.clone() : new T.MeshStandardMaterial({ name: m.name, map: textura(base + '_Color', true), normalMap: textura(base + '_Normal'), roughnessMap: textura(base + '_ORM'), metalnessMap: null, roughness: 1, metalness: 0 }); n.metalnessMap = n.roughnessMap; n.metalness = m.metalness ?? 1; n.vertexColors = conColor; n.side = m.side; return clima.vestir(n) })();
   }
 
@@ -77,7 +77,7 @@ export function crearEscena(lienzo) {
   }
 
   // ---- vía, catenaria y edificios: muchas copias de pocos modelos, que se dibujan de una vez
-  let lotes = [], desvios = {}, edificios = [], maquinas = new Map(), version = 0;
+  let lotes = [], personas = [], tanda = 0, desvios = {}, edificios = [], maquinas = new Map(), version = 0;
   const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
   const matriz = ([, x, z, rumbo, y, ancho, largo]) => new T.Matrix4().compose(P.set(x, y, -z), Q.setFromAxisAngle(Y, Math.PI - rumbo * RAD), S.set(ancho, 1, largo));
   function lote(m, piezas) {
@@ -88,7 +88,32 @@ export function crearEscena(lienzo) {
     }), alto: m.caja.max.y };
     return l;
   }
-  async function montar(piezas) {
+  // Los carteles y los edificios de las estaciones traen un nombre de ejemplo. Encima se les pone el suyo.
+  const placas = new Map(), carteles = new T.Group(); via.add(carteles);
+  function placa(texto, forma) {
+    const clave = texto + forma.toFixed(1); if (placas.has(clave)) return placas.get(clave); const c = document.createElement('canvas'), h = c.height = 160, w = c.width = Math.round(h * forma), x = c.getContext('2d'); let l = h * .56;
+    x.fillStyle = '#1b3b7d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f4f4f0'; x.lineWidth = 7; x.strokeRect(10, 10, w - 20, h - 20); x.fillStyle = '#f4f4f0'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    do x.font = `700 ${l}px Barlow,Arial,sans-serif`; while (x.measureText(texto).width > w - 60 && (l -= 4) > 20); x.fillText(texto, w / 2, h / 2 + l * .05);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = clima.vestir(new T.MeshStandardMaterial({ map: t, roughness: .55 })); placas.set(clave, m); return m;
+  }
+  /** Las placas con el nombre que tiene un modelo: son los trozos planos que llevan esa parte de la textura de rótulos. */
+  function placasDe(m) {
+    const caras = new Map(), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), n = new T.Vector3();
+    m.niveles.find(e => e).traverse(o => {
+      if (!o.isMesh || o.material.name !== 'M_Rotulos') return; const { position: p, uv } = o.geometry.attributes, ind = o.geometry.index;
+      for (let i = 0; i < ind.count; i += 3) {
+        const t = [0, 1, 2].map(k => ind.getX(i + k)); if (!t.every(k => uv.getX(k) > .055 && uv.getX(k) < .66 && uv.getY(k) > .315 && uv.getY(k) < .43)) continue;
+        [a, b, c].forEach((v, k) => v.fromBufferAttribute(p, t[k]).applyMatrix4(o.matrixWorld)); n.copy(b).sub(a).cross(V3.copy(c).sub(a)).normalize(); const k = [n.x, n.y, n.z, n.dot(a)].map(v => Math.round(v * 20)).join();
+        if (!caras.has(k)) caras.set(k, { n: n.clone(), caja: new T.Box3() }); for (const v of [a, b, c]) caras.get(k).caja.expandByPoint(v);
+      }
+    });
+    return [...caras.values()].map(({ n, caja }) => { const d = caja.getSize(new T.Vector3()); return { an: Math.hypot(d.x, d.z), al: d.y, m: new T.Matrix4().compose(caja.getCenter(new T.Vector3()).addScaledVector(n, .012), new T.Quaternion().setFromAxisAngle(Y, Math.atan2(n.x, n.z)), new T.Vector3(1, 1, 1)) } });
+  }
+  function rotular(modelos, piezas, nombres) {
+    for (const o of [...carteles.children]) { carteles.remove(o); o.geometry.dispose() }
+    for (const p of piezas) { const m = nombres[p[8]] && modelos.get(p[0]); if (m) for (const q of m.placas ??= placasDe(m)) { const o = new T.Mesh(new T.PlaneGeometry(q.an, q.al), placa(nombres[p[8]], q.an / q.al)); o.matrixAutoUpdate = false; o.matrix.copy(matriz(p)).multiply(q.m); o.receiveShadow = true; carteles.add(o) } }
+  }
+  async function montar(piezas, nombres = {}) {
     const mia = ++version, modelos = new Map(await Promise.all([...new Set(piezas.map(p => p[0]))].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
     for (const l of lotes) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
     for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
@@ -104,7 +129,13 @@ export function crearEscena(lienzo) {
       for (const p of suyas) if (sola(p)) maquinas.set(p[8], maquina(m, p, antes));
       for (const p of suyas) if (p[8] >= 0) edificios.push({ i: p[8], caja: m.caja.clone().applyMatrix4(matriz(p)) });
     }
-    reagrupar = sucio = true;
+    rotular(modelos, piezas, nombres); reagrupar = sucio = true;
+  }
+  /** La gente que espera en los andenes, cada una con su modelo y su sitio, como las piezas de montar(). */
+  async function gente(lista) {
+    const mia = ++tanda, modelos = await Promise.all([...new Set(lista.map(p => p[0]))].map(async r => [r, await cargar(r)])); if (mia !== tanda) return;
+    for (const l of personas) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
+    personas = modelos.filter(([, m]) => m).map(([ruta, m]) => Object.assign(lote(m, lista.filter(p => p[0] === ruta).map(p => { const mt = matriz([...p, 1, 1]); return { mt, centro: new T.Vector3().setFromMatrixPosition(mt) } })), { gente: true })); reagrupar = sucio = true;
   }
   // El principio y el final de la animación de agujas, para poder pararla en cualquier punto y en cualquier nivel.
   function claves(m, o, cual = /cambiar$/i) {
@@ -151,11 +182,13 @@ export function crearEscena(lienzo) {
     for (let i = 0; i < datos.length; i += 2) {
       const x = maquinas.get(datos[i]), q = faenas.find(f => f.edificio === datos[i]), p = datos[i + 1]; con.add(datos[i]);
       if (!q) { if (x) { x.grados = p; girarPuente(x); sucio = true } continue }
+      if (q.gente) { for (const id of q.vagones) { const v = flota.get(id); if (v?.cuerpos) { v.abre = Math.min(suave(p / .12), suave((1 - p) / .12)); puertas(v, v.abre, q.en); abiertos.add(v) } } continue }
       const v = flota.get(q.vagon), n = Math.max(1, Math.min(6, v?.cuerpos?.reduce((s, c) => s + c.cargas.length, 0) || 3)); if (v) llenar(v, q.descarga ? 1 - p : p);
       if (!x) continue; sucio = true;
       for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], postura(c, p, n)); x.activa = true;
       if (x.chorro) { x.chorro.visible = !q.descarga && p > .14 && p < .88; x.chorro.material.color.set(COLOR_CHORRO[q.mercancia] ?? '#888'); x.chorro.rotation.y += dt * 9 }
     }
+    for (const v of abiertos) if (!faenas.some(q => q.gente && q.vagones.includes(v.id))) { puertas(v, 0, null); abiertos.delete(v) }
     for (const [i, x] of maquinas) {
       if (con.has(i)) continue;
       if (x.grados) { if (x.grados > 90) x.base = (x.base + 180) % 360; x.grados = 0; girarPuente(x); sucio = true }
@@ -165,6 +198,15 @@ export function crearEscena(lienzo) {
         const u = entre(x.puertas + (cerca ? dt : -dt) / 3, 0, 1); if (u !== x.puertas || x.nuevas !== true) { x.nuevas = true; x.puertas = u; for (const l of x.niveles) if (l) alPunto(l.claves.Puertas_abrir ?? [], suave(u)); sucio = true }
       }
     }
+  }
+  const abiertos = new Set();
+  /** Abre las puertas de un coche del todo (1) o en parte, por el lado en el que está el andén. Sin andén, las de los dos lados se quedan como se diga. */
+  function puertas(v, u, anden) {
+    for (const c of v.cuerpos ?? []) {
+      if (!c.m) continue; const lado = !anden ? null : c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])).x < 0 ? 'der' : 'izq';
+      for (const n of c.niveles) if (n) { n.puertas ??= Object.fromEntries(['izq', 'der'].map(l => [l, c.m.clips.filter(k => k.name.startsWith('Puertas_' + l)).flatMap(k => claves(c.m, n.o, new RegExp('^' + k.name + '$')))])); for (const l of lado ? [lado] : ['izq', 'der']) alPunto(n.puertas[l], u) }
+    }
+    sucio = true;
   }
   /** Cuánto lleva dentro un vagón, de 0 a 1. A granel sube el montón; los bultos aparecen de uno en uno. */
   function llenar(v, u) {
@@ -269,7 +311,7 @@ export function crearEscena(lienzo) {
     v.cuerpos = figura.cuerpos.map((c, i) => {
       const m = modelos[i], raiz = new T.Group(); v.grupo.add(raiz); if (!m) return { raiz, niveles: [], cargas: [], radio: 1, vueltas: 0 };
       const niveles = m.niveles.map((e, k) => { if (!e) return null; const f = preparar(e, m, k); raiz.add(f.o); return f });
-      return { raiz, niveles, cargas: [], radio: c.radio, libre: c.libre ?? c.radio, metros: 0, alto: m.caja.max.y, bogies: [], antes: null };
+      return { m, raiz, niveles, cargas: [], radio: c.radio, libre: c.libre ?? c.radio, metros: 0, alto: m.caja.max.y, bogies: [], antes: null };
     });
     if (!v.cerrado) figura.cargas.forEach((q, i) => {
       const m = modelos[figura.cuerpos.length + i], c = v.cuerpos[q.cuerpo]; if (!m) return; const nodo = c.niveles.find(n => n?.carga)?.carga, g = new T.Group(); g.position.set(0, (nodo ? nodo.position.y : 1.2) + q.altura, q.avance); if (q.girada) g.rotation.y = Math.PI;
@@ -346,30 +388,31 @@ export function crearEscena(lienzo) {
   // ---- dentro de la locomotora
   let puesto = null;   // la cabina en la que se está
   const EXTERIOR = /^(Caja|Detalles|Cristales)(_LOD\d)?$/;
-  function verPorFuera(v, si) { for (const n of v.cuerpos?.[0]?.niveles ?? []) n?.o.traverse(o => { if (EXTERIOR.test(o.name)) o.visible = si }); sucio = true }
-  function salirDeCabina() { if (!puesto) return; if (puesto.grupo) puesto.grupo.visible = false; verPorFuera(puesto.v, true); puesto = null; clima.enCabina(null) }
-  function traerCabina(v) {
-    v.cabina = { listo: false }; cargar(v.figura.cabina).then(m => {
-      if (!m || v.fuera) return; const g = new T.Group(), o = m.niveles[0].clone(true); g.add(o); g.visible = false; v.cuerpos[0].raiz.add(g); g.updateMatrixWorld(true);
+  function verPorFuera(c, si) { for (const n of c?.niveles ?? []) n?.o.traverse(o => { if (EXTERIOR.test(o.name)) o.visible = si }); sucio = true }
+  function salirDeCabina() { if (!puesto) return; if (puesto.grupo) puesto.grupo.visible = false; verPorFuera(puesto.c, true); puesto = null; clima.enCabina(null) }
+  function traerCabina(v, c, ruta) {
+    c.cabina = { listo: false }; cargar(ruta).then(m => {
+      if (!m || v.fuera) return; const g = new T.Group(), o = m.niveles[0].clone(true); g.add(o); g.visible = false; c.raiz.add(g); g.updateMatrixWorld(true);
       const mezclador = new T.AnimationMixer(o), acciones = Object.fromEntries(m.clips.map(c => { const a = mezclador.clipAction(c); a.play(); a.paused = true; return [c.name, a] }));
       let luna = null; o.traverse(x => { if (x.isMesh && x.material.name === 'M_Parabrisas') { luna = x; x.castShadow = false } if (x.isMesh && x.material.transparent) x.castShadow = false });
-      Object.assign(v.cabina, { listo: true, grupo: g, mezclador, acciones, ojo: o.getObjectByName('Ojo_Maquinista').position.clone(), luna });
+      Object.assign(c.cabina, { listo: true, grupo: g, mezclador, acciones, ojo: o.getObjectByName('Ojo_Maquinista').position.clone(), luna });
     });
   }
   /**
    * Los ojos del maquinista. Mira hacia donde va la locomotora, que lo dicen los mandos. Con dos cabinas se cambia
-   * de una a otra; con una sola, si va hacia atrás, se asoma por la ventanilla. Falso mientras no esté lista.
+   * de una a otra; con una sola, si va hacia atrás, se asoma por la ventanilla. En una unidad, la otra cabina está en su último
+   * coche, que ya va mirando hacia atrás. Falso mientras no esté lista.
    */
   function cabina(id, mirada, mandos, kmh, dt) {
-    const v = flota.get(id), c = v?.cuerpos?.[0]; if (!c || !v.figura?.cabina) { salirDeCabina(); return false }
-    if (!v.cabina) traerCabina(v); const k = v.cabina; if (!k.listo) { salirDeCabina(); return false }
-    const g = c.raiz.rotation.y, delante = mandos[2] > 0, dos = v.figura.cabinas > 1, asomado = !dos && !delante;
-    if (puesto?.v !== v || puesto.asomado !== asomado) { salirDeCabina(); puesto = { v, grupo: k.grupo, asomado }; k.grupo.visible = !asomado; verPorFuera(v, asomado) }
+    const v = flota.get(id), cola = mandos[2] <= 0 && v?.figura?.cola, c = v?.cuerpos?.[cola ? v.cuerpos.length - 1 : 0]; if (!c || !v.figura?.cabina) { salirDeCabina(); return false }
+    if (!c.cabina) traerCabina(v, c, cola || v.figura.cabina); const k = c.cabina; if (!k.listo) { salirDeCabina(); return false }
+    const g = c.raiz.rotation.y, delante = cola || mandos[2] > 0, dos = v.figura.cabinas > 1, asomado = !dos && !delante;
+    if (puesto?.c !== c || puesto.asomado !== asomado) { salirDeCabina(); puesto = { c, grupo: k.grupo, asomado }; k.grupo.visible = !asomado; verPorFuera(c, asomado) }
     k.grupo.rotation.y = dos && !delante ? Math.PI : 0; c.raiz.updateMatrixWorld(true);
     const p = V3.copy(k.ojo); if (asomado) { p.x = Math.sign(p.x || 1) * 1.78; p.y -= .15; c.raiz.localToWorld(p) } else k.grupo.localToWorld(p);
     fija = { x: p.x, y: p.y, z: p.z, giro: Math.PI - g + (delante ? 0 : Math.PI), mira: { giro: Math.PI - g + (delante ? 0 : Math.PI) + mirada.giro, baja: (asomado ? .08 : .17) + mirada.baja } };
     const [regulador, freno, sentido] = mandos, pon = (n, u) => { const a = k.acciones[n + '_mover']; if (!a) return; const q = a.getClip(), t0 = Math.min(...q.tracks.map(x => x.times[0])), t = t0 + entre(u, 0, 1) * (q.duration - t0) * .9999; a.time = mezcla(a.time, t, 1 - Math.exp(-dt * 7)) };
-    pon('Mando_Traccion', regulador); pon('Regulador', regulador); pon('Mando_Freno', freno); pon('Freno_Loco', freno); pon('Aguja_Freno', freno); pon('Inversor', (dos && !delante ? -sentido : sentido) > 0 ? 1 : 0); pon('Aguja_Velocidad', kmh / (v.figura.velocimetro || 120)); pon('Aguja_Caldera', .8);
+    pon('Mando_Traccion', regulador); pon('Regulador', regulador); pon('Mando_Freno', freno); pon('Freno_Loco', freno); pon('Aguja_Freno', freno); pon('Inversor', (cola || (dos && !delante) ? -sentido : sentido) > 0 ? 1 : 0); pon('Aguja_Velocidad', kmh / (v.figura.velocimetro || 120)); pon('Aguja_Caldera', .8);
     const l = k.acciones.Limpia_barrer; if (l) { if (clima.limpia) l.time = (l.time + dt) % l.getClip().duration; else if (l.time > .05) l.time = (l.time + dt) % l.getClip().duration < l.time ? 0 : l.time + dt }
     k.mezclador.update(0); clima.enCabina(asomado ? null : k.luna); sucio = true; return true;
   }
@@ -395,9 +438,9 @@ export function crearEscena(lienzo) {
     const elegir = (l, d, k = 1) => { let n = d < corte[0] * k ? 0 : d < corte[1] * k ? 1 : 2; while (n < 2 && !l[n]) n++; while (n > 0 && !l[n]) n--; return n };
     if (reagrupar) {
       reagrupar = false;
-      for (const l of lotes) {
+      for (const l of [...lotes, ...personas]) {
         const esVia = l.alto < .5, R = l.m.caja.getBoundingSphere(bola).radius + 1, grande = esVia ? 1 : Math.max(1, R / 6); for (const n of l.niveles) if (n) n.n = 0;
-        for (const p of l.piezas) { bola.center.copy(p.centro); bola.radius = R; if (esVia && !cono.intersectsSphere(bola)) continue; const n = l.niveles[elegir(l.niveles, p.centro.distanceTo(ojo), grande)]; for (const im of n.mallas) im.setMatrixAt(n.n, M.multiplyMatrices(p.mt, im.userData.propia)); n.n++ }
+        for (const p of l.piezas) { bola.center.copy(p.centro); bola.radius = R; if ((esVia || l.gente) && !cono.intersectsSphere(bola) || (l.gente && p.centro.distanceTo(ojo) > 480)) continue; const n = l.niveles[elegir(l.niveles, p.centro.distanceTo(ojo), grande)]; for (const im of n.mallas) im.setMatrixAt(n.n, M.multiplyMatrices(p.mt, im.userData.propia)); n.n++ }
         for (const n of l.niveles) for (const im of n?.mallas ?? []) { im.count = n.n; im.visible = n.n > 0; im.instanceMatrix.needsUpdate = true }
       }
       for (const x of maquinas.values()) { const n = elegir(x.niveles, x.raiz.position.distanceTo(ojo) - 8, 1.6); x.niveles.forEach((l, i) => l && (l.o.visible = i === n)) }
@@ -419,7 +462,7 @@ export function crearEscena(lienzo) {
   function cerrar() { limpiar(); r.dispose(); r.forceContextLoss(); lienzo.replaceWith(lienzo.cloneNode()) }
   return {
     cerrar,
-    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, terreno, levantar, despejar, poblar, mover, agujas, guias, fantasma, trabajar, cabina, salirDeCabina, clima, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
+    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, gente, terreno, levantar, despejar, poblar, mover, agujas, guias, fantasma, trabajar, cabina, salirDeCabina, clima, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
     fijar: f => { salirDeCabina(); fija = f }, get fija() { return fija }, ensuciar: () => { sucio = reagrupar = true }, alCargar: f => alCargar = f,
     esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes, fallidas } },
   };

@@ -56,7 +56,8 @@ namespace Trenes.Logica
                 if (hay < l.Cantidad) faltas.Add(Cuenta("Falta", l.Cantidad - hay) + Nombre(l));
                 if (hay > l.Cantidad) faltas.Add(Cuenta("Sobra", hay - l.Cantidad) + Nombre(l));
             }
-            foreach (var g in vagones.Where(v => !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
+            if (vagones.Any(v => v.EsCoche)) faltas.Add("Los coches de viajeros no van en este tren: hay que soltarlos");
+            foreach (var g in vagones.Where(v => !v.EsCoche && !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
                 if (g.Key.Mercancia != null) faltas.Add(Cuenta("Sobra", g.Count()) + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
                 else faltas.Add(g.Count() == 1 ? "Hay un vagón vacío" : $"Hay {g.Count()} vagones vacíos");
 

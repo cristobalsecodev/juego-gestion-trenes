@@ -3,23 +3,38 @@ export const COLOR = {
   carbon: '#2b2d2f', grano: '#e2b13c', abono: '#e9e4d2', madera: '#a5682f', chatarra: '#a4502c', balasto: '#8f8b84', cemento: '#b9c0c4', ceniza: '#6f767b', combustible: '#3e7fc1',
   paqueteria: '#8e5aa8', acero: '#5f8296', bobinas: '#9fb4c2', paletizada: '#d08a4e', automoviles: '#d8413c', contenedores: '#1f8a8a', carro_combate: '#5c6b36', vehiculo_ligero: '#94a35c',
 };
+// Lo que se ve de un coche desde arriba: el techo, el costado y la raya del costado.
+const LIBREA = [[/591/, '#e9e0c8', '#7b2b22', '#7b2b22'], [/592/, '#2f74c0', '#f0c93c', '#2f74c0'], [/594|599/, '#6b7074', '#f4f4f1', '#8a2f74'], [/440/, '#9aa1a5', '#2f74c0', '#f0c93c'], [/447/, '#5b6165', '#f4f4f1', '#d8322c'], [/8000|8500/, '#9aa19c', '#37492f', '#c9a23c'], [/azul/, '#a9b1b6', '#f1f2f4', '#3353b0'], [/estrella/, '#75695c', '#ead9b6', '#6b3524']];
 const LOCO = { diesel: ['#f7c600', '#25282a'], electrica: ['#e9e7df', '#c8201e'], vapor: ['#1f2224', '#a81a18'] };
 const A = 3.4;   // ancho dibujado: algo más que el real, para que se vea bien de lejos
 const azar = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
 
-export function dibujarVehiculo(c, v, p, { sirve, activa, z }) {
+export function dibujarVehiculo(c, v, p, opciones) {
+  if (!v.coches?.length) return uno(c, v, p, opciones);
+  // Una unidad: un trozo por coche, del último al primero. En línea recta se reparte por lo que mide cada uno.
+  const n = v.coches.length, total = v.coches.reduce((s, l) => s + l, 0); let q = p.puntos, s = 0; if (!q) { q = [[p[0], p[1]]]; for (let i = n - 1; i >= 0; i--) { s += v.coches[i] / total; q.push([p[0] + (p[2] - p[0]) * s, p[1] + (p[3] - p[1]) * s]) } }
+  for (let i = 0; i < n; i++) uno(c, { ...v, largo: v.coches[n - 1 - i], detras: i === 0, delante: i === n - 1 }, [...q[i], ...q[i + 1]], opciones);
+}
+function uno(c, v, p, { sirve, activa, z }) {
   const dx = p[2] - p[0], dy = p[3] - p[1], l = v.largo - .9, r = (x, y, w, h, col, rd = 0) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, rd); c.fill() };
   c.save(); c.translate((p[0] + p[2]) / 2, (p[1] + p[3]) / 2); c.rotate(Math.atan2(dy, dx));
   r(-v.largo / 2, -.35, v.largo, .7, '#25282a');
   c.save(); c.rotate(-Math.atan2(dy, dx)); c.translate(.7, .9); c.rotate(Math.atan2(dy, dx)); r(-l / 2, -A / 2, l, A, '#0004', .6); c.restore();
   if (activa || sirve) r(-l / 2 - .5, -A / 2 - .5, l + 1, A + 1, activa ? '#fff' : '#ffd21f', 1.2);
-  if (v.loco) locomotora(c, v, l, r); else vagon(c, v, l, r);
+  if (v.plazas) coche(c, v, l, r); else if (v.loco) locomotora(c, v, l, r); else vagon(c, v, l, r);
   c.restore();
   if (sirve && z > 1.6) { const x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2, R = Math.min(2.2, Math.max(1.5, 8 / z)); c.fillStyle = '#ffd21f'; c.strokeStyle = '#25282a'; c.lineWidth = .3; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#25282a'; c.font = `700 ${R * 1.6}px Barlow,sans-serif`; c.textAlign = 'center'; c.fillText(sirve, x, y + R * .57) }
-  if (v.loco && z > 1.8) { c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 3 / z; c.font = `700 ${Math.max(1.8, 13 / z)}px Barlow,sans-serif`; c.textAlign = 'center'; const t = v.nombre.replace(/^Renfe serie |, serie.*|,.*$/g, ''), x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2 - 2.4; c.strokeText(t, x, y); c.fillText(t, x, y) }
+  if (v.loco && z > 1.8 && v.delante !== false) { c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 3 / z; c.font = `700 ${Math.max(1.8, 13 / z)}px Barlow,sans-serif`; c.textAlign = 'center'; const t = v.nombre.replace(/^Renfe serie |, serie.*|,.*$/g, ''), x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2 - 2.4; c.strokeText(t, x, y); c.fillText(t, x, y) }
 }
 
 // El extremo 1 mira a +x.
+function coche(c, v, l, r) {
+  const [, techo, lado, raya] = LIBREA.find(x => x[0].test(v.ficha)) ?? LIBREA[6];
+  r(-l / 2, -A / 2, l, A, lado, .5); r(-l / 2, -A * .36, l, A * .72, raya, .4); r(-l / 2, -A * .3, l, A * .6, techo, .4);
+  for (const s of [-1, 1]) for (let x = -l / 2 + 2.6; x < l / 2 - 3; x += 1.7) r(x, s * A * .43 - .14, 1.1, .28, '#22303a');
+  for (let x = -l / 2 + 3; x < l / 2 - 3; x += 4.4) r(x, -A * .16, 2.4, A * .32, '#0002', .2);
+  for (const [si, s] of [[v.delante, 1], [v.detras, -1]]) if (si) { r(s > 0 ? l / 2 - 1.5 : -l / 2, -A / 2, 1.5, A, lado, .7); r(s > 0 ? l / 2 - 1.1 : -l / 2 + .4, -A / 2 + .5, .7, A - 1, '#9ed0e6', .2) }
+}
 function locomotora(c, v, l, r) {
   const [a, b] = LOCO[v.traccion] ?? LOCO.diesel;
   if (v.traccion === 'vapor') {

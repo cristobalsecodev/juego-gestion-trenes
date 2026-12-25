@@ -91,11 +91,23 @@ namespace Trenes.Logica
         static IEnumerable<Trazado.Objeto> Levantar(Zona z, FichaZona f, Azar azar)
         {
             foreach (var o in f.Objetos)
-                for (int fila = o.Fila; fila <= Math.Max(o.Fila, o.HastaFila); fila += Math.Max(1, o.Cada))
+                foreach (int fila in o.Filas)
                 {
                     if (o.Faltan > 0 && azar.Entre(1, 100) <= o.Faltan * 100) continue;
-                    yield return new Trazado.Objeto { Tipo = azar.Elegir(o.Tipos), X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
+                    yield return En(z, o, fila, azar.Elegir(o.Tipos));
                 }
+        }
+        static Trazado.Objeto En(Zona z, ObjetoDeZona o, int fila, string tipo) => new Trazado.Objeto { Tipo = tipo, X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
+
+        /// <summary>
+        /// Dónde irán las casas que le salgan a un pueblo, por orden: primero los huecos con los que nació y después cada barrio nuevo.
+        /// El tipo de cada una depende solo de su sitio. Puede que en alguno haya ya algo.
+        /// </summary>
+        internal static IEnumerable<Trazado.Objeto> Solares(Catalogo cat, Zona z)
+        {
+            var f = cat.Mundo.Zona(z.Tipo);
+            foreach (var o in f.Objetos.Where(o => o.Faltan > 0).Concat(f.Barrios.SelectMany(b => b.Objetos)))
+                foreach (int fila in o.Filas) yield return En(z, o, fila, o.Tipos[(o.X * 7 + fila / Math.Max(1, o.Cada)) % o.Tipos.Count]);
         }
 
         // ---- lo que solo se ve
@@ -105,7 +117,9 @@ namespace Trenes.Logica
         /// <summary>Un modelo suelto, en metros del plano. El rumbo es el de <see cref="Colocado"/>.</summary>
         public sealed class Adorno { public string Modelo; public double DerechaM, AbajoM, Rumbo; }
 
-        public IEnumerable<Suelo> Suelos(Catalogo cat) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Suelos.Select(s => z.Girada
+        /// <summary>Las calles de un barrio salen con su primera casa: por eso hace falta saber qué hay construido.</summary>
+        public IEnumerable<Suelo> Suelos(Catalogo cat, Trazado t) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Suelos.Concat(cat.Mundo.Zona(z.Tipo).Barrios
+            .Where(b => b.Objetos.Any(o => o.Filas.Any(fila => { var q = En(z, o, fila, null); return t.Objetos.Any(x => x.X == q.X && x.Fila == q.Fila); }))).SelectMany(b => b.Suelos)).Select(s => z.Girada
             ? new Suelo { Tipo = s.Tipo, X = z.HastaX - s.HastaX, Fila = z.HastaFila - s.HastaFila, HastaX = z.HastaX - s.X, HastaFila = z.HastaFila - s.Fila }
             : new Suelo { Tipo = s.Tipo, X = z.X + s.X, Fila = z.Fila + s.Fila, HastaX = z.X + s.HastaX, HastaFila = z.Fila + s.HastaFila }));
 
@@ -151,12 +165,18 @@ namespace Trenes.Logica
         public string Rotulo;
         public List<string> Mercancias = new List<string>();
         public bool Costa;
-        /// <summary>Es para trenes de viajeros, que aún no hay.</summary>
+        /// <summary>Aquí vive gente: viaja en los trenes de viajeros, y crece. Ver Viajeros.cs.</summary>
         public bool Viajeros;
+        /// <summary>Lo que un pueblo puede pedir, si alguna otra zona lo da.</summary>
+        public List<string> Pide = new List<string>();
+        /// <summary>Lo que se le va añadiendo al crecer, por orden.</summary>
+        public List<Barrio> Barrios = new List<Barrio>();
         public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>();
         public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>();
         public List<AdornoDeZona> Adornos = new List<AdornoDeZona>();
     }
+
+    public sealed class Barrio { public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>(); public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>(); }
 
     /// <summary>Un edificio de una zona, o una hilera de ellos hacia abajo. De los tipos se elige uno al azar cada vez.</summary>
     public sealed class ObjetoDeZona
@@ -166,6 +186,7 @@ namespace Trenes.Logica
         public bool Girado;
         /// <summary>Qué parte de la hilera se deja sin construir, de 0 a 1.</summary>
         public double Faltan;
+        internal IEnumerable<int> Filas { get { for (int f = Fila; f <= Math.Max(Fila, HastaFila); f += Math.Max(1, Cada)) yield return f; } }
     }
 
     public sealed class AdornoDeZona { public string Modelo; public double DerechaM, AbajoM, CadaM; public int Veces; }

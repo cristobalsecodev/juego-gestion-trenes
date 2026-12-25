@@ -103,17 +103,34 @@ namespace Trenes.Logica
         {
             this.partida = partida; var p = partida.Patio; PodriaEsperar = false;
             string no = NoPuede(partida, locomotora); if (no != null) return no;
-            if (!p.Red.Tramos.TryGetValue(via, out var meta) || meta.Nombre == null) return "Esa vía no existe";
-            var v = new Viaje { Locomotora = locomotora, Via = meta, Luego = luego, Mercancia = mercancia, Subtipo = subtipo, VelocidadKmh = VelocidadKmh }; var tren = p.CorteDe(locomotora);
+            if (!p.Red.Tramos.TryGetValue(via, out var meta) || meta.Nombre == null) return "Esa vía no existe"; if (luego == AlLlegar.Viajeros) return "Para llevar viajeros hay que decir a qué estación";
+            return Salir(partida, new Viaje { Locomotora = locomotora, Via = meta, Luego = luego, Mercancia = mercancia, Subtipo = subtipo, VelocidadKmh = VelocidadKmh }, esperar);
+        }
+
+        /// <summary>Manda un tren de viajeros a una estación: para en el andén, y baja y sube la gente. Lo demás es igual.</summary>
+        public string Enviar(Partida partida, Vehiculo locomotora, Estacion estacion, bool esperar = false)
+        {
+            this.partida = partida; PodriaEsperar = false; string no = NoPuede(partida, locomotora) ?? SinEstacion(partida, partida.Patio.CorteDe(locomotora), estacion); if (no != null) return no;
+            return Salir(partida, new Viaje { Locomotora = locomotora, Via = estacion.Via, Luego = AlLlegar.Viajeros, Estacion = estacion.Id, nombreEstacion = estacion.Nombre, VelocidadKmh = VelocidadKmh }, esperar);
+        }
+        // Por qué un tren no puede llevar viajeros a una estación, o null. Sin tren, vale para cualquiera.
+        static string SinEstacion(Partida partida, Corte tren, Estacion e) =>
+            e == null || !partida.Estaciones.Contains(e) ? "Esa estación ya no está" : !e.Sirve ? Partida.PorQueNoSirve(e) : tren != null && tren.Vehiculos.All(v => v.Plazas == 0) ? "Ese tren no lleva viajeros" : null;
+        // El planificador habla de vías; si se va a una estación, el jugador espera ver su nombre.
+        static string ConSuNombre(Viaje v, string texto) => v.nombreEstacion == null ? texto : texto?.Replace($"«{v.Via.Nombre}»", $"«{v.nombreEstacion}»");
+
+        string Salir(Partida partida, Viaje v, bool esperar)
+        {
+            var p = partida.Patio; var tren = p.CorteDe(v.Locomotora); var luego = v.Luego; var meta = v.Via; string no;
             if (v.EnCargadero)
             {
                 no = SinCargadero(partida, tren, meta, luego); if (no != null) return no;
                 if (luego == AlLlegar.Cargar && !tren.Vehiculos.Any(x => !x.EsLocomotora && x.Vacio)) return "Todos los vagones de ese tren van ya cargados";
                 if (luego == AlLlegar.Vaciar && !partida.SeVaciaEn(meta).Any(q => tren.Vehiculos.Any(x => x.Mercancia == q))) return $"Lo que lleva ese tren no se vacía en «{meta.Nombre}»";
             }
-            var turno = Turnos.Pedir(p, locomotora, meta, ModoDe(partida, v));
-            if (turno.Error != null) { PodriaEsperar = ConTodoLibre(partida, v) != null; if (!esperar || !PodriaEsperar) return turno.Error; turno.Espera = EnMedio; }
-            if (turno.Etapa == null && turno.Espera == null && luego != AlLlegar.Soltar && !v.EnCargadero) return $"Ya está en «{meta.Nombre}»";
+            var turno = Turnos.Pedir(p, v.Locomotora, meta, ModoDe(partida, v));
+            if (turno.Error != null) { PodriaEsperar = ConTodoLibre(partida, v) != null; if (!esperar || !PodriaEsperar) return ConSuNombre(v, turno.Error); turno.Espera = EnMedio; }
+            if (turno.Etapa == null && turno.Espera == null && luego != AlLlegar.Soltar && !v.ConTrabajo) return $"Ya está en «{meta.Nombre}»";
             if (turno.Etapa?.Encerrada == true && Tapa(partida, tren, v) && ConTodoLibre(partida, v)?.Encerrada != false) return Encerrada(p, v);
             v.Espera = turno.Espera; Salir(p, tren, v); return null;
         }
@@ -123,7 +140,7 @@ namespace Trenes.Logica
         {
             var p = partida.Patio; if (!locomotora.EsLocomotora || !p.Vehiculos.Contains(locomotora)) return "Esa locomotora no está en las vías";
             var tren = p.CorteDe(locomotora); if (partida.Giro?.Tren == tren) return "Espera a que el puente acabe de girar";
-            if (partida.Faenas.Any(f => tren.Vehiculos.Contains(f.Vagon))) return "Espera a que acabe la carga";
+            if (partida.Ocupado(tren) is string no) return no;
             var otra = p.Marchas.FirstOrDefault(x => x.Locomotora != locomotora && x.VelocidadMs > 0 && tren.Vehiculos.Contains(x.Locomotora)); return otra == null ? null : $"Primero para la {p.NombreDe(otra.Locomotora)}, que lleva ese tren";
         }
         void Salir(Patio p, Corte tren, Viaje v)
@@ -148,17 +165,20 @@ namespace Trenes.Logica
         public string Repetir(Partida partida, Vehiculo locomotora, IReadOnlyList<Parada> paradas)
         {
             this.partida = partida; var p = partida.Patio; string no = NoPuede(partida, locomotora); if (no != null) return no;
-            if (paradas.Any(x => !p.Red.Tramos.TryGetValue(x.Via.Id, out var t) || t != x.Via || t.Nombre == null)) return "Alguna de esas vías ya no está";
-            if (paradas.Select(x => x.Via).Distinct().Count() < 2) return "Un recorrido tiene que pasar por dos vías por lo menos";
+            if (paradas.Any(x => !p.Red.Tramos.TryGetValue(x.Via.Id, out var t) || t != x.Via || t.Nombre == null && x.Estacion == null)) return "Alguna de esas vías ya no está";
+            if (paradas.Select(x => (object)x.Estacion ?? x.Via).Distinct().Count() < 2) return "Un recorrido tiene que pasar por dos vías por lo menos";
             // Si por el camino cambia de vagones, no se sabe cuáles llevará.
             var tren = p.CorteDe(locomotora); bool cambia = paradas.Any(x => x.Luego == AlLlegar.Enganchar || x.Luego == AlLlegar.Soltar), engancha = paradas.Any(x => x.Luego == AlLlegar.Enganchar);
+            var estaciones = paradas.Where(x => x.Luego == AlLlegar.Viajeros).Select(x => x.Estacion).Distinct().ToList();
+            foreach (var x in estaciones) { no = SinEstacion(partida, engancha ? null : tren, partida.EstacionDe(x)); if (no != null) return no; }
+            if (estaciones.Count == 1) return "Para llevar viajeros, el recorrido tiene que pasar por dos estaciones por lo menos";
             foreach (var x in paradas.Where(x => x.Luego == AlLlegar.Cargar || x.Luego == AlLlegar.Vaciar)) { no = SinCargadero(partida, engancha ? null : tren, x.Via, x.Luego); if (no != null) return no; }
             var carga = paradas.Where(x => x.Luego == AlLlegar.Cargar).SelectMany(x => partida.SeCargaEn(x.Via, engancha ? null : tren).Select(q => q.mercancia).Where(q => x.Mercancia == null || x.Mercancia == q)).ToList();
             if (carga.Count > 0 && !cambia && paradas.FirstOrDefault(x => x.Luego == AlLlegar.Vaciar && !partida.SeVaciaEn(x.Via).Any(carga.Contains)) is Parada mala) return $"En «{mala.Via.Nombre}» no se vacía {partida.Catalogo.NombreMercancia(carga[0])}: pon allí un cargadero de esa mercancía";
             if (paradas.Any(x => x.Luego == AlLlegar.Soltar) && !engancha) return "Si suelta los vagones, también tiene que enganchar otros en alguna parada";
             foreach (var x in paradas)
             {
-                var (etapa, error) = Planificador.Buscar(p, locomotora, x.Via, Modo.SinEncerrarse, p.Cortes.Where(c => c != tren).ToList()); if (etapa == null && error != null) return error;
+                var (etapa, error) = Planificador.Buscar(p, locomotora, x.Via, Modo.SinEncerrarse, p.Cortes.Where(c => c != tren).ToList()); if (etapa == null && error != null) return x.Estacion == null ? error : error.Replace($"«{x.Via.Nombre}»", $"«{partida.EstacionDe(x.Estacion).Nombre}»");
                 var v = new Viaje { Locomotora = locomotora, Via = x.Via, Luego = x.Luego }; if (!cambia && etapa?.Encerrada == true && v.EnCargadero && Tapa(partida, tren, v)) return Encerrada(p, v);
             }
             var r = new Recorrido { Locomotora = locomotora, Paradas = paradas.ToList(), VelocidadKmh = VelocidadKmh }; partida.Apuntar(r); Salir(p, tren, Viaje.De(r)); return null;
@@ -190,7 +210,7 @@ namespace Trenes.Logica
             v.EnCargadero ? partida.CargaderosEn(v.Via).All(o => partida.Trazado.Ficha(o).AlFinal) && (tren.Vehiculos[0].EsLocomotora || tren.Vehiculos[tren.Vehiculos.Count - 1].EsLocomotora) : v.Recorrido != null;
         static string Encerrada(Patio p, Viaje v)
         {
-            string quien = p.NombreDe(v.Locomotora), via = $"«{v.Via.Nombre}»";
+            string quien = p.NombreDe(v.Locomotora), via = $"«{v.Donde}»";
             return v.Luego == AlLlegar.Enganchar ? $"La {quien} no engancha en {via}: solo llega por un lado, y después se quedaría encerrada al soltar los vagones. Para que cambie de lado, que los suelte y los enganche antes en una vía con dos salidas"
                 : v.EnCargadero ? $"La {quien} llegaría a {via} por delante de sus vagones, y taparía la rampa. Para que cambie de lado, que los suelte y los enganche antes en una vía con dos salidas"
                 : $"La {quien} no suelta los vagones en {via}: se quedaría encerrada detrás de ellos. Para que cambie de lado, que los suelte y los enganche antes en una vía con dos salidas";
@@ -241,6 +261,13 @@ namespace Trenes.Logica
         {
             var p = partida.Patio; var v = m.Viaje; string quien = p.NombreDe(v.Locomotora);
             if (v.parando) { Mandos(m, 0); if (m.VelocidadMs == 0) Dejar(m); return; }
+            if (v.Luego == AlLlegar.Viajeros)
+            {
+                // Al hacer obras puede cambiar la vía que pasa por la estación, y su nombre.
+                var e = partida.EstacionDe(v.Estacion); v.nombreEstacion = e?.Nombre ?? v.nombreEstacion ?? "la estación";
+                if (e?.Sirve != true) { if (Aviso == null) AvisoMal = false; string no = $"La {quien} se para: " + (e == null ? "la estación a la que iba ya no está" : Partida.PorQueNoSirve(e).ToLowerInvariant()[0] + Partida.PorQueNoSirve(e).Substring(1)); Avisar(no, true); if (v.Recorrido != null) v.Recorrido.Parado = no; v.parando = true; return; }
+                if (v.Via != e.Via) { v.Via = e.Via; v.etapa = null; v.mirarS = 0; m.SoltarCamino(); }
+            }
             if (m.Cortada) { Acabar(m, $"La {quien} se ha parado: otro tren se le ha enganchado", true); return; }
             if (!p.Red.Tramos.TryGetValue(v.Via.Id, out var meta) || meta != v.Via)
             {
@@ -252,7 +279,7 @@ namespace Trenes.Logica
                 if (m.VelocidadMs > 0) { Mandos(m, 0); return; }
                 Mandos(m, 0); if ((v.mirarS -= segundos) > 0) return;
                 v.mirarS = MirarS;
-                if (partida.Giro?.Tren == tren || partida.Faenas.Any(f => tren.Vehiculos.Contains(f.Vagon))) { if (v.Trabajando) v.Espera = null; else Esperar(m, "Espera a que acabe " + (partida.Giro?.Tren == tren ? "de girar el puente" : "la carga")); return; }
+                if (partida.Giro?.Tren == tren || partida.Faenas.Any(f => tren.Vehiculos.Contains(f.Vagon))) { if (v.Trabajando) v.Espera = null; else Esperar(m, partida.Ocupado(tren) ?? "Espera a que acabe de girar el puente"); return; }
                 if (v.Trabajando) { Trabajar(partida, m, tren); return; }
                 if (v.Recorrido != null && v.Luego == AlLlegar.Enganchar && v.aparte == null && !p.Cortes.Any(c => c != tren && c.Vehiculos.All(x => !x.EsLocomotora) && c.Ocupacion().Any(o => o.tramo == v.Via))) { Aguardar(m, $"Espera a que haya vagones en «{v.Via.Nombre}»"); return; }
                 var turno = Turnos.Pedir(p, v.Locomotora, v.aparte ?? v.Via, v.aparte == null ? ModoDe(partida, v) : Modo.Parar, v.aparte == null && v.apartes < ApartesMaximos);
@@ -262,13 +289,13 @@ namespace Trenes.Logica
                 // Si ya había salido y ahora hay algo en medio, espera a que lo quiten.
                 if (turno.Error != null && (v.etapas > 0 || v.Espera != null) && ConTodoLibre(partida, v) != null) { Aguardar(m, EnMedio); return; }
                 // Un recorrido no deja los vagones de cualquier manera: espera a que haya sitio y a poder salir después.
-                if (v.Recorrido != null && v.aparte == null && turno.Etapa is Etapa e && (e.NoCabe && !v.EnCargadero || e.Encerrada && Tapa(partida, tren, v)))
+                if (v.Recorrido != null && v.aparte == null && turno.Etapa is Etapa e && (e.NoCabe && !v.ConTrabajo || e.Encerrada && Tapa(partida, tren, v)))
                 {
-                    var mejor = ConTodoLibre(partida, v); if (mejor != null && (e.NoCabe && !mejor.NoCabe || e.Encerrada && !mejor.Encerrada)) { Aguardar(m, e.NoCabe ? $"Espera a que haya sitio en «{v.Via.Nombre}»" : EnMedio); return; }
+                    var mejor = ConTodoLibre(partida, v); if (mejor != null && (e.NoCabe && !mejor.NoCabe || e.Encerrada && !mejor.Encerrada)) { Aguardar(m, e.NoCabe ? $"Espera a que haya sitio en «{v.Donde}»" : EnMedio); return; }
                     if (e.Encerrada) { Acabar(m, Encerrada(p, v), true); return; }
                 }
-                if (turno.Error == null && ++v.etapas > EtapasMaximas) turno.Error = $"No encuentra cómo llegar a «{v.Via.Nombre}»";
-                if (turno.Error != null) { Acabar(m, turno.Error, true); return; }
+                if (turno.Error == null && ++v.etapas > EtapasMaximas) turno.Error = $"No encuentra cómo llegar a «{v.Donde}»";
+                if (turno.Error != null) { Acabar(m, ConSuNombre(v, turno.Error), true); return; }
                 if (turno.Etapa == null) { v.Espera = null; v.aQuien.Clear(); Llegar(partida, m, tren); return; }
                 if (!Arrancar(partida, m, tren, turno.Etapa)) return;
             }
@@ -276,7 +303,7 @@ namespace Trenes.Logica
             while (m.Camino.Count > 1 && !tren.Camino.Any(x => x.Tramo == m.Camino[0].Tramo)) m.Camino.RemoveAt(0);
             double falta = v.etapa.MetrosM - (m.RecorridoM - v.desdeM), minima = 1, fin = falta; bool enganchado = tren.Vehiculos.Count > v.vehiculos;
             // Si en la vía de destino hay un cargadero que le sirve, se para en él.
-            if (v.etapa.Ultima && v.aparte == null && !v.Trabajando && (v.EnCargadero ? partida.HastaElTrabajo(m, 60, v) : v.Luego != AlLlegar.Enganchar && v.Recorrido == null ? partida.HastaElSitio(m, 60, v.Via) : null) is double sitio) falta = Math.Min(falta, sitio);
+            if (v.etapa.Ultima && v.aparte == null && !v.Trabajando && (v.ConTrabajo ? partida.HastaElTrabajo(m, v.EnCargadero ? 60 : Partida.AntesDelAndenM, v) : v.Luego != AlLlegar.Enganchar && v.Recorrido == null ? partida.HastaElSitio(m, 60, v.Via) : null) is double sitio) falta = Math.Min(falta, sitio);
             if (v.etapa.Ultima && v.aparte == null && v.Luego == AlLlegar.Enganchar) { minima = LlegadaKmh; falta -= 1.5; }
             // El camino es suyo, pero el jugador puede meter algo sin querer, o cambiar una aguja. Se para antes y busca otra vez.
             if (!v.frenando && !enganchado && m.VelocidadMs > 0 && p.Visibilidad(m, Math.Min(HorizonteM, fin)) is var (libre, que) && (que == Motivo.Vehiculos || que == Motivo.AgujaEnContra) && libre < fin - 3)
@@ -328,11 +355,11 @@ namespace Trenes.Logica
         // Carga o vacía sus vagones, uno detrás de otro, moviendo el tren para poner cada uno en su sitio. Cada vez que acaba con uno vuelve a mirar.
         void Trabajar(Partida partida, Marcha m, Corte tren)
         {
-            var p = partida.Patio; var v = m.Viaje; bool vaciar = v.Luego == AlLlegar.Vaciar; string quien = p.NombreDe(v.Locomotora), donde = $"«{v.Via.Nombre}»";
+            var p = partida.Patio; var v = m.Viaje; bool vaciar = v.Luego == AlLlegar.Vaciar, gente = v.Luego == AlLlegar.Viajeros; string quien = p.NombreDe(v.Locomotora), donde = $"«{v.Donde}»";
             var faltan = partida.PorHacer(tren.Vehiculos, tren.Camino.ToList(), tren.InicioM, v).OrderBy(x => Math.Abs(x.metros)).ToList(); v.DeCuantos = v.hechos + faltan.Select(x => x.que.Vagon).Distinct().Count();
             bool Empezar(IEnumerable<(Oferta que, double metros)> cuales)
             {
-                bool alguno = false; foreach (var (q, _) in cuales.ToList()) if (partida.Cargar(q.Vagon, q.Mercancia, q.Subtipo) == null) { alguno = true; v.hechos++; }
+                bool alguno = false; foreach (var (q, _) in cuales.ToList()) if ((gente ? partida.Subir(tren, partida.EstacionDe(v.Estacion)) : partida.Cargar(q.Vagon, q.Mercancia, q.Subtipo)) == null) { alguno = true; v.hechos++; }
                 if (alguno) { v.Espera = null; v.aQuien.Clear(); m.SoltarCamino(); } return alguno;
             }
             if (Empezar(faltan.Where(x => Math.Abs(x.metros) <= BienPuestoM))) return;
@@ -348,6 +375,12 @@ namespace Trenes.Logica
             if (Empezar(faltan)) return;                        // no se puede poner mejor, pero llega
             if (espera.Espera != null) { Esperar(m, espera.Espera, espera.AQuien, espera.Quiere); return; }
             if (tapado) { Esperar(m, EnMedio); return; }
+            if (gente)
+            {
+                if (v.hechos > 0) Acabar(m, $"La {quien} ha parado. " + partida.CuentaDe(v.bajan, v.suben, partida.EstacionDe(v.Estacion)));
+                else Acabar(m, tren.Vehiculos.All(x => x.Plazas == 0) ? $"La {quien} ya no lleva coches de viajeros" : v.Locomotora.Locomotora.EsElectrica && !v.Via.Electrificado ? $"La {quien} no llega al andén de {donde}: es eléctrica y ahí no hay catenaria" : $"La {quien} no llega al andén de {donde}: falta vía para moverse", true);
+                return;
+            }
             var vagones = tren.Vehiculos.Where(x => !x.EsLocomotora).ToList();
             if (v.hechos == 0)
             {
@@ -363,9 +396,9 @@ namespace Trenes.Logica
 
         void Llegar(Partida partida, Marcha m, Corte tren)
         {
-            var v = m.Viaje; var p = partida.Patio; string quien = p.NombreDe(v.Locomotora), donde = $"«{v.Via.Nombre}»";
+            var v = m.Viaje; var p = partida.Patio; string quien = p.NombreDe(v.Locomotora), donde = $"«{v.Donde}»";
             bool entero = tren.Ocupacion().All(o => o.tramo == v.Via), dentro = tren.Ocupacion().Any(o => o.tramo == v.Via);
-            if (v.EnCargadero && dentro) { v.Trabajando = true; v.etapa = null; v.mirarS = 0; m.SoltarCamino(); return; }
+            if (v.ConTrabajo && dentro) { v.Trabajando = true; v.etapa = null; v.mirarS = 0; m.SoltarCamino(); return; }
             string aviso = v.Luego == AlLlegar.Enganchar ? $"La {quien} ha enganchado en {donde}" : $"La {quien} está en {donde}";
             if (v.Luego == AlLlegar.Soltar)
             {

@@ -484,12 +484,14 @@ namespace Trenes.Logica
             foreach (var (x0, y0, x1, y1) in mia)
                 if (x0 < Limites.XMin * CeldaM - AlrededorM || x1 > Limites.XMax * CeldaM + AlrededorM || y0 < Limites.FilaMin * SeparacionM - AlrededorM || y1 > Limites.FilaMax * SeparacionM + AlrededorM) return $"{f.Nombre}: se sale del terreno";
             if (Relieve != null && mia.Any(r => Relieve.HayMonte(r.x0, r.y0, r.x1, r.y1))) return $"{f.Nombre}: ahí hay un monte";
+            // Lo que está lejos se descarta antes de medir: hay miles de piezas.
+            double lejos = f.RadioM.HasValue ? CeldaM : GaliboM, ix = mia.Min(r => r.x0) - lejos, dx = mia.Max(r => r.x1) + lejos, iy = mia.Min(r => r.y0) - lejos, dy = mia.Max(r => r.y1) + lejos;
             foreach (var p in piezas.Keys)
             {
                 var e = p.Esquinas;
                 for (int i = 0; i + 1 < e.Count; i++)
                 {
-                    double ax = e[i].x, ay = e[i].y, bx = e[i + 1].x, by = e[i + 1].y;
+                    double ax = e[i].x, ay = e[i].y, bx = e[i + 1].x, by = e[i + 1].y; if (Math.Max(ax, bx) < ix || Math.Min(ax, bx) > dx || Math.Max(ay, by) < iy || Math.Min(ay, by) > dy) continue;
                     // En el puente giratorio las vías acaban en el borde: a una celda del centro.
                     if (f.RadioM.HasValue ? Distancia(cx, cy, cx, cy, ax, ay, bx, by) < CeldaM - 0.01 : mia.Any(r => Distancia(r.x0, r.y0, r.x1, r.y1, ax, ay, bx, by) < GaliboM)) return $"{f.Nombre}: pasa una vía por en medio";
                 }
@@ -506,6 +508,63 @@ namespace Trenes.Logica
             if (f.RadioM.HasValue) { double r = f.RadioM.Value; yield return (x - r, y - r, x + r, y + r); }
             foreach (var h in f.HuellaM) yield return o.Girado ? (x - h[3], y - h[2], x - h[1], y - h[0]) : (x + h[1], y + h[0], x + h[3], y + h[2]);
         }
+
+        // ---- andenes
+
+        /// <summary>El borde y el fondo de un andén, desde el eje de la vía; y lo que miden sus módulos y sus rampas.</summary>
+        internal const double BordeAndenM = 1.75, FondoAndenM = 6, ModuloAndenM = 6, RampaAndenM = 9;
+        readonly Dictionary<Objeto, (double desde, double hasta)?> andenes = new Dictionary<Objeto, (double, double)?>();
+
+        /// <summary>De dónde a dónde llega el andén de una estación, sin las rampas: metros desde su origen, hacia donde mira. Null si no tiene o no le queda sitio.</summary>
+        public (double desde, double hasta)? Anden(Objeto o) { if (!andenes.TryGetValue(o, out var a)) andenes.Add(o, a = MedirAnden(o)); return a; }
+
+        /// <summary>Lo que ocupa en el suelo, con las rampas, en metros del plano. Null si no hay andén.</summary>
+        public (double x0, double y0, double x1, double y1)? SueloDeAnden(Objeto o)
+        {
+            if (!(Anden(o) is var (desde, hasta))) return null; double x = o.X * CeldaM, y = o.Fila * SeparacionM; desde -= RampaAndenM; hasta += RampaAndenM;
+            return o.Girado ? (x - hasta, y - FondoAndenM, x - desde, y - BordeAndenM) : (x + desde, y + BordeAndenM, x + hasta, y + FondoAndenM);
+        }
+
+        (double, double)? MedirAnden(Objeto o)
+        {
+            var f = construcciones[o.Tipo].Anden; if (f == null) return null; int s = o.Girado ? -1 : 1; double cx = o.X * CeldaM, cy = o.Fila * SeparacionM, desde = -f.LargoM / 2 - RampaAndenM, hasta = -desde; bool tapado = false;
+            void Corta(double a, double b) { if (a <= 0 && b >= 0) tapado = true; else if (a > 0) hasta = Math.Min(hasta, a); else desde = Math.Max(desde, b); }
+            void Rectangulo((double x0, double y0, double x1, double y1) r)
+            {
+                double a = s * (r.y0 - cy), b = s * (r.y1 - cy); if (Math.Max(a, b) <= BordeAndenM || Math.Min(a, b) >= FondoAndenM) return;
+                a = s * (r.x0 - cx); b = s * (r.x1 - cx); Corta(Math.Min(a, b), Math.Max(a, b));
+            }
+            const double Cerca = BordeAndenM - GaliboM, Lejos = FondoAndenM + GaliboM;
+            foreach (var p in piezas.Keys)
+            {
+                var e = p.Esquinas;
+                for (int i = 0; i + 1 < e.Count; i++)
+                {
+                    double a = s * (e[i].y - cy), b = s * (e[i + 1].y - cy); if (Math.Max(a, b) <= Cerca || Math.Min(a, b) >= Lejos) continue;
+                    double m = s * (e[i].x - cx), n = s * (e[i + 1].x - cx); double Donde(double d) => Math.Abs(b - a) < 1e-9 ? m : m + (n - m) * Math.Max(0, Math.Min(1, (d - a) / (b - a)));
+                    // El trozo del segmento que pasa por donde iría el andén.
+                    var (u, v) = Math.Abs(b - a) < 1e-9 ? (m, n) : (Donde(Cerca), Donde(Lejos)); Corta(Math.Min(u, v) - GaliboM, Math.Max(u, v) + GaliboM);
+                }
+            }
+            foreach (var otro in objetos) if (otro != o) foreach (var r in Huella(otro)) Rectangulo(r);
+            foreach (var otro in objetos.TakeWhile(x => x != o)) if (SueloDeAnden(otro) is var (x0, y0, x1, y1)) Rectangulo((x0, y0, x1, y1));      // de dos estaciones seguidas, primero la que se puso antes
+            if (tapado) return null;
+            double Modulos(double m) => ModuloAndenM * Math.Max(0, Math.Floor((m - RampaAndenM) / ModuloAndenM + 1e-6)); double atras = -Modulos(-desde), delante = Modulos(hasta);
+            if (Relieve != null)
+            {
+                bool Monte(double a, double b) { double p = cx + s * a, q = cx + s * b, y0 = cy + s * BordeAndenM, y1 = cy + s * FondoAndenM; return Relieve.HayMonte(Math.Min(p, q), Math.Min(y0, y1), Math.Max(p, q), Math.Max(y0, y1)); }
+                while (delante > 0 && Monte(0, delante + RampaAndenM)) delante -= ModuloAndenM; while (atras < 0 && Monte(atras - RampaAndenM, 0)) atras += ModuloAndenM;
+            }
+            return delante - atras < 2 * ModuloAndenM ? ((double, double)?)null : (atras, delante);
+        }
+
+        /// <summary>Con un edificio más, sin tocar las vías; null si no cabe o si taparía un andén.</summary>
+        internal Trazado ConObjeto(Objeto o)
+        {
+            if (!Cabe(o)) return null; var t = Copia(); t.objetos.Add(o); return t;
+        }
+        internal bool Cabe(Objeto o) => !objetos.Any(q => q.X == o.X && q.Fila == o.Fila) && ErrorDeObjeto(o) == null
+            && !objetos.Where(q => construcciones[q.Tipo].Anden != null).Select(SueloDeAnden).Any(a => a is var (x0, y0, x1, y1) && Huella(o).Any(h => h.x0 < x1 && x0 < h.x1 && h.y0 < y1 && y0 < h.y1));
 
         // De un rectángulo a un segmento. La distancia es convexa: basta con ir cerrando el tramo.
         static double Distancia(double x0, double y0, double x1, double y1, double ax, double ay, double bx, double by)

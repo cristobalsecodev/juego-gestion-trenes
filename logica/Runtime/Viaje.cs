@@ -5,7 +5,12 @@ using System.Linq;
 namespace Trenes.Logica
 {
     /// <summary>Qué hace un tren al llegar a la vía a la que se le ha mandado.</summary>
-    public enum AlLlegar { Parar, Enganchar, Soltar, Cargar, Vaciar }
+    public enum AlLlegar
+    {
+        Parar, Enganchar, Soltar, Cargar, Vaciar,
+        /// <summary>Para en el andén de una estación, y sube y baja la gente.</summary>
+        Viajeros,
+    }
 
     /// <summary>Un tren que va solo a una vía. Lo lleva el <see cref="Conductor"/>.</summary>
     public sealed class Viaje
@@ -18,13 +23,22 @@ namespace Trenes.Logica
         public string Mercancia { get; internal set; }
         public string Subtipo { get; internal set; }
         internal HashSet<string> mejor;
+        /// <summary>La estación a la que va, si es para llevar viajeros, y cómo se llama; null en los demás.</summary>
+        public string Estacion { get; internal set; }
+        internal string nombreEstacion;
+        /// <summary>El nombre de a donde va: el de la estación o el de la vía.</summary>
+        public string Donde => nombreEstacion ?? Via.Nombre;
+        /// <summary>Los que han bajado y subido al llegar.</summary>
+        internal int bajan, suben;
         /// <summary>El recorrido del que es parte, o null si es un viaje suelto.</summary>
         public Recorrido Recorrido { get; internal set; }
         /// <summary>Ya ha llegado y está cargando o vaciando sus vagones, o moviéndose para poner el siguiente en su sitio.</summary>
         public bool Trabajando { get; internal set; }
         /// <summary>El de la parada que le toca a un recorrido.</summary>
-        internal static Viaje De(Recorrido r) => new Viaje { Locomotora = r.Locomotora, Recorrido = r, Via = r.Ahora.Via, Luego = r.Ahora.Luego, Mercancia = r.Ahora.Mercancia, Subtipo = r.Ahora.Subtipo, VelocidadKmh = r.VelocidadKmh, etapas = 1 };
+        internal static Viaje De(Recorrido r) => new Viaje { Locomotora = r.Locomotora, Recorrido = r, Via = r.Ahora.Via, Luego = r.Ahora.Luego, Mercancia = r.Ahora.Mercancia, Subtipo = r.Ahora.Subtipo, Estacion = r.Ahora.Estacion, VelocidadKmh = r.VelocidadKmh, etapas = 1 };
         internal bool EnCargadero => Luego == AlLlegar.Cargar || Luego == AlLlegar.Vaciar;
+        /// <summary>Al llegar tiene que ponerse en un sitio concreto y esperar a que acaben.</summary>
+        internal bool ConTrabajo => EnCargadero || Luego == AlLlegar.Viajeros;
         /// <summary>Los vagones que ha cargado o vaciado ya, y las veces que se ha movido para ponerlos en su sitio.</summary>
         internal int hechos, recolocado;
         public int Hechos => hechos;

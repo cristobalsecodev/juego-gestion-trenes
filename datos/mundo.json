@@ -158,6 +158,7 @@
 			]
 		},
 		{"id": "pueblo", "nombre": "Pueblo", "rotulo": "{0}", "mercancias": [], "viajeros": true,
+			"pide": ["madera", "cemento", "carbon", "combustible", "paqueteria", "grano", "paletizada", "automoviles", "balasto"],
 			"suelos": [
 				{"tipo": "asfalto", "x": 7.7, "fila": 5, "hasta_x": 8.3, "hasta_fila": 40},
 				{"tipo": "asfalto", "x": 23.7, "fila": 5, "hasta_x": 24.3, "hasta_fila": 40},
@@ -175,6 +176,29 @@
 				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 15, "fila": 25, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
 				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 17, "fila": 25, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
 				{"tipos": ["estacion_pueblo"], "x": 16, "fila": 46, "girado": true}
+			],
+			"barrios": [
+				{
+					"suelos": [
+						{"tipo": "asfalto", "x": 31.7, "fila": 5, "hasta_x": 32.3, "hasta_fila": 40.4},
+						{"tipo": "asfalto", "x": 24.3, "fila": 38.6, "hasta_x": 32.3, "hasta_fila": 40.4}
+					],
+					"objetos": [
+						{"tipos": ["chale_a", "chale_b"], "x": 33, "fila": 7, "girado": true, "hasta_fila": 34, "cada": 3},
+						{"tipos": ["adosados"], "x": 31, "fila": 8, "hasta_fila": 32, "cada": 6}
+					]
+				},
+				{
+					"suelos": [
+						{"tipo": "asfalto", "x": 39.7, "fila": 5, "hasta_x": 40.3, "hasta_fila": 40.4},
+						{"tipo": "asfalto", "x": 32.3, "fila": 38.6, "hasta_x": 40.3, "hasta_fila": 40.4}
+					],
+					"objetos": [
+						{"tipos": ["edificio_ensanche", "bloque_ladrillo", "edificio_moderno"], "x": 39, "fila": 8, "hasta_fila": 32, "cada": 6},
+						{"tipos": ["bloque_terrazas", "edificio_moderno"], "x": 41, "fila": 8, "girado": true, "hasta_fila": 32, "cada": 6},
+						{"tipos": ["torre_pisos"], "x": 36, "fila": 10, "hasta_fila": 30, "cada": 10}
+					]
+				}
 			]
 		}
 	]

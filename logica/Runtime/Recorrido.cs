@@ -10,7 +10,11 @@ namespace Trenes.Logica
         public readonly AlLlegar Luego;
         /// <summary>Lo que se carga o se vacía; null si vale cualquier cosa.</summary>
         public readonly string Mercancia, Subtipo;
+        /// <summary>La estación en la que para, si es para que suba y baje la gente: su vía es la que pase por ella. Null en las demás.</summary>
+        public readonly string Estacion;
         public Parada(Tramo via, AlLlegar luego, string mercancia = null, string subtipo = null) { Via = via; Luego = luego; Mercancia = mercancia; Subtipo = subtipo; }
+        public Parada(Estacion e) { Via = e.Via; Luego = AlLlegar.Viajeros; Estacion = e.Id; }
+        internal Parada(Tramo via, string estacion) { Via = via; Luego = AlLlegar.Viajeros; Estacion = estacion; }
     }
 
     /// <summary>
@@ -28,6 +32,8 @@ namespace Trenes.Logica
         /// <summary>Las veces que lo ha hecho entero, y lo que ha dejado en su sitio: lo vaciado y los vagones cargados que ha soltado.</summary>
         public int Vueltas { get; internal set; }
         public double LlevadoT { get; internal set; }
+        /// <summary>La gente que se ha bajado en sus estaciones.</summary>
+        public int Viajeros { get; internal set; }
         public double VelocidadKmh { get; internal set; }
         /// <summary>Por qué se ha parado sin que nadie se lo diga, o null.</summary>
         public string Parado { get; internal set; }

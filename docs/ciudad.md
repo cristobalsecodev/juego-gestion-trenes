@@ -1,6 +1,6 @@
 # El mundo alrededor de la playa
 
-**Ya se puede elegir el mundo y jugar en él;** lo demás está sin decidir y sin programar. La idea de abajo es del responsable del proyecto; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
+**Ya se puede elegir el mundo y jugar en él, con un pueblo que crece;** lo demás está sin decidir y sin programar. La idea de abajo es del responsable del proyecto; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
 
 ## La idea
 
@@ -11,13 +11,13 @@
 | Maderera | Madera |
 | Puerto | Contenedores |
 | Carbón | Carbón |
-| Pueblo | Viajeros. Se genera un pueblecillo |
+| Pueblo | Viajeros. Se genera un pueblecillo, que crece. **Ya funciona:** ver [«El pueblo y los viajeros»](formar_trenes.md#el-pueblo-y-los-viajeros) |
 | Otras | Cualquier mercancía que ya tenga vagón |
 
 - El mapa es pequeño, mediano o grande según cuántas zonas se elijan. **Esto ya funciona:** ver [«Elegir el mundo»](formar_trenes.md#elegir-el-mundo).
 - Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren, o varios a la vez, una vez o repitiendo el viaje. **Esto ya funciona:** ver [«Mandar un tren a una vía»](formar_trenes.md#mandar-un-tren-a-una-vía).
 
-Así, la playa y el mundo son la misma partida, y no dos modos separados: los trenes que ahora llegan de fuera vendrían de tus zonas. Más adelante, el pueblo puede crecer si recibe lo que necesita.
+Así, la playa y el mundo son la misma partida, y no dos modos separados: los trenes que ahora llegan de fuera vendrían de tus zonas.
 
 ## Una vuelta completa
 
@@ -36,7 +36,7 @@ Así, la playa y el mundo son la misma partida, y no dos modos separados: los tr
 | «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
 | Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
 
-Lo que falta es lo más grande: los viajeros, que alguien pida la carga y el crecimiento de la ciudad.
+Con un pueblo ya se puede dar una vuelta completa, sin señales a la vista. Falta que también pidan las otras zonas, que salgan industrias nuevas y que el pueblo llegue a ser ciudad.
 
 ## Las decisiones
 
@@ -62,13 +62,12 @@ Ordenadas por lo que condicionan a las demás. En las abiertas va primero lo que
 
 ### 4. Quién hace la ciudad (abierto)
 
-- **Crece sola alrededor de las estaciones.** Propuesta. El jugador se ocupa de los trenes.
+- **Crece sola, con la gente que viaja y con lo que se le lleva.** Propuesta. El jugador se ocupa de los trenes. Ya funciona así, y el jugador también puede poner casas sueltas.
 - El jugador pone también calles y barrios. Son casi dos juegos.
 
-### 5. Viajeros o mercancías (abierto)
+### 5. Viajeros o mercancías (hecho)
 
-- **Primero mercancías y después viajeros.** Propuesta. Las reglas de carga ya existen; las unidades y los coches de viajeros aún no están en las reglas.
-- Las dos cosas desde el principio.
+- **Las dos cosas.** Primero se hicieron las mercancías y después los viajeros. Quien no quiera viajeros, no elige pueblo.
 
 ### 6. Época (abierto)
 
@@ -89,5 +88,5 @@ Cada paso se puede jugar o probar antes del siguiente:
 3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
 4. ~~La pantalla para elegir zonas, tamaño y montes, y el juego que inventa el mapa.~~ Hecho. Las vías van por túneles y trincheras.
 5. ~~Varios trenes solos a la vez, que se esperan.~~ Hecho, y repiten sus viajes.
-6. Viajeros y el pueblo.
+6. ~~Viajeros y el pueblo.~~ Hecho. Falta que las demás zonas también pidan.
 7. Dinero y compra de trenes, si se decide que haya.
