@@ -1,0 +1,20 @@
+{
+  "id": "sbb_ae66",
+  "nombre": "SBB Ae 6/6",
+  "tipo": "electrica",
+  "potencia_kw": 4300,
+  "esfuerzo_arranque_kn": 392,
+  "velocidad_max_kmh": 125,
+  "masa_t": 120,
+  "longitud_m": 18.4,
+  "distancia_pivotes_m": 8.7,
+  "radio_rueda_m": 0.63,
+  "precio_compra": 1500000,
+  "alquiler_mensual": 23000,
+  "mantenimiento_km": 2.7,
+  "notas": "Locomotora suiza del San Gotardo, 120 unidades entre 1952 y 1966, contando las dos primeras de prueba; el modelo es la 11411 «Zug», de las 25 con bigote cromado y escudo de cantón. Publicado: 18,40 m, 120 t, 4 300 kW, 392 kN, ruedas de 1 260 mm y 125 km/h. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/sbb_ae66/SBB_Ae66",
+  "modelo_cabina": "modelos/locomotoras/sbb_ae66/SBB_Ae66_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}

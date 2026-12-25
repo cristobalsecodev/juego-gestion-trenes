@@ -10,6 +10,9 @@ CHAPA = lambda c: {**c, 'suelo': ((120, 122, 124), .5, .55, 'lagrima')}
 L, U = 'modelos/locomotoras/', 'modelos/unidades/'
 def loco(n, num, familia, vel, colores, **k): return {'de': f'{L}renfe_{n.lower()}/Renfe_{n}', 'nombre': f'Renfe {n.replace("_", ".")}', 'numero': num, 'familia': familia, 'velocimetro': vel, 'colores': colores, 'x': -.68, **k}
 def unidad(n, c, num, familia, vel, colores, **k): return {'de': f'{U}renfe_{n.lower()}/Renfe_{n}_{c}', 'nombre': f'Renfe {n}', 'numero': num, 'familia': familia, 'velocimetro': vel, 'colores': colores, 'x': 0., **k}
+def europea(carpeta, base, nombre, num, familia, vel, colores, **k): return {'de': f'{L}{carpeta}/{base}', 'nombre': nombre, 'numero': num, 'familia': familia, 'velocimetro': vel, 'colores': colores, 'x': -.68, **k}
+ALEMANA = C((172, 176, 150), (112, 118, 98), (74, 78, 72), (52, 54, 52), (138, 142, 120), (44, 40, 38))
+SUIZA = C((186, 194, 176), (118, 134, 118), (96, 104, 98), (56, 60, 58), (146, 156, 140), (58, 44, 36))
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -27,4 +30,8 @@ CABINAS = {
     # cercanias y media distancia. 'tambien': otros coches con la misma cabina
     'Renfe_440_M': unidad('440', 'M', '440', 'clasica', 160, CREMA, x=-.80, ayudante=.80, tambien=['Rc']), 'Renfe_447_M': unidad('447', 'M', '447', 'clasica', 140, GRIS, x=-.55, ayudante=.65), 'Renfe_592_Mc': unidad('592', 'Mc', '592', 'clasica', 140, VERDE, x=-.82, ayudante=.82), 'Renfe_591_Mc': unidad('591', 'Mc', '591', 'clasica', 120, CREMA, x=-.60, volante='negro', esferas='blancas', aro='laton', tambien=['Rc']),
     'Renfe_449_A1': unidad('449', 'A1', '449-001', 'alta', 200, CLARA), 'Renfe_599_M': unidad('599', 'M', '599-001', 'alta', 200, CLARA), 'Renfe_594_M': unidad('594', 'M', '594-101', 'moderna', 180, CLARA, x=-.30), 'Renfe_594_G': unidad('594', 'G', '594-001', 'moderna', 180, CLARA), 'Renfe_Civia_A1': unidad('Civia', 'A1', '465-201', 'moderna', 160, MODERNA, x=-.25, digital=True, tambien=['A2']),
+    # locomotoras europeas
+    'DB_140': europea('db_140', 'DB_140', 'DB E 40', 'E 40 128', 'clasica', 150, ALEMANA, volante='negro', ayudante=.72, fondo=-5.20),
+    'DB_103': europea('db_103', 'DB_103', 'DB 103', '103 113-7', 'clasica', 250, GRIS, volante='negro', ayudante=.62, x=-.62, fondo=-6.80),
+    'SBB_Ae66': europea('sbb_ae66', 'SBB_Ae66', 'SBB Ae 6/6', '11411', 'clasica', 150, SUIZA, volante='negro', ayudante=-.68, x=.68, fondo=-6.70),
 }
