@@ -210,6 +210,34 @@ namespace Trenes.Logica
 
         public Cambio QuitarObjeto(Objeto o) { var t = Copia(); return new Cambio { Objeto = o, Resultado = t.objetos.Remove(o) ? t : null }; }
 
+        public const int LetrasNombre = 20;
+
+        /// <summary>Le pone nombre a la vía que pasa por esa pieza, de desvío a desvío.</summary>
+        public Cambio Renombrar(Pieza donde, string nombre)
+        {
+            nombre = string.Join(" ", (nombre ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            var via = Cadenas(Uniones(), true).FirstOrDefault(l => l.Contains(donde)); var c = new Cambio { Piezas = via ?? new List<Pieza>() };
+            if (via == null) { c.Error = "Ahí no hay vía"; return c; }
+            var rectas = via.Where(p => p.Baja == 0).ToList(); var t = Copia(); int i = t.vias.FindIndex(n => via.Contains(new Pieza(n.X, n.Fila, 0)));
+            if (nombre == "") c.Error = "Escribe un nombre";
+            else if (nombre.Length > LetrasNombre) c.Error = $"El nombre no puede pasar de {LetrasNombre} letras";
+            else if (rectas.Count == 0) c.Error = "Ese trozo es solo el paso de una vía a otra: ponle el nombre a la vía";
+            else if (via.Any(EnLinea)) c.Error = "La línea general no se puede tocar";
+            else if (t.vias.Where((n, k) => k != i).Any(n => string.Equals(n.Nombre, nombre, StringComparison.OrdinalIgnoreCase))) c.Error = "Ya hay otra vía con ese nombre";
+            if (c.Error != null) return c;
+            if (i >= 0) t.vias[i] = new NombreVia { Id = t.vias[i].Id, Nombre = nombre, X = t.vias[i].X, Fila = t.vias[i].Fila };
+            else { int k = 1; while (t.vias.Any(n => n.Id == "v" + k)) k++; var medio = rectas[rectas.Count / 2]; t.vias.Add(new NombreVia { Id = "v" + k, Nombre = nombre, X = medio.X, Fila = medio.Fila }); }
+            c.Resultado = t; return c;
+        }
+
+        /// <summary>El mismo trazado con sitio para construir al menos hasta esos límites. Para partidas que empezaron con menos terreno.</summary>
+        public Trazado ConTerreno(Terreno otro)
+        {
+            var t = Copia(); var a = Limites;       // a la derecha no: por ahí sale la línea general
+            t.Limites = new Terreno { XMin = Math.Min(a.XMin, otro.XMin), XMax = a.XMax, FilaMin = Math.Min(a.FilaMin, otro.FilaMin), FilaMax = Math.Max(a.FilaMax, otro.FilaMax) };
+            return t;
+        }
+
         bool EnLinea(Pieza p) => (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
 
         static List<Pieza> Camino(int x0, int fila0, int x1, int fila1, bool diagonalAntes)
@@ -397,7 +425,7 @@ namespace Trenes.Logica
             foreach (var n in vias) { var c = cadenas.FirstOrDefault(l => l.Contains(new Pieza(n.X, n.Fila, 0))); if (c != null && conNombre.Add(c)) quedan.Add(n); }
             foreach (var c in cadenas.Where(c => !conNombre.Contains(c) && c.Count(p => p.Baja == 0) >= CeldasConNumero))
             {
-                int k = 1; while (quedan.Any(n => n.Id == "v" + k)) k++;
+                int k = 1; while (quedan.Any(n => n.Id == "v" + k || n.Nombre == "Vía " + k)) k++;
                 var rectas = c.Where(p => p.Baja == 0).ToList(); var medio = rectas[rectas.Count / 2];
                 quedan.Add(new NombreVia { Id = "v" + k, Nombre = "Vía " + k, X = medio.X, Fila = medio.Fila });
             }

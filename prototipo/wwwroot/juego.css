@@ -14,7 +14,7 @@ header{background:var(--y);color:var(--k);display:flex;justify-content:space-bet
 main{position:relative;overflow:hidden;background:#b9ad8d}
 canvas{display:block;touch-action:none}#vista{position:absolute;inset:0;width:100%;height:100%;cursor:grab;outline:0}#vista.click{cursor:pointer}
 #tres{position:absolute;inset:0;width:100%;height:100%;display:none}.tres #tres{display:block}body:not(.tres) #camara{display:none}
-#mapa{position:absolute;left:12px;top:12px;width:min(560px,calc(100% - 24px));background:#25282ae8;border-radius:6px;cursor:pointer}
+#mapa{position:absolute;left:12px;top:12px;width:min(var(--ancho,560px),calc(100% - 24px));background:#25282ae8;border-radius:6px;cursor:pointer}
 #zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 button{font:600 16px Barlow,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:5px;background:var(--k2);color:#fff;cursor:pointer;touch-action:manipulation}
 button:hover{background:#44494d}button:focus-visible{outline:3px solid #fff;outline-offset:1px}button[aria-pressed=true]{background:var(--b);color:var(--k)}
@@ -35,11 +35,12 @@ footer{display:grid;grid-template-columns:1fr auto 1fr;gap:12px 24px;padding:10p
 .marcha{display:flex;gap:10px;align-items:stretch}.marcha>button{font-size:28px;width:92px;background:var(--y);color:var(--k)}.marcha>button.on{background:#fff}
 .vel{text-align:center;width:172px}.vel output{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif;margin-bottom:5px;font-variant-numeric:tabular-nums}#velocidades{display:flex;gap:4px}#velocidades button{flex:1;padding:0 4px;font-size:15px}
 #obra{display:none;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;grid-column:1/-1}#obra select{font:600 16px Barlow,sans-serif;min-height:44px;max-width:100%;border:0;border-radius:5px;padding:0 10px;background:var(--b);color:var(--k)}.hilo{display:flex;gap:9px;align-items:center;min-height:44px;padding:0 8px}.hilo input{width:22px;height:22px;accent-color:var(--y)}.obra footer>section:not(#obra){display:none}.obra #obra{display:flex}.obra #seguir,.obra #camara{display:none}.obra #vista{cursor:crosshair}
+.orden{margin-top:0!important}.orden button{padding:7px 14px;text-align:left}.orden small{display:block;font-size:13px;font-weight:500;opacity:.8}#dialogo .orden button[aria-pressed=true]{background:var(--y);color:var(--k)}#dialogo .porque:empty{display:none}#dialogo .porque{color:#a81a18;font-weight:700}#dialogo input[type=text]{width:100%;height:48px;font:600 18px Barlow,sans-serif;padding:0 12px;border:2px solid var(--k);border-radius:5px;user-select:text;-webkit-user-select:text}
 .tren{border-top:1px solid #d9d9d6;padding:12px 0;margin-top:12px}.tren h3{margin:0;font:700 22px/1.1 "Barlow Condensed",sans-serif}#dialogo .tren p{margin:4px 0 8px}.vagones{display:flex;flex-wrap:wrap;gap:3px}.vagones span{width:30px;height:24px;border-radius:3px;border:1px solid #0005;display:grid;place-items:center;color:#25282a}.vagones .s{outline:3px solid var(--y);outline-offset:-1px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .mas{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.cabina.tres:not(.obra) #mapa{width:min(300px,45%)}
+.cabina.tres:not(.obra) #mapa{width:min(var(--ancho,560px),300px,45%)}
 @media(max-width:1080px){footer{grid-template-columns:max-content 1fr}.vias{grid-column:1/-1;display:flex;align-items:center;gap:12px}.vias span{margin:0}.marcha{grid-column:1}.mas{grid-column:2}}
 @media(max-width:760px){footer{grid-template-columns:1fr}.mas,.marcha{grid-column:1;justify-content:center}.mas button{flex:1 1 auto;padding:0 8px;font-size:15px}.marcha>button{flex:1;width:auto}.vias{display:block}.vias span{display:none}#vias{flex-wrap:nowrap;overflow-x:auto}#vias button{flex:1 0 auto;padding:0 8px;font-size:15px}#obra button{flex:1 1 auto;padding:0 8px;font-size:15px}h1{font-size:21px}header{padding:8px 16px;align-items:flex-start}.lineas span{font-size:14px;padding:2px 7px 2px 3px}#pedido p{font-size:14px}}
 @media(max-width:900px){#faena{max-width:none;right:12px;bottom:64px}#faena:not(:empty)~#aviso{bottom:auto;top:70px}}
 @media(max-width:760px){.der{flex-direction:column-reverse;align-items:flex-end;gap:4px}}
-@media(max-height:560px){.vias span{display:none}#mapa{width:min(380px,50%)}}
+@media(max-height:560px){.vias span{display:none}#mapa{width:min(var(--ancho,560px),380px,50%)}}

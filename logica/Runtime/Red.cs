@@ -108,6 +108,13 @@ namespace Trenes.Logica
             if (n.Tipo == TipoNodo.Desvio) yield return Entrar(n.Desviada);
         }
 
+        /// <summary>Si el paso acaba en un desvío por una de sus dos ramas, la otra rama, alejándose de él. Es adonde se llega dando la vuelta.</summary>
+        internal Paso? Otra(Paso p)
+        {
+            var n = p.NodoFinal; if (n.Tipo != TipoNodo.Desvio || p.Llegada == n.Tronco) return null;
+            return Entrar(p.Llegada == n.Recta ? n.Desviada : n.Recta);
+        }
+
         /// <summary>Cómo tiene que estar un desvío para pasar de un tramo al otro.</summary>
         internal bool EsDesviada(Nodo n, Paso antes, Paso despues) => Entrar(n.Desviada).Tramo == (antes.Llegada == n.Tronco ? despues : antes).Tramo;
     }

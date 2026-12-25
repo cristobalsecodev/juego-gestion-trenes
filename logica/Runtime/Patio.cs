@@ -29,6 +29,10 @@ namespace Trenes.Logica
         public double VelocidadKmh => VelocidadMs * 3.6;
         /// <summary>1 hacia el extremo 1 de la locomotora, -1 hacia el 2. Solo cambia en parado.</summary>
         public int Sentido { get; private set; } = 1;
+        /// <summary>Todo lo que se ha movido, en metros y en cualquier sentido. Sirve para medir lo andado desde un momento.</summary>
+        public double RecorridoM { get; private set; }
+        /// <summary>Al tocar otros vehículos los engancha y se para, sin empujarlos hacia lo que tengan detrás.</summary>
+        internal bool PararAlEnganchar;
         double regulador, freno;
         public double Regulador { get => regulador; set => regulador = Math.Max(0, Math.Min(1, value)); }
         public double Freno { get => freno; set => freno = Math.Max(0, Math.Min(1, value)); }
@@ -138,12 +142,13 @@ namespace Trenes.Logica
                     eventos.Add(new Evento(v > EngancheSuaveKmh ? TipoEvento.EngancheBrusco : TipoEvento.Enganche, obs.motivo, v));
                     double antes = c.MasaT; Enganchar(c, obs.otro, obs.paso);
                     VelocidadMs *= antes / c.MasaT;         // el empujón se reparte entre todos
+                    if (PararAlEnganchar) { Parar(); break; }
                     continue;
                 }
                 eventos.Add(new Evento(obs.motivo == Motivo.Topera && v > EngancheSuaveKmh ? TipoEvento.ChoqueTopera : TipoEvento.Parada, obs.motivo, v));
                 Parar(); break;
             }
-            return Math.Abs(metros) - falta;
+            RecorridoM += Math.Abs(metros) - falta; return Math.Abs(metros) - falta;
         }
 
         /// <summary>Metros libres hacia donde mira el sentido de marcha, y qué hay al final. Para avisar al jugador.</summary>

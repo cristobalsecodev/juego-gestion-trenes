@@ -16,11 +16,13 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 |---|---|
 | `Runtime/Catalogo.cs` | Lee las fichas de `datos/` |
 | `Runtime/Vehiculo.cs` | Un vagón o una locomotora de la partida, y qué cabe en cada vagón |
-| `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner |
+| `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
 | `Runtime/Patio.cs` | Conducir, cambiar agujas, enganchar, desenganchar y chocar |
 | `Runtime/Rutas.cs` | Qué agujas llevan a una vía, y si hay que ir y volver |
+| `Runtime/Viaje.cs` | Cómo llega un tren solo a una vía, mirando si cabe donde tiene que dar la vuelta |
+| `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, o lleva un tren solo |
 | `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
@@ -48,6 +50,15 @@ var mal = partida.Cargar(vagon, "grano");                      // sin mercancía
 
 var obra = partida.Trazado.Tender(12, 4, 27, 5, electrificada: false);   // puntos de la cuadrícula
 if (obra.Error == null) partida.Construir(obra.Resultado);               // cambia partida.Patio por otro
+```
+
+Para que un tren vaya solo:
+
+```csharp
+var conductor = new Conductor { VelocidadKmh = 30 };
+var no = conductor.Enviar(partida, locomotora, "v5", AlLlegar.Enganchar);   // por qué no puede, o null
+conductor.Mandar(partida, 0.05); partida.Avanzar(0.05);                     // en cada paso, de 0,05 s como mucho
+if (conductor.Aviso != null) { }                                            // ya ha acabado: cómo, y si ha ido mal
 ```
 
 Para dibujar:

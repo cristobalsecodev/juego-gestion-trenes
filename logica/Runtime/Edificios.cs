@@ -132,11 +132,13 @@ namespace Trenes.Logica
         /// <summary>
         /// Metros que faltan, en el sentido de la marcha, para dejar bien puesto el siguiente vagón vacío que hace falta cargar, o la
         /// locomotora en el centro del puente giratorio. Sirve para ayudar a parar en el sitio. Null si no hay ninguno.
+        /// Con una vía, solo cuentan los edificios que están en ella.
         /// </summary>
-        public double? HastaElSitio(double hastaM)
+        public double? HastaElSitio(double hastaM, Tramo en = null)
         {
             if (Patio.Conducida == null || Giro != null) return null;
             var sitios = Cargaderos.Where(o => !Trazado.Ficha(o).AlFinal).ToList(); var puentes = Trazado.Objetos.Where(o => Trazado.Ficha(o).RadioM.HasValue).ToList();
+            if (en != null) { bool Aqui(Trazado.Objeto o) => Corte.MetrosHasta(new[] { new Paso(en, true) }, 0, o.X, o.Fila).HasValue; sitios = sitios.Where(Aqui).ToList(); puentes = puentes.Where(Aqui).ToList(); }
             if (sitios.Count + puentes.Count == 0) return null;
             var (tren, camino) = Patio.PorDelante(hastaM); double? mejor = null;
             void Mirar(double d) { if (d > MargenParadaM && d <= hastaM && !(mejor < d)) mejor = d; }

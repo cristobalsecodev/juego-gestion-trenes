@@ -7,7 +7,6 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | Fichero | Qué hace |
 |---|---|
 | `Puente.cs` | Lo que la página puede pedirle al juego |
-| `Conductor.cs` | Maneja regulador y freno para ir a la velocidad pedida, y frena solo al acercarse a algo |
 | `preparar.mjs` | Aligera los modelos para el navegador y los deja en `wwwroot/modelos` |
 | `wwwroot/juego.js` | Mandos, cámara, avisos, obras y dibujo del plano |
 | `wwwroot/escena.js` | La vista en 3D: coloca cada modelo donde dicen las reglas |

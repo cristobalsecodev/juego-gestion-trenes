@@ -13,7 +13,7 @@ export function crearEscena(lienzo) {
   const r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
   let nitidez = Math.min(devicePixelRatio || 1, tactil ? 1.5 : 2), sucio = true, reagrupar = true, ultimo = 0, lentos = 0, rapidos = 0;
-  const escena = new T.Scene(), camara = new T.PerspectiveCamera(38, 1, .5, 3000), suelo = new T.Group(), via = new T.Group(), trenes = new T.Group(); escena.add(suelo, via, trenes);
+  const escena = new T.Scene(), camara = new T.PerspectiveCamera(38, 1, .5, 12000), suelo = new T.Group(), via = new T.Group(), trenes = new T.Group(); escena.add(suelo, via, trenes);
 
   // ---- cielo y luz
   const cielo = document.createElement('canvas'); cielo.width = 16; cielo.height = 256;
@@ -184,17 +184,39 @@ export function crearEscena(lienzo) {
   const mHierba = clima.vestir(new T.MeshStandardMaterial({ map: manchas(['#7f8d4d', '#76854680', '#8a985560', '#6d7c4060', '#94a05e50'], 1500, 34, 'h', 15), roughness: 1, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }));
   const mPlaya = clima.vestir(new T.MeshStandardMaterial({ map: manchas(['#9d9179', '#8b7f69', '#aea28a', '#7d725e', '#b9ae97'], 9000, 9, 'p', 2.6), roughness: 1 }), 1);
   const rect = (x0, z0, x1, z1) => { const s = new T.Shape(); s.moveTo(x0, z0); s.lineTo(x1, z0); s.lineTo(x1, z1); s.lineTo(x0, z1); return s }, hueco = (x0, z0, x1, z1) => new T.Path([[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(p => new T.Vector2(...p)));
+  // La playa de balasto no cubre todo el terreno, solo lo que rodea a vías y edificios. Es una máscara, a un píxel cada metro y medio.
+  const lienzoPlaya = document.createElement('canvas'), mascara = new T.CanvasTexture(lienzoPlaya); mascara.flipY = false; mPlaya.alphaMap = mascara; mPlaya.transparent = true; mPlaya.depthWrite = false;
+  let zona = null, arboles = [], copas, troncos;
+  const NADA = new T.Matrix4().makeScale(0, 0, 0);
+  /** Pone la playa donde hay algo y quita los árboles que estorban. «vias» son trozos [x0, z0, x1, z1] y «huellas», rectángulos. */
+  function despejar(vias, huellas) {
+    const { x0, z0, x1, z1 } = zona, k = 1 / 1.5, w = Math.ceil((x1 - x0) * k), h = Math.ceil((z1 - z0) * k), c = lienzoPlaya.getContext('2d');
+    if (lienzoPlaya.width !== w || lienzoPlaya.height !== h) { lienzoPlaya.width = w; lienzoPlaya.height = h; mascara.dispose() }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const [ancho, tono] of [[25, '#555'], [22, '#aaa'], [19, '#fff']]) {
+      c.strokeStyle = c.fillStyle = tono; c.lineWidth = ancho; c.beginPath(); for (const [a, b, d, e] of vias) { c.moveTo(a, b); c.lineTo(d, e) } c.stroke();
+      const m = (ancho - 13) / 2; for (const [a, b, d, e] of huellas) c.fillRect(a - m, b - m, d - a + 2 * m, e - b + 2 * m);
+    }
+    mascara.needsUpdate = true;
+    const lejos = (x, z) => huellas.every(([a, b, d, e]) => x < a - 7 || x > d + 7 || z < b - 7 || z > e + 7) && vias.every(([a, b, d, e]) => { const dx = d - a, dz = e - b, u = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - u * dx, z - b - u * dz) > 14 });
+    arboles.forEach((o, i) => { const si = !o.dentro || lejos(o.x, o.z); troncos.setMatrixAt(i, si ? o.tronco : NADA); o.copas.forEach((m, k) => copas.setMatrixAt(i * 6 + k, si ? m : NADA)) });
+    troncos.instanceMatrix.needsUpdate = copas.instanceMatrix.needsUpdate = true; sucio = true;
+  }
   function terreno(t, celda, fosos) {   // el puente giratorio necesita un agujero en el suelo
     for (const o of [...suelo.children]) { suelo.remove(o); o.geometry.dispose() }
     const x0 = t.x_min * celda - 20, x1 = t.x_max * celda + 330, z0 = t.fila_min * FILA - 18, z1 = t.fila_max * FILA + 18, plano = (s, m, y) => { const o = new T.Mesh(new T.ShapeGeometry(s, 40), m); o.rotation.x = Math.PI / 2; o.position.y = y; m.side = T.BackSide; o.receiveShadow = true; suelo.add(o) };
-    const h = rect(x0 - 2400, z0 - 2400, x1 + 2400, z1 + 2400); h.holes.push(hueco(x0, z0, x1, z1)); plano(h, mHierba, -.72);
-    const p = rect(x0, z0, x1, z1); for (const [x, z, R] of fosos) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); p.holes.push(c) } plano(p, mPlaya, -.71);
-    const a = azar('arboles'), n = tactil ? 160 : 420, copa = new T.IcosahedronGeometry(1, 2), pos = copa.attributes.position; for (let i = 0; i < pos.count; i++) { const k = 1 + .16 * Math.sin(pos.getX(i) * 9 + pos.getY(i) * 7) * Math.cos(pos.getZ(i) * 8); pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k) } for (let i = 0; i < pos.count; i++) { V3.fromBufferAttribute(pos, i).normalize(); copa.attributes.normal.setXYZ(i, V3.x, V3.y, V3.z) }
-    const hojas = manchas(['#8f9c70', '#5f6f42', '#c3cf9a', '#4c5a36', '#a9b880', '#738354'], 5200, .34, 'hojas', 7), copas = new T.InstancedMesh(copa, clima.vestir(new T.MeshStandardMaterial({ map: hojas, bumpMap: hojas, bumpScale: 2, roughness: 1 })), n * 6), troncos = new T.InstancedMesh(new T.CylinderGeometry(.16, .28, 1, 6), new T.MeshStandardMaterial({ color: '#5b4a38', roughness: 1 }), n), col = new T.Color();
+    zona = { x0, z0, x1, z1 }; mascara.repeat.set(1 / (x1 - x0), 1 / (z1 - z0)); mascara.offset.set(-x0 / (x1 - x0), -z0 / (z1 - z0));
+    const h = rect(x0 - 9000, z0 - 9000, x1 + 9000, z1 + 9000), p = rect(x0, z0, x1, z1); for (const [x, z, R] of fosos) for (const s of [h, p]) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); s.holes.push(c) }
+    plano(h, mHierba, -.72); plano(p, mPlaya, -.71);
+    const a = azar('arboles'), n = tactil ? 200 : 520, copa = new T.IcosahedronGeometry(1, 2), pos = copa.attributes.position; for (let i = 0; i < pos.count; i++) { const k = 1 + .16 * Math.sin(pos.getX(i) * 9 + pos.getY(i) * 7) * Math.cos(pos.getZ(i) * 8); pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k) } for (let i = 0; i < pos.count; i++) { V3.fromBufferAttribute(pos, i).normalize(); copa.attributes.normal.setXYZ(i, V3.x, V3.y, V3.z) }
+    const hojas = manchas(['#8f9c70', '#5f6f42', '#c3cf9a', '#4c5a36', '#a9b880', '#738354'], 5200, .34, 'hojas', 7), col = new T.Color(); copas = new T.InstancedMesh(copa, clima.vestir(new T.MeshStandardMaterial({ map: hojas, bumpMap: hojas, bumpScale: 2, roughness: 1 })), n * 6); troncos = new T.InstancedMesh(new T.CylinderGeometry(.16, .28, 1, 6), new T.MeshStandardMaterial({ color: '#5b4a38', roughness: 1 }), n);
+    // La mayoría están dentro del terreno, en bosquecillos, y se quitan donde se construye.
+    const sotos = Array.from({ length: 26 }, () => [x0 + 30 + a() * (x1 - x0 - 60), z0 + a() * (z1 - z0)]); arboles = [];
     for (let i = 0; i < n; i++) {
-      const arriba = a() < .62, x = x0 - 150 + a() * (x1 - x0 + 300), z = arriba ? z0 - 14 - a() ** 1.6 * 170 : z1 + 60 + a() ** 1.4 * 240, H = 5 + a() * 6, b = -.7;
-      troncos.setMatrixAt(i, M.compose(P.set(x, b + H * .3, z), Q.identity(), S.set(1.3, H * .6, 1.3)));
-      const tono = ['#a6c27a', '#8fae68', '#b7c98a', '#86a35f'][Math.floor(a() * 4)]; for (let k = 0; k < 6; k++) { const s = H * (k ? .17 + a() * .1 : .3), v = k * 2.1 + a(), l = k ? H * .2 : 0; copas.setMatrixAt(i * 6 + k, M.compose(P.set(x + Math.cos(v) * l, b + H * (k ? .5 + a() * .36 : .66), z + Math.sin(v) * l), Q.setFromAxisAngle(Y, a() * 6), S.set(s, s * .88, s))); copas.setColorAt(i * 6 + k, col.set(tono).multiplyScalar(.85 + a() * .3)) }
+      const dentro = i % 5 < 3, arriba = a() < .62, soto = sotos[Math.floor(a() * sotos.length)], lejos = 34 * Math.sqrt(a()), vuelta = a() * 7;
+      const x = dentro ? soto[0] + lejos * 1.5 * Math.cos(vuelta) : x0 - 150 + a() * (x1 - x0 + 300), z = dentro ? soto[1] + lejos * .8 * Math.sin(vuelta) : arriba ? z0 - 14 - a() ** 1.6 * 170 : z1 + 20 + a() ** 1.4 * 200, H = 5 + a() * 6, b = -.7;
+      const o = { x, z, dentro, tronco: new T.Matrix4().compose(P.set(x, b + H * .3, z), Q.identity(), S.set(1.3, H * .6, 1.3)), copas: [] }; arboles.push(o);
+      const tono = ['#a6c27a', '#8fae68', '#b7c98a', '#86a35f'][Math.floor(a() * 4)]; for (let k = 0; k < 6; k++) { const s = H * (k ? .17 + a() * .1 : .3), v = k * 2.1 + a(), l = k ? H * .2 : 0; o.copas.push(new T.Matrix4().compose(P.set(x + Math.cos(v) * l, b + H * (k ? .5 + a() * .36 : .66), z + Math.sin(v) * l), Q.setFromAxisAngle(Y, a() * 6), S.set(s, s * .88, s))); copas.setColorAt(i * 6 + k, col.set(tono).multiplyScalar(.85 + a() * .3)) }
     }
     copas.castShadow = troncos.castShadow = true; copas.frustumCulled = troncos.frustumCulled = false; suelo.add(copas, troncos);
     // Lomas al fondo, para que el terreno no acabe en una raya.
@@ -367,7 +389,7 @@ export function crearEscena(lienzo) {
   function cerrar() { limpiar(); r.dispose(); r.forceContextLoss(); lienzo.replaceWith(lienzo.cloneNode()) }
   return {
     cerrar,
-    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, terreno, poblar, mover, agujas, guias, fantasma, trabajar, cabina, salirDeCabina, clima, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
+    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, terreno, despejar, poblar, mover, agujas, guias, fantasma, trabajar, cabina, salirDeCabina, clima, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
     fijar: f => { salirDeCabina(); fija = f }, get fija() { return fija }, ensuciar: () => { sucio = reagrupar = true }, alCargar: f => alCargar = f,
     esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes, fallidas } },
   };

@@ -13,6 +13,8 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
 - El jugador construye sus propias vías de maniobra, y es gratis.
+- Los edificios se ponen donde el jugador quiera.
+- A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
 ## Una vuelta completa
@@ -44,6 +46,23 @@ topera ── mango ──D1─────────── vía 1 ───�
 ```
 
 El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. La vía 6 no cuenta como sitio para guardar vagones. Está en [`datos/patios/patio_2.json`](../datos/patios/patio_2.json): otra playa es otro fichero, sin tocar código. `patio_1.json` es la misma sin la vía 6; las partidas empezadas con ella siguen valiendo.
+
+El terreno mide unos 1650 × 315 m, con las vías del principio en el centro. Las partidas empezadas con menos ganan el resto al abrirlas. **Propuesto** el tamaño.
+
+## Mandar un tren a una vía
+
+**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo.
+
+**Propuesto** cómo:
+
+- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya** o **soltar los vagones**.
+- Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir.
+- Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
+- Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
+- De momento va un tren cada vez, y mientras tanto las agujas las lleva él. Un viaje a medias no se guarda: al volver a abrir la partida, el tren está parado donde iba.
+- Ir solo no cambia los puntos.
+
+Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía recta, de desvío a desvío, menos la línea general, y se conservan aunque se siga construyendo.
 
 ## Construir vías
 
@@ -145,7 +164,9 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ## Abierto
 
-- **Ayuda para mover la locomotora:** tocar una vía y que vaya sola, parando sola donde toca. Ahora un botón por vía pone las agujas, pero conduce el jugador. Sería opcional.
+- **Varios trenes solos a la vez,** esperándose unos a otros. Y dar varias órdenes seguidas: «coge los de la vía 3, déjalos en la 5 y vuelve».
+- **Vías con curvas:** ahora solo van a lo largo, con pasos a la vía de al lado. Hacen falta para unir sitios lejanos.
+- **Un mundo por zonas** alrededor de la playa: ver la [propuesta](ciudad.md).
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas y los montones siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.

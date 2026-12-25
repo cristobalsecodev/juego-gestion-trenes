@@ -1,14 +1,27 @@
-# Modo «Ciudad»: propuesta
+# El mundo alrededor de la playa: propuesta
 
-**Nada de esto está decidido ni programado.** Es una propuesta para poder elegir. Lo único que ya estaba dicho es la idea: una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyendo infraestructura y líneas. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **propuesto** o **abierto**.
+**Nada de esto está decidido ni programado.** El responsable del proyecto está dándole vueltas a la idea de abajo; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
 
-## La idea en una frase
+## La idea
 
-Un mapa con una ciudad e industrias alrededor. Tú tiendes las vías, pones las estaciones y decides qué trenes van y vienen. Si la ciudad recibe lo que necesita, crece y pide más.
+**Idea del responsable:** al empezar, eliges de qué zonas se compone tu mundo según lo que quieras transportar, y el juego inventa uno distinto cada vez, pero bien ordenado. Luego pones los cargaderos donde quieras, haces tu zona de maniobras en un sitio concreto y vas uniendo las zonas.
+
+| Zona | Qué se lleva |
+|---|---|
+| Maderera | Madera |
+| Puerto | Contenedores |
+| Carbón | Carbón |
+| Pueblo | Viajeros. Se genera un pueblecillo |
+| Otras | Cualquier mercancía que ya tenga vagón |
+
+- El mapa es pequeño, mediano o grande según cuántas zonas se elijan.
+- Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren. **Esto ya funciona** dentro de la playa.
+
+Así, la playa y el mundo son la misma partida, y no dos modos separados: los trenes que ahora llegan de fuera vendrían de tus zonas. Más adelante, el pueblo puede crecer si recibe lo que necesita.
 
 ## Una vuelta completa
 
-1. La ciudad pide algo: «hace falta carbón en la central», «200 personas quieren ir al norte cada día».
+1. El pueblo o una zona pide algo: «hace falta carbón en el puerto», «200 personas quieren ir al norte cada día».
 2. Se tiende la vía entre los dos sitios y se ponen los edificios de carga, los andenes y las señales.
 3. Se crea una **línea**: de dónde a dónde, con qué tren y cada cuánto.
 4. Los trenes van solos. Se les puede seguir con la cámara, subir a la cabina o coger los mandos.
@@ -41,11 +54,15 @@ Ordenadas por lo que condicionan a las demás. En cada una va primero lo que pro
 - Sin dinero. Se construye y se compra lo que se quiera.
 - Dinero para todo, con préstamos y quiebra.
 
-### 3. El mapa (abierto)
+### 3. El mapa (idea del responsable, sin cerrar)
 
-- **Un mapa hecho a mano para empezar, de unos 4 × 4 km, con una ciudad y cuatro o cinco industrias.** Propuesta. Es lo que permite saber si divierte antes de hacer más, y cabe en el ordenador más modesto, el Mac mini M1.
-- Mapas inventados por el juego, distintos cada vez.
-- Un sitio real de España.
+- **Inventado por el juego con las zonas que se elijan,** en tres tamaños.
+- Antes se hablaba de uno hecho a mano o de un sitio real de España. Uno hecho a mano puede servir de prueba mientras se hace el generador.
+
+Falta elegir **dónde funciona un cargadero**:
+
+- **En cualquier punto de su zona, que es amplia, con una opción al empezar para que valga en todo el mapa.** Propuesta. Así las zonas significan algo y queda sitio para elegir.
+- En cualquier parte del mapa, siempre. La zona sería solo decorado.
 
 ### 4. Quién hace la ciudad (abierto)
 
@@ -71,11 +88,10 @@ Ordenadas por lo que condicionan a las demás. En cada una va primero lo que pro
 
 Cada paso se puede jugar o probar antes del siguiente:
 
-1. Vías con curvas y cuestas en un terreno, en las reglas y en el prototipo.
-2. Un tren que va solo entre dos industrias, carga y descarga.
-3. Varios trenes que se esperan.
-4. La ciudad pide, recibe y crece.
-5. Dinero y compra de trenes, si se decide que haya.
-6. Viajeros.
-
-El primero necesita la decisión 3; el segundo, la 1. Las demás pueden esperar.
+1. ~~Más terreno, para poner los edificios donde se quiera.~~ Hecho.
+2. ~~Vías con nombre y trenes que van solos a ellas.~~ Hecho, un tren cada vez.
+3. Vías con curvas, para poder unir sitios que no están en fila. Después, cuestas.
+4. La pantalla para elegir zonas y tamaño, y el juego que inventa el mapa.
+5. Varios trenes solos a la vez, que se esperan, y órdenes que se repiten.
+6. Viajeros y el pueblo.
+7. Dinero y compra de trenes, si se decide que haya.
