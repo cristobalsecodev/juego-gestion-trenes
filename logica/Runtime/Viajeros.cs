@@ -20,7 +20,7 @@ namespace Trenes.Logica
         public string Nombre { get; internal set; }
         public Trazado.Objeto Edificio { get; internal set; }
         /// <summary>El pueblo en el que está, o null.</summary>
-        public Pueblo Pueblo { get; internal set; }
+        public Cliente Pueblo { get; internal set; }
         /// <summary>La vía que pasa por ella, o null si aún no pasa ninguna.</summary>
         public Tramo Via { get; internal set; }
         /// <summary>De dónde a dónde va el andén, desde el edificio y hacia donde mira; null si no le queda sitio.</summary>
@@ -36,57 +36,27 @@ namespace Trenes.Logica
 
     internal sealed class Gente { public string Id; public double Esperan, Vuelven; }
 
-    /// <summary>Un pueblo del mundo: crece con la gente que viaja y con lo que pide y le llevan.</summary>
-    public sealed class Pueblo
-    {
-        public Zona Zona { get; internal set; }
-        public string Nombre => Zona.Nombre;
-        /// <summary>Los que viven en las casas que hay en él, también en las que pone el jugador.</summary>
-        public int Habitantes { get; internal set; }
-        /// <summary>Lo que lleva ganado para la próxima casa, y lo que hace falta. Sin próxima casa, es que ya no hay más sitio.</summary>
-        public double Puntos { get; internal set; }
-        public int HaceFalta { get; internal set; }
-        public Trazado.Objeto Siguiente { get; internal set; }
-        /// <summary>Las casas que le han salido, y los viajes que han hecho en tren los que salen de él o vienen.</summary>
-        public int Casas { get; internal set; }
-        public int Viajeros { get; internal set; }
-        /// <summary>La mercancía que pide ahora, o null si ninguna otra zona da lo que le hace falta; cuántos vagones, y cuántos le han llevado.</summary>
-        public string Pide { get; internal set; }
-        public int PideVagones { get; internal set; }
-        public int Llevados { get; internal set; }
-        public int PedidosCumplidos { get; internal set; }
-    }
-
-    // La gente: espera en las estaciones, viaja, y con eso crecen los pueblos. Nadie se enfada ni se va: no se pierde nada por tardar.
+    // La gente: espera en las estaciones, viaja, y con eso crecen los pueblos (ver Clientes.cs). Nadie se enfada ni se va: no se pierde nada por tardar.
     public sealed partial class Partida
     {
         /// <summary>De cada cien habitantes, los que salen de viaje cada minuto; y lo que tardan en querer volver.</summary>
         const double SalenPorMinuto = 6, VueltaS = 120;
         /// <summary>En un pueblo no espera más de la mitad de la gente; si es muy pequeño, estos.</summary>
         const int EsperanMinimo = 40;
-        /// <summary>Lo que gana un pueblo con cada viaje es 1. Con cada vagón de lo que pide, y al completar el pedido, esto.</summary>
-        const int PuntosPorVagon = 40, PuntosPorPedido = 100;
-        /// <summary>Lo que cuesta una casa por cada uno que vaya a vivir en ella: con un tren pequeño lleno, una casa de las del principio.</summary>
-        const int PuntosPorHabitante = 15;
         /// <summary>Lo que para un tren: un rato fijo y algo más por cada uno que sube o baja.</summary>
         const double ParadaS = 8, PorViajeroS = 0.12, ParadaMaximaS = 40;
         /// <summary>El trozo de tren que tiene que quedar junto al andén para que se pueda subir.</summary>
         const double JuntoAlAndenM = 10;
 
-        List<Estacion> estaciones = new List<Estacion>(); readonly List<Pueblo> pueblos = new List<Pueblo>(); readonly Dictionary<string, Gente> gente = new Dictionary<string, Gente>();
+        List<Estacion> estaciones = new List<Estacion>(); readonly Dictionary<string, Gente> gente = new Dictionary<string, Gente>();
         Trazado miradas; Patio miradasEn; double relojGente;
         readonly Queue<string> noticias = new Queue<string>();
 
-        /// <summary>Mientras el jugador está haciendo obras no salen casas: así no se mezclan con las suyas.</summary>
-        public bool EnObras;
         public IReadOnlyList<Estacion> Estaciones { get { Mirar(); return estaciones; } }
-        public IReadOnlyList<Pueblo> Pueblos { get { Mirar(); return pueblos; } }
         public Estacion EstacionDe(string id) { Mirar(); return id == null ? null : estaciones.FirstOrDefault(e => e.Id == id); }
         Estacion EstacionDe(Trazado.Objeto o) { Mirar(); return estaciones.FirstOrDefault(e => e.Edificio == o); }
-        /// <summary>Lo que ha pasado en los pueblos desde la última vez, para contarlo.</summary>
+        /// <summary>Lo que ha pasado en las zonas desde la última vez, para contarlo.</summary>
         public string Noticia() => noticias.Count > 0 ? noticias.Dequeue() : null;
-
-        void Fundar() { if (Mundo != null) foreach (var z in Mundo.Zonas.Where(z => Catalogo.Mundo.Zona(z.Tipo).Viajeros)) { var p = new Pueblo { Zona = z }; pueblos.Add(p); Pedir(p); } }
 
         // Vuelve a mirar qué estaciones y qué casas hay, si se ha construido algo.
         void Mirar()
@@ -98,14 +68,10 @@ namespace Trenes.Logica
                 var via = Patio.Red.Definicion.Tramos.Where(t => t.Piezas.Any(p => p.Recta && (p.Inicio.Equals((o.X, o.Fila)) || p.Fin.Equals((o.X, o.Fila))))).OrderBy(t => t.Nombre == null ? 1 : 0).FirstOrDefault();
                 string nombre = zona?.Nombre ?? (via?.Nombre is string v ? $"Estación de {v}" : "Estación"); nombres[nombre] = nombres.TryGetValue(nombre, out int n) ? ++n : n = 1;
                 var e = estaciones.FirstOrDefault(x => x.Id == id) ?? new Estacion { Id = id, gente = g }; nuevas.Add(e);
-                e.Edificio = o; e.Nombre = n > 1 ? $"{nombre} {n}" : nombre; e.Via = via; e.Anden = Trazado.Anden(o); e.Pueblo = pueblos.FirstOrDefault(p => p.Zona == zona);
+                e.Edificio = o; e.Nombre = n > 1 ? $"{nombre} {n}" : nombre; e.Via = via; e.Anden = Trazado.Anden(o); e.Pueblo = clientes.FirstOrDefault(p => p.EsPueblo && p.Zona == zona);
             }
             estaciones = nuevas;
-            foreach (var p in pueblos)
-            {
-                p.Habitantes = Trazado.Objetos.Where(o => p.Zona.Contiene(o.X, o.Fila)).Sum(o => Trazado.Ficha(o).Habitantes);
-                p.Siguiente = Mundo.Solares(Catalogo, p.Zona).FirstOrDefault(Trazado.Cabe); p.HaceFalta = p.Siguiente == null ? 0 : PuntosPorHabitante * Trazado.Ficha(p.Siguiente).Habitantes;
-            }
+            foreach (var c in clientes) Medir(c);
         }
 
         // ---- subir y bajar
@@ -167,7 +133,7 @@ namespace Trenes.Logica
                 foreach (var g in v.grupos.Where(g => Baja(g, e, siguen)).ToList())
                 {
                     v.grupos.Remove(g); bajan += g.Cuantos; if (e.Pueblo == null) e.gente.Vuelven += g.Cuantos;
-                    foreach (var p in new[] { e.Pueblo, EstacionDe(g.Origen)?.Pueblo }.Where(p => p != null).Distinct()) { p.Viajeros += g.Cuantos; p.Puntos += g.Cuantos; }
+                    foreach (var p in new[] { e.Pueblo, EstacionDe(g.Origen)?.Pueblo }.Where(p => p != null).Distinct()) { p.Viajeros += g.Cuantos; Ganar(p, g.Cuantos); }
                 }
             if (!HayOtra(e)) return (bajan, 0);
             // El que sale de un pueblo va fuera de él, y el que está fuera vuelve a un pueblo. Si no se puede, a donde sea.
@@ -190,39 +156,14 @@ namespace Trenes.Logica
 
         void AvanzarGente(double segundos, List<Evento> eventos)
         {
-            if ((relojGente += segundos) < 1) return; double dt = relojGente; relojGente = 0; if (pueblos.Count == 0) return; Mirar();
-            foreach (var p in pueblos)
+            if ((relojGente += segundos) < 1) return; double dt = relojGente; relojGente = 0; if (clientes.Count == 0) return; Mirar();
+            foreach (var p in clientes.Where(c => c.EsPueblo))
             {
                 var suyas = estaciones.Where(e => e.Pueblo == p && e.Sirve).ToList(); if (suyas.Count == 0) continue; double tope = Math.Max(EsperanMinimo, p.Habitantes / 2.0) / suyas.Count;
                 foreach (var e in suyas) if (e.gente.Esperan < tope) e.gente.Esperan = Math.Min(tope, e.gente.Esperan + p.Habitantes * SalenPorMinuto / 6000 * dt / suyas.Count);
             }
             foreach (var g in estaciones.Where(e => e.Pueblo == null).Select(e => e.gente)) { double n = Math.Min(g.Vuelven, Math.Max(g.Vuelven, 10) * dt / VueltaS); g.Vuelven -= n; g.Esperan += n; }
-            if (!EnObras) foreach (var p in pueblos.ToList()) Crecer(p, eventos);
-        }
-
-        // De una en una, para que se vean salir.
-        void Crecer(Pueblo p, List<Evento> eventos)
-        {
-            if (p.Siguiente == null || p.Puntos < p.HaceFalta) return; var nueva = p.Siguiente; var con = Trazado.ConObjeto(nueva); if (con == null) return;
-            p.Puntos -= p.HaceFalta; p.Casas++; Trazado = con; Mirar(); eventos.Add(new Evento(TipoEvento.CasaNueva, Motivo.Ninguno, 0)); string que = con.Ficha(nueva).Nombre;
-            noticias.Enqueue($"{p.Nombre} crece: {char.ToLowerInvariant(que[0]) + que.Substring(1)}. Ya viven {p.Habitantes} personas" + (p.Siguiente == null ? ", y no cabe ninguna casa más" : ""));
-        }
-
-        // ---- lo que piden
-
-        void Pedir(Pueblo p)
-        {
-            var hay = Mundo.Zonas.SelectMany(z => Catalogo.Mundo.Zona(z.Tipo).Mercancias).ToList(); var puede = Catalogo.Mundo.Zona(p.Zona.Tipo).Pide.Where(hay.Contains).ToList(); p.Llevados = 0;
-            // Va cambiando: nunca lo mismo dos veces seguidas si puede ser otra cosa. Cada vez pide algo más.
-            if (puede.Count == 0) { p.Pide = null; p.PideVagones = 0; return; } int i = puede.IndexOf(p.Pide); p.Pide = puede[i < 0 ? (p.Zona.X * 31 + p.Zona.Fila * 17 & 0xffff) % puede.Count : (i + 1) % puede.Count]; p.PideVagones = Math.Min(12, 4 + p.PedidosCumplidos);
-        }
-
-        // Se ha vaciado un vagón en un edificio.
-        void Entregar(Trazado.Objeto donde, string mercancia, List<Evento> eventos)
-        {
-            var p = pueblos.FirstOrDefault(x => x.Zona.Contiene(donde.X, donde.Fila)); if (p == null || p.Pide != mercancia) return; p.Puntos += PuntosPorVagon; if (++p.Llevados < p.PideVagones) return;
-            string que = Catalogo.NombreMercancia(p.Pide); int cuantos = p.PideVagones; p.PedidosCumplidos++; p.Puntos += PuntosPorPedido; Pedir(p); eventos.Add(new Evento(TipoEvento.PedidoDelPueblo, Motivo.Ninguno, 0));
-            noticias.Enqueue($"{p.Nombre} ya tiene sus {cuantos} vagones de {que}. Ahora pide {p.PideVagones} de {Catalogo.NombreMercancia(p.Pide)}");
+            if (!EnObras) foreach (var c in clientes) Crecer(c, eventos);
         }
 
         // ---- pedir trenes

@@ -1,6 +1,6 @@
 # El mundo alrededor de la playa
 
-**Ya se puede elegir el mundo y jugar en él, con un pueblo que crece;** lo demás está sin decidir y sin programar. La idea de abajo es del responsable del proyecto; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
+**Ya se puede elegir el mundo y jugar en él, con zonas que piden y crecen;** lo demás está sin decidir y sin programar. La idea de abajo es del responsable del proyecto; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
 
 ## La idea
 
@@ -14,6 +14,7 @@
 | Pueblo | Viajeros. Se genera un pueblecillo, que crece. **Ya funciona:** ver [«El pueblo y los viajeros»](formar_trenes.md#el-pueblo-y-los-viajeros) |
 | Otras | Cualquier mercancía que ya tenga vagón |
 
+- Cada zona da lo suyo y pide lo que dan otras. **Esto ya funciona:** ver [«Lo que piden las zonas»](formar_trenes.md#lo-que-piden-las-zonas).
 - El mapa es pequeño, mediano o grande según cuántas zonas se elijan. **Esto ya funciona:** ver [«Elegir el mundo»](formar_trenes.md#elegir-el-mundo).
 - Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren, o varios a la vez, una vez o repitiendo el viaje. **Esto ya funciona:** ver [«Mandar un tren a una vía»](formar_trenes.md#mandar-un-tren-a-una-vía).
 
@@ -36,7 +37,7 @@ Así, la playa y el mundo son la misma partida, y no dos modos separados: los tr
 | «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
 | Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
 
-Con un pueblo ya se puede dar una vuelta completa, sin señales a la vista. Falta que también pidan las otras zonas, que salgan industrias nuevas y que el pueblo llegue a ser ciudad.
+Ya se puede dar una vuelta completa, sin señales a la vista: las zonas piden, se les lleva y crecen. Falta que el pueblo llegue a ser ciudad y que aparezcan zonas nuevas.
 
 ## Las decisiones
 
@@ -88,5 +89,5 @@ Cada paso se puede jugar o probar antes del siguiente:
 3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
 4. ~~La pantalla para elegir zonas, tamaño y montes, y el juego que inventa el mapa.~~ Hecho. Las vías van por túneles y trincheras.
 5. ~~Varios trenes solos a la vez, que se esperan.~~ Hecho, y repiten sus viajes.
-6. ~~Viajeros y el pueblo.~~ Hecho. Falta que las demás zonas también pidan.
+6. ~~Viajeros y el pueblo, y que las demás zonas también pidan.~~ Hecho.
 7. Dinero y compra de trenes, si se decide que haya.

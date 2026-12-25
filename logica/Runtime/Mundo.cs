@@ -40,6 +40,23 @@ namespace Trenes.Logica
         /// <summary>Si ahí se puede cargar esa mercancía. Descargar se puede en cualquier sitio.</summary>
         public bool Da(Catalogo cat, int x, int fila, string mercancia) => CargarEnTodas || (ZonaEn(x, fila) is Zona z && cat.Mundo.Zona(z.Tipo).Mercancias.Contains(mercancia));
 
+        /// <summary>Las cosas distintas que necesita una zona, como mucho.</summary>
+        const int NecesitaMaximo = 3;
+
+        /// <summary>
+        /// Lo que le hace falta a cada zona, de lo que dan las demás. Primero, lo principal de cada una; después se busca quien quiera
+        /// lo que todavía no quiere nadie, empezando por lo más difícil de colocar, y al final se completa. Así, lo que da cualquier zona le sirve a otra, si puede ser.
+        /// </summary>
+        public Dictionary<Zona, List<Peticion>> Necesidades(Catalogo cat)
+        {
+            var puede = Zonas.ToDictionary(z => z, z => cat.Mundo.Zona(z.Tipo).Pide.Where(p => Zonas.Any(o => o != z && cat.Mundo.Zona(o.Tipo).Mercancias.Contains(p.Mercancia))).ToList());
+            var r = Zonas.ToDictionary(z => z, z => puede[z].Take(1).ToList());
+            foreach (string m in Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Mercancias).Distinct().Where(m => !r.Values.Any(l => l.Any(p => p.Mercancia == m))).OrderBy(m => puede.Values.Count(l => l.Any(p => p.Mercancia == m))).ToList())
+                if (Zonas.Where(z => r[z].Count < NecesitaMaximo && puede[z].Any(p => p.Mercancia == m)).OrderBy(z => r[z].Count).ThenBy(z => puede[z].FindIndex(p => p.Mercancia == m)).FirstOrDefault() is Zona quien) r[quien].Add(puede[quien].First(p => p.Mercancia == m));
+            foreach (var z in Zonas) r[z].AddRange(puede[z].Except(r[z]).Take(NecesitaMaximo - r[z].Count).ToList());
+            return r;
+        }
+
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
         /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
@@ -100,7 +117,7 @@ namespace Trenes.Logica
         static Trazado.Objeto En(Zona z, ObjetoDeZona o, int fila, string tipo) => new Trazado.Objeto { Tipo = tipo, X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
 
         /// <summary>
-        /// Dónde irán las casas que le salgan a un pueblo, por orden: primero los huecos con los que nació y después cada barrio nuevo.
+        /// Dónde irán los edificios que le salgan a una zona, por orden: primero los huecos con los que nació, como en los pueblos, y después cada barrio nuevo.
         /// El tipo de cada una depende solo de su sitio. Puede que en alguno haya ya algo.
         /// </summary>
         internal static IEnumerable<Trazado.Objeto> Solares(Catalogo cat, Zona z)
@@ -117,7 +134,7 @@ namespace Trenes.Logica
         /// <summary>Un modelo suelto, en metros del plano. El rumbo es el de <see cref="Colocado"/>.</summary>
         public sealed class Adorno { public string Modelo; public double DerechaM, AbajoM, Rumbo; }
 
-        /// <summary>Las calles de un barrio salen con su primera casa: por eso hace falta saber qué hay construido.</summary>
+        /// <summary>El suelo de un barrio sale con su primer edificio: por eso hace falta saber qué hay construido.</summary>
         public IEnumerable<Suelo> Suelos(Catalogo cat, Trazado t) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Suelos.Concat(cat.Mundo.Zona(z.Tipo).Barrios
             .Where(b => b.Objetos.Any(o => o.Filas.Any(fila => { var q = En(z, o, fila, null); return t.Objetos.Any(x => x.X == q.X && x.Fila == q.Fila); }))).SelectMany(b => b.Suelos)).Select(s => z.Girada
             ? new Suelo { Tipo = s.Tipo, X = z.HastaX - s.HastaX, Fila = z.HastaFila - s.HastaFila, HastaX = z.HastaX - s.X, HastaFila = z.HastaFila - s.Fila }
@@ -165,10 +182,10 @@ namespace Trenes.Logica
         public string Rotulo;
         public List<string> Mercancias = new List<string>();
         public bool Costa;
-        /// <summary>Aquí vive gente: viaja en los trenes de viajeros, y crece. Ver Viajeros.cs.</summary>
+        /// <summary>Aquí vive gente, que viaja en los trenes de viajeros. Ver Viajeros.cs.</summary>
         public bool Viajeros;
-        /// <summary>Lo que un pueblo puede pedir, si alguna otra zona lo da.</summary>
-        public List<string> Pide = new List<string>();
+        /// <summary>Lo que puede pedir, si alguna otra zona lo da. Primero, lo que más falta le hace.</summary>
+        public List<Peticion> Pide = new List<Peticion>();
         /// <summary>Lo que se le va añadiendo al crecer, por orden.</summary>
         public List<Barrio> Barrios = new List<Barrio>();
         public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>();
@@ -176,6 +193,10 @@ namespace Trenes.Logica
         public List<AdornoDeZona> Adornos = new List<AdornoDeZona>();
     }
 
+    /// <summary>Una mercancía que le hace falta a una zona, y para qué: «los hornos», «apuntalar las galerías».</summary>
+    public sealed class Peticion { public string Mercancia, Para; }
+
+    /// <summary>Un trozo de zona que se construye al crecer, de edificio en edificio.</summary>
     public sealed class Barrio { public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>(); public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>(); }
 
     /// <summary>Un edificio de una zona, o una hilera de ellos hacia abajo. De los tipos se elige uno al azar cada vez.</summary>

@@ -135,7 +135,7 @@ namespace Trenes.Logica
                 default: return new List<string> { "Las agujas no llevan a la salida" };
             }
             if (Patio.HastaLaSalida(tren).camino.Select(p => Patio.ReservadoPor(p.Tramo)).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
-            foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Pueblo de) { de.Viajeros += q.Cuantos; de.Puntos += q.Cuantos; }      // los que van dentro, a otra ciudad
+            foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Cliente de) { de.Viajeros += q.Cuantos; Ganar(de, q.Cuantos); }      // los que van dentro, a otra ciudad
             Patio.Quitar(tren); recorridos.RemoveAll(r => tren.Vehiculos.Contains(r.Locomotora));
             if (!sola)
             {
@@ -280,7 +280,7 @@ namespace Trenes.Logica
             Desviadas = Patio.Red.Definicion.Nodos.Where(n => n.ADesviada).Select(n => n.Id).ToList(),
             Cortes = Patio.Cortes.Select(c => new CorteGuardado { InicioM = c.InicioM, Camino = c.Camino.Select(p => p.ToString()).ToList(), Vehiculos = c.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
             Faenas = faenas.Count == 0 ? null : faenas.Select(f => new FaenaGuardada { Edificio = IndiceDe(f.Edificio), Vagon = f.Vagon.Id, Contenido = f.Contenido, FaltaS = f.FaltaS, TotalS = f.TotalS, DesvioM = f.DesvioM }).ToList(),
-            Pueblos = pueblos.Count == 0 ? null : pueblos.Select(p => new PuebloGuardado { X = p.Zona.X, Fila = p.Zona.Fila, Puntos = p.Puntos, Casas = p.Casas, Viajeros = p.Viajeros, Pide = p.Pide, PideVagones = p.PideVagones, Llevados = p.Llevados, PedidosCumplidos = p.PedidosCumplidos }).ToList(),
+            Pueblos = clientes.Count == 0 ? null : clientes.Select(c => new ClienteGuardado { X = c.Zona.X, Fila = c.Zona.Fila, Puntos = c.Puntos, Casas = c.Nuevos, Viajeros = c.Viajeros, Pide = c.Pide, PideVagones = c.PideVagones, Llevados = c.Llevados, Guarda = c.guarda, PedidosCumplidos = c.PedidosCumplidos }).ToList(),
             Gente = Estaciones.Count == 0 ? null : Estaciones.Select(x => x.gente).ToList(),
             Guardadas = guardadas.Count == 0 ? null : guardadas.Select(g => new LocomotoraGuardada { Cochera = IndiceDe(g.cochera), Locomotora = VehiculoGuardado.De(g.locomotora) }).ToList(),
             Esperan = esperan.Select(t => new TrenGuardado { Numero = t.Numero, Vehiculos = t.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
@@ -298,8 +298,12 @@ namespace Trenes.Logica
             foreach (var c in g.Cortes) p.Patio.Reponer(new Corte(c.Vehiculos.Select(v => v.Hacer(cat)), c.Camino.Select(s => new Paso(red.Tramos[s.Substring(0, s.Length - 1)], s.EndsWith(">"))), c.InicioM));
             foreach (var t in g.Esperan) p.esperan.Add(new TrenEntrante { Numero = t.Numero, Vehiculos = t.Vehiculos.Select(v => v.Hacer(cat)).ToList() });
             foreach (var f in g.Faenas ?? new List<FaenaGuardada>()) p.faenas.Add(new Faena { Edificio = p.Trazado.Objetos[f.Edificio], Vagon = p.Patio.Vehiculos.First(v => v.Id == f.Vagon), Contenido = f.Contenido, FaltaS = f.FaltaS, DesvioM = f.DesvioM, TotalS = f.TotalS > 0 ? f.TotalS : p.Trazado.Ficha(p.Trazado.Objetos[f.Edificio]).Carga.Segundos });
-            foreach (var x in g.Pueblos ?? new List<PuebloGuardado>())
-                if (p.pueblos.FirstOrDefault(q => q.Zona.X == x.X && q.Zona.Fila == x.Fila) is Pueblo q) { q.Puntos = x.Puntos; q.Casas = x.Casas; q.Viajeros = x.Viajeros; q.Pide = x.Pide; q.PideVagones = x.PideVagones; q.Llevados = x.Llevados; q.PedidosCumplidos = x.PedidosCumplidos; }
+            foreach (var x in g.Pueblos ?? new List<ClienteGuardado>())
+            {
+                if (!(p.clientes.FirstOrDefault(q => q.Zona.X == x.X && q.Zona.Fila == x.Fila) is Cliente c)) continue;
+                c.Puntos = x.Puntos; c.Nuevos = x.Casas; c.Viajeros = x.Viajeros; c.PedidosCumplidos = x.PedidosCumplidos; if (x.Pide != null) { c.Pide = x.Pide; c.PideVagones = x.PideVagones; }
+                foreach (var k in x.Guarda ?? new Dictionary<string, int>()) c.guarda[k.Key] = k.Value; if (x.Guarda == null && x.Pide != null) c.guarda[x.Pide] = x.Llevados;
+            }
             foreach (var x in g.Gente ?? new List<Gente>()) p.gente[x.Id] = x;
             foreach (var l in g.Guardadas ?? new List<LocomotoraGuardada>()) p.guardadas.Add((p.Trazado.Objetos[l.Cochera], l.Locomotora.Hacer(cat)));
             // De un recorrido que pasaba por una vía que ya no está, no se puede saber por dónde seguía: se olvida.
@@ -329,10 +333,12 @@ namespace Trenes.Logica
             public List<LocomotoraGuardada> Guardadas;
             public List<ViajeGuardado> Viajes;
             public List<RecorridoGuardado> Recorridos;
-            public List<PuebloGuardado> Pueblos;
+            /// <summary>Todas las zonas. Se llama así porque al principio solo pedían y crecían los pueblos.</summary>
+            public List<ClienteGuardado> Pueblos;
             public List<Gente> Gente;
         }
-        sealed class PuebloGuardado { public int X, Fila, Casas, Viajeros, PideVagones, Llevados, PedidosCumplidos; public double Puntos; public string Pide; }
+        // «Llevados» también está en «Guarda», que falta en las partidas en las que solo se contaba lo que se estaba pidiendo.
+        sealed class ClienteGuardado { public int X, Fila, Casas, Viajeros, PideVagones, Llevados, PedidosCumplidos; public double Puntos; public string Pide; public Dictionary<string, int> Guarda; }
         sealed class ViajeGuardado { public string Locomotora, Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; public double VelocidadKmh; public bool DelRecorrido; public int Hechos; }
         sealed class RecorridoGuardado { public string Locomotora, Parado; public List<ParadaGuardada> Paradas; public int Indice, Vueltas, Viajeros; public double LlevadoT, VelocidadKmh; }
         sealed class ParadaGuardada { public string Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; }

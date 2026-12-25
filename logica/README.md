@@ -17,7 +17,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Catalogo.cs` | Lee las fichas de `datos/` |
 | `Runtime/Vehiculo.cs` | Un vagón, un coche, una unidad o una locomotora de la partida, y qué cabe en cada vagón |
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
-| `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da cada una |
+| `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
@@ -30,7 +30,8 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
-| `Runtime/Viajeros.cs` | Las estaciones, la gente que espera y viaja, y el pueblo: lo que pide y cómo crece |
+| `Runtime/Clientes.cs` | Lo que pide cada zona, lo que se le ha llevado y cómo crece. También el pueblo |
+| `Runtime/Viajeros.cs` | Las estaciones, y la gente que espera y viaja |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
 | `Runtime/Fisica.cs` | Fuerza y peso, y el azar repetible |
 | `Runtime/Curva.cs` | Una vía curva entre dos puntos cualesquiera de la cuadrícula |
@@ -78,15 +79,16 @@ foreach (var recorrido in partida.Recorridos) { }                           // p
 conductor.Llevar(partida, otra);                                            // pasar a otra locomotora; las que van solas siguen
 ```
 
-Con viajeros, si el mundo tiene un pueblo:
+Con zonas, y con viajeros si hay un pueblo:
 
 ```csharp
 partida.PedirTrenDeViajeros("camello");                                     // de datos/trenes_viajeros.json; espera fuera como los demás
 foreach (var e in partida.Estaciones) { }                                   // por qué vía pasa, si sirve y cuánta gente espera
 no = conductor.Enviar(partida, unidad, partida.Estaciones[0]);              // va sola, para en el andén y abre las puertas
 no = partida.Subir(partida.Patio.CorteDe(unidad), partida.Estaciones[0]);   // lo mismo, si se ha parado a mano
-foreach (var p in partida.Pueblos) { }                                      // habitantes, qué pide y cuánto le falta para la próxima casa
-while (partida.Noticia() is string que) { }                                 // lo que ha pasado en los pueblos, para contarlo
+foreach (var c in partida.Clientes) { }                                     // de cada zona, qué pide, para qué, cuánto tiene y qué le saldrá al completarlo
+partida.PedirVagones("carbon", 4);                                          // vagones vacíos para llevarlo, con una locomotora que puede con ellos
+while (partida.Noticia() is string que) { }                                 // lo que ha pasado en las zonas, para contarlo
 ```
 
 Para dibujar:
