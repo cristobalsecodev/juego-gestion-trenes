@@ -135,7 +135,7 @@ namespace Trenes.Logica
                 default: return new List<string> { "Las agujas no llevan a la salida" };
             }
             if (Patio.HastaLaSalida(tren).camino.Select(p => Patio.ReservadoPor(p.Tramo)).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
-            foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Cliente de) { de.Viajeros += q.Cuantos; Ganar(de, q.Cuantos); }      // los que van dentro, a otra ciudad
+            foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Cliente de) de.Viajeros += q.Cuantos;      // los que van dentro, a otra ciudad
             Patio.Quitar(tren); recorridos.RemoveAll(r => tren.Vehiculos.Contains(r.Locomotora));
             if (!sola)
             {
@@ -280,7 +280,7 @@ namespace Trenes.Logica
             Desviadas = Patio.Red.Definicion.Nodos.Where(n => n.ADesviada).Select(n => n.Id).ToList(),
             Cortes = Patio.Cortes.Select(c => new CorteGuardado { InicioM = c.InicioM, Camino = c.Camino.Select(p => p.ToString()).ToList(), Vehiculos = c.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
             Faenas = faenas.Count == 0 ? null : faenas.Select(f => new FaenaGuardada { Edificio = IndiceDe(f.Edificio), Vagon = f.Vagon.Id, Contenido = f.Contenido, FaltaS = f.FaltaS, TotalS = f.TotalS, DesvioM = f.DesvioM }).ToList(),
-            Pueblos = clientes.Count == 0 ? null : clientes.Select(c => new ClienteGuardado { X = c.Zona.X, Fila = c.Zona.Fila, Puntos = c.Puntos, Casas = c.Nuevos, Viajeros = c.Viajeros, Pide = c.Pide, PideVagones = c.PideVagones, Llevados = c.Llevados, Guarda = c.guarda, PedidosCumplidos = c.PedidosCumplidos }).ToList(),
+            Pueblos = clientes.Count == 0 ? null : clientes.Select(c => new ClienteGuardado { X = c.Zona.X, Fila = c.Zona.Fila, Puntos = c.Ganados, Casas = c.Nuevos, Viajeros = c.Viajeros, Pide = c.Pide, PideVagones = c.PideVagones, Llevados = c.Llevados, Guarda = c.guarda, PedidosCumplidos = c.PedidosCumplidos }).ToList(),
             Gente = Estaciones.Count == 0 ? null : Estaciones.Select(x => x.gente).ToList(),
             Guardadas = guardadas.Count == 0 ? null : guardadas.Select(g => new LocomotoraGuardada { Cochera = IndiceDe(g.cochera), Locomotora = VehiculoGuardado.De(g.locomotora) }).ToList(),
             Esperan = esperan.Select(t => new TrenGuardado { Numero = t.Numero, Vehiculos = t.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
@@ -301,7 +301,7 @@ namespace Trenes.Logica
             foreach (var x in g.Pueblos ?? new List<ClienteGuardado>())
             {
                 if (!(p.clientes.FirstOrDefault(q => q.Zona.X == x.X && q.Zona.Fila == x.Fila) is Cliente c)) continue;
-                c.Puntos = x.Puntos; c.Nuevos = x.Casas; c.Viajeros = x.Viajeros; c.PedidosCumplidos = x.PedidosCumplidos; if (x.Pide != null) { c.Pide = x.Pide; c.PideVagones = x.PideVagones; }
+                if (!c.EsPueblo) { c.Ganados = (int)x.Puntos; c.Nuevos = x.Casas; } c.Viajeros = x.Viajeros; c.PedidosCumplidos = x.PedidosCumplidos; if (x.Pide != null) { c.Pide = x.Pide; c.PideVagones = x.PideVagones; }
                 foreach (var k in x.Guarda ?? new Dictionary<string, int>()) c.guarda[k.Key] = k.Value; if (x.Guarda == null && x.Pide != null) c.guarda[x.Pide] = x.Llevados;
             }
             foreach (var x in g.Gente ?? new List<Gente>()) p.gente[x.Id] = x;
@@ -333,7 +333,7 @@ namespace Trenes.Logica
             public List<LocomotoraGuardada> Guardadas;
             public List<ViajeGuardado> Viajes;
             public List<RecorridoGuardado> Recorridos;
-            /// <summary>Todas las zonas. Se llama así porque al principio solo pedían y crecían los pueblos.</summary>
+            /// <summary>Todas las zonas. Se llama así porque al principio solo pedían los pueblos. Entonces también crecían: sus «Puntos» y «Casas» ya no se usan.</summary>
             public List<ClienteGuardado> Pueblos;
             public List<Gente> Gente;
         }

@@ -440,7 +440,7 @@ namespace Trenes.Prototipo
                 estaciones = partida.Estaciones.Select(e => new { id = e.Id, nombre = e.Nombre, edificio = Indice(e.Edificio), via = e.Via?.Id, nombre_via = e.Via?.Nombre, sirve = e.Sirve, falta = e.Sirve ? null : e.Via == null ? "no pasa ninguna vía" : "no queda sitio para el andén", esperan = e.Esperan, de_paso = e.DePaso, pueblo = e.Pueblo?.Nombre }),
                 zonas = partida.Clientes.Select(q => new
                 {
-                    nombre = q.Nombre, tipo = q.Zona.Tipo, pueblo = q.EsPueblo, habitantes = q.Habitantes, viajeros = q.Viajeros, nuevos = q.Nuevos, puntos = Math.Floor(q.Puntos), hace_falta = q.HaceFalta, siguiente = q.Siguiente == null ? null : partida.Trazado.Ficha(q.Siguiente).Nombre,
+                    nombre = q.Nombre, tipo = q.Zona.Tipo, pueblo = q.EsPueblo, habitantes = q.Habitantes, viajeros = q.Viajeros, nuevos = q.Nuevos, siguiente = q.Siguiente == null ? null : partida.Trazado.Ficha(q.Siguiente).Nombre,
                     cumplidos = q.PedidosCumplidos, pide = q.Pide, vagones = q.PideVagones, llevados = q.Llevados,
                     // De cada cosa que necesita: para qué, cuánto guarda, y si ya hay dónde cargarla en su zona y dónde vaciarla en esta.
                     necesita = q.Necesita.Select(n => new

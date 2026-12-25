@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace Trenes.Logica.Pruebas
 {
-    /// <summary>Estaciones, trenes de viajeros y pueblos que crecen.</summary>
+    /// <summary>Estaciones, trenes de viajeros y los pueblos de los que sale la gente.</summary>
     public class PruebasViajeros
     {
         static readonly Catalogo Cat = Datos.Catalogo;
@@ -35,10 +35,10 @@ namespace Trenes.Logica.Pruebas
                 }
             }
         }
-        // La misma partida con esa gente esperando en cada estación, o con esos puntos en el pueblo.
-        static Partida Con(Partida p, double? esperan = null, double? puntos = null)
+        // La misma partida con esa gente esperando en cada estación.
+        static Partida Con(Partida p, double esperan)
         {
-            var j = JObject.Parse(p.Guardar()); if (esperan is double e) foreach (var g in j["gente"]) g["esperan"] = e; if (puntos is double n) { var z = p.Pueblos.Single().Zona; j["pueblos"].Single(x => (int)x["x"] == z.X && (int)x["fila"] == z.Fila)["puntos"] = n; } return Partida.Cargar(Cat, j.ToString());
+            var j = JObject.Parse(p.Guardar()); foreach (var g in j["gente"]) g["esperan"] = esperan; return Partida.Cargar(Cat, j.ToString());
         }
         static double Pasar(Partida p, Conductor c, Func<bool> hasta, double maximo = 1500)
         {
@@ -106,11 +106,11 @@ namespace Trenes.Logica.Pruebas
             var (p, pueblo, dentro, fuera, via) = Mundo_con_pueblo(); Assert.That(pueblo.Habitantes, Is.InRange(150, 500)); Assert.That(dentro.Sirve && fuera.Sirve); Assert.That(dentro.Nombre, Is.EqualTo(pueblo.Nombre));
             var tren = Tren(tipo); p.Patio.Colocar(tren, via.Id, 5); var l = tren[0]; Pasar(p, null, () => dentro.Esperan >= 60, 600); Assert.That(fuera.Esperan, Is.Zero);
             var c = new Conductor { VelocidadKmh = 60 }; Assert.That(c.Enviar(p, l, dentro), Is.Null); int esperaban = 0; Pasar(p, c, () => { if (p.Patio.Viajes.Any()) esperaban = Math.Max(esperaban, dentro.Esperan); return !p.Patio.Viajes.Any(); });
-            Assert.That(p.EnEstacion(p.Patio.CorteDe(l)), Is.EqualTo(dentro)); int van = tren.Sum(v => v.Viajeros); Assert.That(van, Is.InRange(60, esperaban + 1)); Assert.That(c.Aviso, Does.Contain($"han subido {van} viajeros")); c.Aviso = null; double puntos = pueblo.Puntos;
+            Assert.That(p.EnEstacion(p.Patio.CorteDe(l)), Is.EqualTo(dentro)); int van = tren.Sum(v => v.Viajeros); Assert.That(van, Is.InRange(60, esperaban + 1)); Assert.That(c.Aviso, Does.Contain($"han subido {van} viajeros")); c.Aviso = null;
             Assert.That(c.Enviar(p, l, fuera), Is.Null); Pasar(p, c, () => !p.Patio.Viajes.Any()); Assert.That(tren.Sum(v => v.Viajeros), Is.Zero); Assert.That(c.Aviso, Does.Contain($"han bajado {van} viajeros")); Assert.That(fuera.DePaso, Is.InRange(van - 1, van)); Assert.That(pueblo.Viajeros, Is.EqualTo(van));
             // Al cabo de un rato quieren volver, y al volver también cuentan.
             Pasar(p, c, () => fuera.Esperan >= van - 1, 400); c.Aviso = null; Assert.That(c.Enviar(p, l, fuera), Is.Null); Pasar(p, c, () => !p.Patio.Viajes.Any()); Assert.That(tren.Sum(v => v.Viajeros), Is.GreaterThanOrEqualTo(van - 1));
-            Assert.That(c.Enviar(p, l, dentro), Is.Null); Pasar(p, c, () => !p.Patio.Viajes.Any()); Assert.That(pueblo.Viajeros, Is.GreaterThanOrEqualTo(2 * van - 1)); Assert.That(pueblo.Nuevos > 0 || pueblo.Puntos > puntos);
+            Assert.That(c.Enviar(p, l, dentro), Is.Null); Pasar(p, c, () => !p.Patio.Viajes.Any()); Assert.That(pueblo.Viajeros, Is.GreaterThanOrEqualTo(2 * van - 1));
         }
 
         [Test]
@@ -126,12 +126,13 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
-        public void Un_recorrido_lleva_gente_de_una_estacion_a_otra_y_el_pueblo_crece()
+        public void Un_recorrido_lleva_gente_de_una_estacion_a_otra()
         {
             var (p, pueblo, dentro, fuera, via) = Mundo_con_pueblo(); var tren = Tren("camello"); p.Patio.Colocar(tren, via.Id, 5); var c = new Conductor { VelocidadKmh = 60 }; int casas = p.Trazado.Objetos.Count, habitantes = pueblo.Habitantes;
             Assert.That(c.Repetir(p, tren[0], new[] { new Parada(dentro) }), Is.Not.Null); Assert.That(c.Repetir(p, tren[0], new[] { new Parada(dentro), new Parada(fuera) }), Is.Null); var r = p.Recorridos.Single(); var noticias = new List<string>();
             double t = Pasar(p, c, () => { while (p.Noticia() is string n) noticias.Add(n); return r.Vueltas == 8; }, 4000); Assert.That(c.Aviso, Is.Null); Assert.That(r.Viajeros, Is.GreaterThan(300)); Assert.That(pueblo.Viajeros, Is.EqualTo(r.Viajeros));
-            Assert.That(pueblo.Nuevos, Is.GreaterThan(1)); Assert.That(p.Trazado.Objetos.Count, Is.EqualTo(casas + pueblo.Nuevos)); Assert.That(pueblo.Habitantes, Is.GreaterThan(habitantes)); Assert.That(noticias.Count, Is.EqualTo(pueblo.Nuevos)); TestContext.WriteLine($"{t:0} s, {r.Viajeros} viajeros, {pueblo.Nuevos} casas: {string.Join(" / ", noticias)}");
+            // El pueblo da viajeros, y se queda como estaba.
+            Assert.That((p.Trazado.Objetos.Count, pueblo.Habitantes, pueblo.Nuevos), Is.EqualTo((casas, habitantes, 0))); Assert.That(noticias, Is.Empty); TestContext.WriteLine($"{t:0} s, {r.Viajeros} viajeros");
         }
 
         [Test]
@@ -139,7 +140,7 @@ namespace Trenes.Logica.Pruebas
         {
             var (p, pueblo, dentro, fuera, via) = Mundo_con_pueblo(); var tren = Tren("mikado"); p.Patio.Colocar(tren, via.Id, 5); var c = new Conductor { VelocidadKmh = 50 }; Assert.That(c.Repetir(p, tren[0], new[] { new Parada(dentro), new Parada(fuera) }), Is.Null);
             double t = 0; Pasar(p, c, () => (t += 0.05) > segundos); var q = Partida.Cargar(Cat, p.Guardar()); var d = new Conductor { VelocidadKmh = 50 }; Assert.That(q.Guardar(), Is.EqualTo(p.Guardar()));
-            var s = q.Pueblos.Single(); Assert.That((s.Habitantes, s.Viajeros, s.Puntos, s.Pide), Is.EqualTo((pueblo.Habitantes, pueblo.Viajeros, pueblo.Puntos, pueblo.Pide))); Assert.That(q.Estaciones.Select(e => (e.Id, e.Esperan, e.DePaso)), Is.EqualTo(p.Estaciones.Select(e => (e.Id, e.Esperan, e.DePaso))));
+            var s = q.Pueblos.Single(); Assert.That((s.Habitantes, s.Viajeros, s.Pide), Is.EqualTo((pueblo.Habitantes, pueblo.Viajeros, pueblo.Pide))); Assert.That(q.Estaciones.Select(e => (e.Id, e.Esperan, e.DePaso)), Is.EqualTo(p.Estaciones.Select(e => (e.Id, e.Esperan, e.DePaso))));
             Assert.That(q.Patio.Vehiculos.Select(v => v.Viajeros), Is.EqualTo(p.Patio.Vehiculos.Select(v => v.Viajeros))); int v0 = q.Recorridos.Single().Vueltas; Pasar(q, d, () => q.Recorridos.Single().Vueltas == v0 + 2, 1500); Assert.That(q.Recorridos.Single().Viajeros, Is.GreaterThan(0)); Assert.That(d.Aviso, Is.Null);
         }
 
@@ -164,32 +165,32 @@ namespace Trenes.Logica.Pruebas
 
         // ---- el pueblo
 
-        /// <summary>Con cualquier semilla caben muchas casas, todas dentro del pueblo y sin tapar andenes ni vías.</summary>
+        /// <summary>La estación es como el cargadero de una mina: con esperar un poco, llena un tren.</summary>
         [Test]
-        public void Un_pueblo_crece_hasta_llenar_su_sitio([Values(1ul, 2ul, 3ul, 4ul)] ulong semilla)
+        public void La_estacion_llena_un_tren_en_unos_minutos_y_no_espera_mas_gente_de_la_que_vive()
         {
-            var (p, pueblo, dentro, _, _) = Mundo_con_pueblo(semilla * 7); var anden = dentro.Anden; int antes = pueblo.Habitantes, suelos = p.Mundo.Suelos(Cat, p.Trazado).Count(); var t = p.Trazado; p = Con(p, puntos: 1e6); pueblo = p.Pueblos.Single();
-            for (int i = 0; i < 80 && pueblo.Siguiente != null; i++) { for (int k = 0; k < 20; k++) p.Avanzar(0.05); Assert.That(pueblo.Nuevos, Is.EqualTo(i + 1).Or.EqualTo(i)); }
-            Assert.That(pueblo.Siguiente, Is.Null); Assert.That(pueblo.Habitantes, Is.GreaterThan(antes + 600)); Assert.That(p.Estaciones.Single(e => e.Pueblo != null).Anden, Is.EqualTo(anden)); Assert.That(p.Trazado.Piezas, Is.EquivalentTo(t.Piezas)); Assert.That(p.Mundo.Suelos(Cat, p.Trazado).Count(), Is.EqualTo(suelos + 4));
-            foreach (var o in p.Trazado.Objetos.Skip(t.Objetos.Count)) { Assert.That(pueblo.Zona.Contiene(o.X, o.Fila)); foreach (var h in p.Trazado.Huella(o)) Assert.That(h.x0 >= pueblo.Zona.X * Trazado.CeldaM - 0.01 && h.x1 <= pueblo.Zona.HastaX * Trazado.CeldaM + 0.01, o.Tipo); }
-            foreach (var a in p.Trazado.Objetos) foreach (var b in p.Trazado.Objetos.Where(b => b != a)) foreach (var h in p.Trazado.Huella(a)) foreach (var k in p.Trazado.Huella(b)) Assert.That(h.x0 < k.x1 - 0.01 && k.x0 < h.x1 - 0.01 && h.y0 < k.y1 - 0.01 && k.y0 < h.y1 - 0.01, Is.False, $"{a.Tipo} con {b.Tipo}");
-            TestContext.WriteLine($"{antes} -> {pueblo.Habitantes} habitantes, {pueblo.Nuevos} casas: " + string.Join(" ", p.Trazado.Objetos.Skip(t.Objetos.Count).GroupBy(o => o.Tipo).Select(g => g.Count() + " " + g.Key))); Assert.That(Partida.Cargar(Cat, p.Guardar()).Pueblos.Single().Habitantes, Is.EqualTo(pueblo.Habitantes));
+            var (p, pueblo, dentro, _, _) = Mundo_con_pueblo(); double t = Pasar(p, null, () => dentro.Esperan >= 111, 600); Assert.That(t, Is.InRange(120, 360)); Pasar(p, null, () => dentro.Esperan == pueblo.Habitantes, 600);
+            for (int k = 0; k < 1200; k++) p.Avanzar(0.05); Assert.That(dentro.Esperan, Is.EqualTo(pueblo.Habitantes)); TestContext.WriteLine($"Un ferrobús, en {t:0} s; viven {pueblo.Habitantes}");
+        }
+
+        /// <summary>El pueblo se queda como sale al inventar el mapa. Si el jugador pone más casas, también vive gente en ellas.</summary>
+        [Test]
+        public void Un_pueblo_no_crece_y_las_casas_que_ponga_el_jugador_cuentan([Values(1ul, 2ul, 3ul, 4ul)] ulong semilla)
+        {
+            var (p, pueblo, dentro, _, _) = Mundo_con_pueblo(semilla * 7); Assert.That(pueblo.Siguiente, Is.Null); Assert.That(dentro.Sirve); int antes = pueblo.Habitantes, hay = p.Trazado.Objetos.Count; Assert.That(antes, Is.InRange(150, 500));
+            for (int k = 0; k < 200; k++) p.Avanzar(0.05); Assert.That((pueblo.Habitantes, pueblo.Nuevos, p.Trazado.Objetos.Count), Is.EqualTo((antes, 0, hay))); Assert.That(p.Noticia(), Is.Null);
+            var z = pueblo.Zona; var casa = Cat.Construcciones["chale_a"]; Trazado t = null; for (int x = z.X + 28; t == null && x < z.HastaX - 2; x++) for (int f = z.Fila + 10; t == null && f < z.HastaFila - 14; f++) t = p.Trazado.PonerObjeto(casa.Id, x, f, false) is var con && con.Error == null ? con.Resultado : null;
+            Assert.That(p.Construir(t), Is.Null); Assert.That(p.Pueblos.Single().Habitantes, Is.EqualTo(antes + casa.Habitantes)); Assert.That(casa.Habitantes, Is.GreaterThan(0)); Assert.That(Partida.Cargar(Cat, p.Guardar()).Pueblos.Single().Habitantes, Is.EqualTo(antes + casa.Habitantes));
         }
 
         [Test]
-        public void Mientras_se_hacen_obras_no_salen_casas()
-        {
-            var (p, pueblo, _, _, _) = Mundo_con_pueblo(); p = Con(p, puntos: pueblo.HaceFalta); pueblo = p.Pueblos.Single(); p.EnObras = true; for (int k = 0; k < 60; k++) p.Avanzar(0.05); Assert.That(pueblo.Nuevos, Is.Zero); p.EnObras = false; for (int k = 0; k < 30; k++) p.Avanzar(0.05); Assert.That(pueblo.Nuevos, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void El_pueblo_pide_lo_que_dan_las_otras_zonas_y_crece_si_se_lo_llevan()
+        public void El_pueblo_pide_lo_que_dan_las_otras_zonas()
         {
             var (p, pueblo, _, _, via) = Mundo_con_pueblo(); Assert.That(pueblo.Pide, Is.EqualTo("madera")); int faltan = pueblo.PideVagones; Assert.That(faltan, Is.EqualTo(4)); var t = p.Trazado; var z = pueblo.Zona; int fila = via.Piezas[0].Fila, hay = 0;
             var c = Cat.Construcciones.Values.First(k => k.Carga != null && !k.AlFinal && k.Carga.Mercancias.Contains("madera")); foreach (int x in Enumerable.Range(z.X + 24, 14)) if (t.PonerObjeto(c.Id, x, fila, z.Girada) is var con && con.Error == null) { t = con.Resultado; break; }
             Assert.That(p.Construir(t), Is.Null); var l = Datos.Loco("L", "renfe_333", false); var f = Cat.Vagones.Values.First(v => v.Mercancias.Contains("madera")).Id; var w = Enumerable.Range(0, 4).Select(i => Datos.Vagon("m" + i, "madera", f)).ToList(); via = p.Estaciones[0].Via;
             p.Patio.Colocar(new[] { l }.Concat(w), via.Id, 5); var m = new Conductor { VelocidadKmh = 30 }; Assert.That(m.Enviar(p, l, via.Id, AlLlegar.Vaciar), Is.Null); Pasar(p, m, () => { hay = Math.Max(hay, pueblo.Llevados); return !p.Patio.Viajes.Any(); });
-            Assert.That(hay, Is.EqualTo(3)); Assert.That(pueblo.PedidosCumplidos, Is.EqualTo(1)); Assert.That(pueblo.PideVagones, Is.EqualTo(5)); Assert.That(pueblo.Nuevos, Is.GreaterThan(0)); var dicho = new List<string>(); while (p.Noticia() is string n) dicho.Add(n); Assert.That(dicho, Has.Some.Contains("ya tiene sus 4 vagones de madera"));
+            Assert.That(hay, Is.EqualTo(3)); Assert.That(pueblo.PedidosCumplidos, Is.EqualTo(1)); Assert.That(pueblo.PideVagones, Is.EqualTo(5)); var dicho = new List<string>(); while (p.Noticia() is string n) dicho.Add(n); Assert.That(dicho, Has.Some.Contains("ya tiene sus 4 vagones de madera")); Assert.That(dicho, Has.None.Contains("crece"));
         }
 
         // ---- con lo demás

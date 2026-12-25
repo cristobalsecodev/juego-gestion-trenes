@@ -73,7 +73,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Una_industria_crece_de_edificio_en_edificio_sin_ocupar_el_sitio_de_las_vias([ValueSource(nameof(Industrias))] string tipo)
         {
-            var (p, c, _) = En(new[] { tipo, "puerto", "poligono" }.Distinct().ToArray()); int antes = p.Trazado.Objetos.Count, suelos = p.Mundo.Suelos(Cat, p.Trazado).Count(); Pasa(p, 3); Assert.That(c.Nuevos, Is.Zero); Assert.That(p.Trazado.Objetos.Count, Is.EqualTo(antes)); Assert.That(c.HaceFalta, Is.EqualTo(1));
+            var (p, c, _) = En(new[] { tipo, "puerto", "poligono" }.Distinct().ToArray()); int antes = p.Trazado.Objetos.Count, suelos = p.Mundo.Suelos(Cat, p.Trazado).Count(); Pasa(p, 3); Assert.That(c.Nuevos, Is.Zero); Assert.That(p.Trazado.Objetos.Count, Is.EqualTo(antes)); Assert.That(c.Siguiente, Is.Not.Null);
             var j = JObject.Parse(p.Guardar()); foreach (var x in j["pueblos"]) if ((int)x["x"] == c.Zona.X && (int)x["fila"] == c.Zona.Fila) x["puntos"] = 100; p = Partida.Cargar(Cat, j.ToString()); c = p.Clientes.Single(x => x.Zona.X == c.Zona.X && x.Zona.Fila == c.Zona.Fila); Pasa(p, 20);
             int cuantos = Ficha.Zona(tipo).Barrios.Sum(b => b.Objetos.Count); Assert.That(cuantos, Is.InRange(7, 11)); Assert.That(c.Siguiente, Is.Null); Assert.That(c.Nuevos, Is.EqualTo(cuantos)); Assert.That(p.Trazado.Objetos.Count, Is.EqualTo(antes + cuantos)); Assert.That(Bien(p.Trazado.QuitarObjeto(p.Trazado.Objetos.Last())), Is.Not.Null);
             Assert.That(p.Mundo.Suelos(Cat, p.Trazado).Count(), Is.EqualTo(suelos + Ficha.Zona(tipo).Barrios.Sum(b => b.Suelos.Count))); double libre = tipo == "puerto" ? 38 : 32;
@@ -84,6 +84,13 @@ namespace Trenes.Logica.Pruebas
                     Assert.That(c.Zona.Girada ? h.y0 >= (c.Zona.HastaFila - libre) * Trazado.SeparacionM : h.y1 <= (c.Zona.Fila + libre) * Trazado.SeparacionM, $"{o.Tipo} ocupa el sitio de las vías");
                 }
             Assert.That(Noticias(p).Last(), Does.StartWith(c.Nombre + " crece: ").And.EndsWith("Ya no le cabe nada más"));
+        }
+
+        [Test]
+        public void Mientras_se_hacen_obras_no_salen_edificios()
+        {
+            var (p, _, vias) = En(new[] { "mina", "monte" }, "madera"); var mina = p.Clientes.Single(c => c.Zona.Tipo == "mina"); p.EnObras = true; Llevar(p, vias["madera"], "madera", 4); Pasa(p, 3); Assert.That((mina.PedidosCumplidos, mina.Nuevos), Is.EqualTo((1, 0)));
+            p = Partida.Cargar(Cat, p.Guardar()); mina = p.Clientes.Single(c => c.Zona.Tipo == "mina"); Assert.That(mina.Nuevos, Is.Zero); Pasa(p, 2); Assert.That(mina.Nuevos, Is.EqualTo(1)); Pasa(p, 5); Assert.That(mina.Nuevos, Is.EqualTo(1));
         }
 
         [Test]
@@ -116,7 +123,9 @@ namespace Trenes.Logica.Pruebas
         public void Una_partida_de_cuando_solo_pedia_el_pueblo_sigue_con_lo_suyo_y_las_demas_zonas_empiezan()
         {
             var (p, _, _) = En(new[] { "pueblo", "monte", "mina" }); var j = JObject.Parse(p.Guardar()); var suyo = j["pueblos"].Single(x => (int)x["x"] == p.Pueblos.Single().Zona.X); ((JObject)suyo).Remove("guarda"); suyo["llevados"] = 2; suyo["pide"] = "carbon"; suyo["pide_vagones"] = 7; suyo["pedidos_cumplidos"] = 3; suyo["puntos"] = 33; suyo["casas"] = 5; j["pueblos"] = new JArray(suyo);
-            var q = Partida.Cargar(Cat, j.ToString()); var c = q.Pueblos.Single(); Assert.That((c.Pide, c.PideVagones, c.Llevados, c.PedidosCumplidos, c.Puntos, c.Nuevos), Is.EqualTo(("carbon", 7, 2, 3, 33.0, 5))); Assert.That(q.Clientes.Count, Is.EqualTo(3)); Assert.That(q.Clientes.Where(x => !x.EsPueblo).All(x => x.PideVagones == 4 && x.Llevados == 0 && x.Pide != null));
+            var q = Partida.Cargar(Cat, j.ToString()); var c = q.Pueblos.Single(); Assert.That((c.Pide, c.PideVagones, c.Llevados, c.PedidosCumplidos, c.Nuevos), Is.EqualTo(("carbon", 7, 2, 3, 0))); Assert.That(q.Clientes.Count, Is.EqualTo(3)); Assert.That(q.Clientes.Where(x => !x.EsPueblo).All(x => x.PideVagones == 4 && x.Llevados == 0 && x.Pide != null));
+            // Entonces los pueblos crecían. Los puntos que tuviera ya no dan casas.
+            int casas = q.Trazado.Objetos.Count; Pasa(q, 5); Assert.That(q.Trazado.Objetos.Count, Is.EqualTo(casas)); Assert.That(Noticias(q), Is.Empty);
             // Y una sin nada apuntado, de antes de que pidiera nadie.
             j.Remove("pueblos"); Assert.That(Partida.Cargar(Cat, j.ToString()).Clientes.All(x => x.Pide != null)); Assert.That(Partida.Nueva(Cat, Datos.Trazado(), 1).Clientes, Is.Empty);
         }

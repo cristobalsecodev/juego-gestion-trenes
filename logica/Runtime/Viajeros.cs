@@ -36,12 +36,12 @@ namespace Trenes.Logica
 
     internal sealed class Gente { public string Id; public double Esperan, Vuelven; }
 
-    // La gente: espera en las estaciones, viaja, y con eso crecen los pueblos (ver Clientes.cs). Nadie se enfada ni se va: no se pierde nada por tardar.
+    // La gente: espera en las estaciones y viaja. Es lo que da un pueblo, como una mina da carbón. Nadie se enfada ni se va: no se pierde nada por tardar.
     public sealed partial class Partida
     {
         /// <summary>De cada cien habitantes, los que salen de viaje cada minuto; y lo que tardan en querer volver.</summary>
-        const double SalenPorMinuto = 6, VueltaS = 120;
-        /// <summary>En un pueblo no espera más de la mitad de la gente; si es muy pequeño, estos.</summary>
+        const double SalenPorMinuto = 12, VueltaS = 120;
+        /// <summary>Esperan como mucho tantos como viven en el pueblo, que llenan casi cualquier tren; si es muy pequeño, estos.</summary>
         const int EsperanMinimo = 40;
         /// <summary>Lo que para un tren: un rato fijo y algo más por cada uno que sube o baja.</summary>
         const double ParadaS = 8, PorViajeroS = 0.12, ParadaMaximaS = 40;
@@ -133,7 +133,7 @@ namespace Trenes.Logica
                 foreach (var g in v.grupos.Where(g => Baja(g, e, siguen)).ToList())
                 {
                     v.grupos.Remove(g); bajan += g.Cuantos; if (e.Pueblo == null) e.gente.Vuelven += g.Cuantos;
-                    foreach (var p in new[] { e.Pueblo, EstacionDe(g.Origen)?.Pueblo }.Where(p => p != null).Distinct()) { p.Viajeros += g.Cuantos; Ganar(p, g.Cuantos); }
+                    foreach (var p in new[] { e.Pueblo, EstacionDe(g.Origen)?.Pueblo }.Where(p => p != null).Distinct()) p.Viajeros += g.Cuantos;
                 }
             if (!HayOtra(e)) return (bajan, 0);
             // El que sale de un pueblo va fuera de él, y el que está fuera vuelve a un pueblo. Si no se puede, a donde sea.
@@ -159,7 +159,7 @@ namespace Trenes.Logica
             if ((relojGente += segundos) < 1) return; double dt = relojGente; relojGente = 0; if (clientes.Count == 0) return; Mirar();
             foreach (var p in clientes.Where(c => c.EsPueblo))
             {
-                var suyas = estaciones.Where(e => e.Pueblo == p && e.Sirve).ToList(); if (suyas.Count == 0) continue; double tope = Math.Max(EsperanMinimo, p.Habitantes / 2.0) / suyas.Count;
+                var suyas = estaciones.Where(e => e.Pueblo == p && e.Sirve).ToList(); if (suyas.Count == 0) continue; double tope = (double)Math.Max(EsperanMinimo, p.Habitantes) / suyas.Count;
                 foreach (var e in suyas) if (e.gente.Esperan < tope) e.gente.Esperan = Math.Min(tope, e.gente.Esperan + p.Habitantes * SalenPorMinuto / 6000 * dt / suyas.Count);
             }
             foreach (var g in estaciones.Where(e => e.Pueblo == null).Select(e => e.gente)) { double n = Math.Min(g.Vuelven, Math.Max(g.Vuelven, 10) * dt / VueltaS); g.Vuelven -= n; g.Esperan += n; }

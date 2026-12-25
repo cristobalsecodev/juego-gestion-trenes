@@ -1,6 +1,6 @@
 # Modo «Formar trenes»
 
-Cómo se juega al primer modo. Las reglas están programadas y probadas en [`logica/`](../logica/README.md); se puede jugar en el [prototipo de navegador](../prototipo/README.md), y el aspecto definitivo llegará con Unity.
+Cómo se juega al primer modo, el de maniobras, que es también el del mapa con zonas. Las reglas están programadas y probadas en [`logica/`](../logica/README.md); se puede jugar en el [prototipo de navegador](../prototipo/README.md), y el aspecto definitivo llegará con Unity.
 
 Estado de cada cosa: **decidido** (lo ha elegido el responsable del proyecto), **propuesto** (ya funciona así, pero falta su visto bueno) y **abierto**.
 
@@ -15,6 +15,8 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - El jugador construye sus propias vías de maniobra, y es gratis.
 - No hay dinero: ni se gana ni se gasta.
 - Los edificios se ponen donde el jugador quiera.
+- Se juega en un mapa inventado con las zonas que elija el jugador. Es parte de las maniobras, no un modo aparte.
+- El pueblo no crece: se genera con el mapa, y su estación da viajeros como la mina da carbón.
 - A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
@@ -155,22 +157,20 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 - **Empieza por 4 vagones** y cada pedido completo tiene uno más que el anterior, hasta 12.
 - **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
 - **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
-- **Con cada pedido completo le sale un edificio,** como un taller, unos depósitos o una segunda acería, hasta llenar su sitio: de 7 a 10. Salen lejos de la parte libre para las vías, y nunca encima de algo del jugador. El pueblo crece [a su manera](#hacerlo-crecer).
+- **Con cada pedido completo le sale un edificio,** como un taller, unos depósitos o una segunda acería, hasta llenar su sitio: de 7 a 10. Salen lejos de la parte libre para las vías, y nunca encima de algo del jugador. Al pueblo no le sale nada.
 - **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y qué le va a salir. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
 - **No hay prisa ni castigo.** Una zona da siempre lo suyo, aunque no reciba nada, y si no se le hace caso se queda como está. No da estrellas.
-- Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y el pueblo sigue por donde iba.
+- Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen. Si en alguna el pueblo ya había crecido, conserva sus casas.
 
-Lo que pide cada zona y los edificios que le salen están en [`datos/mundo.json`](../datos/mundo.json).
+Lo que pide cada zona y los edificios que les salen están en [`datos/mundo.json`](../datos/mundo.json).
 
 ## El pueblo y los viajeros
 
-**Decidido:** el pueblo es una zona más del mapa, y da viajeros. **Propuesto** todo lo demás:
-
-### Llevar a la gente
+**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, da viajeros como la mina da carbón, y no crece. **Propuesto** todo lo demás:
 
 - **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
-- **La gente llega sola al andén,** más cuanta más viva en el pueblo. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
+- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas, que casi llenan cualquier tren. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
 - **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan por la línea como los demás. Esperan tres como mucho, y no quitan sitio a los de mercancías.
 - **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
 - **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
@@ -185,11 +185,6 @@ Lo que pide cada zona y los edificios que le salen están en [`datos/mundo.json`
 | Coches Estrella con una 269 | Eléctrica, cuatro coches |
 
 La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Los trenes articulados, como el AVE, el Talgo, la Civia y la 449, quedan para más adelante: sus coches comparten bogie, y las reglas de colocación aún no lo contemplan. Una unidad no se parte; de una locomotora sí se sueltan los coches.
-
-### Hacerlo crecer
-
-- **El pueblo gana puntos** y con ellos le salen casas: 1 por cada viajero, 40 por cada vagón que le hace falta y 100 al completar el pedido. Una casa cuesta 15 puntos por cada persona que va a vivir en ella. Con más gente hay más viajeros.
-- **Las casas salen solas,** primero en los huecos de sus calles y luego en calles nuevas, hasta llenar la zona. No salen donde el jugador haya puesto una vía o un edificio. También cuentan las casas que ponga él.
 
 ## Construir vías
 
@@ -308,7 +303,9 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
-- **Lo deprisa que crecen las zonas:** una acería se llena en unos 100 minutos con un solo tren de cuatro vagones dando vueltas. Está sin probar por personas en partidas largas, y tampoco los 15 puntos por persona del pueblo.
+- **Si las demás zonas crecen o se quedan como están,** igual que el pueblo. Ahora les sale un edificio con cada pedido completo.
+- **Lo que pide el pueblo:** ahora pide mercancías como las demás, pero al llevárselas no gana nada. Podría dar solo viajeros y no pedir.
+- **Lo deprisa que crecen las zonas:** una acería se llena en unos 100 minutos con un solo tren de cuatro vagones dando vueltas. Está sin probar por personas en partidas largas.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Viajeros en los pedidos:** formar un tren de coches a mano, como los de mercancías. Ahora los trenes de viajeros vienen hechos.

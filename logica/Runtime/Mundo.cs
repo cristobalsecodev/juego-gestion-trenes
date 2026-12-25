@@ -117,13 +117,12 @@ namespace Trenes.Logica
         static Trazado.Objeto En(Zona z, ObjetoDeZona o, int fila, string tipo) => new Trazado.Objeto { Tipo = tipo, X = z.Girada ? z.HastaX - o.X : z.X + o.X, Fila = z.Girada ? z.HastaFila - fila : z.Fila + fila, Girado = o.Girado != z.Girada };
 
         /// <summary>
-        /// Dónde irán los edificios que le salgan a una zona, por orden: primero los huecos con los que nació, como en los pueblos, y después cada barrio nuevo.
-        /// El tipo de cada una depende solo de su sitio. Puede que en alguno haya ya algo.
+        /// Dónde irán los edificios que le salgan a una zona, por orden. Los pueblos no tienen: se quedan como nacen.
+        /// El tipo de cada uno depende solo de su sitio. Puede que en alguno haya ya algo.
         /// </summary>
         internal static IEnumerable<Trazado.Objeto> Solares(Catalogo cat, Zona z)
         {
-            var f = cat.Mundo.Zona(z.Tipo);
-            foreach (var o in f.Objetos.Where(o => o.Faltan > 0).Concat(f.Barrios.SelectMany(b => b.Objetos)))
+            foreach (var o in cat.Mundo.Zona(z.Tipo).Barrios.SelectMany(b => b.Objetos))
                 foreach (int fila in o.Filas) yield return En(z, o, fila, o.Tipos[(o.X * 7 + fila / Math.Max(1, o.Cada)) % o.Tipos.Count]);
         }
 

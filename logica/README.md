@@ -30,7 +30,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
-| `Runtime/Clientes.cs` | Lo que pide cada zona, lo que se le ha llevado y cómo crece. También el pueblo |
+| `Runtime/Clientes.cs` | Lo que pide cada zona, lo que se le ha llevado y los edificios que le salen. Al pueblo no le sale ninguno |
 | `Runtime/Viajeros.cs` | Las estaciones, y la gente que espera y viaja |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
 | `Runtime/Fisica.cs` | Fuerza y peso, y el azar repetible |
