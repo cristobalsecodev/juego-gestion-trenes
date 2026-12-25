@@ -11,17 +11,20 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | `preparar.mjs` | Aligera los modelos para el navegador y los deja en `wwwroot/modelos` |
 | `wwwroot/juego.js` | Mandos, cámara, avisos, obras y dibujo del plano |
 | `wwwroot/escena.js` | La vista en 3D: coloca cada modelo donde dicen las reglas |
+| `wwwroot/clima.js` | Lluvia, nieve y tormenta de arena |
 | `wwwroot/dibujo.js` | Cada vehículo en el plano |
 | `wwwroot/sonido.js` | Sonidos hechos por el navegador, sin grabaciones |
 
-La forma de las vías sale de la cuadrícula de las reglas, que empieza en `datos/patios/patio_1.json` y el jugador cambia. En el plano se dibujan más separadas de lo real (18 m y no 4,50) para que se vean bien; en 3D van a su medida.
+La forma de las vías sale de la cuadrícula de las reglas, que empieza en `datos/patios/patio_2.json` y el jugador cambia. En el plano se dibujan más separadas de lo real (18 m y no 4,50) para que se vean bien; en 3D van a su medida.
 
 ## La vista en 3D
 
 Usa [three.js](https://threejs.org). `escena.js` no calcula nada del juego: pregunta a las reglas dónde va cada pieza de vía, cada vehículo, cada bogie y cada carga (`Montaje` y `Colocacion`, en `logica/`). En Unity se harán las mismas preguntas.
 
-- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 124 modelos en unos 80 MB. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
-- **Cámaras:** cerca, lejos, desde arriba y delante del tren.
+- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 150 modelos en unos 98 MB. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
+- **Cámaras:** cerca, lejos, desde arriba, delante del tren y desde la cabina. En la cabina se mueven los mandos, la aguja del velocímetro y los limpiaparabrisas, y arrastrando se mira alrededor. Con dos cabinas se cambia de una a otra según el sentido; con una sola, al ir hacia atrás el maquinista se asoma.
+- **Edificios:** los que tienen piezas que se mueven van sueltos y no en lotes. `trabajar()` pone cada pieza según por dónde va el trabajo, y va llenando el vagón.
+- **El tiempo:** se elige en «Ayuda», o que vaya cambiando. No hay capas por modelo: todos los materiales llevan el mismo añadido con tres medidas (mojado, nieve y polvo), y las partículas van con la cámara. En Unity se haría igual, con un sombreador común y un sistema global. Solo se ve y se oye: las reglas no cambian.
 - **Si el equipo va justo,** baja la nitidez él solo. El 3D nunca impide jugar: si falla o tarda demasiado, se abre el plano y se puede volver a intentar con «Ver en 3D».
 - La chatarra y el abono no tienen modelo propio dentro de algunos vagones: es el de otra mercancía, teñido.
 

@@ -37,6 +37,11 @@ function vagon(c, v, l, r) {
   const col = COLOR[v.subtipo] ?? COLOR[v.mercancia] ?? '#888', n = azar(v.id), w = A;
   const monton = (x, y, L, H) => { r(x, y, L, H, col, .5); for (let i = 0; i < L * 3; i++) { c.fillStyle = i % 2 ? '#fff3' : '#0003'; c.fillRect(x + n() * (L - .7), y + n() * (H - .6), .7, .5) } r(x + L * .1, y + H * .38, L * .8, H * .24, '#ffffff22', .5) };
   const caja = '#7b3b2a';
+  if (v.vacio) {   // el fondo del vagón, a la vista
+    const llano = !['tolva', 'abierto', 'cisterna', 'cerrado', 'furgon'].includes(v.tipo), [fuera, dentro] = v.tipo === 'abierto' ? [caja, '#4b2419'] : llano ? ['#83705c', '#94816c'] : v.tipo === 'tolva' ? ['#6b7175', '#3f4447'] : ['#8b9194', '#a9afb2'];
+    r(-l / 2, -w / 2, l, w, fuera, v.tipo === 'cisterna' ? w / 2 : .4); r(-l / 2 + .7, -w / 2 + .7, l - 1.4, w - 1.4, dentro, v.tipo === 'cisterna' ? w / 2 : .3);
+    if (llano) for (let x = -l / 2 + .9; x < l / 2 - .7; x += .9) r(x, -w / 2 + .7, .1, w - 1.4, '#0003'); return;
+  }
   switch (v.tipo) {
     case 'tolva':
       if (v.mercancia === 'cemento' || v.mercancia === 'ceniza') { r(-l / 2, -w / 2, l, w, '#a5abae', w / 2); r(-l / 2, -w / 2, l, w, col, w / 2); r(-l / 2 + 1.5, -w * .3, l - 3, w * .18, '#fff5', 1); for (const x of [-.22, .22]) { c.fillStyle = '#4a4f52'; c.beginPath(); c.arc(l * x, 0, .8, 0, 7); c.fill() } }

@@ -9,11 +9,13 @@ namespace Trenes.Prototipo
     /// </summary>
     sealed class Conductor
     {
-        const double FrenadaMs2 = 0.35, LlegadaKmh = 3.5;
+        const double FrenadaMs2 = 0.35, LlegadaKmh = 3.5, MargenSitioM = 0.05;
         /// <summary>1 a la derecha de la pantalla, -1 a la izquierda, 0 parar.</summary>
         public int Hacia;
         public double VelocidadKmh = 15;
         public bool Ayuda = true;
+        /// <summary>Se ha parado solo en un cargadero o en el puente giratorio. Se borra al leerlo.</summary>
+        public bool EnSitio;
 
         /// <summary>Las vías del patio van de A, a la izquierda, a B, a la derecha.</summary>
         public static int SentidoDe(Patio p, int hacia)
@@ -23,9 +25,9 @@ namespace Trenes.Prototipo
             return cabezaDerecha != p.Conducida.Girado ? hacia : -hacia;
         }
 
-        public void Mandar(Patio p)
+        public void Mandar(Partida partida)
         {
-            if (p.Conducida == null) return;
+            var p = partida.Patio; if (p.Conducida == null) return;
             double objetivo = 0;
             if (Hacia != 0)
             {
@@ -36,6 +38,12 @@ namespace Trenes.Prototipo
                     var (metros, motivo) = p.Visibilidad(200);
                     if (motivo != Motivo.Ninguno) objetivo = Math.Min(objetivo, Math.Max(LlegadaKmh / 3.6, Math.Sqrt(2 * FrenadaMs2 * Math.Max(0, metros - 1))));
                 }
+            }
+            if (Ayuda && Hacia != 0 && objetivo > 0 && partida.HastaElSitio(60) is double sitio)
+            {
+                // Se para solo donde hay que cargar. Para seguir, se vuelve a pulsar.
+                if (sitio < MargenSitioM + p.VelocidadMs * p.VelocidadMs / (2 * Fisica.FrenadaMax * 0.85)) { Hacia = 0; objetivo = 0; EnSitio = true; }
+                else objetivo = Math.Min(objetivo, Math.Max(1 / 3.6, Math.Sqrt(2 * FrenadaMs2 * sitio)));
             }
             double falta = objetivo - p.VelocidadMs;
             p.Regulador = objetivo > 0 && falta > 0 ? Math.Min(1, 0.05 + falta * 1.5) : 0;
