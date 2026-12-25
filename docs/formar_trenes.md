@@ -152,7 +152,7 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 
 ## Lo que piden las zonas
 
-**Decidido:** todas las zonas piden algo que dan las demás, para que cada viaje sirva de algo. **Propuesto** todo lo demás:
+**Decidido:** todas las zonas piden algo que dan las demás, para que cada viaje tenga un destino. No se gana nada con ello: al completar un pedido se avisa, se cuenta y la zona pide otra cosa. **Propuesto** todo lo demás:
 
 - **Cada zona necesita hasta tres cosas,** de las que dan las otras zonas del mapa, y las va pidiendo por turno. Las primeras son las más suyas: carbón para los hornos de la acería, madera para apuntalar la mina. Con cualquier mezcla de zonas, lo que da una lo necesita alguna otra. En un mapa pequeño, alguna puede no pedir nada.
 - **Empieza por 4 vagones** y cada pedido completo tiene uno más que el anterior, hasta 12.
@@ -303,7 +303,6 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
-- **Qué se gana llevando a una zona lo que pide:** ahora solo se avisa, se cuenta como pedido completo y pide otra cosa. Podrían dejar de pedir y dar solo lo suyo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
 - **Viajeros en los pedidos:** formar un tren de coches a mano, como los de mercancías. Ahora los trenes de viajeros vienen hechos.
