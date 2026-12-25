@@ -59,7 +59,7 @@ namespace Trenes.Logica
         {
             double s = -inicioM;
             foreach (var p in camino)
-                foreach (var z in p.Directo ? p.Tramo.Piezas : p.Tramo.Piezas.Reverse())
+                foreach (var z in p.Piezas)
                 {
                     if ((p.Directo ? z.Inicio : z.Fin).Equals((x, fila))) return s;
                     s += z.LargoM; if ((p.Directo ? z.Fin : z.Inicio).Equals((x, fila))) return s;
@@ -87,18 +87,21 @@ namespace Trenes.Logica
             return (camino[camino.Count - 1], s);
         }
 
-        /// <summary>Las piezas que pisa, de la cola a la cabeza, y los metros que hay de vía libre en la primera.</summary>
-        internal (List<Pieza> piezas, double metros, bool directo) Pisadas()
+        /// <summary>Las piezas que pisa, de la cola a la cabeza, y si va del principio al fin de cada una; y los metros que hay de vía libre en la primera.</summary>
+        internal (List<(Pieza pieza, bool directo)> piezas, double metros) Pisadas()
         {
-            var r = new List<Pieza>(); double s = 0, primero = 0;
+            var r = new List<(Pieza, bool)>(); double s = 0, primero = 0;
             foreach (var p in camino)
-                foreach (var z in p.Directo ? p.Tramo.Piezas : p.Tramo.Piezas.Reverse())
+                foreach (var z in p.Piezas)
                 {
-                    if (s + z.LargoM > InicioM + Eps && s < InicioM + LongitudM - Eps) { if (r.Count == 0) primero = InicioM - s; r.Add(z); }
+                    if (s + z.LargoM > InicioM + Eps && s < InicioM + LongitudM - Eps) { if (r.Count == 0) primero = InicioM - s; r.Add((z, p.Directo)); }
                     s += z.LargoM;
                 }
-            return (r, primero, camino[0].Directo);
+            return (r, primero);
         }
+
+        /// <summary>Hacia dónde de la pantalla se va, desde donde está ese vehículo, al avanzar hacia la cabeza: 1 a la derecha y -1 a la izquierda.</summary>
+        internal int LadoDeLaCabeza(Vehiculo v) { var (paso, metros) = Punto(InicioDe(v) + v.LongitudM / 2); return paso.ALaDerecha(metros) ? 1 : -1; }
 
         /// <summary>Metros desde la cola hasta el principio de un vehículo.</summary>
         public double InicioDe(Vehiculo v) => lista.TakeWhile(x => x != v).Sum(x => x.LongitudM);

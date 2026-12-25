@@ -27,12 +27,17 @@ namespace Trenes.Logica
         public string Aviso;
         public bool AvisoMal;
 
-        /// <summary>Las vías del patio van de A, a la izquierda, a B, a la derecha.</summary>
-        public static int SentidoDe(Patio p, int hacia)
+        /// <summary>El sentido de marcha de la locomotora para ir a ese lado de la pantalla, tal como está puesta ahora.</summary>
+        public static int SentidoDe(Patio p, int hacia) => Sentido(p, p.CorteDe(p.Conducida).LadoDeLaCabeza(p.Conducida) == hacia);
+        static int Sentido(Patio p, bool deCabeza) => deCabeza != p.Conducida.Girado ? 1 : -1;
+
+        // En una curva se puede acabar yendo a la izquierda habiendo salido a la derecha. El sentido se elige al pulsar y ya no
+        // cambia hasta que el tren se para o se pulsa el otro.
+        Vehiculo elegidaPara; int elegidoHacia, elegido;
+        int Elegido(Patio p)
         {
-            var c = p.CorteDe(p.Conducida);
-            bool cabezaDerecha = c.Punto(c.InicioDe(p.Conducida) + p.Conducida.LongitudM / 2).paso.Directo;
-            return cabezaDerecha != p.Conducida.Girado ? hacia : -hacia;
+            if (elegidoHacia != Hacia || elegidaPara != p.Conducida) { elegidoHacia = Hacia; elegidaPara = p.Conducida; elegido = SentidoDe(p, Hacia); }
+            return elegido;
         }
 
         /// <summary>Hay que llamarlo antes de cada trozo de tiempo, que no debe pasar de 0,05 segundos.</summary>
@@ -41,10 +46,10 @@ namespace Trenes.Logica
             var p = partida.Patio; if (p.Conducida == null) return;
             p.PararAlEnganchar = Viaje != null;
             if (Viaje != null) { Seguir(partida, segundos); return; }
-            double objetivo = 0;
+            double objetivo = 0; if (Hacia == 0 && p.VelocidadMs == 0) elegidoHacia = 0;
             if (Hacia != 0)
             {
-                int s = SentidoDe(p, Hacia);
+                int s = Elegido(p);
                 if (p.Sentido == s || p.CambiarSentido(s)) objetivo = VelocidadKmh / 3.6;
                 if (Ayuda && objetivo > 0)
                 {
@@ -108,7 +113,7 @@ namespace Trenes.Logica
                 if (error != null) { Acabar(error, true); return; }
                 if (etapa == null) { Llegar(partida, tren); return; }
                 if (etapa.Agujas.Any(a => !p.PonerAguja(a.desvio, a.aDesviada))) { Acabar("Una de las agujas tiene un vehículo encima", true); return; }
-                p.CambiarSentido(SentidoDe(p, etapa.Hacia)); v.etapa = etapa; v.desdeM = p.RecorridoM; v.vehiculos = tren.Vehiculos.Count; v.paradoS = 0; v.frenando = false;
+                p.CambiarSentido(Sentido(p, etapa.DeCabeza)); v.etapa = etapa; v.Hacia = tren.LadoDeLaCabeza(v.Locomotora) * (etapa.DeCabeza ? 1 : -1); v.desdeM = p.RecorridoM; v.vehiculos = tren.Vehiculos.Count; v.paradoS = 0; v.frenando = false;
                 // Una eléctrica se queda donde acaba el hilo, aunque los vagones que empuja sigan más allá.
                 if (p.Visibilidad(etapa.MetrosM) is var (metros, motivo) && motivo == Motivo.SinCatenaria)
                 {

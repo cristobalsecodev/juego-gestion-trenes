@@ -36,7 +36,7 @@ Así, la playa y el mundo son la misma partida, y no dos modos separados: los tr
 | «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
 | Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
 
-Lo que falta es lo más grande: vías con curvas libres por un terreno con cuestas, trenes que se conduzcan solos sin chocar, y el crecimiento de la ciudad.
+Lo que falta es lo más grande: un terreno con cuestas, trenes que se conduzcan solos sin chocar, y el crecimiento de la ciudad.
 
 ## Las decisiones
 
@@ -90,7 +90,7 @@ Cada paso se puede jugar o probar antes del siguiente:
 
 1. ~~Más terreno, para poner los edificios donde se quiera.~~ Hecho.
 2. ~~Vías con nombre y trenes que van solos a ellas.~~ Hecho, un tren cada vez.
-3. Vías con curvas, para poder unir sitios que no están en fila. Después, cuestas.
+3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
 4. La pantalla para elegir zonas y tamaño, y el juego que inventa el mapa.
 5. Varios trenes solos a la vez, que se esperan, y órdenes que se repiten.
 6. Viajeros y el pueblo.

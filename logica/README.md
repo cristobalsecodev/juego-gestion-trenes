@@ -27,6 +27,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
 | `Runtime/Fisica.cs` | Fuerza y peso, y el azar repetible |
+| `Runtime/Curva.cs` | Una vía curva entre dos puntos cualesquiera de la cuadrícula |
 | `Runtime/Eje.cs` | La línea central de la vía, en metros y con sus curvas |
 | `Runtime/Colocacion.cs` | Dónde va cada vehículo, cada bogie y cada carga, para dibujarlos |
 | `Runtime/Montaje.cs` | Qué piezas de vía, de catenaria y qué edificios hay que poner, y dónde |

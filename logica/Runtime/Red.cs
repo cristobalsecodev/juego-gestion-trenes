@@ -12,7 +12,7 @@ namespace Trenes.Logica
         public string Id, Nombre;
         public double LongitudM;
         public bool Electrificado;
-        /// <summary>Las piezas de la cuadrícula que lo forman, de A a B. Sirven para dibujarlo.</summary>
+        /// <summary>Las piezas que lo forman, de A a B. Una curva va siempre sola en su tramo.</summary>
         public IReadOnlyList<Pieza> Piezas = Array.Empty<Pieza>();
         internal Nodo NodoA, NodoB;
     }
@@ -25,6 +25,8 @@ namespace Trenes.Logica
         public string Tronco, Recta, Desviada;
         /// <summary>Su punto de la cuadrícula.</summary>
         public int X, Fila;
+        /// <summary>En una topera, si la vía acaba hacia la derecha del plano.</summary>
+        public bool ALaDerecha;
         /// <summary>Posición de las agujas. Una unión sin agujas está siempre a la recta.</summary>
         public bool ADesviada { get; internal set; }
     }
@@ -36,6 +38,14 @@ namespace Trenes.Logica
         public readonly bool Directo;
         public Paso(Tramo tramo, bool directo) { Tramo = tramo; Directo = directo; }
         public Paso Inverso => new Paso(Tramo, !Directo);
+        /// <summary>Sus piezas, en el orden en que se recorren.</summary>
+        internal IEnumerable<Pieza> Piezas => Directo ? Tramo.Piezas : Tramo.Piezas.Reverse();
+        /// <summary>Si, a esos metros de su principio, se va hacia la derecha del plano. En una vía de la cuadrícula, lo mismo que Directo.</summary>
+        internal bool ALaDerecha(double metros)
+        {
+            foreach (var z in Piezas) { if (metros <= z.LargoM + Corte.Eps) return z.ALaDerecha(Directo ? metros : z.LargoM - metros) == Directo; metros -= z.LargoM; }
+            return Piezas.Last() is Pieza u && u.ALaDerecha(Directo ? u.LargoM : 0) == Directo;
+        }
         public Nodo NodoFinal => Directo ? Tramo.NodoB : Tramo.NodoA;
         internal string Llegada => Tramo.Id + (Directo ? ".B" : ".A");
         public override string ToString() => Tramo.Id + (Directo ? ">" : "<");

@@ -27,7 +27,7 @@ namespace Trenes.Logica.Pruebas
         }
 
         /// <summary>Cada extremo de cada pieza toca el de otra, o es el final de una vía.</summary>
-        static void Encaja(Trazado t)
+        internal static void Encaja(Trazado t)
         {
             var piezas = Montaje.Via(t); var puntos = new List<(Postura p, bool curva)>();
             foreach (var m in piezas.Where(m => !m.Modelo.Contains("Topera") && !m.Modelo.Contains("Final") && !m.Modelo.Contains("Motor") && !m.Modelo.Contains("Palanca")))
@@ -35,11 +35,11 @@ namespace Trenes.Logica.Pruebas
             int sueltos = 0; string cuales = "";
             foreach (var (p, _) in puntos)
             {
-                var pareja = puntos.Where(o => Lejos(o.p, p) < 0.35 && Math.Abs(Postura.Normal(o.p.Rumbo - p.Rumbo - 180)) < 0.1).ToList();
-                if (pareja.Count == 0) { sueltos++; cuales += $" {p.X / 13.5:0.00},{-p.Z / 4.5:0.00},{p.Rumbo:0}"; } else Assert.That(pareja.Count, Is.EqualTo(1), $"{p.X:0.0} {p.Z:0.0}");
+                var pareja = puntos.Where(o => Lejos(o.p, p) < 0.35 && Math.Abs(Postura.Normal(o.p.Rumbo - p.Rumbo - 180)) < 0.6).ToList();   // en un arco hecho con módulos rectos, cada uno gira medio grado respecto al anterior
+                if (pareja.Count == 0) { sueltos++; cuales += $" {p.X / 13.5:0.00},{-p.Z / 4.5:0.00},{p.Rumbo:0}"; } else Assert.That(pareja.Count(o => Lejos(o.p, p) < pareja.Min(q => Lejos(q.p, p)) + 0.01), Is.EqualTo(1), $"{p.X:0.0} {p.Z:0.0}");
             }
             int finales = t.Compilar().Nodos.Count(n => n.Tipo == TipoNodo.Topera || n.Tipo == TipoNodo.Salida);
-            Assert.That(sueltos, Is.EqualTo(finales), cuales + t.AJson());
+            Assert.That(sueltos, Is.EqualTo(finales), cuales);
             foreach (var m in piezas.Where(m => m.Modelo.EndsWith("_6"))) Assert.That(m.Largo, Is.EqualTo(1).Within(0.09), m.Modelo);
         }
 

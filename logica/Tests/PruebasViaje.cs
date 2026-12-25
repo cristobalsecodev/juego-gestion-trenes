@@ -162,7 +162,7 @@ namespace Trenes.Logica.Pruebas
             Assert.That(p.Trazado.PonerObjeto("nave_mercancias", 20, 25, false).Error, Does.Contain("terreno"));
             Assert.That(p.Construir(p.Trazado.ConTerreno(Datos.Trazado(2).Limites)), Is.Null); Assert.That(string.Join("|", p.Patio.Cortes), Is.EqualTo(antes));
             Bien(p.Trazado.PonerObjeto("nave_mercancias", 20, 25, false)); Bien(p.Trazado.PonerObjeto("silo_grano", -50, -25, true)); Bien(p.Trazado.Tender(-50, 35, 0, 35, false));
-            var l = p.Trazado.Limites; Assert.That(l.XMax, Is.EqualTo(62)); Assert.That(p.Trazado.ConTerreno(Datos.Trazado(1).Limites).Limites.XMin, Is.EqualTo(l.XMin), "nunca se pierde terreno");
+            var l = p.Trazado.Limites; Assert.That(l.XMax, Is.EqualTo(102)); Assert.That(p.Trazado.ConTerreno(Datos.Trazado(1).Limites).Limites.XMin, Is.EqualTo(l.XMin), "nunca se pierde terreno");
         }
     }
 }

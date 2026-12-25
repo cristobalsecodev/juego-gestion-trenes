@@ -47,7 +47,7 @@ topera ── mango ──D1─────────── vía 1 ───�
 
 El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. La vía 6 no cuenta como sitio para guardar vagones. Está en [`datos/patios/patio_2.json`](../datos/patios/patio_2.json): otra playa es otro fichero, sin tocar código. `patio_1.json` es la misma sin la vía 6; las partidas empezadas con ella siguen valiendo.
 
-El terreno mide unos 1650 × 315 m, con las vías del principio en el centro. Las partidas empezadas con menos ganan el resto al abrirlas. **Propuesto** el tamaño.
+El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. Las partidas empezadas con menos ganan el resto al abrirlas. **Propuesto** el tamaño.
 
 ## Mandar un tren a una vía
 
@@ -62,7 +62,7 @@ El terreno mide unos 1650 × 315 m, con las vías del principio en el centro. La
 - De momento va un tren cada vez, y mientras tanto las agujas las lleva él. Un viaje a medias no se guarda: al volver a abrir la partida, el tren está parado donde iba.
 - Ir solo no cambia los puntos.
 
-Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía recta, de desvío a desvío, menos la línea general, y se conservan aunque se siga construyendo.
+Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
 
 ## Construir vías
 
@@ -75,10 +75,23 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 | Pasar a la vía de al lado | 40,50 m, tres celdas | Los mismos dos desvíos |
 
 - **Tender:** se arrastra de un punto a otro. Donde toca otra vía se pone el desvío solo, y donde dos se cruzan, la travesía.
+- **Curva:** une dos puntos cualesquiera; ver [Curvas](#curvas).
 - **Quitar:** una vía entera, de desvío a desvío, o solo un trozo.
 - **Catenaria:** se pone y se quita en cada vía.
 - **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
+
+### Curvas
+
+Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto** todo:
+
+- Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
+- El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
+- Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. De momento el cruce es solo de aspecto: las dos vías se ven una encima de otra y dos trenes no chocarían en él.
+- Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
+- Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
+- Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
 
 ### Edificios
 
@@ -165,7 +178,8 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 ## Abierto
 
 - **Varios trenes solos a la vez,** esperándose unos a otros. Y dar varias órdenes seguidas: «coge los de la vía 3, déjalos en la 5 y vuelve».
-- **Vías con curvas:** ahora solo van a lo largo, con pasos a la vía de al lado. Hacen falta para unir sitios lejanos.
+- **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
+- **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Un mundo por zonas** alrededor de la playa: ver la [propuesta](ciudad.md).
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas y los montones siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

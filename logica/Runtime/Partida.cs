@@ -104,8 +104,8 @@ namespace Trenes.Logica
             if (faenas.Any(f => tren.Vehiculos.Contains(f.Vagon))) return new List<string> { "Espera a que acabe la carga" };
             if (!sola)
             {
-                // La salida está a la derecha, en el extremo B.
-                var faltas = Pedido.Revisar(tren.Camino[0].Directo ? tren.Vehiculos.Reverse().ToList() : tren.Vehiculos, Catalogo);
+                // El pedido se cuenta desde el lado por el que sale.
+                Patio.CaminoALaSalida(tren, out bool deCabeza); var faltas = Pedido.Revisar(deCabeza ? tren.Vehiculos.Reverse().ToList() : tren.Vehiculos, Catalogo);
                 if (faltas.Count > 0) { RevisionesFallidas++; return faltas; }
             }
             switch (Patio.CaminoALaSalida(tren))
@@ -150,9 +150,9 @@ namespace Trenes.Logica
 
         double SitioParaVagones()
         {
-            // Sin contar la línea, las vías de los edificios que cargan ni las dos más largas, que hacen falta para moverse y para formar el tren.
+            // Sin contar la línea, las curvas, las vías de los edificios que cargan ni las dos más largas, que hacen falta para moverse y para formar el tren.
             var conEdificio = new HashSet<Tramo>(Cargaderos.SelectMany(o => Patio.Red.Definicion.Tramos.Where(t => Corte.MetrosHasta(new[] { new Paso(t, true) }, 0, o.X, o.Fila).HasValue)));
-            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).Skip(2);
+            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).Skip(2);
             return vias.Sum() * Ocupacion;
         }
 
@@ -197,13 +197,13 @@ namespace Trenes.Logica
             var cortes = new List<Corte>();
             foreach (var c in Patio.Cortes)
             {
-                var (piezas, metros, directo) = c.Pisadas();
-                bool Igual((int, int) p) => new HashSet<Pieza>(antes[p].Izquierda.Concat(antes[p].Derecha)).SetEquals(ahora[p].Izquierda.Concat(ahora[p].Derecha));
-                if (piezas.Any(z => !donde.ContainsKey(z)) || piezas.Skip(1).Any(z => !Igual(directo ? z.Inicio : z.Fin))) return "Hay un vehículo encima de esa vía";
+                var (piezas, metros) = c.Pisadas();
+                bool Igual((int, int) p) => new HashSet<Pieza>(antes[p].Todas.Select(x => x.Pieza)).SetEquals(ahora[p].Todas.Select(x => x.Pieza));
+                if (piezas.Any(z => !donde.ContainsKey(z.pieza)) || piezas.Skip(1).Any(z => !Igual(z.directo ? z.pieza.Inicio : z.pieza.Fin))) return "Hay un vehículo encima de esa vía";
                 var camino = new List<Paso>();
-                foreach (var z in piezas) { var t = donde[z].tramo; if (camino.Count == 0 || camino[camino.Count - 1].Tramo != t) camino.Add(new Paso(t, directo)); }
-                var (primero, desde) = donde[piezas[0]];
-                cortes.Add(new Corte(c.Vehiculos, camino, (directo ? desde : primero.LongitudM - desde - piezas[0].LargoM) + metros));
+                foreach (var (z, directo) in piezas) { var t = donde[z].tramo; if (camino.Count == 0 || camino[camino.Count - 1].Tramo != t) camino.Add(new Paso(t, directo)); }
+                var (primera, alDerecho) = piezas[0]; var (tramo, desde) = donde[primera];
+                cortes.Add(new Corte(c.Vehiculos, camino, (alDerecho ? desde : tramo.LongitudM - desde - primera.LargoM) + metros));
             }
             foreach (var n in red.Nodos.Values) n.ADesviada = n.Tipo == TipoNodo.Desvio && Patio.Red.Nodos.TryGetValue(n.Id, out var viejo) && viejo.ADesviada;
             var conducida = Patio.Conducida; Trazado = nuevo; Patio = new Patio(red);

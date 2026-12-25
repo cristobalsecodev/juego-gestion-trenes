@@ -14,7 +14,7 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | `wwwroot/dibujo.js` | Cada vehículo en el plano |
 | `wwwroot/sonido.js` | Sonidos hechos por el navegador, sin grabaciones |
 
-La forma de las vías sale de la cuadrícula de las reglas, que empieza en `datos/patios/patio_2.json` y el jugador cambia. En el plano se dibujan más separadas de lo real (18 m y no 4,50) para que se vean bien; en 3D van a su medida.
+La forma de las vías sale de las reglas, que empiezan con `datos/patios/patio_2.json` y el jugador cambia. El plano y el 3D van a la misma escala, la real.
 
 ## La vista en 3D
 

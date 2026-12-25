@@ -69,7 +69,7 @@ namespace Trenes.Prototipo
         [JSExport] public static void Marcha(int hacia, double velocidadKmh, bool ayuda) { if (hacia != 0) conductor.Cancelar(); conductor.Hacia = hacia; conductor.VelocidadKmh = velocidadKmh; conductor.Ayuda = ayuda; }
 
         /// <summary>
-        /// Hace pasar el tiempo. Devuelve velocidad, metros libres por delante y, de cada vehículo, en el mismo orden
+        /// Hace pasar el tiempo. Devuelve velocidad, metros libres por delante, el sentido de la que se conduce (1 si va hacia su extremo 1) y, de cada vehículo, en el mismo orden
         /// que Estado: tramo y metros desde A de su extremo 2 y de su extremo 1. Ese orden es el del id, porque el de
         /// dentro del corte se da la vuelta al cambiar de sentido.
         /// </summary>
@@ -82,7 +82,7 @@ namespace Trenes.Prototipo
                 if (conductor.EnSitio) { conductor.EnSitio = false; eventos.Add("EnSitio:Ninguno:0"); }
                 foreach (var e in partida.Avanzar(Math.Min(t, 0.05))) eventos.Add($"{e.Tipo}:{e.Motivo}:{e.VelocidadKmh.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}");
             }
-            var r = new List<double> { P.VelocidadKmh, conductor.Hacia != 0 || conductor.Viaje != null ? P.Visibilidad(300).metros : -1 };
+            var r = new List<double> { P.VelocidadKmh, conductor.Hacia != 0 || conductor.Viaje != null ? P.Visibilidad(300).metros : -1, P.Sentido };
             foreach (var v in EnOrden)
             {
                 var c = P.CorteDe(v); double x = c.InicioDe(v), y = x + v.LongitudM;
@@ -125,13 +125,8 @@ namespace Trenes.Prototipo
         public static string DarSalida()
         {
             if (P.VelocidadMs == 0) conductor.Cancelar();
-            var c = P.CorteDe(P.Conducida); var camino = c.Camino.ToList(); double inicio = c.InicioM, largo = c.LongitudM; var tren = c.Vehiculos.Select(v => (v, centro: c.InicioDe(v) + v.LongitudM / 2, directo: !v.Girado)).ToList();
-            if (!camino[0].Directo)     // de izquierda a derecha, que es hacia donde se va
-            {
-                inicio = camino.Sum(p => p.Tramo.LongitudM) - inicio - largo; camino.Reverse(); camino = camino.Select(p => p.Inverso).ToList();
-                tren = tren.Select(t => (t.v, largo - t.centro, !t.directo)).ToList();
-            }
-            while (camino.Count < 200 && P.Red.Siguiente(camino[camino.Count - 1], out var s, out _)) camino.Add(s);
+            var c = P.CorteDe(P.Conducida); double largo = c.LongitudM; var tren = c.Vehiculos.Select(v => (v, centro: c.InicioDe(v) + v.LongitudM / 2, directo: !v.Girado)).ToList();
+            var (camino, inicio, deCabeza) = P.HastaLaSalida(c); if (!deCabeza) tren = tren.Select(t => (t.v, largo - t.centro, !t.directo)).ToList();
             var (eje, cola) = Eje.De(P.Red, camino, inicio);
             string faltas = string.Join("\n", partida.DarSalida());
             if (faltas == "") { ejeIda = eje; ida = tren.Select(t => (t.v, cola + t.centro, t.directo)).ToList(); }
@@ -142,6 +137,8 @@ namespace Trenes.Prototipo
         static Eje ejeIda; static List<(Vehiculo v, double centro, bool directo)> ida = new List<(Vehiculo, double, bool)>();
         /// <summary>Como Posturas, del tren que se va, cuando ha avanzado esos metros. El orden es el del tren.</summary>
         [JSExport] public static double[] PosturasIda(double metros) { var r = new List<double>(); for (int i = 0; i < ida.Count; i++) Anadir(r, i, Colocacion.De(ida[i].v, ejeIda, ida[i].centro + metros, ida[i].directo)); return r.ToArray(); }
+        /// <summary>Lo mismo para el plano: de cada vehículo, en metros, dónde está su extremo 2 y dónde el 1.</summary>
+        [JSExport] public static double[] ExtremosIda(double metros) => ida.SelectMany(t => new[] { -1, 1 }.Select(k => ejeIda.En(t.centro + metros + k * (t.directo ? 1 : -1) * t.v.LongitudM / 2)).SelectMany(p => new[] { p.X, -p.Z })).ToArray();
         [JSExport] public static string[] VehiculosIda() => ida.Select(t => t.v.Id).ToArray();
 
         // ---- para la vista en 3D. Todo sale de las reglas: la página solo coloca los modelos donde se le dice
@@ -185,13 +182,12 @@ namespace Trenes.Prototipo
             return Json.Escribir(Montaje.Todo(t).Select(m => new object[] { m.Modelo, Math.Round(m.Postura.X, 4), Math.Round(m.Postura.Z, 4), Math.Round(m.Postura.Rumbo, 4), m.AlturaM, Math.Round(m.Ancho, 5), Math.Round(m.Largo, 5), m.Desvio, m.Objeto == null ? -1 : objetos.IndexOf(m.Objeto) }));
         }
 
-        /// <summary>Los tramos por los que pasa el tren que se conduce hasta la salida, contando los que pisa. Para verlo salir.</summary>
+        /// <summary>La punta del tren que se conduce, hacia donde avanza: X, Z y rumbo. Es donde va la cámara de delante.</summary>
         [JSExport]
-        public static int[] CaminoSalida()
+        public static double[] Punta()
         {
-            var c = P.CorteDe(P.Conducida); var r = c.Camino.Select(p => p.Directo ? p : p.Inverso).ToList(); if (!c.Camino[0].Directo) r.Reverse();
-            while (r.Count < 200 && P.Red.Siguiente(r[r.Count - 1], out var s, out _)) r.Add(s);
-            return r.Select(p => P.Red.Definicion.Tramos.IndexOf(p.Tramo)).ToArray();
+            var c = P.CorteDe(P.Conducida); var (eje, cola) = Eje.De(P.Red, c.Camino, c.InicioM); bool cabeza = P.Conducida.Girado != (P.Sentido > 0);
+            var p = eje.En(cabeza ? cola + c.LongitudM + 0.6 : cola - 0.6); return new[] { p.X, p.Z, cabeza ? p.Rumbo : p.Rumbo + 180 };
         }
 
         /// <summary>Cómo están los mandos de la locomotora que se conduce: regulador y freno, de 0 a 1, y sentido.</summary>
@@ -218,28 +214,32 @@ namespace Trenes.Prototipo
 
         /// <summary>
         /// Tender, quitar o electrificar. Con «hacer» en falso solo dice cómo quedaría. Las coordenadas son puntos de la
-        /// cuadrícula, y tocar una vía sin arrastrar («via») se refiere a todo su tramo, de desvío a desvío.
+        /// cuadrícula. Entre las formas que puede tener una curva, «variante» elige cuál.
         /// </summary>
         [JSExport]
-        public static string Obra(string que, int x0, int fila0, int x1, int fila1, bool hilo, bool hacer)
+        public static string Obra(string que, int x0, int fila0, int x1, int fila1, bool hilo, int variante, bool hacer)
         {
-            var t = partida.Trazado; Trazado.Cambio c;
-            if (que == "tender") c = t.Tender(x0, fila0, x1, fila1, hilo);
-            else if (que == "quitar") c = t.Levantar(x0, fila0, x1, fila1);
-            else
-            {
-                var tocada = new Pieza(x0, fila0, fila1 - fila0); var via = P.Red.Definicion.Tramos.FirstOrDefault(v => v.Piezas.Contains(tocada))?.Piezas ?? new Pieza[0];
-                c = que == "quitar_via" ? t.Levantar(via) : t.Electrificar(via, !via.Any(t.Electrificada));
-            }
-            string error = c.Error;
+            var t = partida.Trazado; return Hacer(que == "tender" ? t.Tender(x0, fila0, x1, fila1, hilo) : que == "curva" ? t.Unir(x0, fila0, x1, fila1, hilo, variante) : t.Levantar(x0, fila0, x1, fila1), hacer);
+        }
+        /// <summary>Quitar o electrificar la vía entera que pasa por una pieza, de desvío a desvío.</summary>
+        [JSExport]
+        public static string ObraEnVia(string que, string pieza)
+        {
+            var t = partida.Trazado; var via = P.Red.Definicion.Tramos.FirstOrDefault(v => v.Piezas.Any(p => p.ToString() == pieza))?.Piezas ?? new Pieza[0];
+            return Hacer(que == "quitar" ? t.Levantar(via) : t.Electrificar(via, !via.Any(t.Electrificada)), true);
+        }
+        static double[] Linea(Pieza p) => p.Esquinas.SelectMany(e => new[] { Math.Round(e.x, 3), Math.Round(e.y, 3) }).ToArray();
+        static string Hacer(Trazado.Cambio c, bool hacer)
+        {
+            var t = partida.Trazado; string error = c.Error;
             if (error == null && hacer) { error = partida.Construir(c.Resultado); if (error == null) obras.Add(t); }
-            return Json.Escribir(new { error, piezas = c.Piezas.Select(p => new[] { p.X, p.Fila, p.Baja }), hilo = que == "electrificar" && c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada) });
+            return Json.Escribir(new { error, lineas = c.Piezas.Select(Linea), hilo = c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada) });
         }
         /// <summary>Le pone nombre a la vía que pasa por una pieza. Devuelve por qué no se puede, o vacío.</summary>
         [JSExport]
-        public static string Renombrar(int x, int fila, int baja, string nombre)
+        public static string Renombrar(string pieza, string nombre)
         {
-            var t = partida.Trazado; var c = t.Renombrar(new Pieza(x, fila, baja), nombre); string error = c.Error ?? partida.Construir(c.Resultado);
+            var t = partida.Trazado; var c = t.Renombrar(t.Piezas.First(p => p.ToString() == pieza), nombre); string error = c.Error ?? partida.Construir(c.Resultado);
             if (error == null) obras.Add(t); return error ?? "";
         }
 
@@ -270,11 +270,11 @@ namespace Trenes.Prototipo
             var d = P.Red.Definicion; var t = partida.Trazado;
             return Json.Escribir(new
             {
-                celda = Trazado.CeldaM, diagonal = Trazado.DiagonalM, terreno = t.Limites, salida = t.Salida, linea = partida.Linea.Id,
-                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, piezas = v.Piezas.Select(p => new[] { p.X, p.Fila, p.Baja }) }),
+                celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, linea = partida.Linea.Id,
+                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, curva = v.Piezas[0].Curva != null, piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
                 desvios = d.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).Select(n => new { id = n.Id, x = n.X, fila = n.Fila, tronco = n.Tronco.Split('.'), recta = n.Recta.Split('.'), desviada = n.Desviada.Split('.') }),
                 objetos = t.Objetos.Select(o => new { nombre = t.Ficha(o).Nombre, huella = Huella(t, o), foso = t.Ficha(o).RadioM, x = o.X, fila = o.Fila }),
-                toperas = d.Nodos.Where(n => n.Tipo == TipoNodo.Topera).Select(n => new { x = n.X, fila = n.Fila, derecha = n.Tronco.EndsWith(".B") }),
+                toperas = d.Nodos.Where(n => n.Tipo == TipoNodo.Topera).Select(n => new { x = n.X, fila = n.Fila, derecha = n.ALaDerecha }),
             });
         }
 

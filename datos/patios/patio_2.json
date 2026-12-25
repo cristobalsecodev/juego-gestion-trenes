@@ -2,7 +2,7 @@
 	"id": "patio_2",
 	"nombre": "Playa de maniobras con cargaderos",
 	"velocidad_max_kmh": 30,
-	"terreno": {"x_min": -60, "x_max": 62, "fila_min": -30, "fila_max": 40},
+	"terreno": {"x_min": -120, "x_max": 102, "fila_min": -90, "fila_max": 100},
 	"salida": {"x": 62, "fila": 0, "protegida_desde_x": 40},
 	"maniobras": {"x": -5, "fila": 0},
 	"trazos": [
