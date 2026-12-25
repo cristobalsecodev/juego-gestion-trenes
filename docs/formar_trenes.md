@@ -170,21 +170,26 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 
 - **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
-- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas, que casi llenan cualquier tren. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
+- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas. Llenan un tren de cercanías, pero no un AVE. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
 - **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por la línea, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
-- **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
+- **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén: un tren más largo que el andén abre solo los coches que tiene delante. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
 - **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
 - Las eléctricas necesitan catenaria hasta el andén.
 
 | Tren | Qué lleva |
 |---|---|
 | Ferrobús, TRD, «Camello» y serie 599 | Unidades diésel. Van a cualquier vía |
-| Cercanías 440 y 447 | Unidades eléctricas |
+| Cercanías 440 y 447, Civia y serie 449 | Unidades eléctricas |
+| AVE 100, 102 «Pato» y 103, y Avlo | Unidades eléctricas de 200 m, con entre 318 y 581 plazas |
+| Alvia 130 | Unidad eléctrica de 184 m |
+| Talgo Pendular con una 354 | Diésel, siete coches que van siempre juntos |
 | Coches 8000 con una «Mikado» | Vapor, tres coches |
 | Coches 10000 con una 319 | Diésel, tres coches |
 | Coches Estrella con una 269 | Eléctrica, cuatro coches |
 
-La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Los trenes articulados, como el AVE, el Talgo, la Civia y la 449, quedan para más adelante: sus coches comparten bogie, y las reglas de colocación aún no lo contemplan. Una unidad no se parte; de una locomotora sí se sueltan los coches.
+La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Una unidad no se parte; de una locomotora sí se sueltan los coches. El Talgo se engancha y se suelta entero, porque sus coches comparten las ruedas, y por eso no sirve para los pedidos de viajeros.
+
+Los rápidos van a la misma velocidad que los demás: el límite es el de las vías, 60 km/h en un mundo y 30 en la playa. Un tren de 200 m cabe en la línea y en casi todas las vías de la playa.
 
 ## Construir vías
 

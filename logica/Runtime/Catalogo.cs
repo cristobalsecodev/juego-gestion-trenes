@@ -36,10 +36,11 @@ namespace Trenes.Logica
         [JsonIgnore] public double EsfuerzoN => 1000 * (EsfuerzoArranqueKn ?? 0.22 * Fisica.G * (MasaAdherenteT ?? MasaT));
     }
 
+    /// <summary>Uno de los coches de un tren que no se separa: una unidad o una rama que lleva una locomotora.</summary>
     public sealed class CocheDeUnidad
     {
         public FichaCoche Ficha;
-        /// <summary>Del centro de la unidad al origen del coche, hacia el extremo 1.</summary>
+        /// <summary>Del centro del tren al origen del coche, hacia el extremo 1.</summary>
         public double CentroM;
         public bool Girado;
     }
@@ -54,15 +55,20 @@ namespace Trenes.Logica
         public double? DistanciaPivotesM, DistanciaEjesM;
         [JsonProperty("enganche_1_m")] public double Enganche1M;
         [JsonProperty("enganche_2_m")] public double Enganche2M;
+        /// <summary>Qué bogies trae su modelo; null si los dos. En un tren articulado, el que falta es el del coche de al lado, y va en el mismo sitio.</summary>
+        public List<int> Bogies;
     }
 
-    /// <summary>Una unidad tal como viene en datos/unidades. En el juego es una <see cref="FichaLocomotora"/> con sus coches.</summary>
+    /// <summary>
+    /// Una unidad tal como viene en datos/unidades, o una rama remolcada, de datos/coches. En el juego son una <see cref="FichaLocomotora"/>
+    /// o una <see cref="FichaVagon"/> con sus coches.
+    /// </summary>
     public sealed class FichaUnidad
     {
         public string Id, Nombre, Tipo;
         public double PotenciaKw, VelocidadMaxKmh;
         public double? EsfuerzoArranqueKn;
-        /// <summary>Los coches comparten bogie. Esas aún no se saben colocar en la vía.</summary>
+        /// <summary>Entre dos coches hay un solo bogie, o un solo eje en los Talgo: ver <see cref="FichaCoche.Bogies"/>.</summary>
         public bool Articulada;
         public Dictionary<string, FichaCoche> Coches = new Dictionary<string, FichaCoche>();
         public List<Composicion> Composiciones = new List<Composicion>();
@@ -72,22 +78,36 @@ namespace Trenes.Logica
 
         internal FichaLocomotora Montar()
         {
-            var c = Composiciones[0].Coches.Select(x => (ficha: Coches[x.Coche], x.Girado)).ToList(); double largo = c.Sum(x => x.ficha.LongitudM), s = largo / 2; var primero = c[0].ficha;
-            var r = new FichaLocomotora
+            var c = EnFila(); var primero = c[0].Ficha;
+            return new FichaLocomotora
             {
-                Id = Id, Nombre = Nombre, Tipo = Tipo, Modelo = primero.Modelo, PotenciaKw = PotenciaKw, VelocidadMaxKmh = VelocidadMaxKmh, EsfuerzoArranqueKn = EsfuerzoArranqueKn, LongitudM = largo,
-                MasaT = c.Sum(x => x.ficha.MasaT), MasaAdherenteT = c.Where(x => x.ficha.Motor).Sum(x => x.ficha.MasaT), Plazas = c.Sum(x => x.ficha.Plazas), RadioRuedaM = primero.RadioRuedaM,
-                ModeloCabina = primero.ModeloCabina, VelocimetroKmh = primero.VelocimetroKmh, Cabinas = c.Count(x => x.ficha.Cabina), Coches = new List<CocheDeUnidad>(),
+                Id = Id, Nombre = Nombre, Tipo = Tipo, Modelo = primero.Modelo, PotenciaKw = PotenciaKw, VelocidadMaxKmh = VelocidadMaxKmh, EsfuerzoArranqueKn = EsfuerzoArranqueKn, LongitudM = c.Sum(x => x.Ficha.LongitudM),
+                MasaT = c.Sum(x => x.Ficha.MasaT), MasaAdherenteT = c.Where(x => x.Ficha.Motor).Sum(x => x.Ficha.MasaT), Plazas = c.Sum(x => x.Ficha.Plazas), RadioRuedaM = primero.RadioRuedaM,
+                ModeloCabina = primero.ModeloCabina, VelocimetroKmh = primero.VelocimetroKmh, Cabinas = c.Count(x => x.Ficha.Cabina), Coches = c,
             };
-            foreach (var (f, girado) in c) { r.Coches.Add(new CocheDeUnidad { Ficha = f, Girado = girado, CentroM = s - (girado ? f.Enganche2M : f.Enganche1M) }); s -= f.LongitudM; }
+        }
+
+        /// <summary>La rama que lleva una locomotora: se engancha y se suelta entera, como un solo coche muy largo.</summary>
+        internal FichaVagon MontarRama()
+        {
+            var c = EnFila();
+            return new FichaVagon { Id = Id, Nombre = Nombre, Tipo = Tipo, Modelo = c[0].Ficha.Modelo, Plazas = c.Sum(x => x.Ficha.Plazas), TaraT = c.Sum(x => x.Ficha.MasaT), VelocidadMaxKmh = VelocidadMaxKmh, LongitudM = c.Sum(x => x.Ficha.LongitudM), RadioRuedaM = c[0].Ficha.RadioRuedaM, Coches = c };
+        }
+
+        // Los coches de la primera composición, cada uno enganchado al anterior.
+        List<CocheDeUnidad> EnFila()
+        {
+            var c = Composiciones[0].Coches; double s = c.Sum(x => Coches[x.Coche].LongitudM) / 2; var r = new List<CocheDeUnidad>();
+            foreach (var x in c) { var f = Coches[x.Coche]; r.Add(new CocheDeUnidad { Ficha = f, Girado = x.Girado, CentroM = s - (x.Girado ? f.Enganche2M : f.Enganche1M) }); s -= f.LongitudM; }
             return r;
         }
     }
 
-    /// <summary>Un tren de viajeros que se puede pedir, de datos/trenes_viajeros.json: una unidad, o una locomotora con coches.</summary>
+    /// <summary>Un tren de viajeros que se puede pedir, de datos/trenes_viajeros.json: una unidad, o una locomotora con coches o con una rama.</summary>
     public sealed class FichaTrenViajeros
     {
-        public string Id, Nombre, Unidad, Locomotora;
+        /// <summary>El grupo es solo para enseñarlos por orden: «cercanias», «rapidos» o «locomotora».</summary>
+        public string Id, Nombre, Grupo, Unidad, Locomotora;
         public List<string> Coches = new List<string>();
     }
 
@@ -106,7 +126,11 @@ namespace Trenes.Logica
         public int Plazas, Clase;
         public bool Cafeteria;
         /// <summary>Cómo se pide un coche: «primera», «segunda» o «cafeteria». Null si es un vagón.</summary>
-        [JsonIgnore] public string TipoDeCoche => Plazas == 0 ? null : Cafeteria ? "cafeteria" : Clase == 1 ? "primera" : "segunda";
+        [JsonIgnore] public string TipoDeCoche => Plazas == 0 ? null : EsRama ? "rama" : Cafeteria ? "cafeteria" : Clase == 1 ? "primera" : "segunda";
+        /// <summary>Solo en las ramas, que son varios coches que no se separan: cada uno en su sitio, del extremo 1 al 2.</summary>
+        [JsonIgnore] public List<CocheDeUnidad> Coches;
+        /// <summary>Varios coches en una pieza, como un Talgo. No sirve para los pedidos: ver Pedido.cs.</summary>
+        [JsonIgnore] public bool EsRama => Coches != null;
         public List<string> Mercancias = new List<string>();
         public double TaraT, CargaMaxT, VelocidadMaxKmh, LongitudM;
         public double? VolumenM3, LargoUtilM, SeparacionCochesM, DistanciaPivotesM, DistanciaEjesM;
@@ -201,6 +225,8 @@ namespace Trenes.Logica
         /// <summary>Los trenes de viajeros que se mueven solos y los coches que lleva una locomotora. Van aparte porque no llegan con las mercancías: los pide el jugador.</summary>
         public readonly Dictionary<string, FichaLocomotora> Unidades = new Dictionary<string, FichaLocomotora>();
         public readonly Dictionary<string, FichaVagon> Coches = new Dictionary<string, FichaVagon>();
+        /// <summary>Los trenes de coches que van siempre juntos, como el Talgo. También los lleva una locomotora.</summary>
+        public readonly Dictionary<string, FichaVagon> Ramas = new Dictionary<string, FichaVagon>();
         public readonly List<FichaTrenViajeros> TrenesViajeros = new List<FichaTrenViajeros>();
 
         public readonly Dictionary<string, FichaConstruccion> Construcciones = new Dictionary<string, FichaConstruccion>();
@@ -231,9 +257,15 @@ namespace Trenes.Logica
         public void AnadirLocomotora(string json) { var f = Json.Leer<FichaLocomotora>(json); Locomotoras.Add(f.Id, f); }
         public void AnadirVagon(string json) { var f = Json.Leer<FichaVagon>(json); Vagones.Add(f.Id, f); }
         public void AnadirCarga(string json) { var f = Json.Leer<FichaCarga>(json); Cargas.Add(f.Id, f); }
-        /// <summary>Las articuladas no se añaden: ver <see cref="FichaUnidad.Articulada"/>.</summary>
-        public void AnadirUnidad(string json) { var f = Json.Leer<FichaUnidad>(json); if (!f.Articulada) Unidades.Add(f.Id, f.Montar()); }
-        public void AnadirCoche(string json) { var f = Json.Leer<FichaVagon>(json); if (f.Tipo == "coche_viajeros") Coches.Add(f.Id, f); }
+        public void AnadirUnidad(string json) { var f = Json.Leer<FichaUnidad>(json); Unidades.Add(f.Id, f.Montar()); }
+        /// <summary>Un coche suelto o una rama entera.</summary>
+        public void AnadirCoche(string json)
+        {
+            if (Json.Leer<Cabecera>(json).Tipo == "rama_remolcada") { var r = Json.Leer<FichaUnidad>(json).MontarRama(); Ramas.Add(r.Id, r); } else { var f = Json.Leer<FichaVagon>(json); Coches.Add(f.Id, f); }
+        }
+        sealed class Cabecera { public string Tipo { get; set; } }
+        /// <summary>Lo que lleva detrás la locomotora de un tren de viajeros: un coche o una rama.</summary>
+        public FichaVagon Remolque(string id) => Coches.TryGetValue(id, out var c) ? c : Ramas[id];
         public void AnadirTrenesViajeros(string json) => TrenesViajeros.AddRange(Json.Leer<List<FichaTrenViajeros>>(json));
         public void AnadirMercancias(string json) { foreach (var f in Json.Leer<List<FichaMercancia>>(json)) Mercancias.Add(f.Id, f); }
 

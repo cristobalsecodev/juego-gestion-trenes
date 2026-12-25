@@ -62,7 +62,7 @@ const ORDEN = { Libre: 'En cualquier orden', PorGrupos: 'Los de cada mercancía,
 
 const CUALES = p => p.viajeros ? ['coche', 'coches'] : ['vagón', 'vagones'];
 function refrescar() {
-  E = JSON.parse(J.Estado()); E.viaje = E.viajes.find(v => v.loco === E.conducida); for (const q of E.faenas) if (q.gente) q.en = medio(vias.objetos[q.edificio].anden); for (const v of E.viajes) if (v.estacion) v.trabaja = E.faenas.some(q => q.solo === v.loco); pintaVel(); colocar(J.Avanzar(0)); if (en3d) trenes3d();
+  E = JSON.parse(J.Estado()); E.viaje = E.viajes.find(v => v.loco === E.conducida); for (const q of E.faenas) if (q.gente) { const a = vias.objetos[q.edificio].anden; q.en = medio(a); q.largo = Math.abs(a[2] - a[0]) } for (const v of E.viajes) if (v.estacion) v.trabaja = E.faenas.some(q => q.solo === v.loco); pintaVel(); colocar(J.Avanzar(0)); if (en3d) trenes3d();
   const p = E.pedido, nuevos = E.esperan.length;
   if (!obra) $('pedido').innerHTML = `<h1>Tren ${p.viajeros ? 'de viajeros ' : ''}para ${esc(p.destino)}</h1><p>${p.viajeros ? ORDEN[p.orden].replace('mercancía', 'clase') : ORDEN[p.orden]}.${E.sobran ? ` ${E.sobran === 1 ? `Sobra 1 ${CUALES(p)[0]}` : `Sobran ${E.sobran} ${CUALES(p)[1]}`} en el tren que estás formando.` : ''}</p><div class="lineas">${p.lineas.map((l, i) => `<span class="${l.hay === l.cantidad ? 'ok' : ''}"><i style="background:${clase(l.mercancia, l.subtipo)}">${i + 1}</i>${l.cantidad} ${esc(l.nombre)}${l.hay ? ` (hay ${l.hay})` : porCargar(l) ? ` (por cargar: ${porCargar(l)})` : ''}</span>`).join('')}</div>`;
   $('zonas').hidden = !E.zonas.length;
@@ -74,7 +74,7 @@ function refrescar() {
 const medio = r => r && [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2], pueblo = () => E.zonas.find(z => z.pueblo), personas = n => n === 1 ? '1 persona' : n + ' personas';
 /** Cuántos vagones de una línea del pedido hay que cargar aquí, porque no han venido cargados. */
 const porCargar = l => Math.min(l.vacios, Math.max(0, l.cantidad - l.playa - l.llenos));
-const corto = n => n.replace(/^Renfe (serie )?|, serie.*|,.*$/g, '');   // «Renfe serie 319», «319»
+const corto = n => n.replace(/^Renfe (serie )?|, serie.*|,.*$| \(serie.*$/g, '');   // «Renfe serie 319», «319»
 let faenaPintada = '';
 /** Lo que se puede hacer con el tren donde está parado: cargar, vaciar, girar o guardar la locomotora; y lo que se está haciendo. */
 function pintarFaena() {
@@ -231,7 +231,7 @@ function verTrenes() {
 /** Los trenes de viajeros que pueden venir. Traen la gente que suba en las estaciones, no la suya. */
 function traerViajeros() {
   const l = JSON.parse(J.TrenesDeViajeros()), sin = pueblo() ? E.estaciones.some(e => e.sirve) ? '' : 'Todavía no tienes ninguna estación. ' : 'En este mundo no hay ningún pueblo, así que no subirá nadie. ';
-  abrir(`<h2>Traer un tren de viajeros</h2><p>${sin}Los eléctricos necesitan catenaria en todo el camino.</p>${E.caben_viajeros ? `<div class="fila orden">${l.map(t => `<button data-j="${t.id}">${esc(t.nombre)}<small>${t.plazas} plazas, ${Math.round(t.largo)} m${t.electrica ? ', eléctrico' : ''}</small></button>`).join('')}</div>` : '<p>Ya esperan tres. Dales entrada antes de traer otro.</p>'}<div class="fila"><button data-c>Volver</button></div>`);
+  abrir(`<h2>Traer un tren de viajeros</h2><p>${sin}Los eléctricos necesitan catenaria en todo el camino.</p>${E.caben_viajeros ? Object.entries({ cercanias: 'Cercanías y media distancia', rapidos: 'AVE y otros rápidos', locomotora: 'Con locomotora' }).map(([g, titulo]) => `<p>${titulo}</p><div class="fila orden">${l.filter(t => t.grupo === g).map(t => `<button data-j="${t.id}">${esc(t.nombre)}<small>${t.plazas} plazas, ${Math.round(t.largo)} m${t.electrica ? ', eléctrico' : ''}</small></button>`).join('')}</div>`).join('') : '<p>Ya esperan tres. Dales entrada antes de traer otro.</p>'}<div class="fila"><button data-c>Volver</button></div>`);
 }
 const barra = (a, b) => `<i class="barra"><u style="width:${Math.min(100, 100 * a / b)}%"></u></i>`, loQuePide = z => z.necesita.find(n => n.id === z.pide);
 /** «4 vagones de carbón». Lo que pide puede ser algo de una partida vieja que ya no necesita. */

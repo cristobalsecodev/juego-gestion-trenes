@@ -1,5 +1,6 @@
 // Deja en wwwroot lo que necesita la vista en 3D: la biblioteca three.js y los modelos del repositorio, aligerados.
-// Los niveles de detalle de cada modelo van en un solo fichero, uno por escena. No toca los originales.
+// Los niveles de detalle de cada modelo van en un solo fichero, uno por escena. No toca los originales. Los coches de un mismo tren
+// llevan todos las mismas texturas: van aparte, para bajarlas y tenerlas en memoria una sola vez.
 //   npm install && npm run preparar        (solo rehace lo que haya cambiado; «-- --todo» lo rehace entero)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -7,6 +8,7 @@ import { dedup, flatten, join, mergeDocuments, prune, quantize, reorder, resampl
 import { MeshoptEncoder } from 'meshoptimizer';
 import { build } from 'esbuild';
 import sharp from 'sharp';
+import { createHash } from 'node:crypto';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -20,7 +22,7 @@ const dir = d => [...new Set(fs.readdirSync(path.join(RAIZ, d)).filter(f => f.en
 
 const CABINA = 9, fichero = (r, n) => path.join(RAIZ, n === CABINA ? r + '.glb' : `${r}_LOD${n}.glb`);     // una cabina no tiene niveles
 // Qué modelos, y con qué niveles. El de primer plano, solo donde se va a mirar de cerca.
-const cochesDe = u => { const f = leer(`datos/unidades/${u}.json`); return [...new Set(f.composiciones[0].coches.map(c => c.coche))].map(c => f.coches[c]) };
+const cochesDe = u => { const f = leer(`datos/${u}.json`); return f.composiciones ? [...new Set(f.composiciones[0].coches.map(c => c.coche))].map(c => f.coches[c]) : [] };
 const GENTE = [...fs.readFileSync(path.join(RAIZ, 'logica/Runtime/Montaje.cs'), 'utf8').match(/string\[\] Gente = \{([^}]*)\}/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]);
 const LISTA = Object.values(Object.fromEntries([
   ...fichas('locomotoras').flatMap(f => f.tender ? [f.modelo, f.tender.modelo] : [f.modelo]).map(m => [m, [0, 1, 2]]),
@@ -29,7 +31,7 @@ const LISTA = Object.values(Object.fromEntries([
   ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
   // Los coches sueltos de los pedidos, y los trenes de viajeros que se pueden traer, con sus cabinas; los andenes, y la gente que espera en ellos.
   ...fichas('coches').filter(f => f.tipo === 'coche_viajeros').map(f => [f.modelo, [0, 1, 2]]),
-  ...leer('datos/trenes_viajeros.json').flatMap(t => t.unidad ? cochesDe(t.unidad).flatMap(c => [[c.modelo, [0, 1, 2]], ...c.modelo_cabina ? [[c.modelo_cabina, [CABINA]]] : []]) : []),
+  ...leer('datos/trenes_viajeros.json').flatMap(t => [t.unidad && `unidades/${t.unidad}`, ...(t.coches ?? []).map(c => `coches/${c}`)].filter(Boolean).flatMap(cochesDe)).flatMap(c => [[c.modelo, [0, 1, 2]], ...c.modelo_cabina ? [[c.modelo_cabina, [CABINA]]] : []]),
   ...['Anden_6', 'Anden_Rampa', 'Anden_Rampa_Fin'].map(m => ['modelos/escenario/estacion/' + m, [1, 2]]),
   ...leer('datos/construcciones.json').flatMap(c => c.anden?.cosas ?? []).map(c => [c.modelo, [1, 2]]),
   ...GENTE.map(m => ['modelos/vida/personas/' + m, [1, 2]]),
@@ -48,12 +50,13 @@ function aTexto(glb) {
 async function modelo(ruta, niveles) {
   await MeshoptEncoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-  let doc = null; const callado = { debug() { }, info() { }, warn() { }, error: console.error }; const escenario = /\/(escenario|ciudad|agua|vida)\//.test(ruta);
+  const deTren = n => n !== CABINA && /\/(unidades|coches)\//.test(ruta); let doc = null; const callado = { debug() { }, info() { }, warn() { }, error: console.error }; const escenario = /\/(escenario|ciudad|agua|vida)\//.test(ruta);
   for (const n of niveles) {
     const d = await io.read(fichero(ruta, n)); d.setLogger(callado); d.getRoot().listScenes()[0].setName('LOD' + (n === CABINA ? 0 : n));
     if (/\/personas\//.test(ruta)) { for (const a of d.getRoot().listAnimations()) a.dispose(); await d.transform(flatten(), join({ keepNamed: false })) }      // esperan quietas: de una pieza, para que cueste menos dibujarlas
     if (escenario) for (const t of d.getRoot().listTextures()) t.dispose();     // comparten las suyas: van aparte, una sola vez
     else for (const [k, l] of Object.entries(n === CABINA ? { '': [] } : LADO)) await d.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: k === 'Color' ? 84 : 78, resize: [l[n] ?? 1024, l[n] ?? 1024], pattern: new RegExp(k) }));
+    if (deTren(n)) for (const t of d.getRoot().listTextures()) t.setURI(`${t.getName()}_${createHash('md5').update(t.getImage()).digest('hex').slice(0, 6)}.webp`);
     // Al comprimir, la malla cambia de escala. Se cuelga de un nodo propio para que los de las piezas conserven su sitio y su giro.
     for (const o of d.getRoot().listNodes()) { const m = o.getMesh(); if (m) { o.setMesh(null); o.addChild(d.createNode('').setMesh(m)); for (const a of d.getRoot().listAnimations()) for (const c of a.listChannels()) if (c.getTargetNode() === o && c.getTargetPath() === 'weights') c.dispose() } }
     if (doc) mergeDocuments(doc, d); else doc = d;
@@ -62,7 +65,9 @@ async function modelo(ruta, niveles) {
   // Los materiales iguales se juntan solo si se llaman igual: por el nombre se sabe qué textura compartida llevan y cuál es el parabrisas.
   await doc.transform(dedup({ propertyTypes: ['Accessor', 'Mesh', 'Texture', 'Skin'] }), dedup({ propertyTypes: ['Material'], keepUniqueNames: true }), prune({ keepLeaves: true, keepAttributes: true }), weld(), resample(), reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }), unpartition());
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
-  fs.writeFileSync(path.join(DESTINO, path.basename(ruta) + '.json'), aTexto(Buffer.from(await io.writeBinary(doc))));
+  const f = path.join(DESTINO, path.basename(ruta) + '.json'); if (!deTren(niveles[0])) return fs.writeFileSync(f, aTexto(Buffer.from(await io.writeBinary(doc))));
+  const { json, resources } = await io.writeJSON(doc); for (const i of json.images ?? []) fs.writeFileSync(path.join(DESTINO, i.uri), resources[i.uri]);
+  json.buffers[0].uri = 'data:application/octet-stream;base64,' + Buffer.from(resources[json.buffers[0].uri]).toString('base64'); fs.writeFileSync(f, JSON.stringify(json));
 }
 
 if (process.argv[2] === '--unos') { for (const [r, n] of JSON.parse(process.argv[3])) await modelo(r, n); process.exit() }
@@ -79,4 +84,5 @@ const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.js
 const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);
 await Promise.all(partes.map(p => new Promise((bien, mal) => spawn(process.execPath, [YO, '--unos', JSON.stringify(p)], { stdio: 'inherit' }).on('exit', c => c ? mal(new Error('No se ha podido preparar un modelo')) : bien()))));
 const nombres = new Set(LISTA.map(([r]) => path.basename(r) + '.json')); for (const f of fs.readdirSync(DESTINO)) if (!f.endsWith('.webp') && !nombres.has(f)) fs.rmSync(path.join(DESTINO, f));
+const suyas = new Set(LISTA.filter(([r]) => /\/(unidades|coches)\//.test(r)).flatMap(([r]) => (JSON.parse(fs.readFileSync(path.join(DESTINO, path.basename(r) + '.json'), 'utf8')).images ?? []).map(i => i.uri))); for (const f of fs.readdirSync(DESTINO)) if (/^T_.*\.webp$/.test(f) && !suyas.has(f)) fs.rmSync(path.join(DESTINO, f));
 console.log(`${faltan.length} modelos preparados de ${LISTA.length}, ${(fs.readdirSync(DESTINO).reduce((s, f) => s + fs.statSync(path.join(DESTINO, f)).size, 0) / 1e6).toFixed(1)} MB en total`);

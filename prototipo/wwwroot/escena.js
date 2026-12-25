@@ -36,7 +36,11 @@ export function crearEscena(lienzo) {
   // ---- modelos
   const cargador = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), pedidos = new Map();
   // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
-  cargador.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagenes' } });
+  // Las texturas que comparten los coches de un tren vienen aparte: se piden una vez, y la tarjeta gráfica guarda una sola copia.
+  const deTrenes = new Map(), otraVez = (url, k = 0) => tex.loadAsync(url).catch(async e => { if (k === 2) throw e; await new Promise(r => setTimeout(r, 600 * 3 ** k)); return otraVez(url, k + 1) });
+  cargador.register(p => {
+    const suyo = new T.TextureLoader(p.options.manager); return p.textureLoader = { load(url, bien, _, mal) { if (!url.startsWith('modelos/')) return suyo.load(url, bien, undefined, mal); if (!deTrenes.has(url)) deTrenes.set(url, otraVez(url)); deTrenes.get(url).then(t => { const v = t.source.version, c = t.clone(); t.source.version = v; bien(c) }, e => { deTrenes.delete(url); mal(e) }) } }, { name: 'imagenes' };
+  });
   // El modelo viene como glTF en texto. Se rehace el GLB aquí, para no tener que pedir otra vez los datos que lleva dentro.
   // De seis en seis y con reintentos: pedir cien ficheros de golpe puede hacer que el servidor frene.
   let libres = 6; const cola = [];
@@ -56,7 +60,7 @@ export function crearEscena(lienzo) {
   function cargar(ruta) {
     const n = nombre(ruta); if (pedidos.has(n)) return pedidos.get(n);
     pendientes++; pedidas++;
-    const p = traer(`modelos/${n}.json`).then(b => cargador.parseAsync(b, '')).then(g => {
+    const p = traer(`modelos/${n}.json`).then(b => cargador.parseAsync(b, 'modelos/')).then(g => {
       const m = { nombre: n, clips: g.animations, niveles: [] };
       for (const e of g.scenes) { const k = +e.name.slice(3); e.updateMatrixWorld(true); e.traverse(o => { if (o.isMesh) { o.material = comun(o.material, !!o.geometry.attributes.color); if (!/_Cabina$/.test(n)) clima.vestir(o.material); o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8 } }); m.niveles[k] = e }
       if (g.animations.some(c => /^Pantografo_\d_subir/.test(c.name))) pantografos(m);
@@ -182,7 +186,7 @@ export function crearEscena(lienzo) {
     for (let i = 0; i < datos.length; i += 2) {
       const x = maquinas.get(datos[i]), q = faenas.find(f => f.edificio === datos[i]), p = datos[i + 1]; con.add(datos[i]);
       if (!q) { if (x) { x.grados = p; girarPuente(x); sucio = true } continue }
-      if (q.gente) { for (const id of q.vagones) { const v = flota.get(id); if (v?.cuerpos) { v.abre = Math.min(suave(p / .12), suave((1 - p) / .12)); puertas(v, v.abre, q.en); abiertos.add(v) } } continue }
+      if (q.gente) { for (const id of q.vagones) { const v = flota.get(id); if (v?.cuerpos) { v.abre = Math.min(suave(p / .12), suave((1 - p) / .12)); puertas(v, v.abre, q.en, q.largo); abiertos.add(v) } } continue }
       const v = flota.get(q.vagon), n = Math.max(1, Math.min(6, v?.cuerpos?.reduce((s, c) => s + c.cargas.length, 0) || 3)); if (v) llenar(v, q.descarga ? 1 - p : p);
       if (!x) continue; sucio = true;
       for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], postura(c, p, n)); x.activa = true;
@@ -200,10 +204,13 @@ export function crearEscena(lienzo) {
     }
   }
   const abiertos = new Set();
-  /** Abre las puertas de un coche del todo (1) o en parte, por el lado en el que está el andén. Sin andén, las de los dos lados se quedan como se diga. */
-  function puertas(v, u, anden) {
+  /**
+   * Abre las puertas de un tren del todo (1) o en parte, por el lado en el que está el andén y solo en los coches que tiene delante: un AVE es más
+   * largo que cualquiera. Sin andén, las de los dos lados se quedan como se diga.
+   */
+  function puertas(v, u, anden, largo) {
     for (const c of v.cuerpos ?? []) {
-      if (!c.m) continue; const lado = !anden ? null : c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])).x < 0 ? 'der' : 'izq';
+      if (!c.m || (anden && Math.abs(c.raiz.position.x - anden[0]) > largo / 2 + 5)) continue; const lado = !anden ? null : c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])).x < 0 ? 'der' : 'izq';
       for (const n of c.niveles) if (n) { n.puertas ??= Object.fromEntries(['izq', 'der'].map(l => [l, c.m.clips.filter(k => k.name.startsWith('Puertas_' + l)).flatMap(k => claves(c.m, n.o, new RegExp('^' + k.name + '$')))])); for (const l of lado ? [lado] : ['izq', 'der']) alPunto(n.puertas[l], u) }
     }
     sucio = true;

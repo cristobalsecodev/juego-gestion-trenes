@@ -117,7 +117,7 @@ namespace Trenes.Prototipo
         /// <summary>
         /// Hace pasar el tiempo. Devuelve velocidad, metros libres por delante, el sentido de la que se conduce (1 si va hacia su extremo 1) y, de cada vehículo, en el mismo orden
         /// que Estado: cuántos puntos y, de cada uno, tramo y metros desde A. Son su extremo 2, las uniones de sus coches si es una
-        /// unidad, y su extremo 1. Ese orden es el del id, porque el de dentro del corte se da la vuelta al cambiar de sentido.
+        /// unidad o una rama, y su extremo 1. Ese orden es el del id, porque el de dentro del corte se da la vuelta al cambiar de sentido.
         /// </summary>
         [JSExport]
         public static double[] Avanzar(double segundos)
@@ -134,7 +134,7 @@ namespace Trenes.Prototipo
             foreach (var v in EnOrden)
             {
                 var c = P.CorteDe(v); double x = c.InicioDe(v), y = x + v.LongitudM;
-                var puntos = new List<double> { 0 }; if (v.Locomotora?.Coches is List<CocheDeUnidad> coches) foreach (var q in coches.AsEnumerable().Reverse()) puntos.Add(puntos[puntos.Count - 1] + q.Ficha.LongitudM); else puntos.Add(v.LongitudM);
+                var puntos = new List<double> { 0 }; if (v.Coches != null) foreach (var q in v.Coches.Reverse()) puntos.Add(puntos[puntos.Count - 1] + q.Ficha.LongitudM); else puntos.Add(v.LongitudM);
                 r.Add(puntos.Count);
                 foreach (double d in puntos.Select(p => v.Girado ? y - p : x + p))
                 {
@@ -207,8 +207,8 @@ namespace Trenes.Prototipo
         [JSExport]
         public static string TrenesDeViajeros() => Json.Escribir(catalogo.TrenesViajeros.Select(t =>
         {
-            var l = t.Unidad != null ? catalogo.Unidades[t.Unidad] : catalogo.Locomotoras[t.Locomotora]; var c = t.Coches.Select(x => catalogo.Coches[x]).ToList();
-            return new { id = t.Id, nombre = t.Nombre, plazas = l.Plazas + c.Sum(x => x.Plazas), largo = l.LongitudM + c.Sum(x => x.LongitudM), electrica = l.EsElectrica };
+            var l = t.Unidad != null ? catalogo.Unidades[t.Unidad] : catalogo.Locomotoras[t.Locomotora]; var c = t.Coches.Select(catalogo.Remolque).ToList();
+            return new { id = t.Id, nombre = t.Nombre, grupo = t.Grupo, plazas = l.Plazas + c.Sum(x => x.Plazas), largo = l.LongitudM + c.Sum(x => x.LongitudM), electrica = l.EsElectrica };
         }));
         [JSExport] public static bool PedirTrenDeViajeros(string id) => partida.PedirTrenDeViajeros(id);
         /// <summary>Un tren de vagones vacíos para llevar esa mercancía. Devuelve cuántos trae; 0 si ya esperan demasiados trenes.</summary>
@@ -400,7 +400,7 @@ namespace Trenes.Prototipo
             {
                 id = v.Id, corte = P.CorteDe(v).Vehiculos.Min(o => o.Id), loco = v.EsLocomotora, maniobras = v.DeManiobras, traccion = v.Locomotora?.Tipo, tipo = v.Vagon?.Tipo, ficha = v.FichaId,
                 nombre = v.EsLocomotora ? P.NombreDe(v) : v.Vagon.Nombre, mercancia = m, subtipo = s, cargas = q?.Cargas ?? v.Cargas,
-                vacio = v.Vacio, carga = v.EsLocomotora ? null : v.EsCoche ? "coche " + LineaPedido.DeCoche(v.Vagon.TipoDeCoche) : NombreDe(v.Mercancia, v.Subtipo), plazas = v.Plazas, viajeros = v.Viajeros, coches = v.Locomotora?.Coches?.Select(c => c.Ficha.LongitudM),
+                vacio = v.Vacio, carga = v.EsLocomotora ? null : v.EsRama ? v.Vagon.Nombre : v.EsCoche ? "coche " + LineaPedido.DeCoche(v.Vagon.TipoDeCoche) : NombreDe(v.Mercancia, v.Subtipo), plazas = v.Plazas, viajeros = v.Viajeros, coches = v.Coches?.Select(c => c.Ficha.LongitudM),
                 largo = v.LongitudM, masa = v.MasaT, sirve = Sirve(v),
             };
         }
@@ -433,7 +433,7 @@ namespace Trenes.Prototipo
                 }),
                 reservadas = P.Red.Definicion.Nodos.Where(n => n.Tipo == TipoNodo.Desvio && P.ReservadoPor(P.Red.Nodos[n.Id]) != null).Select(n => n.Id),
                 // Cuántos vagones hay en cada vía con nombre, y dónde está cada locomotora.
-                ocupadas = P.Cortes.SelectMany(c => c.Ocupacion().Where(o => o.tramo.Nombre != null).Select(o => (o.tramo.Id, n: c.Vehiculos.Count(v => !v.EsLocomotora)))).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.Sum(x => x.n)),
+                ocupadas = P.Cortes.SelectMany(c => c.Ocupacion().Where(o => o.tramo.Nombre != null).Select(o => (o.tramo.Id, n: c.Vehiculos.Where(v => !v.EsLocomotora).Sum(v => v.EsRama ? v.Coches.Count : 1)))).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.Sum(x => x.n)),
                 sitios = P.Vehiculos.Where(v => v.EsLocomotora).ToDictionary(v => v.Id, v => { var c = P.CorteDe(v); return new { via = c.Punto(c.InicioDe(v) + v.LongitudM / 2).paso.Tramo.Nombre, vagones = c.Vehiculos.Count(x => !x.EsLocomotora && !x.EsCoche), coches = c.Vehiculos.Count(x => x.EsCoche), plazas = c.Vehiculos.Sum(x => x.Plazas), viajeros = c.Vehiculos.Sum(x => x.Viajeros) }; }),
                 estaciones = partida.Estaciones.Select(e => new { id = e.Id, nombre = e.Nombre, edificio = Indice(e.Edificio), via = e.Via?.Id, nombre_via = e.Via?.Nombre, sirve = e.Sirve, falta = e.Sirve ? null : e.Via == null ? "no pasa ninguna vía" : "no queda sitio para el andén", esperan = e.Esperan, de_paso = e.DePaso, pueblo = e.Pueblo?.Nombre }),
                 zonas = partida.Clientes.Select(q => new

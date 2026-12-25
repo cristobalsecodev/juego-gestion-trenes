@@ -117,6 +117,6 @@ Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 ## Pendiente
 
 - Los edificios que dan agua, arena y combustible a las locomotoras ocupan sitio, pero no hacen nada.
-- Faltan las unidades y los coches articulados, que comparten bogie: AVE, Talgo, Civia y 449. Una unidad cuenta como un solo vehículo.
+- Una unidad cuenta como un solo vehículo, y una rama que no se separa, como el Talgo Pendular, también (`Catalogo.Ramas`). No se pueden acoplar dos unidades.
 - Los contenedores cuentan a tres cuartos de su masa máxima, y las densidades de `datos/mercancias.json` son aproximadas.
 - El vapor corre y frena como las demás: sin agua ni carbón.
