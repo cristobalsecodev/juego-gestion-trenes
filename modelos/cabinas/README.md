@@ -45,6 +45,7 @@ Cada cabina es un fichero aparte, `<modelo>_Cabina.glb`, junto a los niveles de 
 | `FS_E636` | FS E.636 | Clásica, con volante | Izquierda | 150 km/h |
 | `SNCB_54` | SNCB 54 | Americana | Izquierda | 150 km/h |
 | `MAV_M61` | MÁV M61 | Americana | Derecha | 150 km/h |
+| `OSE_A411` | OSE A 411 | Clásica, con volante | Derecha | 160 km/h |
 | `Renfe_141F` | Renfe 141F | Vapor | Derecha | 120 km/h |
 | `Renfe_151F` | Renfe 151F | Vapor | Derecha | 100 km/h |
 | `Renfe_242F` | Renfe 242F | Vapor | Derecha | 160 km/h |

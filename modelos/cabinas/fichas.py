@@ -41,4 +41,5 @@ CABINAS = {
     'SNCB_54': europea('sncb_54', 'SNCB_54', 'SNCB 54', '5404', 'americana', 150, BELGA, volante='negro', ayudante=-.66, x=.66, fondo=-5.275),
     'MAV_M61': europea('mav_m61', 'MAV_M61', 'MÁV M61', 'M61.006', 'americana', 150, BELGA, volante='negro', ayudante=.66, x=-.66, fondo=-5.30),
     'OSE_A411': europea('ose_a411', 'OSE_A411', 'OSE A 411-430', 'A 420', 'clasica', 160, ALEMANA, volante='negro', ayudante=.52, x=-.52, fondo=-5.17),
+    'OSE_A301': europea('ose_a301', 'OSE_A301', 'OSE A 301-310', 'A 304', 'americana', 140, BELGA, volante='negro', ayudante=.66, x=-.66, fondo=-5.04),
 }

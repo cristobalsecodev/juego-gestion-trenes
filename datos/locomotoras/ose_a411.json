@@ -1,0 +1,20 @@
+{
+  "id": "ose_a411",
+  "nombre": "OSE serie A 411-430",
+  "tipo": "diesel",
+  "potencia_kw": 1986,
+  "esfuerzo_arranque_kn": 240,
+  "velocidad_max_kmh": 140,
+  "masa_t": 81,
+  "longitud_m": 18.44,
+  "distancia_pivotes_m": 11.5,
+  "radio_rueda_m": 0.475,
+  "precio_compra": 1000000,
+  "alquiler_mensual": 15000,
+  "mantenimiento_km": 2.4,
+  "notas": "Diésel-hidráulica griega: son las V 200.1 (221) de la DB, construidas por Krauss-Maffei entre 1962 y 1965, que los OSE compraron en 1989. El modelo es la A 420, en crema y azul océano con la rueda alada. Publicado: 18,44 m, 81 t, 2 700 CV, ruedas de 950 mm y 140 km/h. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/ose_a411/OSE_A411",
+  "modelo_cabina": "modelos/locomotoras/ose_a411/OSE_A411_Cabina",
+  "velocimetro_kmh": 160,
+  "cabinas": 2
+}

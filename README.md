@@ -73,6 +73,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [FS E.636 (E.636.131)](modelos/locomotoras/fs_e636/README.md) | Terminado. Italiana. Eléctrica articulada de tres bogies, en castaño e isabella |
 | [SNCB serie 54 (5404)](modelos/locomotoras/sncb_54/README.md) | Terminado. Belga. Diésel NOHAB de morro redondo, verde con bandas amarillas |
 | [MÁV serie M61 (M61.006)](modelos/locomotoras/mav_m61/README.md) | Terminado. Húngara. Diésel NOHAB de morro redondo, roja con banda crema y estrella alada |
+| [OSE serie A 411-430 (A 420)](modelos/locomotoras/ose_a411/README.md) | Terminado. Griega. Diésel-hidráulica, la V 200.1 alemana en crema y azul |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
