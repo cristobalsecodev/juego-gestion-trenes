@@ -87,6 +87,10 @@ namespace Trenes.Logica
             return p;
         }
 
+        Senales senales; Patio conSenales;
+        /// <summary>Las señales de las vías de ahora. Cambian al construir.</summary>
+        public Senales Senales { get { if (conSenales != Patio) { senales = new Senales(Trazado, Patio.Red); conSenales = Patio; } return senales; } }
+
         string NuevoId() => "v" + siguienteId++;
 
         // ---- jugar

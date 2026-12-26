@@ -175,6 +175,19 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 - Los viajes se guardan con la partida: al volver a abrirla, los trenes siguen a donde iban.
 - Si hay dos locomotoras iguales, cada una lleva su número.
 
+### Señales
+
+**Decidido:** las señales están a la vista, para que se vea por qué espera un tren. **Propuesto** cómo:
+
+- **Las pone el juego,** una antes de cada desvío y de cada cruce, y las cambia de sitio si se construye. Solo informan: no quitan ni añaden ninguna regla.
+- **Hay dos tipos.** Las altas van donde se llega corriendo, en una vía larga y sin otras al lado: verde, amarilla o roja. En la playa son bajas, blancas o rojas, y caben entre dos vías.
+- **Roja:** la aguja está puesta para la otra vía, hay algo encima de la aguja o del cruce, por ahí va a pasar otro tren, o el que tiene delante está esperando.
+- **Amarilla:** se puede pasar, pero la siguiente está roja o la vía se acaba.
+- **Al tocarla dice por qué,** con el nombre del tren al que se espera.
+- Los trenes que van solos se paran antes de ella, a unos 40 m del desvío, si la vía es larga. El que lleva el jugador también, cuando viene otro.
+- Van a la derecha de la vía, y a la izquierda si no caben. No las hay en túneles, en puentes ni en lo alto de un paso elevado, ni donde no queda sitio para esperar.
+- En 3D, la que se ve por detrás lleva un punto con su color, salvo las blancas.
+
 Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
 
 ## Lo que piden las zonas
@@ -269,7 +282,7 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 **Decidido:** donde se cruzan dos vías, un tren espera a que pase el otro, y el cruce tiene su propio modelo. **Propuesto** cómo:
 
 - **Los trenes que van solos** piden el cruce al acercarse, no al salir, para no tener parados a los demás mientras vienen de lejos. El que llega segundo se para unos 10 m antes, dice a quién espera y sigue él solo.
-- **El que lleva el jugador** también se para solo si viene otro, a unos 25 m, y sigue si se mantiene pulsada la flecha. Con la ayuda quitada no se para, y puede chocar.
+- **El que lleva el jugador** también se para solo si viene otro, a unos 40 m, y sigue si se mantiene pulsada la flecha. Con la ayuda quitada no se para, y puede chocar.
 - **Un vagón cierra el cruce si está encima,** a menos de 8 m del centro, o de menos si las vías se cruzan casi en ángulo recto. Más lejos no estorba, como pasa con los desvíos. Si nadie lo va a mover, los trenes dan un rodeo o esperan a que se quite.
 - Un tren que va solo intenta no quedarse parado encima de un cruce.
 - En el plano, un cruce cerrado lleva un aro naranja.

@@ -292,7 +292,7 @@ namespace Trenes.Prototipo
             var t = partida.Trazado; var objetos = t.Objetos.ToList();
             var adornos = partida.Mundo == null ? new object[0][] : partida.Mundo.Adornos(catalogo).Select(a => new object[] { a.Modelo, a.DerechaM, -a.AbajoM, a.Rumbo, 0, 1, 1, null, -1 });
             double[][] Via(IEnumerable<Postura> l) => l.Select(p => new[] { Math.Round(p.X, 4), Math.Round(p.Z, 4), Math.Round(p.Rumbo, 4) }).ToArray();
-            return Json.Escribir(Montaje.Todo(t).Select(m => new object[] { m.Modelo, Math.Round(m.Postura.X, 4), Math.Round(m.Postura.Z, 4), Math.Round(m.Postura.Rumbo, 4), Math.Round(m.AlturaM, 4), Math.Round(m.Ancho, 5), Math.Round(m.Largo, 5), m.Desvio, m.Objeto == null ? -1 : objetos.IndexOf(m.Objeto) }.Concat(m.Una != null ? new object[] { new[] { Via(m.Una), Via(m.Otra) } } : m.Cuesta != 0 ? new object[] { null, Math.Round(m.Cuesta, 6) } : new object[0])).Concat(adornos));
+            return Json.Escribir(Montaje.Todo(t).Select(m => new object[] { m.Modelo, Math.Round(m.Postura.X, 4), Math.Round(m.Postura.Z, 4), Math.Round(m.Postura.Rumbo, 4), Math.Round(m.AlturaM, 4), Math.Round(m.Ancho, 5), Math.Round(m.Largo, 5), m.Desvio, m.Objeto == null ? -1 : objetos.IndexOf(m.Objeto) }.Concat(m.Una != null ? new object[] { new[] { Via(m.Una), Via(m.Otra) } } : m.Cuesta != 0 ? new object[] { null, Math.Round(m.Cuesta, 6) } : new object[0])).Concat(partida.Senales.Todas.Select(s => new object[] { s.Modelo, Math.Round(s.Postura.X, 4), Math.Round(s.Postura.Z, 4), Math.Round(s.Postura.Rumbo, 4), 0, 1, 1, null, -1 })).Concat(adornos));
         }
 
         /// <summary>Los puentes de piedra, que se doblan con la vía. Los metálicos ya van con las piezas de Escena().</summary>
@@ -397,6 +397,14 @@ namespace Trenes.Prototipo
         [JSExport] public static void FinObras() => obras.Clear();
         [JSExport] public static int ObrasHechas() => obras.Count;
 
+        /// <summary>Lo que dice una señal, con palabras.</summary>
+        [JSExport]
+        public static string PorQueSenal(int i)
+        {
+            var v = partida.Senales.Ver(P); if (i < 0 || i >= v.Count) return ""; var (aspecto, porque) = v[i];
+            return aspecto == Aspecto.Cerrada ? "Señal cerrada: " + porque : aspecto == Aspecto.Precaucion ? "Se puede pasar, pero " + porque : "Señal abierta: se puede pasar";
+        }
+
         /// <summary>La forma de las vías. Cambia al construir y al cargar.</summary>
         [JSExport]
         public static string Vias()
@@ -410,6 +418,8 @@ namespace Trenes.Prototipo
                 objetos = t.Objetos.Select(o => new { nombre = t.Ficha(o).Nombre, grupo = t.Ficha(o).Grupo, de_zona = t.Ficha(o).Grupo != "Para cargar y descargar" && partida.Mundo?.ZonaEn(o.X, o.Fila) != null, huella = Huella(t, o), anden = Suelo(t, o), foso = t.Ficha(o).RadioM, x = o.X, fila = o.Fila }),
                 cruces = d.Cruces.Select(x => new[] { Math.Round(x.PorUna.X, 2), Math.Round(-x.PorUna.Z, 2) }),
                 pasos = t.Curvas.SelectMany(p => Pasos(t, p)),
+                // Dónde está cada señal en el plano, hacia dónde va el tren al que manda, y si es alta.
+                senales = partida.Senales.Todas.Select(s => new object[] { Math.Round(s.Pie.X, 2), Math.Round(-s.Pie.Z, 2), Math.Round(s.Via.Rumbo, 2), s.Alta }),
                 toperas = d.Nodos.Where(n => n.Tipo == TipoNodo.Topera).Select(n => new { x = n.X, fila = n.Fila, derecha = n.ALaDerecha }),
             });
         }
@@ -463,6 +473,7 @@ namespace Trenes.Prototipo
                     paradas = r.Paradas.Select(x => new { via = x.Via.Id, estacion = x.Estacion, nombre = x.Estacion == null ? x.Via.Nombre : partida.EstacionDe(x.Estacion)?.Nombre ?? "una estación que ya no está", luego = x.Luego.ToString(), mercancia = x.Mercancia, subtipo = x.Subtipo, carga = x.Mercancia == null ? null : catalogo.NombreMercancia(x.Mercancia, x.Subtipo) }),
                 }),
                 cruces = P.Red.Definicion.Cruces.Select(x => P.Ocupado(x) || P.ReservadoPor(x) != null ? 1 : 0),
+                senales = partida.Senales.Ver(P).Select(s => (int)s.aspecto),
                 reservadas = P.Red.Definicion.Nodos.Where(n => n.Tipo == TipoNodo.Desvio && P.ReservadoPor(P.Red.Nodos[n.Id]) != null).Select(n => n.Id),
                 // Cuántos vagones hay en cada vía con nombre, y dónde está cada locomotora, qué lleva y hasta cuánto puede correr.
                 ocupadas = P.Cortes.SelectMany(c => c.Ocupacion().Where(o => o.tramo.Nombre != null).Select(o => (o.tramo.Id, n: c.Vehiculos.Where(v => !v.EsLocomotora).Sum(v => v.EsRama ? v.Coches.Count : 1)))).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.Sum(x => x.n)),

@@ -18,7 +18,7 @@ namespace Trenes.Logica
         const int EtapasMaximas = 20;
         const double AtascadoS = 6;
         /// <summary>Lo que se mira por delante como poco: más deprisa, más lejos. Lo que se deja antes de una vía reservada, para no estorbar en el desvío. Y cada cuánto mira un tren que espera si ya puede salir.</summary>
-        const double HorizonteM = 330, AntesDeReservadaM = 25, MirarS = 1;
+        const double HorizonteM = 330, AntesDeReservadaM = 42, MirarS = 1;
         /// <summary>Las veces que un tren se aparta en un viaje, y lo que se queda quieto después, para que pase el otro.</summary>
         const int ApartesMaximos = 3; const double DejarPasarS = 3;
         /// <summary>Lo que para un recorrido en una vía en la que no tiene nada que hacer, y lo centrado que hay que dejar un vagón para cargarlo.</summary>

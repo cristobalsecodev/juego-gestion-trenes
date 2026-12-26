@@ -29,6 +29,7 @@ const LISTA = Object.values(Object.fromEntries([
   ...[...fichas('vagones'), ...fichas('cargas')].map(f => [f.modelo, [1, 2]]),
   ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Cruce_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
   ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
+  ...['Senal_Alta_3', 'Senal_Baja_2'].map(m => ['modelos/escenario/senales/' + m, [0, 1, 2]]),
   // Los coches sueltos de los pedidos, y los trenes de viajeros que se pueden traer, con sus cabinas; los andenes, y la gente que espera en ellos.
   ...fichas('coches').filter(f => f.tipo === 'coche_viajeros').map(f => [f.modelo, [0, 1, 2]]),
   ...leer('datos/trenes_viajeros.json').flatMap(t => [t.unidad && `unidades/${t.unidad}`, ...(t.coches ?? []).map(c => `coches/${c}`)].filter(Boolean).flatMap(cochesDe)).flatMap(c => [[c.modelo, [0, 1, 2]], ...c.modelo_cabina ? [[c.modelo_cabina, [CABINA]]] : []]),

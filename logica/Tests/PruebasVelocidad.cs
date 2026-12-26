@@ -115,7 +115,7 @@ namespace Trenes.Logica.Pruebas
             Assert.That(antes.Rectas.Concat(despues.Rectas).Sum(r => r.hasta - r.desde), Is.EqualTo(antes.LongitudM + despues.LongitudM - 20.25).Within(0.1), "un desvío no corta la recta"); Assert.That(lado.Rectas, Is.Empty);
             var ave = Tren("ave_103"); p.Patio.Colocar(ave, antes.Id, 30); var otro = Datos.Loco("O", "renfe_303", false); p.Patio.Colocar(new[] { otro, Datos.Vagon("a"), Datos.Vagon("b") }, lado.Id, 5); var c = new Conductor { VelocidadKmh = 5 };
             Assert.That(c.Enviar(p, otro, despues.Id, AlLlegar.Parar), Is.Null); Assert.That(p.Patio.Conducir(ave[0])); c.VelocidadKmh = 160; c.Hacia = 1; double maxima = Pasar(p, c, ave[0], () => c.Cede == otro && Va(p, ave[0]) == 0).maxima;
-            Assert.That(maxima, Is.GreaterThan(130)); var corte = p.Patio.CorteDe(ave[0]); Assert.That(corte.Camino.Single().Tramo, Is.EqualTo(antes)); Assert.That(Delante(p, ave[0]), Is.InRange(20, 40));
+            Assert.That(maxima, Is.GreaterThan(130)); var corte = p.Patio.CorteDe(ave[0]); Assert.That(corte.Camino.Single().Tramo, Is.EqualTo(antes)); Assert.That(Delante(p, ave[0]), Is.InRange(38, 60), "antes de la señal");
         }
 
         [Test]

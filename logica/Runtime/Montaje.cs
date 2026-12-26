@@ -466,6 +466,14 @@ namespace Trenes.Logica
             }
         }
 
+        /// <summary>Dónde queda cada poste de la catenaria, contando las dos patas de los pórticos.</summary>
+        internal static IEnumerable<Postura> Postes(Trazado t)
+        {
+            foreach (var p in Catenaria(t))
+                if (p.Modelo.StartsWith(Hilos + "Poste_", StringComparison.Ordinal)) yield return p.Postura.Mover(PosteM, 0);
+                else if (p.Modelo.StartsWith(Hilos + "Portico_", StringComparison.Ordinal)) { int n = int.Parse(p.Modelo.Substring((Hilos + "Portico_").Length)); yield return p.Postura.Mover(-PosteM * p.Ancho, 0); yield return p.Postura.Mover(((n - 1) * Trazado.SeparacionM + PosteM) * p.Ancho, 0); }
+        }
+
         static List<((double x, double y) a, (double x, double y) b)> Segmentos(IEnumerable<Pieza> piezas) => piezas.SelectMany(p => p.Esquinas.Zip(p.Esquinas.Skip(1), (a, b) => (a, b))).ToList();
         // Si ahí cabe un poste de una vía que va a esa altura: ni queda encima de otra que vaya más o menos a la misma, ni pasa por encima el tablero de una más alta.
         static bool Libre(List<((double x, double y) a, (double x, double y) b, double alto)> trozos, Postura p, double alto) => !trozos.Any(s =>

@@ -67,5 +67,5 @@ Todas abiertas. En cada una va primero lo que propongo.
 
 ### Señales
 
-- **Las pone el juego,** y los trenes se esperan unos a otros. Lo que no se quiere son atascos difíciles de entender. En «Formar trenes» ya es así, sin señales a la vista.
+- **Las pone el juego,** y los trenes se esperan unos a otros. Lo que no se quiere son atascos difíciles de entender. En «Formar trenes» ya es así, con las [señales a la vista](formar_trenes.md#señales): cada una dice por qué está cerrada.
 - Las pone el jugador, como en otros juegos de trenes.

@@ -3,6 +3,7 @@ import { dibujarVehiculo, COLOR } from './dibujo.js';
 import { sonar, motor, silencio, ambiente } from './sonido.js';
 import { leerRelieve, leerCuestas, pintarCuestas, pintarMontes, arbolesDeMonte } from './relieve.js';
 import { leerRio, pintarRio } from './rios.js';
+import { colorDe } from './senales.js';
 import { CUANTAS, mallaDe, giroDe, girado, aMetros, masCerca, medio, esquinas, estaEn, encimaDe, alGiro, rellenar } from './malla.js';
 
 const $ = i => document.getElementById(i);
@@ -240,7 +241,7 @@ function salida(sinContar = false) {
 let alCerrar = null;
 function abrir(html, fin, clase = '') { mover(0); alCerrar = fin; const d = $('dialogo'); d.className = clase; d.innerHTML = html; d.hidden = false; d.querySelector('[data-c]')?.focus({ preventScroll: true }); d.scrollTop = 0 }
 function cerrar() { $('dialogo').hidden = true; const f = alCerrar; alCerrar = null; f?.() }
-const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>O que vaya sola.</b> Con «Mandar un tren» eliges un tren y una vía. Pone las agujas, da la vuelta donde haga falta y, al llegar, se para, engancha lo que haya, suelta sus vagones, o los carga o los vacía si hay un cargadero. A las vías se les pone nombre en «Construir».</li><li><b>Que lo repita.</b> Dale varias paradas, como cargar en la mina y vaciar en la playa, y dará vueltas hasta que lo pares. Si le falta algo, espera y te lo dice.</li><li><b>Lleva a la gente.</b> El pueblo da viajeros, como la mina da carbón, y ya tiene estación: haz que pase una vía por ella y pon otra lejos, al lado de una vía, o únela con la de otro pueblo. Trae un tren de viajeros desde «Zonas», mándalo de una a otra y, si lo llevas tú, para en el andén y abre las puertas.</li><li><b>Lleva a cada zona lo que pide.</b> Cada una pide algo que dan las demás, como carbón para los hornos de la acería. En «Zonas» ves qué quiere, quién lo da y qué te falta, y puedes traer vagones vacíos para llevarlo.</li><li><b>Varios a la vez.</b> Puedes mandar más trenes y llevar tú otro mientras tanto. Cada uno reserva su camino, y si dos coinciden, o si sus vías se cruzan, uno espera a que pase el otro. Un cruce cerrado lleva un aro naranja en el plano. Abajo ves adónde va cada uno y a qué espera.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número. Si el pedido es de viajeros, se hace igual con coches de primera, de segunda y con cafetería.</li><li><b>Carga los vagones vacíos.</b> Llévalos debajo del silo o al lado de la grúa que tenga lo que necesitas. El tren se para solo en el sitio y abajo salen los botones para cargar. Si el vagón se mueve antes de acabar, se queda como estaba.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye</b> tus vías y pon edificios con el botón «Construir». Es gratis y se puede deshacer. Con «Curva» unes dos puntos lejanos. En el puente giratorio una locomotora da media vuelta, y en la cochera se guarda.</li><li><b>Une las zonas.</b> Si has elegido un mundo, cada cargadero carga lo que da la zona donde lo pones. Llega hasta allí con una curva, ponle nombre a la vía y manda trenes.</li><li><b>Atraviesa los montes o rodéalos.</b> Donde el monte es alto, la vía va en túnel, y donde es bajo se abre una trinchera. Sale solo al tenderla. Para rodear, haz el camino con varias curvas por lo llano. En una ladera no se puede poner un edificio.</li><li><b>Cuenta con las cuestas.</b> El suelo sube y baja, y la vía con él. En el plano, cada línea fina son cinco metros más de altura, y al tender una vía ves lo que sube. Cuesta arriba un tren cargado tarda más en coger velocidad, pero ninguno se queda parado. Junto a la velocidad ves la cuesta que lleva tu tren: «↗ 12‰» es que sube 12 metros en un kilómetro.</li><li><b>Cruza el río.</b> Tiende la vía de una orilla a la otra y el puente sale solo, de hierro o de piedra según el sitio. Encima caben curvas, desvíos y varias vías. En el río no se puede poner un edificio.</li><li><b>Mira por donde quieras.</b> Arrastra para moverte y usa la rueda o dos dedos para acercarte. Con el botón derecho, o moviendo dos dedos a la vez, se gira. «Cámara» cambia de punto de vista y «Plano» enseña las vías desde arriba.</li></ol>`;
+const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>O que vaya sola.</b> Con «Mandar un tren» eliges un tren y una vía. Pone las agujas, da la vuelta donde haga falta y, al llegar, se para, engancha lo que haya, suelta sus vagones, o los carga o los vacía si hay un cargadero. A las vías se les pone nombre en «Construir».</li><li><b>Que lo repita.</b> Dale varias paradas, como cargar en la mina y vaciar en la playa, y dará vueltas hasta que lo pares. Si le falta algo, espera y te lo dice.</li><li><b>Lleva a la gente.</b> El pueblo da viajeros, como la mina da carbón, y ya tiene estación: haz que pase una vía por ella y pon otra lejos, al lado de una vía, o únela con la de otro pueblo. Trae un tren de viajeros desde «Zonas», mándalo de una a otra y, si lo llevas tú, para en el andén y abre las puertas.</li><li><b>Lleva a cada zona lo que pide.</b> Cada una pide algo que dan las demás, como carbón para los hornos de la acería. En «Zonas» ves qué quiere, quién lo da y qué te falta, y puedes traer vagones vacíos para llevarlo.</li><li><b>Varios a la vez.</b> Puedes mandar más trenes y llevar tú otro mientras tanto. Cada uno reserva su camino, y si dos coinciden, o si sus vías se cruzan, uno espera a que pase el otro. Un cruce cerrado lleva un aro naranja en el plano. Una señal roja está cerrada: tócala y te dice por qué. Abajo ves adónde va cada uno y a qué espera.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número. Si el pedido es de viajeros, se hace igual con coches de primera, de segunda y con cafetería.</li><li><b>Carga los vagones vacíos.</b> Llévalos debajo del silo o al lado de la grúa que tenga lo que necesitas. El tren se para solo en el sitio y abajo salen los botones para cargar. Si el vagón se mueve antes de acabar, se queda como estaba.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye</b> tus vías y pon edificios con el botón «Construir». Es gratis y se puede deshacer. Con «Curva» unes dos puntos lejanos. En el puente giratorio una locomotora da media vuelta, y en la cochera se guarda.</li><li><b>Une las zonas.</b> Si has elegido un mundo, cada cargadero carga lo que da la zona donde lo pones. Llega hasta allí con una curva, ponle nombre a la vía y manda trenes.</li><li><b>Atraviesa los montes o rodéalos.</b> Donde el monte es alto, la vía va en túnel, y donde es bajo se abre una trinchera. Sale solo al tenderla. Para rodear, haz el camino con varias curvas por lo llano. En una ladera no se puede poner un edificio.</li><li><b>Cuenta con las cuestas.</b> El suelo sube y baja, y la vía con él. En el plano, cada línea fina son cinco metros más de altura, y al tender una vía ves lo que sube. Cuesta arriba un tren cargado tarda más en coger velocidad, pero ninguno se queda parado. Junto a la velocidad ves la cuesta que lleva tu tren: «↗ 12‰» es que sube 12 metros en un kilómetro.</li><li><b>Cruza el río.</b> Tiende la vía de una orilla a la otra y el puente sale solo, de hierro o de piedra según el sitio. Encima caben curvas, desvíos y varias vías. En el río no se puede poner un edificio.</li><li><b>Mira por donde quieras.</b> Arrastra para moverte y usa la rueda o dos dedos para acercarte. Con el botón derecho, o moviendo dos dedos a la vez, se gira. «Cámara» cambia de punto de vista y «Plano» enseña las vías desde arriba.</li></ol>`;
 function verTrenes() {
   const p = E.pedido;
   const varios = CUALES(p)[1], deViajeros = t => `<section class="tren"><h3>Tren ${t.numero}, de viajeros</h3><p>${esc(t.loco)}${t.electrica ? ', eléctrico: solo va por vías con catenaria' : ''}. ${t.plazas} plazas, ${Math.round(t.largo)} m.</p><button class="p" data-e="${t.numero}">Dar entrada al tren ${t.numero}</button></section>`;
@@ -562,7 +563,7 @@ function vias3d() {
 }
 function trenes3d() {
   { const l = E.estaciones.flatMap(e => (GENTE[e.id] ?? []).slice(0, seVen(e.esperan))), k = E.estaciones.map(e => e.id + seVen(e.esperan)).join(); if (k !== quienes) { quienes = k; E3.gente(l) } }
-  E3.poblar(E.vehiculos, () => JSON.parse(J.Figuras()), ido?.ids); E3.mover(J.Posturas(true)); E3.agujas(E.agujas);
+  E3.poblar(E.vehiculos, () => JSON.parse(J.Figuras()), ido?.ids); E3.mover(J.Posturas(true)); E3.agujas(E.agujas); E3.senales(E.senales);
   E3.guias(Object.entries(DESVIOS).map(([k, D]) => { const [id, ext] = E.agujas[k] ? D.desviada : D.recta, g = GEO[id]; return [0, 6, 12, 18, 24].map(m => punto(g, ext === 'A' ? m : g.l - m)) }));
 }
 const lejos = () => ancho() < alto() ? 1.5 : 1;
@@ -629,12 +630,13 @@ const aMundo = (px, py) => en3d ? E3.aSuelo(px, py) : [(px - ancho() / 2) / cam.
 const zoom = (f, px = ancho() / 2, py = alto() / 2) => {
   if (en3d) { if (E3.fija) return; const a = E3.aSuelo(px, py), c = E3.cam; c.d = Math.max(16, Math.min(1500, c.d / f)); if (!seguir && c.alto > .2) { E3.situar(); const b = E3.aSuelo(px, py), t = c.d * .4; c.x += Math.max(-t, Math.min(t, a[0] - b[0])); c.z += Math.max(-t, Math.min(t, a[1] - b[1])) } return }
   const [a, b] = aMundo(px, py); cam.z = Math.max(Math.min(1, ancho() / (T.x1 - T.x0 + 60), alto() / (T.y1 - T.y0 + 60)), Math.min(20, cam.z * f)); if (!seguir) { const [c, d] = aMundo(px, py); cam.x += a - c; cam.y += b - d } };
-function tocable(px, py) {   // lo que hay bajo el dedo: enganche, aguja o locomotora
+function tocable(px, py) {   // lo que hay bajo el dedo: enganche, aguja, señal o locomotora
   if (en3d && E3.fija?.mira) return null;
   if (en3d) {
     let mejor = null, dm = 26; const mira = (p, o, f = 1) => { if (!p || p[2] > 600) return; const d = Math.hypot(px - p[0], py - p[1]) * f; if (d < dm) { dm = d; mejor = o } };
     if (vel < .01) enganches().forEach(([x, y, a, b, h]) => mira(P3(x, y, 1.1 + h), { soltar: [a, b] }, 1.2));
     for (const k in DESVIOS) mira(P3(...DESVIOS[k].marca, 1.2), { aguja: k });
+    vias.senales.forEach(([x, y, , alta], i) => mira(P3(x, y, alta ? 2.8 : .6), { senal: i }, 1.3));
     if (!mejor) { const v = E.vehiculos[vehiculoEn(px, py)]; if (v?.loco && v.id !== E.conducida) mejor = { loco: v.id } }
     return mejor;
   }
@@ -642,6 +644,7 @@ function tocable(px, py) {   // lo que hay bajo el dedo: enganche, aguja o locom
   const prueba = (x, y, o, f = 1) => { const d = Math.hypot(mx - x, my - y) * f; if (d < dm) { dm = d; mejor = o } };
   if (vel < .01) enganches().forEach(([x, y, a, b]) => prueba(x, y, { soltar: [a, b] }, 1.2));
   for (const k in DESVIOS) prueba(...DESVIOS[k].marca, { aguja: k });
+  if (cam.z >= .5) vias.senales.forEach(([x, y], i) => prueba(x, y, { senal: i }, 1.3));
   E.vehiculos.forEach((v, i) => { if (v.loco && v.id !== E.conducida && pos[i]) prueba((pos[i][0] + pos[i][2]) / 2, (pos[i][1] + pos[i][3]) / 2, { loco: v.id }, .9) });
   return mejor;
 }
@@ -674,7 +677,7 @@ const girar = (dx, dy) => { if (E3.fija?.mira) { mirada.giro = Math.max(-2.4, Ma
 const fin = e => {
   const estaba = dedos.delete(e.pointerId);
   if (obra) { cursor = null; if (estaba && obra.de) { if (e.type === 'pointerup') obraSuelta(e.offsetX, e.offsetY); else sinPlan() } return }
-  if (estaba && e.type === 'pointerup' && listo && !arrastre.mov && !arrastre.gira) { const o = tocable(e.offsetX, e.offsetY); if (o?.aguja) aguja(o.aguja); else if (o?.soltar) soltar(...o.soltar); else if (o?.loco) conducir(o.loco); cursor = [e.offsetX, e.offsetY] }
+  if (estaba && e.type === 'pointerup' && listo && !arrastre.mov && !arrastre.gira) { const o = tocable(e.offsetX, e.offsetY); if (o?.aguja) aguja(o.aguja); else if (o?.senal >= 0) aviso(J.PorQueSenal(o.senal) + '.'); else if (o?.soltar) soltar(...o.soltar); else if (o?.loco) conducir(o.loco); cursor = [e.offsetX, e.offsetY] }
 };
 V.addEventListener('pointerup', fin); V.addEventListener('pointercancel', fin);
 V.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { cursor = null; if (obra?.que === 'edificio' && !obra.de) sinPlan() } });
@@ -824,6 +827,14 @@ function enAlto(c, z) {
     for (const g of suyas) { if (z > .8) { c.setLineDash([.6, .7]); raya(g, '#5b4632', 2.7); c.setLineDash([]) } raya(g, '#3d4144', Math.max(1.95, 2.4 / z)); if (z > 1.2) raya(g, '#8b7f6e', 1.5); if (v.hilo) catenaria(c, g, z) }
   }
 }
+/** Las señales, como en los planos de vías: el pie, y la luz hacia donde va el tren al que mandan. */
+function senales(c, z) {
+  if (z < .5) return; const R = Math.max(.8, Math.min(1.7, 4.2 / z)); c.lineCap = 'butt';
+  vias.senales.forEach(([x, y, rumbo, alta], i) => {
+    const a = rumbo * Math.PI / 180, u = Math.sin(a), v = -Math.cos(a), k = R * (alta ? 1.25 : 1), X = x + u * k * 1.7, Y = y + v * k * 1.7; c.strokeStyle = c.fillStyle = '#25282a'; c.lineWidth = k * .6;
+    c.beginPath(); c.moveTo(x - v * k, y + u * k); c.lineTo(x + v * k, y - u * k); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.beginPath(); c.arc(X, Y, k * 1.25, 0, 7); c.fill(); c.fillStyle = colorDe(E.senales[i], alta); c.beginPath(); c.arc(X, Y, k * .85, 0, 7); c.fill();
+  });
+}
 /** Los túneles, a rayas, y sus bocas. */
 function tuneles(c, z) {
   c.lineCap = 'butt'; c.lineJoin = 'round';
@@ -898,6 +909,7 @@ function pintar() {
     const pisa = () => escritos.some(e => e[3] === g && Math.abs(e[1] - y) < LETRA && X < e[0] + e[2] && e[0] < X + W); while (!v.curva && pisa() && X + W * 1.3 < b) X += W * .3; if (pisa()) continue;   // que no se pisen
     escritos.push([X, y, W, g]); alGiro(c, g, () => { c.strokeStyle = '#b8a988'; c.lineWidth = 3 / z; c.strokeText(txt, X, y + BAJO); c.fillStyle = '#25282a'; c.fillText(txt, X, y + BAJO) }) }
   E.vehiculos.forEach((_, i) => { if (pos[i] && !debajo[i]) dibujar(i) });
+  senales(c, z);   // encima de los trenes, para que el que pasa no tape la del que espera
   if (ido) { const q = J.ExtremosIda(.5 * 9 * ido.t ** 2); ido.v.forEach((v, i) => dibujarVehiculo(c, v, q.slice(i * 4, i * 4 + 4), { z })) }
   if (obra?.plan) { const { error, lineas } = obra.plan; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = Math.max(2.4, 4 / z); for (const l of lineas ?? []) { c.beginPath(); trozos(l).forEach(([a, b, x, y], i) => { if (!i) c.moveTo(a, b); c.lineTo(x, y) }); c.stroke() } if (error) { const [x, y] = enMetros(...obra.a); c.font = `700 ${14 / z}px Barlow,sans-serif`; c.textAlign = 'center'; c.lineWidth = 5 / z; c.strokeStyle = '#a81a18'; c.strokeText(error, x, y - 26 / z); c.fillStyle = '#fff'; c.fillText(error, x, y - 26 / z) } }
   if (obra?.plan?.lineas) { const [x, y] = enMetros(...obra.a); c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0); rotuloDeObra(c, (x - cam.x) * z + w / 2, (y - cam.y) * z + h / 2); c.restore() }
@@ -932,6 +944,11 @@ function encima() {
     const D = DESVIOS[k], p = P3(...D.marca, 1.2); if (!dentro(p) || p[2] > 420) continue; const [id, ext] = E.agujas[k] ? D.desviada : D.recta, g = GEO[id], q = punto(g, ext === 'A' ? 24 : g.l - 24), A = P3(D.x, D.y, 0), B = P3(...q, 0), R = Math.max(8, Math.min(15, 900 / p[2])), an = A && B ? Math.atan2(B[1] - A[1], B[0] - A[0]) : 0;
     c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill(); c.stroke(); c.save(); c.translate(p[0], p[1]); c.rotate(an); c.fillStyle = E.reservadas.includes(k) ? RESERVADA : ACTIVO; c.beginPath(); c.moveTo(R * .7, 0); c.lineTo(-R * .4, -R * .55); c.lineTo(-R * .4, R * .55); c.fill(); c.restore();
   }
+  // Una señal vista por detrás no enseña su luz: se pinta un punto encima. A las blancas no, que se confundiría con el de soltar vagones.
+  if (!obra && !E3.fija) vias.senales.forEach(([x, y, rumbo, alta], i) => {
+    const p = P3(x, y, alta ? 2.8 : .55); if (E.senales[i] && !alta || !dentro(p) || p[2] > 320 || !E3.porDetras(x, y, rumbo)) return; const R = Math.max(2.6, Math.min(5.5, 420 / p[2]));
+    c.fillStyle = '#25282a'; c.beginPath(); c.arc(p[0], p[1], R + 1.3, 0, 7); c.fill(); c.fillStyle = colorDe(E.senales[i], alta); c.beginPath(); c.arc(p[0], p[1], R, 0, 7); c.fill();
+  });
   if (!obra) E.vehiculos.forEach((v, i) => {
     if (!pos[i]) return; const x = (pos[i][0] + pos[i][2]) / 2, y = (pos[i][1] + pos[i][3]) / 2, p = (v.loco || (op.marcas && v.sirve)) && P3(x, y, (v.loco ? 5.6 : 5.2) + pos[i].h); if (!dentro(p) || p[2] > 420) return;
     if (v.loco) { if (p[2] < 260 && !E3.fija) { rotulo(c, corto(v.nombre), p[0], p[1]); if (v.id === E.conducida) { c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(p[0] - 7, p[1] + 5); c.lineTo(p[0] + 7, p[1] + 5); c.lineTo(p[0], p[1] + 14); c.closePath(); c.stroke(); c.fill() } } }

@@ -9,6 +9,7 @@ import { ajustarCruce } from './cruces.js';
 import { levantarRio, mascaraDeRio, doblarPuente } from './rios.js';
 import { levantarVia } from './alzadas.js';
 import { rellenar, estaEn } from './malla.js';
+import { crearLuces } from './senales.js';
 
 const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
 const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
@@ -108,6 +109,7 @@ export function crearEscena(lienzo) {
   /** Los trozos de vía que pasan cerca de una línea [[x, z, rumbo], …]. */
   const alLado = (linea, trozos) => { const xs = linea.map(q => q[0]), zs = linea.map(q => -q[1]), [x0, x1, z0, z1] = [Math.min(...xs) - 12, Math.max(...xs) + 12, Math.min(...zs) - 12, Math.max(...zs) + 12]; return trozos.filter(([a, b, c, d]) => Math.max(a, c) > x0 && Math.min(a, c) < x1 && Math.max(b, d) > z0 && Math.min(b, d) < z1) };
   // Los carteles y los edificios de las estaciones traen un nombre de ejemplo. Encima se les pone el suyo.
+  const luces = crearLuces(T, via);
   const placas = new Map(), carteles = new T.Group(); via.add(carteles);
   function placa(texto, forma) {
     const clave = texto + forma.toFixed(1); if (placas.has(clave)) return placas.get(clave); const c = document.createElement('canvas'), h = c.height = 160, w = c.width = Math.round(h * forma), x = c.getContext('2d'); let l = h * .56;
@@ -165,8 +167,12 @@ export function crearEscena(lienzo) {
       for (const p of suyas) if (sola(p)) maquinas.set(p[8], maquina(m, p, antes));
       for (const p of suyas) if (p[8] >= 0) { const caja = m.caja.clone().applyMatrix4(matriz(p)); caja.getCenter(V3); edificios.push({ i: p[8], caja: caja.translate(P.set(0, delSuelo(V3.x, V3.z), 0)) }) }
     }
+    luces.poner(piezas.filter(p => /\/senales\//.test(p[0]) && modelos.get(p[0])).map(p => ({ m: modelos.get(p[0]), mt: matriz(p) }))); luces.ver(aspectos);
     rotular(modelos, piezas, nombres); reagrupar = sucio = true;
   }
+  let aspectos = [];
+  /** Lo que enseña cada señal, en el orden en que están en las piezas. */
+  const senales = l => { aspectos = l; if (luces.ver(l)) sucio = true };
   /** La gente que espera en los andenes, cada una con su modelo y su sitio, como las piezas de montar(). */
   async function gente(lista) {
     const mia = ++tanda, modelos = await Promise.all([...new Set(lista.map(p => p[0]))].map(async r => [r, await cargar(r)])); if (mia !== tanda) return;
@@ -483,6 +489,8 @@ export function crearEscena(lienzo) {
   };
   /** Dónde se ve un punto del terreno; null si queda detrás. */
   const aPantalla = (x, z, y = 0) => { subido(V3.set(x, y, z)).applyMatrix4(camara.matrixWorldInverse); if (V3.z > -.3) return null; const l = -V3.z; V3.applyMatrix4(camara.projectionMatrix); return [(V3.x + 1) / 2 * ancho(), (1 - V3.y) / 2 * alto(), l] };
+  /** Si algo que mira hacia atrás de un rumbo se está viendo por detrás. */
+  const porDetras = (x, z, rumbo) => { const a = rumbo * RAD; V3.copy(camara.position); return ((V3.x - x) * Math.sin(a) - (V3.z - z) * Math.cos(a)) / Math.hypot(V3.x - x, V3.z - z) > -.12 };
   const edificioEn = (px, py) => { const ray = apuntar(px, py); let m = -1, dm = 1e9; for (const e of edificios) { const p = ray.intersectBox(e.caja, V3), d = p ? p.distanceTo(camara.position) : 1e9; if (d < dm) { dm = d; m = e.i } } return m };
 
   const cono = new T.Frustum(), bola = new T.Sphere(), prev = new T.Matrix4(); let caras = 0;
@@ -514,7 +522,7 @@ export function crearEscena(lienzo) {
     // La sombra sigue a lo que se mira: cuanto más lejos, más abarca y menos fina es.
     const R = fija ? 90 : entre(cam.d * .8, 45, 260), cx = fija ? fija.x + Math.sin(fija.giro) * 60 : cam.x, cz = fija ? fija.z - Math.cos(fija.giro) * 60 : cam.z, paso = 2 * R / sol.shadow.mapSize.x * 8, S3 = sol.shadow.camera;
     sol.target.position.set(...[cx, delSuelo(cx, cz), cz].map(v => Math.round(v / paso) * paso)); sol.position.copy(sol.target.position).addScaledVector(DIR_SOL, 260); S3.left = S3.bottom = -R; S3.right = S3.top = R; S3.near = 60; S3.far = 480; S3.updateProjectionMatrix();
-    r.render(escena, camara); caras = r.info.render.triangles;
+    luces.medir(h, nitidez, camara.fov); r.render(escena, camara); caras = r.info.render.triangles;
     // Si el equipo no da para tanto, menos nitidez; y si le sobra, más.
     const ms = t - ultimo; ultimo = t; if (ms < 200) { if (ms > 30) { if (++lentos > 40 && nitidez > .8) { nitidez = Math.max(.8, nitidez * .8); lentos = 0 } } else if (lentos > 0) lentos-- }
   }
@@ -522,7 +530,7 @@ export function crearEscena(lienzo) {
   function cerrar() { limpiar(); r.dispose(); r.forceContextLoss(); lienzo.replaceWith(lienzo.cloneNode()) }
   return {
     cerrar,
-    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, gente, terreno, levantar, despejar, poblar, mover, agujas, guias, fantasma, trabajar, cabina, salirDeCabina, clima, pintar, situar, aSuelo, aPantalla, edificioEn, limpiar, cargar,
+    /** Dónde está el primer modelo de un vehículo. */ sitio: id => flota.get(id)?.cuerpos?.[0]?.raiz.position, cam, montar, senales, gente, terreno, levantar, despejar, poblar, mover, agujas, guias, fantasma, trabajar, cabina, salirDeCabina, clima, pintar, situar, aSuelo, aPantalla, porDetras, edificioEn, limpiar, cargar,
     fijar: f => { salirDeCabina(); fija = f }, get fija() { return fija }, ensuciar: () => { sucio = reagrupar = true }, alCargar: f => alCargar = f,
     esperar: () => Promise.all([...pedidos.values(), ...[...flota.values()].map(v => v.listo)]), get datos() { return { caras, llamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, nitidez, pendientes, fallidas } },
   };
