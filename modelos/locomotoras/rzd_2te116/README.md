@@ -57,8 +57,7 @@ Los modelos salen en `fuente/salida/`, que no se guarda en el repositorio. La ma
 ## Lo que es aproximado
 
 - Lo que va encima del techo está simplificado: solo se ve desde un lado en las fotos.
-- Las ruedas van al ancho del juego, no a los 1 520 mm rusos.
+- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en los 1 520 mm rusos.
 - El texto pequeño de los costados es aproximado.
 - El precio y el mantenimiento de la ficha son provisionales.
-- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en el suyo.
 - No se ha probado en Unity.

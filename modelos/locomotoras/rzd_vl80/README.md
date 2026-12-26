@@ -59,7 +59,6 @@ Los modelos salen en `fuente/salida/`, que no se guarda en el repositorio. La ma
 - El techo está simplificado: los aparatos de alta tensión solo se ven desde un lado en las fotos.
 - La cabina es la de las diésel rusas de la época, no una copia de la suya: no hay fotos libres del interior.
 - El esfuerzo de arranque de la ficha es el que se usa para calcular trenes en Rusia; no lo he podido comprobar en una fuente publicada.
-- Las ruedas van al ancho del juego, no a los 1 520 mm rusos.
+- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en los 1 520 mm rusos.
 - El precio y el mantenimiento de la ficha son provisionales.
-- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en el suyo.
 - No se ha probado en Unity.

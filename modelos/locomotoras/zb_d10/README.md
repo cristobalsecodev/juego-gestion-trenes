@@ -56,10 +56,9 @@ Los modelos salen en `fuente/salida/`, que no se guarda en el repositorio. La ma
 
 ## Lo que es aproximado
 
-- Las ruedas van al ancho del juego, no a los 760 mm del Zillertal. Por eso los bogies son más anchos que los de verdad y las ruedas se ven más.
+- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en los 760 mm del Zillertal. Por eso los bogies son más anchos que los de verdad y las ruedas se ven más.
 - El enganche es el suyo, un aro a 56 cm del carril. Para que el juego pueda unirla a los demás trenes, los puntos de enganche están a la altura de siempre.
 - La toma eléctrica del telemando, las mangueras y los cables están simplificados.
 - La cabina que se conduce tiene un solo puesto, mirando al capó corto; no hay fotos libres del interior.
 - El precio y el mantenimiento de la ficha son provisionales.
-- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en el suyo.
 - No se ha probado en Unity.

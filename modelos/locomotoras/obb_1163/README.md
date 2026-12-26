@@ -59,7 +59,6 @@ Los modelos salen en `fuente/salida/`, que no se guarda en el repositorio. La ma
 - La hoja de datos da 100 km/h de máxima, que es lo que lleva la ficha; Wikipedia da 120.
 - La cabina que se conduce tiene un solo puesto, mirando al capó corto; no hay fotos libres del interior.
 - El tamaño de los rótulos pequeños del bastidor está simplificado.
-- Las ruedas van al ancho del juego, no a los 1 435 mm austriacos.
+- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en los 1 435 mm austriacos.
 - El precio y el mantenimiento de la ficha son provisionales.
-- Las ruedas van en el ancho ibérico, como todo el material del juego, y no en el suyo.
 - No se ha probado en Unity.
