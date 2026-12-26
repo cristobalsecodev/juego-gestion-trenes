@@ -204,23 +204,23 @@ def cabina(o, d0, d1, zs, F=None, w=None, zc=None, col='interior', mesa=None, as
 
 # ================= MAQUINA =================
 class Maquina:
-    """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio. doble: la locomotora son dos secciones iguales, esta y otra girada, unidas por el extremo 2; aqui solo cuenta para las vistas"""
+    """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan, y con recto(True), la chapa tampoco. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio. doble: la locomotora son dos secciones iguales, esta y otra girada, unidas por el extremo 2; aqui solo cuenta para las vistas"""
     def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None, W_cornisa=None, doble=False)); s.__dict__.update(k)
 class _Recto:
-    def __init__(s, o): s.o = o
-    def __enter__(s): s.a = (len(s.o.P.v), len(s.o.G.v))
-    def __exit__(s, *e): [L.append((a, len(P.v))) for L, a, P in ((s.o._rp, s.a[0], s.o.P), (s.o._rg, s.a[1], s.o.G))]
+    def __init__(s, o, chapa): s.o, s.chapa = o, chapa
+    def __enter__(s): s.a = (len(s.o.P.v), len(s.o.G.v), len(s.o.C.v))
+    def __exit__(s, *e): [L.append((a, len(P.v))) for L, a, P in ((s.o._rp, s.a[0], s.o.P), (s.o._rg, s.a[1], s.o.G), *(((s.o._rc, s.a[2], s.o.C),) if s.chapa else ()))]
 def _estrecha(U, o):
     if not U.afila: return
     f = np.vectorize(U.afila); h = .01
-    for B, L in ((o.P, o._rp), (o.G, o._rg), (o.C, [])):
+    for B, L in ((o.P, o._rp), (o.G, o._rg), (o.C, o._rc)):
         if not B.v: continue
         A = np.array([tuple(p) for p in B.v]); d = A[:, 1]+U.E1; k = f(d); fijo = np.zeros(len(A), bool)
         for a, b in L: fijo[a:b] = True
         k[fijo] = 1
-        if B is o.C: g = (f(d+h)-f(d-h))/(2*h); N = np.array([tuple(n) for n in B.n]); N = np.c_[N[:, 0]/k, N[:, 1]-N[:, 0]*A[:, 0]*g/k, N[:, 2]]; N /= np.linalg.norm(N, axis=1, keepdims=True); B.n = [V(n) for n in N]
+        if B is o.C: g = np.where(fijo, 0, (f(d+h)-f(d-h))/(2*h)); N = np.array([tuple(n) for n in B.n]); N = np.c_[N[:, 0]/k, N[:, 1]-N[:, 0]*A[:, 0]*g/k, N[:, 2]]; N /= np.linalg.norm(N, axis=1, keepdims=True); B.n = [V(n) for n in N]
         A[:, 0] *= k; B.v = [V(p) for p in A]
-def contexto(U, lv): o = NS(U=U, P=P3(lv), G=P3(lv), C=Casco(), lv=lv, d1=lv == 0, d2=lv < 2, Y=lambda d: d-U.E1, E1=U.E1, L=U.L, W=U.W, _rp=[], _rg=[]); o.recto = lambda: _Recto(o); return o
+def contexto(U, lv): o = NS(U=U, P=P3(lv), G=P3(lv), C=Casco(), lv=lv, d1=lv == 0, d2=lv < 2, Y=lambda d: d-U.E1, E1=U.E1, L=U.L, W=U.W, _rp=[], _rg=[], _rc=[]); o.recto = lambda chapa=False: _Recto(o, chapa); return o
 def extremos(o, fn, cuales=(0, 1)):
     """dibuja fn(o, i) en los extremos, el segundo girado media vuelta"""
     for i in cuales: o.P.M = o.G.M = o.C.M = ROT if i else I4; fn(o, i)

@@ -82,6 +82,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [VL80S (ВЛ80С) de los ferrocarriles rusos (la 206)](modelos/locomotoras/rzd_vl80/README.md) | Terminado. Rusa. Eléctrica de dos secciones, verde con franjas rojas |
 | [Serie 1163 de los ferrocarriles austriacos (1163 016-7)](modelos/locomotoras/obb_1163/README.md) | Terminado. Austriaca. Eléctrica de maniobras con la cabina en el centro, roja y gris |
 | [Locomotora D 10 del ferrocarril del Zillertal](modelos/locomotoras/zb_d10/README.md) | Terminado. Austriaca, de vía estrecha. Diésel del Zillertal, roja con franja crema |
+| [De 6/6 de los ferrocarriles suizos, el «cocodrilo del Seetal» (15301)](modelos/locomotoras/sbb_de66/README.md) | Terminado. Suiza. El «cocodrilo del Seetal», rojo, con capós que giran con los bogies y bielas animadas |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
