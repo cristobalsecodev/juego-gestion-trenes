@@ -9,7 +9,8 @@ TOPES, PIVOTES, V0, V1 = 25.50, 18.00, 1.86, 2.82
 SECCION = [(.62, 1.405), (1.12, 1.412), (1.80, 1.408), (2.98, 1.325), (3.46, 1.165)]; BANDAS = [(0, ROJO), (1.10, GRIS), (1.755, NARANJA), (1.83, ROJO), (2.935, NARANJA), (2.995, GRIS)]
 def rotulos(uic, clase='1', letra='TRANS EUROP EXPRESS'):
     def f(c, T, R):
-        R(-4.62, 4.62, 2.90, 3.08, k.rgb(ROJO), 1, k.rgb(ROJO)); R(-13, 13, 2.935, 2.95, k.rgb(NARANJA), 1, k.rgb(NARANJA)); k.letrero(T, -4.35, 4.35, 3.062, letra, .10, ORO, 1.6)
+        for a, b in ((-4.40, -.0001), (.0001, 4.88)): R(a, b, 2.90, 3.08, k.rgb(ROJO), 1, k.rgb(ROJO)); R(a, b, 2.935, 2.95, k.rgb(NARANJA), 1, k.rgb(NARANJA))          # por mitades: en el centro se parte la textura
+        k.letrero(T, -4.11, 4.59, 3.062, letra, .10, ORO, 1.6)
         R(-2.75, -2.05, 1.50, 1.68, GO, 3); T(-2.69, 1.655, 'SNCF', .125, GO, est=1.1); u = uic; T(-3.10, 1.36, f'{u[:2]} {u[2:4]} {u[4:6]}-{u[6:8]} {u[8:]}-{pl.digito(u)}', .062, GO)
         for e in (1, -1):
             if clase: T(e*c.PC-.05, 1.72, clase, .13, GO)

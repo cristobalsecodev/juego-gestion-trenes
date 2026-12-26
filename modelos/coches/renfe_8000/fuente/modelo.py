@@ -45,9 +45,9 @@ def costado(P, s):
             if any(h[0] < m < h[1] and h[2] < n < h[3] for h in H): continue
             nu, nv = (max(1, round((b-a)/.6)), max(1, round((d-c)/.5))); P.chapa((s*ancho(a), a, c), (s*ancho(b), b, c), (s*ancho(b), b, d), (s*ancho(a), a, d), nu, nv, '@lado', (s, 0, 0))
             if P.lv < 2: c_ = max(c, PISO); P.chapa((s*XI, a, c_), (s*XI, b, c_), (s*XI, b, d), (s*XI, a, d), 1, 1, 'forro', (-s, 0, 0))
-def aro(P, S, y, z, w, h, g, r, col, o0=-.05, o1=.012, dentro=.012, paso=0):
-    """marco de esquinas redondas: canto exterior, cara y derrame hacia dentro. paso: largo maximo de cada lado, si la pared es curva"""
-    n = (4, 2, 1)[P.lv]; f = lambda d, k: geo.roundpoly([(y-w/2-d, z-h/2-d), (y+w/2+d, z-h/2-d), (y+w/2+d, z+h/2+d), (y-w/2-d, z+h/2+d)], k, n); E, I = f(g, r+g), f(-dentro, r)
+def aro(P, S, y, z, w, h, g, r, col, o0=-.05, o1=.012, dentro=.012, paso=0, re=None):
+    """marco de esquinas redondas: canto exterior, cara y derrame hacia dentro. paso: largo maximo de cada lado, si la pared es curva. re: radio de las esquinas de fuera, si no es r+g"""
+    n = (4, 2, 1)[P.lv]; f = lambda d, k: geo.roundpoly([(y-w/2-d, z-h/2-d), (y+w/2+d, z-h/2-d), (y+w/2+d, z+h/2+d), (y-w/2-d, z+h/2+d)], k, n); E, I = f(g, re or r+g), f(-dentro, r)
     if paso: K = [max(1, math.ceil(math.dist(E[i], E[(i+1) % len(E)])/paso)) for i in range(len(E))]; E, I = [[tuple(V(q[i]).lerp(V(q[(i+1) % len(q)]), j/k)) for i, k in enumerate(K) for j in range(k)] for q in (E, I)]
     A = [[S(*p, -.004) for p in E], [S(*p, o1) for p in E], [S(*p, o1) for p in I], [S(*p, o0) for p in I]]; m = len(E); vs = [p for q in A for p in q]; fs = [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(3) for j in range(m)]
     q = [vs[i] for i in fs[m]]; no = (q[1]-q[0]).cross(q[2]-q[0]); fuera = S(y, z, 1)-S(y, z, 0); P.ab.add(P.npr); P.add(vs, fs if no.dot(fuera) > 0 else [t[::-1] for t in fs], col)

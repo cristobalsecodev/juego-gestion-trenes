@@ -4,9 +4,12 @@ La textura es la misma en los dos costados: r = s*y es la distancia al centro ha
 import os, sys, math, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); COCHES = os.path.join(AQUI, '..'); sys.path[:0] = [AQUI, os.path.join(AQUI, '../../vagones/renfe_mmc3/fuente')]
 import plataforma as pl; from plataforma import V, sin, cos, pi, co, geo
-b8 = co.cargar('modelo_8000', COCHES+'/renfe_8000/fuente/modelo.py'); m10 = co.cargar('modelo_10000', COCHES+'/renfe_10000/fuente/modelo.py'); aro = b8.aro; B = '@sucio'
+b8 = co.cargar('modelo_8000', COCHES+'/renfe_8000/fuente/modelo.py'); m10 = co.cargar('modelo_10000', COCHES+'/renfe_10000/fuente/modelo.py'); ESQ = 3.1; B = '@sucio'
 BOGIES = {'minden': (b8.bogie, b8.EMPATE, b8.RR), 'gran_confort': (m10.bogie, m10.EMPATE, m10.RR)}
 v3 = m10.tx.v3; rgb = m10.tx.rgb
+def aro(P, S, y, z, w, h, g, r, col, **k):
+    """el marco de los 8000, con las esquinas de fuera lo bastante cerradas para tapar las del hueco de la chapa"""
+    b8.aro(P, S, y, z, w, h, g, r, col, re=min(r+g, ESQ*g), **k)
 C = None                                                                       # el coche que se esta haciendo
 
 class Coche:
