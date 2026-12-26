@@ -139,7 +139,7 @@ El material se dibuja por un solo lado: una cara del revés deja un hueco en el 
 
 Un rótulo o una banda pegados a menos de 2,5 mm de la chapa parpadean al alejarse, y en los renders de Blender tampoco se nota. Lo que va pintado se incrusta: la chapa se recorta con su forma y la pieza ocupa el hueco. En el [molde de unidades](../modelos/unidades/comun/README.md) lo hace la opción `enrasado` de `Coche`.
 
-Se comprueba con `python modelos/comprobar_parpadeo.py <GLB…>`, que falla si pasa en más del 0,1 % de lo que se ve. Lo cumplen el 102, el 103, el 449, el 594 y el 599. Los demás trenes son anteriores a esta regla y todavía no se han repasado.
+Se comprueba con `python modelos/comprobar_parpadeo.py <GLB…>`, que falla si pasa en más del 0,1 % de lo que se ve. Lo cumplen el 102, el 103, el 449, el 594, el 599 y la Euro 4000. Los demás trenes son anteriores a esta regla y todavía no se han repasado.
 
 ## Presupuesto de triángulos
 

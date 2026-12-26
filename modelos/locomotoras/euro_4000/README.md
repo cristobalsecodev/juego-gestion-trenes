@@ -1,6 +1,6 @@
 # Euro 4000, serie 335 (335.001)
 
-Locomotora diésel-eléctrica de mercancías de seis ejes, construida en Albuixech (Valencia) por Vossloh, hoy Stadler. Es la 335.001, con la decoración blanca y gris de fábrica. Está hecha desde cero con scripts de Blender, a escala real y en metros.
+Locomotora diésel-eléctrica de mercancías de seis ejes, construida en Albuixech (Valencia) por Vossloh, hoy Stadler. Es la 335.001, con la decoración lima y blanca de Captrain España, que ya llevaba en 2020. Está hecha desde cero con scripts de Blender, a escala real y en metros.
 
 ![Vista de tres cuartos](renders/tres_cuartos.jpg)
 
@@ -12,9 +12,9 @@ Más vistas en [`renders/`](renders).
 
 | Archivo | Triángulos | Para qué |
 |---|---|---|
-| `Euro_4000_LOD0.glb` | 119 312 | Primeros planos. Trae la animación |
-| `Euro_4000_LOD1.glb` | 38 280 | Uso general |
-| `Euro_4000_LOD2.glb` | 7 800 | Vista lejana |
+| `Euro_4000_LOD0.glb` | 119 696 | Primeros planos. Trae la animación |
+| `Euro_4000_LOD1.glb` | 38 940 | Uso general |
+| `Euro_4000_LOD2.glb` | 7 434 | Vista lejana |
 | `fuente/Euro_4000.blend` | — | Los tres niveles, en colecciones, con las texturas dentro |
 
 Texturas de LOD0: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
@@ -27,7 +27,20 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md). Además lleva
 - Al ser diésel, no lleva pantógrafos.
 - Animación de LOD0: `Ruedas_avance` (una vuelta, en bucle).
 - Los dos costados son distintos. Mirando hacia el extremo 1, los calderines de aire van a la izquierda y el panel de baterías, a la derecha.
+- El rótulo del costado no está en el mismo sitio en los dos lados: siempre queda más cerca de la rejilla de aire que del otro extremo.
 - Los nervios del costado son geometría en LOD0 y LOD1. En LOD2 el panel es liso.
+
+## Decoración
+
+| Zona | Color |
+|---|---|
+| Cabinas y esquinas del testero | Lima, `#afd01c` |
+| Costados, centro del testero y triángulo de debajo de la ventanilla | Blanco, `#dfe2e2` |
+| Banda baja de la caja y faldones | Negro, `#25282b` |
+| Techo | Gris, `#5d6366`, más oscuro por el hollín en el centro |
+| Viga de topes | Gris azulado, `#465257` |
+
+Los límites entre colores y el sitio y tamaño de los rótulos se han medido en las fotos. Los tonos están ajustados a ojo sobre ellas: no se ha encontrado la carta de colores. El rótulo «CAPTRAIN» con su arco de óvalos está dibujado trazo a trazo a partir de las fotos, no es el archivo de la marca.
 
 ## Medidas
 
@@ -50,6 +63,10 @@ Fuentes: Wikipedia [en inglés](https://en.wikipedia.org/wiki/Stadler_Euro), [en
 [335-013](https://commons.wikimedia.org/wiki/File:335-013_ECR_en_Alsasua.jpg),
 [Di 12 de CargoNet](https://commons.wikimedia.org/wiki/File:CargoNet_Di_12_Euro_4000_L%C3%B8nsdal_-_Bolna.jpg),
 [E 4022 de VFLI](https://commons.wikimedia.org/wiki/File:E_4022_VFLI_%2B_fret_grumes_%C3%A0_Gallargues_par_Cramos.JPG),
+335 en Captrain: [335.001 en 2024](https://commons.wikimedia.org/wiki/File:Captrain_335.001_%2B_335.037_(53938768056).jpg),
+[335.001 en 2020](https://commons.wikimedia.org/wiki/File:Captrain_335.001_-_49935552738.jpg),
+[335.003 de frente](https://commons.wikimedia.org/wiki/File:Captrain_335.003_(52659773530).jpg),
+[335.003 desde arriba](https://commons.wikimedia.org/wiki/File:Captrain_335.003_%2B_Takargo_6005_(51703810317).jpg),
 [versión de Israel](https://commons.wikimedia.org/wiki/File:Euro_4000_Israel_Railways.JPG).
 
 ## Volver a generarlo
@@ -66,7 +83,8 @@ Todo sale en `fuente/salida/`. `python render.py rapido LOD1 morro` hace una pru
 
 ## Pendiente
 
-- Sin logotipos: «vossloh» va con una letra corriente, no con la de la marca, y falta el emblema redondo del frente.
+- Va limpia, con poca suciedad. Las de verdad llevan el lima desconchado y restos de otras pinturas.
+- De los textos pequeños de la banda negra solo están el número, la velocidad y el nombre de la empresa, en sitios aproximados.
 - Los bogies, los bajos y el equipo del techo están aproximados a partir de fotos.
 - El interior de cabina que se ve desde fuera es sencillo. La vista del maquinista usa [su propia cabina](../../cabinas/README.md).
 - No se ha probado en Unity.

@@ -15,7 +15,7 @@ sin, cos, pi = math.sin, math.cos, math.pi; ROT = Matrix.Rotation(pi, 4, 'Z'); I
 TOPES, ALTO, RR, PIV, EMP, W = 23.02, 4.264, .5335, 14.0, 3.60, 2.85/2; YB, YT = PIV/2, TOPES/2
 # ---- medidas tomadas de las fotos (ver README)
 YC = 8.33                                                               # corte entre la caja recta y la cabina
-ZB, ZN, ZL, ZT = 1.24, 1.42, 2.41, 4.05                                 # bajo de la caja, bajo del testero, junta negra, techo
+ZB, ZN, ZL, ZT, ZO = 1.24, 1.42, 2.41, 4.05, 1.62                       # bajo de la caja, bajo del testero, junta negra, techo, faros bajos
 PER = np.array([(0, 11.04), (1.42, 11.04), (2.0, 11.08), (2.41, 11.09), (2.69, 11.02), (2.97, 10.88), (3.2, 10.73), (3.47, 10.50), (3.69, 10.22), (3.85, 9.93), (3.98, 9.60), (4.05, 9.30), (4.2, 8.4), (4.6, 6.5)])   # perfil del testero en el eje
 from scipy.interpolate import PchipInterpolator
 YF = PchipInterpolator(*PER.T); DYF = YF.derivative()
@@ -23,13 +23,15 @@ YF = PchipInterpolator(*PER.T); DYF = YF.derivative()
 # ================= SUPERFICIE DE LA CAJA =================
 paso = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 rmax = r269.tt4.geo.rmax
+ZP = lambda x: 2.06+.27*np.clip((x-.8)/.5, 0, 1)**1.5                    # linea del pliegue de las esquinas del testero
 def f(x, y, z):
     """negativa dentro. Interseccion suavizada de costado, faldon del techo, testero y techo"""
     x, y, z = np.abs(np.asarray(x, float)), np.abs(np.asarray(y, float)), np.asarray(z, float)
     w = W-.09*np.maximum(0, y-9.4)-.075*np.clip(z-ZL, 0, 1)*np.clip((y-8.5)/.9, 0, 1)
     S = rmax(x-w, .777*(x+(W-w)*.6-1.33)+.629*(z-3.37), .06)
-    foco = .085*np.exp(-(((x-.96)/.30)**4+((z-1.62)/.165)**4)); pod = .10*np.exp(-(x/.62)**4)*paso(3.62, 3.76, z)
-    F = (y-YF(z)+.305*x*x-foco-pod)/np.sqrt(1+DYF(z)**2)
+    foco = np.maximum(0, .305*(x*x-.5625)+.045)*np.exp(-np.abs((x-.93)/.33)**6-np.abs((z-ZO)/.185)**6); pod = .11*np.exp(-(x/.68)**6)*paso(3.62, 3.72, z)      # bultos de los faros bajos, con la cara plana, y del faro alto
+    plie = .034*paso(.55, .95, x)*paso(-.02, .04, ZP(x)-z)      # pliegue de las esquinas, bajo la junta
+    F = (y-YF(z)+.305*x*x-foco-pod+plie)/np.sqrt(1+DYF(z)**2)
     B = rmax(F, S, .03+.20*paso(2.43, 2.95, z)); return rmax(B, z-(ZT-.02*x*x), .07)
 def bis(g, a, b):
     a, b = np.broadcast_arrays(np.asarray(a, float), np.asarray(b, float)); a = a.copy(); b = b.copy()
@@ -101,7 +103,9 @@ def nariz(C, lv, off=0., interior=False):
         zc = [z for z in seccion(lv)[:, 1] if ZB < z < top-.02]; bor = [(0, z) for z in zc]+e+[(a+(b-a)*k/n, ZN) for k in range(1, n)]+e2+[(um, z) for z in zc[::-1]]+[(u, top) for u in us[::-1]]
     gu = np.linspace(0, um, max(10, round(um/h))); gz = np.linspace(ZN if not interior else 1.8, top, max(6, round((top-ZN)/h/.9))); G = [(u, z) for z in gz[1:-1] for u in gu[1:-1]]
     if not interior and lv < 2: e3 = fi(*F(1.30, 2.0)[:2]); G += [(c, z) for c in np.linspace(e3-.10, e3+.10, 9 if lv == 0 else 4) for z in np.linspace(ZN+.03, ZL-.03, 7 if lv == 0 else 3)]+[(um-c, z) for c in np.linspace(e3-.10, e3+.10, 9 if lv == 0 else 4) for z in np.linspace(ZN+.03, ZL-.03, 7 if lv == 0 else 3)]
-    piel(C, bor, [] if interior else [[(u, ZN+.001), (u, ZL)] for u in (ue, um-ue)], hue, G, mapa, uvf, h*.42, interior)
+    if not interior and lv < 2:                                         # malla mas fina en los faros y en el pliegue
+        q = .032 if lv == 0 else .085; g = [(fi(*F(x, ZO)[:2]), z) for x in np.arange(.56, 1.27, q) for z in np.arange(ZN+.02, 1.86, q)]+([(fi(*F(x, 2.1)[:2]), z) for x in np.arange(.58, 1.27, .05) for z in ZP(x)+np.array([-.055, -.035, -.018, -.002, .016, .034])] if lv == 0 else []); G = [(u, z) for u, z in G if min((abs(u-a)+abs(z-b) for a, b in g+[(um-a, b) for a, b in g]), default=9) > q*.8]+g+[(um-u, z) for u, z in g]
+    piel(C, bor, [] if interior else [[(u, ZN+.001), (u, ZL)] for u in (ue, um-ue)], hue, G, mapa, uvf, h*(.42 if interior or lv == 2 else .22), interior)
     if interior: return
     A = np.array([0, -YC]); an = np.array([mapa(np.array([(u, top)]))[0][0] for u in us]); ks = ((1, .93, .84, .70, .45, 0), (1, .9, .7, .4, 0), (1, .75, 0))[lv]; rg = [an]     # tapa del techo
     for k in ks[1:]: q = A+(an[:, :2]-A)*k; rg.append(np.c_[q, bis(lambda z: f(q[:, 0], q[:, 1], z), 3.4, 4.7)])
@@ -136,7 +140,7 @@ def caja(lv):
             if t.mean() < tz(3.31): return [tex.uv_techo(s*k, a[1]) for k, a in zip(t, p)]
             m = p[:, 1].mean() > 0; return [tex.uv_lado(max(a[1], 1e-5) if m else min(a[1], -1e-5), a[2], int(m)) for a in p]
         q = lambda P: [(y, tz(z)) for y, z in P]; hue = [q(rr(tex.CY0, tex.CY1, tex.CZ0, tex.CZ1, 0, 1))]
-        if lv < 2: hue += [q(rr(min(a, b), max(a, b), 1.32, 3.17, .07, nr)) for a, b in PUE]+[q(rr(*REJ, 0, 1))]+[q(rr(a, b, 3.44, 3.84, 0, 1)) for a, b in LUM]
+        if lv < 2: hue += [q(rr(min(a, b), max(a, b), 1.49, 3.17, .07, nr)) for a, b in PUE]+[q(rr(*REJ, 0, 1))]+[q(rr(a, b, 3.44, 3.84, 0, 1)) for a, b in LUM]
         piel(C, [(-YC, 0), (YC, 0), (YC, tt[-1]), (-YC, tt[-1])], [[(-YC, t), (YC, t)] for t in tt[1:-1]]+([[(0, 0), (0, tt[-1])]]), hue, [], mapa, uvf, .1); acanalado(C, lv, s)
     me = bpy.data.meshes.new('Caja'); me.from_pydata([tuple(v) for v in C.v], [], C.f); u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.array(C.uv, np.float32).ravel())
     for p in me.polygons: p.use_smooth = True
@@ -148,9 +152,8 @@ def rotulo(P, R, fn, a0, a1, z0, z1, out, n=4):
     for k in range(n):
         u, v = k/n, (k+1)/n; a, b = a0+(a1-a0)*u, a0+(a1-a0)*v; lamina(P, [fn(a, z0), fn(b, z0), fn(b, z1), fn(a, z1)], '#uv', out, [tex.uv_rect(R, u, 0), tex.uv_rect(R, v, 0), tex.uv_rect(R, v, 1), tex.uv_rect(R, u, 1)])
 def faro(P, o, r, col, aro='alu'):
-    """faro redondo que mira hacia -Y"""
-    o = V(o); d = V((0, -1, 0)); P.lathe(o+V((0, .16, 0)), d, [(r*1.05, 0), (r*1.05, .16), (r, .175), (r*.9, .175), (r*.86, .165)], 20, 'blanco', False)
-    P.lathe(o, d, [(r*.99, 0), (r*.99, .022), (r*.86, .022), (r*.84, .008)], 20, aro, False); P.lathe(o, d, [(r*.88, .006), (r*.5, .018), (0, .022)], 18, col)
+    """faro redondo que mira hacia -Y, con su aro, encajado en el bulto"""
+    o = V(o); d = V((0, -1, 0)); P.lathe(o, d, [(r*1.05, -.03), (r*1.05, .010), (r*.99, .020), (r*.90, .020), (r*.86, .008)], 24, aro, False); P.lathe(o, d, [(r*.88, .008), (r*.5, .017), (0, .020)], 20, col)
 
 def cabina(P, G):
     lv = P.lv; d1 = lv == 0; d2 = lv < 2; DF = (0, -1, 0); h = (.16, .25, .5)[lv]
@@ -172,45 +175,52 @@ def cabina(P, G):
         p = Sd(-9.45, 2.98, .16); P.box(p+V((-.075, -.05, -.21)), p+V((.075, .03, .21)), 'negro', .03); lamina(P, [p+V((a, .032, b)) for a, b in ((-.06, -.18), (.06, -.18), (.06, .18), (-.06, .18))], 'pulido', (0, 1, 0))
         # ---- faros bajos: dos por lado
         for x, c in ((1.06, '$faro'), (.83, 'optica')):
-            p = F(x, 1.62, .0); faro(P, (s*x, p.y-(.055 if x > 1 else .012), 1.62), .108, c)
+            p = F(.95, ZO); p.y -= .008; faro(P, (s*x, p.y, ZO), .106, c)
             if d1 and x < 1:
-                for a, b in [(0, 0)]+[(.045*cos(k*pi/3), .045*sin(k*pi/3)) for k in range(6)]+[(.078*cos(k*pi/6), .078*sin(k*pi/6)) for k in range(12)]: P.lathe((s*x+a, p.y-.026, 1.62+b), DF, [(.010, 0), (.007, .008), (0, .009)], 6, 'alu')
-        p = F(s*.56, 1.575); P.box(p+V((-.075, -.045, -.045)), p+V((.075, .03, .045)), 'blanco', .008); P.box(p+V((-.035 if s > 0 else -.06, -.062, -.035)), p+V((.06 if s > 0 else .035, -.04, .035)), 'rojo', .006)
+                for a, b in [(0, 0)]+[(.045*cos(k*pi/3), .045*sin(k*pi/3)) for k in range(6)]+[(.078*cos(k*pi/6), .078*sin(k*pi/6)) for k in range(12)]: P.lathe((s*x+a, p.y-.019, ZO+b), DF, [(.012, 0), (.008, .008), (0, .009)], 6, 'alu')
+        p = F(s*.50, 1.555); P.box(p+V((-.075, -.05, -.045)), p+V((.075, .03, .045)), 'lima', .008); P.box(p+V((-.055, -.058, -.030)), p+V((.055, -.04, .030)), 'lima', .004)
         # luces rojas bajo el parabrisas y pasamanos del testero
         p = F(s*.49, 2.66); P.box(p+V((-.05, -.075, -.055)), p+V((.05, .02, .055)), 'rojo', .012)
         if d2:
             fr = lambda x, z, o: F(s*x, z, o); P.tube([fr(1.03, 1.78, -.01), fr(1.03, 1.80, .05), fr(1.03, 2.11, .05), fr(1.03, 2.13, -.01)], .011, 7, 'blanco', bend=.02, seg=2); P.tube([fr(1.03, 2.11, .0), fr(1.03, 2.11, .05), fr(.75, 2.045, .055), fr(.45, 2.0, .055), fr(.45, 2.0, -.01)], .011, 7, 'blanco', bend=.03, seg=3)
         # rejillas de ventilacion a los lados del faro alto
-        n = 7 if d2 else 0
-        for k in range(n):
-            a = .40+.052*k; zt = 3.93-.012*k; b = a-.03; w = .012; lamina(P, [F(s*(a-w), 3.80, .003), F(s*(a+w), 3.80, .003), F(s*(b+w), zt, .003), F(s*(b-w), zt, .003)], 'reja', DF)
-            if d1: P.viga(F(s*(a+w+.008), 3.80, .004), F(s*(b+w+.008), zt, .004), .016, .014, DF, 'blanco', .003)
+        if d2:
+            lado = lambda u, v: (s*((.335+.265*u)*(1-v)+(.325+.195*u)*v), 3.775+(.175-.035*u)*v); G_ = lambda u, v, o: F(*lado(u, v), o); m = 5 if d1 else 2
+            for i in range(m): lamina(P, [G_(i/m, 0, .006), G_((i+1)/m, 0, .006), G_((i+1)/m, 1, .006), G_(i/m, 1, .006)], 'reja', DF)
+            for k in range(8 if d1 else 6): u = k/(7 if d1 else 5); P.viga(G_(u, -.02, .012), G_(u, 1.02, .012), .011 if d1 else .016, .012, DF, 'lima', 0)
+            for v in (0, 1): P.tube([G_(u, v, .012) for u in np.linspace(-.04, 1.04, 5 if d1 else 3)], .012, 6, 'lima')
         # ---- pasamanos de la puerta, puerta y cierres
         for y in (-8.25, -7.55):
-            if d2: P.tube([(s*(W-.01), y, 3.05), (s*(W+.028), y, 3.02), (s*(W+.055), y, 2.90), (s*(W+.055), y, 1.27), (s*(W-.01), y, 1.25)], .013, 7, 'blanco', bend=.05, seg=3)
+            if d2: P.tube([(s*(W-.01), y, 3.05), (s*(W+.028), y, 3.02), (s*(W+.055), y, 2.90), (s*(W+.055), y, 1.12), (s*(W-.03), y, 1.09)], .014, 7, 'blanco', bend=.05, seg=3)
+            if d1: P.box((s*(W-.01), y-.03, 1.48), (s*(W+.05), y+.03, 1.505), 'blanco', .004)
         if d2:
-            pu = rr(-8.16, -7.66, 1.32, 3.17, .07, 3 if d1 else 1); fn = lambda y, z, o=0.: V((s*(W+o), y, z)); lamina(P, [fn(y, z, -.022) for y, z in pu], 'blanco', X); marco(P, pu, fn, -.010, .010, -.03, .006, 'blanco')
-            lamina(P, [fn(y, z, -.020) for y, z in rr(-8.12, -7.70, 1.345, 1.37, 0, 1)], 'goma', X)
+            pu = rr(-8.16, -7.66, 1.49, 3.17, .07, 3 if d1 else 1); fn = lambda y, z, o=0.: V((s*(W+o), y, z)); lamina(P, [fn(y, z, -.022) for y, z in pu], 'blanco', X); marco(P, pu, fn, -.010, .010, -.03, .006, 'blanco')
+            lamina(P, [fn(y, z, -.020) for y, z in rr(-8.12, -7.70, 1.515, 1.54, 0, 1)], 'goma', X)
             for z in (2.46, 1.93): P.box((s*(W-.021), -7.80, z-.04), (s*(W-.010), -7.67, z+.04), 'negro', .003); P.box((s*(W-.012), -7.77, z-.012), (s*(W+.012), -7.69, z+.012), 'acero', .004)
         # ---- piezas sueltas del bajo de la cabina
         if d2:
             P.box((s*(W-.02), -9.72, 1.36), (s*(W+.02), -9.60, 1.50), 'negro', .01)
-            P.prism([(s*(W-.02), 1.16), (s*(W+.05), 1.20), (s*(W+.05), 1.36), (s*(W-.02), 1.42)], 'y', -8.92, -8.74, 'blanco')
+            P.prism([(s*(W-.02), 1.16), (s*(W+.05), 1.20), (s*(W+.05), 1.36), (s*(W-.02), 1.42)], 'y', -8.92, -8.74, 'bastidor')
         # ---- viga de topes y topes
-        x = .975*s; P.cyl((x, -10.90, 1.06), (x, -11.24, 1.06), .125, 18, 'bastidor', bev=.01 if d1 else 0); P.cyl((x, -11.22, 1.06), (x, -11.46, 1.06), .098, 16, 'hierro'); P.box((x-.19, -10.965, .89), (x+.19, -10.92, 1.23), 'bastidor', .01)
+        x = .975*s; P.cyl((x, -10.90, 1.06), (x, -11.24, 1.06), .125, 18, 'viga', bev=.01 if d1 else 0); P.cyl((x, -11.22, 1.06), (x, -11.46, 1.06), .098, 16, 'hierro'); P.box((x-.19, -10.965, .89), (x+.19, -10.92, 1.23), 'viga', .01)
         if d1:
             for a in (-.155, .155):
                 for b in (.93, 1.19): P.bolt((x+a, -10.965, b), DF, .020, 'acero')
-        q = [(s*a, b) for a, b in ((.60, .925), (.635, .885), (1.30, .885), (1.335, .925), (1.335, 1.205), (1.30, 1.245), (.74, 1.245), (.70, 1.215))][::s]; rg = []
-        for y, k in ((-11.405, 1.), (-11.462, 1.), (-11.480, .96), (-11.504, .60), (-YT, .0)): rg.append([V((x+(a-x)*k, y, 1.06+(b-1.06)*k)) for a, b in q])
-        P.loft(rg, 'hierro'); lamina(P, [V((s*a, b, 1.362)) for a, b in ((.62, -10.93), (1.38, -10.93), (1.38, -10.60), (.62, -10.60))], '#uv', (0, 0, 1), UVR(tex.EST))
+        q = roundpoly([(.60, .885), (1.335, .885), (1.335, 1.245), (.705, 1.245)], [.05, .08, .09, .06], (4, 2, 1)[lv]); q = densa(q, .07) if d1 else q; m = len(q); per = [(-11.400, .97), (-11.455, 1.), (-11.468, .985), (-11.484, .80), (-11.498, .50), (-11.507, .22), (-YT, 0)] if d1 else [(-11.405, 1.), (-11.470, 1.), (-YT, 0)]      # plato abombado, con la marca de grasa en el centro
+        ov = lambda a, b: (.99+.235*cos(math.atan2((b-1.06)/.18, (a-.99)/.34)), 1.06+.105*sin(math.atan2((b-1.06)/.18, (a-.99)/.34)))
+        per = [(y, [(.99+(a-.99)*k, 1.06+(b-1.06)*k) for a, b in q] if k > .7 or not d1 else [(.99+(a-.99)*k*2, 1.06+(b-1.06)*k*2) for a, b in (ov(*w) for w in q)]) for y, k in per]; vs = [V((s*a, y, b)) for y, L in per for a, b in L]; k0 = len(P.c); P.add(vs, [tuple(range(m))]+[(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(len(per)-1) for j in range(m)], 'tope')
+        if d1: P.c[k0+1+3*m:] = ['grasa']*(len(P.c)-k0-1-3*m); P.c[k0+1+3*m:k0+1+4*m] = ['tope']*m
+        lamina(P, [V((s*a, b, 1.366)) for a, b in ((.62, -10.93), (1.38, -10.93), (1.38, -10.60), (.62, -10.60))], '#uv', (0, 0, 1), UVR(tex.EST))
+        if d2:                                                          # estribo alto y toma electrica
+            P.box((s*.46, -11.03, 1.325), (s*.92, -10.90, 1.385), 'viga', .006); lamina(P, [V((s*a, b, 1.389)) for a, b in ((.48, -11.02), (.90, -11.02), (.90, -10.91), (.48, -10.91))], '#uv', (0, 0, 1), UVR(tex.EST))
+            P.box((s*.12, -11.035, 1.225), (s*.25, -10.93, 1.325), 'acero', .012); P.box((s*.115, -11.05, 1.315), (s*.255, -10.98, 1.335), 'viga', .004); P.box((s*1.33, -10.965, .90), (s*1.395, -10.93, 1.32), 'viga', .006)
         # peldanos colgados bajo los topes
         if d2:
             P.tube([(s*.72, -10.86, .92), (s*.72, -10.90, .47), (s*1.18, -10.90, .47), (s*1.18, -10.86, .92)], .022, 6, 'bastidor', bend=.02, seg=2); P.box((s*.72, -10.93, .455), (s*1.18, -10.78, .475), 'bastidor', .003)
         # mangas de freno, rojas y azules
         if d2:
             for x_, c in ((.30, 'rojo'), (.42, 'azul')):
-                x_ *= s; P.cyl((x_, -10.92, 1.09), (x_, -11.03, 1.09), .030, 8, c); P.box((x_-.012, -11.03, 1.09), (x_+.012, -11.0, 1.20), c, .004); P.tube([(x_, -11.02, 1.08), (x_, -11.12, 1.02), (x_+.01*s, -11.14, .80), (x_+.07*s, -11.10, .64), (x_+.15*s, -11.02, .72), (x_+.16*s, -10.93, .88)], .021, 8, 'goma', bend=.10); lamina(P, [(x_+a-.03*s, -10.946, b) for a, b in ((-.045, 1.23), (.045, 1.23), (.045, 1.33), (-.045, 1.33))], 'tapa', DF)
+                x_ *= s; P.cyl((x_, -10.92, 1.09), (x_, -11.03, 1.09), .030, 8, c); P.box((x_-.012, -11.03, 1.09), (x_+.012, -11.0, 1.20), c, .004); P.tube([(x_, -11.02, 1.08), (x_, -11.12, 1.02), (x_+.01*s, -11.14, .80), (x_+.07*s, -11.10, .64), (x_+.15*s, -11.02, .72), (x_+.16*s, -10.93, .88)], .021, 8, 'goma', bend=.10)
         # soporte inferior de la esquina, detras del faldon
         P.box((s*1.05, -10.62, .50), (s*1.395, -10.20, 1.40), 'bastidor', .01)
         if d2: P.tube([(s*1.40, -10.42, .74), (s*1.44, -10.44, .50), (s*1.38, -10.36, .36), (s*1.30, -10.30, .56)], .012, 6, 'cable', bend=.10)
@@ -225,14 +235,14 @@ def cabina(P, G):
         for a in (-.185, .185):
             for b in (2.13, 2.31): P.bolt((a, p.y-.035, b), DF, .012, 'acero')
     # ---- limpiaparabrisas
-    if d2: a, b = F(.02, 2.765, .035), F(.62, 2.99, .03); P.cyl(F(.02, 2.765, -.02), F(.02, 2.765, .045), .024, 8, 'negro'); P.tube([a, b], .009, 5, 'negro'); P.tube([F(.30, 2.86, .018), F(.62, 2.99, .018), F(.86, 3.07, .018)], .011, 5, 'goma')
+    if d2: P.cyl(F(.05, 2.765, -.02), F(.05, 2.765, .05), .026, 8, 'negro'); P.tube([F(.05, 2.765, .042), F(-.30, 2.89, .040), F(-.62, 2.99, .036)], .011, 5, 'negro'); P.tube([F(x, z, .020) for x, z in ((-.28, 2.855), (-.45, 2.925), (-.64, 2.995), (-.84, 3.07))], .012, 5, 'goma')
     # ---- viga delantera, enganche y husillo
-    P.box((-1.40, -10.94, .86), (1.40, -10.20, 1.36), 'bastidor', .015); P.box((-1.15, -10.90, .56), (1.15, -10.30, .87), 'negro', .01); P.box((-.30, -10.99, .90), (.30, -10.92, 1.22), 'bastidor', .012); P.box((-.045, -11.26, .99), (.045, -10.95, 1.09), 'hierro', .012)
+    P.box((-1.40, -10.94, .86), (1.40, -10.20, 1.36), 'viga', .015); P.box((-1.15, -10.90, .56), (1.15, -10.30, .87), 'negro', .01); P.box((-.30, -10.99, .90), (.30, -10.92, 1.21), 'viga', .012); P.box((-.045, -11.26, .99), (.045, -10.95, 1.09), 'hierro', .012)
     P.tube([(0, -11.22, 1.06), (0, -11.34, 1.10), (0, -11.41, 1.06), (0, -11.41, .98), (0, -11.34, .96)], .030, 8, 'hierro', bend=.04)
     if d2:
         for x in (-.075, .075): P.box((x-.012, -11.27, .76), (x+.012, -11.19, 1.05), 'hierro', .006)
         P.cyl((-.10, -11.23, .77), (.10, -11.23, .77), .024, 8, 'hierro'); P.cyl((0, -11.23, .86), (0, -11.23, .50), .020, 8, 'hierro'); P.tube([(-.065, -11.23, .60), (-.07, -11.23, .43), (0, -11.23, .38), (.07, -11.23, .43), (.065, -11.23, .60)], .02, 7, 'hierro', bend=.05, seg=3)
-        P.tube([(-1.30, -10.955, 1.31), (1.30, -10.955, 1.31)], .012, 6, 'cable')
+        P.box((-.36, -11.0, 1.34), (.36, -10.88, 1.375), 'viga', .006)
     # ---- quitapiedras en V
     for s in (1, -1):
         rg = [[V((s*x, y, z)) for x, y, z in q] for q in (((0, -11.09, .23), (0, -10.95, .63), (0, -10.93, .63), (0, -11.07, .23)), ((.93, -10.86, .23), (1.22, -10.68, .63), (1.22, -10.66, .63), (.93, -10.84, .23)))]; P.loft(rg, 'bastidor')
@@ -246,14 +256,16 @@ def cabina(P, G):
         for x in (-.4, 0, .4): P.box((x-.15, -10.36, 2.68), (x+.15, -10.30, 2.90), 'negro', .01); lamina(P, [(x+a, -10.298, b) for a, b in ((-.13, 2.70), (.13, 2.70), (.13, 2.88), (-.13, 2.88))], 'azul', (0, 1, 0))
         P.box((-.25, -9.62, 2.20), (.25, -9.16, 2.31), 'asiento', .03); P.box((-.24, -9.24, 2.30), (.24, -9.12, 2.92), 'asiento', .03); P.box((-.13, -9.22, 2.92), (.13, -9.13, 3.10), 'asiento', .02); P.cyl((0, -9.38, 1.80), (0, -9.38, 2.2), .06, 8, 'negro')
     # ---- unidad de aire acondicionado sobre la cabina
-    P.box((-.52, -9.30, 4.02), (.52, -8.45, 4.115), 'techo', .02); lamina(P, [(a, b, 4.117) for a, b in ((-.46, -9.22), (.46, -9.22), (.46, -8.53), (-.46, -8.53))], '#uv', (0, 0, 1), UVR(tex.MAL))
+    P.box((-.52, -9.30, 4.02), (.52, -8.45, 4.115), 'hollin', .02); lamina(P, [(a, b, 4.120) for a, b in ((-.46, -9.22), (.46, -9.22), (.46, -8.53), (-.46, -8.53))], '#uv', (0, 0, 1), UVR(tex.MAL))
 
 def centro(P, G):
     lv = P.lv; d1 = lv == 0; d2 = lv < 2; y0, y1, z0, z1 = REJ
     for s in (1, -1):
         X = (s, 0, 0); fn = lambda y, z, o=0.: V((s*(W+o), y, z)); uy = (lambda y: (y-y0)/(y1-y0)) if s > 0 else (lambda y: (y1-y)/(y1-y0))
         # ---- rejilla de aire: chapa perforada con marco y montante
-        o = -.02 if d2 else .004; lamina(P, [fn(a, b, o) for a, b in rr(y0, y1, z0, z1, 0, 1)], '#uv', X, [tex.uv_rect(tex.REJ, uy(a), (b-z0)/(z1-z0)) for a, b in rr(y0, y1, z0, z1, 0, 1)]); marco(P, rr(y0, y1, z0, z1, 0, 1), fn, -.03, .02, -.03, .012, 'blanco')
+        o = -.02 if d2 else .004
+        for a, b in ((y0, 6.18), (6.18, y1)): lamina(P, [fn(y, z, o) for y, z in rr(a, b, z0, z1, 0, 1)], '#uv', X, [tex.uv_rect(tex.REJ, u if s > 0 else 1-u, v) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))])
+        marco(P, rr(y0, y1, z0, z1, 0, 1), fn, -.03, .02, -.03, .012, 'blanco')
         P.box((s*(W-.02), 6.15, z0), (s*(W+.018), 6.21, z1), 'blanco', .003)
         if d2: P.tube([fn(4.13, 1.66, -.01), fn(4.13, 1.68, .03), fn(4.13, 2.82, .03), fn(4.13, 2.84, -.01)], .010, 6, 'blanco', bend=.02, seg=2); P.box(fn(4.06, 2.0, -.01), fn(4.10, 2.05, .01), 'acero', .003)
         # ---- faldon del techo: persianas y malla
@@ -262,8 +274,8 @@ def centro(P, G):
             q = [(a, 3.44), (b, 3.44), (b, 3.84), (a, 3.84)]
             if k == 0 and d2:
                 lamina(P, [pt(y, z, -.09) for y, z in q], 'reja', (s, 0, 1)); n = 7
-                for j in range(n+1): z = 3.44+.40*j/n; A, B = pt(a, z, .004), pt(b, z, .004); w = V((s*.25, 0, -.55)).normalized()*.03; lamina(P, [A-w*.2, B-w*.2, B-V((s*.07, 0, .025)), A-V((s*.07, 0, .025))], 'techo', (s*.3, 0, 1))
-                for j in range(1, 9) if d1 else (): y = a+(b-a)*j/9; P.viga(pt(y, 3.45, -.03), pt(y, 3.83, -.03), .012, .05, (s, 0, .8), 'techo', 0)
+                for j in range(n+1): z = 3.44+.40*j/n; A, B = pt(a, z, .004), pt(b, z, .004); w = V((s*.25, 0, -.55)).normalized()*.03; lamina(P, [A-w*.2, B-w*.2, B-V((s*.07, 0, .025)), A-V((s*.07, 0, .025))], 'hollin', (s*.3, 0, 1))
+                for j in range(1, 9) if d1 else (): y = a+(b-a)*j/9; P.viga(pt(y, 3.45, -.03), pt(y, 3.83, -.03), .012, .05, (s, 0, .8), 'hollin', 0)
             else:
                 o = -.015 if d2 else .004; R = tex.MAL
                 for j in range(2): u, v = a+(b-a)*j/2, a+(b-a)*(j+1)/2; lamina(P, [pt(u, 3.44, o), pt(v, 3.44, o), pt(v, 3.84, o), pt(u, 3.84, o)], '#uv', (s, 0, 1), UVR(R))
@@ -273,26 +285,42 @@ def centro(P, G):
         for y in (-8.27, -5.25, -2.0, 1.04, 3.25, 8.27) if d2 else (): P.viga(pt(y, 3.40, .003), pt(y, 3.94, .003), .035, .012, (s, 0, .8), 'techo', .002)
         # ---- textos del bastidor
         if d2:
-            for R, c, w, h in ((tex.NLA, -3.6, .42, .081), (tex.V12, -2.45, .165, .081)): rotulo(P, R, lambda a, z: fn(c+s*a, z, .003), -w/2, w/2, 1.35, 1.35+h, X, 1)
+            for R, c, w, h in ((tex.NLA, -.55, .42, .081), (tex.V12, 2.35, .165, .081), (tex.AVI, -4.4, .52, .10)): rotulo(P, R, lambda a, z: fn(c+s*a, z, .004), -w/2, w/2, 1.315, 1.315+h, X, 1)
             for e in (1, -1):
-                P.box(fn(e*5.55, 1.18, -.02), fn(e*5.70, 1.36, .055), 'blanco', .008); P.lathe(fn(e*6.0, 1.36, -.005), X, [(.05, 0), (.05, .012), (0, .014)], 12, 'negro')
-                for y in (e*6.55, e*7.15): P.prism([(s*(W-.02), 1.22), (s*(W+.004), 1.22), (s*(W+.004), 1.46)], 'y', y-.012, y+.012, 'blanco')
+                P.box(fn(e*5.55, 1.18, -.02), fn(e*5.70, 1.36, .055), 'bastidor', .008); P.lathe(fn(e*6.0, 1.36, -.005), X, [(.05, 0), (.05, .012), (0, .014)], 12, 'acero')
+                for y in (e*6.55, e*7.15): P.prism([(s*(W-.02), 1.22), (s*(W+.004), 1.22), (s*(W+.004), 1.44)], 'y', y-.012, y+.012, 'bastidor')
+            P.tube([(s*1.375, -4.5, 1.215), (s*1.375, 4.5, 1.215)], .016, 6, 'bogie')
+            for y in np.arange(-4.4, 4.5, 1.1) if d1 else (): P.box((s*1.33, y-.025, 1.10), (s*1.40, y+.025, 1.25), 'bastidor', 0)
         P.box((s*(W-.10), -9.36, ZB-.02), (s*(W-.004), 9.36, ZB+.02), 'bastidor', 0)
     P.box((-W+.01, -9.70, ZB), (W-.01, 9.70, ZB+.05), 'negro', 0)
     # ---- techo: extractor del freno, silencioso de escape, trampilla y dos ventiladores
-    for yc in (-3.60,): P.lathe((0, yc, 4.0), (0, 0, 1), [(.62, 0), (.62, .09), (.50, .15), (.20, .175), (0, .18)], 32, 'techo')
-    if d2: P.box((-.55, -5.30, 4.02), (.55, -5.06, 4.13), 'techo', .015); P.box((-.70, -7.9, 4.02), (.70, -5.5, 4.075), 'techo', .01)
-    P.loft([[V((x, y, z)) for x, z in ((-w, 4.0), (w, 4.0), (w, t-.05), (w-.06, t), (-w+.06, t), (-w, t-.05))] for y, w, t in ((-2.06, .50, 4.06), (-1.86, .56, 4.222), (1.10, .56, 4.240), (1.62, .56, 4.240), (2.08, .48, 4.05))], 'escape'); P.box((-.34, 1.08, 4.20), (.34, 1.58, ALTO), 'escape', .012)
-    for x in (-.17, .17): P.cyl((x, 1.33, 4.20), (x, 1.33, ALTO-.004), .12, 16, 'negro') if d2 else None; lamina(P, [(x+.115*cos(k*pi/6), 1.33+.115*sin(k*pi/6), ALTO+.0) for k in range(12)], 'reja', (0, 0, 1)) if d2 else None
-    if d2:
-        for y in (-1.2, -.3, .6): P.box((-.565, y-.02, 4.0), (.565, y+.02, 4.20), 'escape', .003)
-    P.loft([[V((x, y, z)) for x, z in ((-.62, 4.0), (.62, 4.0), (.60, t), (-.60, t))] for y, t in ((3.12, 4.03), (3.36, 4.10), (4.08, 4.10), (4.28, 4.03))], 'techo')
-    for yc in (5.28, 6.92):
-        P.lathe((0, yc, 3.98), (0, 0, 1), [(.76, 0), (.76, .165), (.735, .18), (.70, .18), (.69, .10)], 36, 'negro', False); n = 24 if d2 else 10; lamina(P, [(.70*cos(2*pi*k/n), yc+.70*sin(2*pi*k/n), 4.125) for k in range(n)], '#uv', (0, 0, 1), [tex.uv_rect(tex.VEN, .5+.49*cos(2*pi*k/n), .5+.49*sin(2*pi*k/n)) for k in range(n)])
-        if d2:
-            for a in range(4): t = pi/4+a*pi/2; P.box((.79*cos(t)-.04, yc+.79*sin(t)-.04, 4.0), (.79*cos(t)+.04, yc+.79*sin(t)+.04, 4.14), 'negro', .006)
+    def ventilador(yc, r, z):
+        """tambor con aspas, buje claro y rejilla; z = altura del borde"""
+        P.lathe((0, yc, 3.98), (0, 0, 1), [(r+.05, 0), (r+.05, z-4.0), (r+.03, z-3.98), (r, z-3.98), (r-.01, .06)], 32, 'negro', False); n = 32 if d1 else 20 if d2 else 10; L = lambda h: [(r*cos(2*pi*k/n), yc+r*sin(2*pi*k/n), h) for k in range(n)]
+        if not d1: lamina(P, L(z-.03), '#uv', (0, 0, 1), [tex.uv_rect(tex.VEN, .5+.49*cos(2*pi*k/n), .5+.49*sin(2*pi*k/n)) for k in range(n)])
+        else:
+            lamina(P, L(4.055), 'reja', (0, 0, 1))
+            for k in range(9):
+                t = 2*pi*k/9; q = lambda a, u, h: V((a*cos(t+u), yc+a*sin(t+u), h)); vs = [(q(.20, 0, z-.075), q(.20, .55, z-.03)), (q(r*.62, .06, z-.08), q(r*.62, .42, z-.04)), (q(r-.03, .10, z-.08), q(r-.03, .36, z-.05))]
+                for (a, b), (c, d) in zip(vs, vs[1:]): lamina(P, [a, c, d, b], 'acero', (0, 0, 1))
+            for a in (r*.55, r*.80): P.lathe((0, yc, z-.012), (0, 0, 1), [(a-.006, 0), (a-.006, .010), (a+.006, .010), (a+.006, 0)], 32, 'negro', False)
+            for k in range(8): t = pi*(k+.5)/4; c, d = cos(t), sin(t); P.viga((.2*c, yc+.2*d, z-.010), ((r+.01)*c, yc+(r+.01)*d, z-.010), .012, .012, (0, 0, 1), 'negro', 0)
+        if d2: P.lathe((0, yc, z-.05), (0, 0, 1), [(.27, 0), (.27, .050), (.255, .058), (.10, .062)], 24, 'tapa'); P.lathe((0, yc, z+.008), (0, 0, 1), [(.10, 0), (.10, .012), (0, .014)], 12, 'negro')
+    def cajon(y0, y1, w, z, col='hollin'):
+        P.loft([[V((x, y, h)) for x, h in ((-w-.05, 3.96), (w+.05, 3.96), (w, z), (-w, z))] for y in (y0, y1)], col)
+    cajon(-4.70, -2.50, .74, 4.085); ventilador(-3.60, .60, 4.165)
+    if d2: P.box((-.55, -5.30, 4.02), (.55, -5.06, 4.13), 'hollin', .015); cajon(-7.9, -5.5, .72, 4.085)
+    for y in np.arange(-7.7, -5.6, .3) if d1 else (): P.box((-.70, y-.02, 4.08), (.70, y+.02, 4.10), 'negro', 0)
+    m = (12, 8, 3)[lv]; arco = lambda w, t: [(w*cos(pi*k/m), 4.0+(t-4.0)*sin(pi*k/m)**.55) for k in range(m+1)]      # silencioso de escape, de lomo curvo
+    P.loft([[V((x, y, z)) for x, z in arco(w, t)] for y, w, t in ((-2.10, .46, 4.04), (-1.92, .54, 4.17), (-1.70, .58, 4.225), (1.10, .58, 4.240), (1.62, .57, 4.240), (1.90, .52, 4.17), (2.10, .46, 4.04))], 'escape'); P.box((-.34, 1.08, 4.19), (.34, 1.58, ALTO-.004), 'escape', .012)
+    for x in (-.17, .17): lamina(P, [(x+.115*cos(k*pi/6), 1.33+.115*sin(k*pi/6), ALTO) for k in range(12)], 'reja', (0, 0, 1)) if d2 else None
+    for y in (-1.45, -.70, .05, .80) if d2 else (): P.loft([[V((x*1.02, b, 4.0+(z-4.0)*1.03)) for x, z in arco(.58, 4.236)] for b in (y-.022, y+.022)], 'hollin')
+    cajon(3.05, 4.30, .74, 4.15)
+    for k in range(9) if d1 else (): P.box((-.66, 3.16+k*.125, 4.145), (.66, 3.20+k*.125, 4.165), 'negro', 0)
+    cajon(4.44, 7.76, .82, 4.075)
+    for yc in (5.28, 6.92): ventilador(yc, .71, 4.175)
     for x, y in ((-.72, -8.2), (.72, -8.2), (-.72, 8.2), (.72, 8.2), (.6, 2.55), (-.6, 2.55), (.6, -2.3), (-.6, -2.3)) if d1 else (): P.tube([(x, y-.05, 4.02), (x, y-.05, 4.09), (x, y+.05, 4.09), (x, y+.05, 4.02)], .010, 6, 'acero', bend=.04, seg=3)
-    if d2: P.cyl((.30, -2.30, 4.0), (.30, -2.30, 4.17), .025, 8, 'acero'); P.lathe((-.35, 2.62, 4.0), (0, 0, 1), [(.10, 0), (.10, .05), (.03, .08), (0, .09)], 12, 'tapa')
+    if d2: P.cyl((.62, -2.30, 4.0), (.62, -2.30, 4.17), .025, 8, 'acero'); P.lathe((-.35, 2.62, 4.0), (0, 0, 1), [(.10, 0), (.10, .05), (.03, .08), (0, .09)], 12, 'tapa')
     # ---- deposito de gasoleo, con el hueco de los calderines en el lado +X
     P.prism([(-1.30, .40), (-1.12, .18), (1.12, .18), (1.24, .30), (1.24, .43), (.66, .43), (.66, 1.24), (-1.30, 1.24)], 'y', -2.90, 4.18, 'tanque', .012 if d1 else 0)
     for y, e in ((-2.90, -1), (4.18, 1)): P.box((-1.20, y, .52), (1.20, y+e*.03, 1.24), 'tanque', 0)
@@ -300,7 +328,8 @@ def centro(P, G):
     for a, b in ((-3.23, -.90), (-.80, 1.49)):                            # calderines de aire principales
         P.lathe((1.02, a, .745), (0, 1, 0), [(.12, 0), (.24, .035), (.31, .12), (.31, b-a-.12), (.24, b-a-.035), (.12, b-a)], 26, 'deposito')
         for y in (a+.42, b-.42) if d2 else (): P.lathe((1.02, y-.02, .745), (0, 1, 0), [(.313, 0), (.318, 0), (.318, .04), (.313, .04)], 26, 'bastidor', False); P.box((1.30, y-.02, .80), (1.335, y+.02, 1.25), 'bastidor', .003)
-    lamina(P, [(-1.345, a, b) for a, b in ((-2.80, .62), (2.70, .62), (2.70, 1.17), (-2.80, 1.17))], '#uv', (-1, 0, 0), [tex.uv_rect(tex.BAT, u, v) for u, v in ((1, 0), (0, 0), (0, 1), (1, 1))]); P.box((-1.343, -2.82, .60), (-1.25, 2.72, 1.19), 'bastidor', .008)
+    lamina(P, [(-1.350, a, b) for a, b in ((-2.80, .62), (2.70, .62), (2.70, 1.17), (-2.80, 1.17))], '#uv', (-1, 0, 0), [tex.uv_rect(tex.BAT, u, v) for u, v in ((1, 0), (0, 0), (0, 1), (1, 1))]); P.box((-1.343, -2.82, .60), (-1.25, 2.72, 1.19), 'tanque', .008)
+    for y in (-2.1, -1.0, .1, 1.2, 2.3) if d1 else (): P.box((-1.385, y-.05, 1.13), (-1.34, y+.05, 1.20), 'bastidor', .004); P.tube([(-1.345, y-.10, .70), (-1.385, y-.10, .72), (-1.385, y+.10, .72), (-1.345, y+.10, .70)], .009, 5, 'acero')
     if d2:                                                              # tuberias, valvulas y cajas del bajo bastidor
         P.tube([(1.28, -3.6, 1.16), (1.28, 1.55, 1.16), (1.28, 1.92, 1.14), (1.28, 1.95, .78), (1.28, 1.60, .74)], .024, 8, 'tubo', bend=.12); P.cyl((1.28, -2.45, 1.16), (1.28, -1.72, 1.16), .045, 10, 'tubo'); P.cyl((1.28, .1, 1.16), (1.28, .75, 1.16), .045, 10, 'tubo')
         for y, z, w, h, c in ((2.18, .86, .13, .30, 'bastidor'), (2.48, .92, .10, .26, 'bastidor'), (2.95, .95, .15, .22, 'negro')): P.box((.95, y-w, z-h), (1.33, y+w, z+h), c, .012)
@@ -317,10 +346,13 @@ def centro(P, G):
 
 # ================= BOGIE (origen en el pivote, a la altura de los ejes; exterior hacia -Y) =================
 def bogie(P):
-    lv = P.lv; d1 = lv == 0; d2 = lv < 2; B = 'bastidor'; h = EMP/2; bv = .012 if d1 else 0
+    lv = P.lv; d1 = lv == 0; d2 = lv < 2; B = 'bogie'; h = EMP/2; bv = .012 if d1 else 0
     for s in (1, -1):
         X = (s, 0, 0)
-        P.prism([(-2.72, .84), (-2.45, .74), (2.45, .74), (2.72, .84), (2.72, .94), (2.40, 1.02), (-2.40, 1.02), (-2.72, .94)], 'x', s*1.02, s*1.20, B, bv)       # larguero
+        med = [(.55, .775), (.66, .67), (1.14, .67), (1.25, .775), (2.45, .775), (2.72, .84), (2.72, .95), (2.40, 1.03), (1.32, 1.03), (1.16, .975), (.64, .975), (.48, 1.03)] if d2 else [(2.45, .75), (2.72, .84), (2.72, .94), (2.40, 1.02)]
+        P.prism([(y, z) for y, z in med]+[(-y, z) for y, z in med[::-1]], 'x', s*1.02, s*1.20, B, 0)       # larguero, mas bajo entre ejes
+        for y in (-2.25, -1.55, -.35, .35, 1.55, 2.25) if d1 else (): P.box((s*1.19, y-.012, .79), (s*1.235, y+.012, 1.02), B, 0)
+        for e in (1, -1) if d2 else (): P.cyl((s*1.335, e*1.52, .905), (s*1.335, e*1.92, .905), .048, 12, 'hierro'); P.cyl((s*1.335, e*1.92, .905), (s*1.335, e*2.30, .905), .026, 8, 'acero'); P.box((s*1.19, e*1.44, .84), (s*1.375, e*1.53, .97), B, .006)      # amortiguadores de lazo
         for y in (-h, 0, h):
             # caja de grasa con alas, un muelle helicoidal a cada lado y tapa redonda
             P.box((s*.98, y-.17, .36), (s*1.20, y+.17, .72), B, .02); P.box((s*1.0, y-.53, .335), (s*1.22, y+.53, .395), B, .01); P.lathe((s*1.19, y, RR), X, [(.135, 0), (.135, .045), (.115, .065), (.075, .068), (.07, .10), (0, .105)], 20, 'polvo' if d2 else B)
@@ -328,7 +360,7 @@ def bogie(P):
                 for k in range(6): a = k*pi/3+.3; P.bolt((s*1.25, y+.098*cos(a), RR+.098*sin(a)), X, .012, 'acero')
             for k in (1, -1):
                 q = lambda z: V((s*1.11, y+k*.38, z))
-                if d1: P.coil(q(.395), q(.77), .100, .021, 5.6, 'muelle', seg=12, n=6); P.cyl(q(.395), q(.77), .055, 10, 'negro')
+                if d1: P.coil(q(.395), q(.77), .100, .021, 5.2, 'muelle', seg=9, n=5); P.cyl(q(.395), q(.77), .055, 10, 'negro')
                 else: P.cyl(q(.395), q(.77), .115, 10, 'muelle')
                 if d2:                                                   # zapata y portazapata
                     y_ = y+k*(RR+.03); P.box((s*.81, min(y_, y_+k*.05), RR-.15), (s*.92, max(y_, y_+k*.05), RR+.15), 'hierro', .008); P.viga((s*.865, y_+k*.06, RR), (s*.865, y_+k*.10, .90), .05, .035, X, B, .003)
@@ -350,6 +382,7 @@ def bogie(P):
                 P.prism([(e*2.36, .70), (e*2.70, .76), (e*2.72, 1.08), (e*2.36, 1.12)], 'x', s*1.12, s*1.36, B, .008 if d1 else 0); P.tube([(s*1.20, e*2.50, .74), (s*1.10, e*2.52, .40), (s*.90, e*2.46, .20), (s*.87, e*2.38, .10)], .018, 7, 'cable', bend=.10)
             P.tube([(s*1.225, -2.3, .985), (s*1.225, 2.3, .985)], .014, 6, 'cable'); P.tube([(s*1.225, -2.3, .955), (s*1.225, 1.2, .955)], .009, 5, 'tubo')
             P.tube([(s*1.24, -.60, .97), (s*1.36, -.50, .82), (s*1.36, -.30, .62), (s*1.22, -.18, .50)], .018, 7, 'cable', bend=.14)
+            for y, k in ((-1.95, .30), (1.35, -.26), (2.05, -.30)) if d1 else (): P.tube([(s*1.21, y, .99), (s*1.33, y+k*.3, 1.10), (s*1.35, y+k, .86), (s*1.24, y+k*1.2, .60)], .015, 6, 'cable', bend=.12)
     for y in (-2.66, -.90, .90, 2.66): P.box((-1.04, y-.10, .80), (1.04, y+.10, 1.0), B, .012)      # traviesas
     P.box((-.45, -.95, .84), (.45, .95, 1.03), 'negro', .02)
     for y in (-h, 0, h):                                                 # un motor suspendido por la nariz en cada eje
@@ -358,7 +391,7 @@ def eje(P):
     p = [(.09, .77), (.09, .94), (.15, .94), (.18, .90), (.36, .885), (.45, .925), (.515, .932), (.5325, .925), (.5335, .87), (.537, .842), (.546, .828), (.5615, .818), (.5615, .806), (.548, .797), (.45, .797), (.42, .815), (.20, .83), (.15, .77)]
     for s in (1, -1):
         if P.lv < 2:
-            k = len(P.c); n = P.sg(44); P.lathe((0, 0, 0), (1, 0, 0), [(r, a*s) for r, a in p+p[:1]], 44, 'rueda', False); P.c[k+7*n:k+12*n] = ['pulido']*(5*n); P.c[k+3*n:k+4*n] = ['disco']*n       # el disco de freno va en la propia rueda
+            k = len(P.c); n = P.sg(40); P.lathe((0, 0, 0), (1, 0, 0), [(r, a*s) for r, a in p+p[:1]], 40, 'rueda', False); P.c[k+7*n:k+12*n] = ['pulido']*(5*n); P.c[k+3*n:k+4*n] = ['disco']*n       # el disco de freno va en la propia rueda
         else: P.lathe((0, 0, 0), (s, 0, 0), [(0, .92), (.5335, .925), (.537, .842), (.5615, .81), (0, .797)], 44, 'rueda', False)
         P.cyl((s*.93, 0, 0), (s*1.03, 0, 0), .08, 12, 'acero')
         if P.lv == 0:
