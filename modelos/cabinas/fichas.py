@@ -17,6 +17,7 @@ ITALIANA = C((142, 140, 112), (112, 104, 78), (92, 86, 66), (56, 54, 48), (128, 
 BELGA = C((150, 166, 150), (104, 122, 106), (80, 92, 82), (52, 56, 53), (132, 146, 130), (48, 40, 34))
 FRANCESA = C((168, 178, 172), (104, 118, 116), (62, 70, 72), (50, 53, 54), (128, 140, 136), (42, 40, 40))
 RUSA = C((206, 208, 204), (128, 132, 134), (104, 108, 112), (50, 50, 50), (146, 150, 150), (84, 44, 38))
+RUSA_D = C((184, 200, 182), (114, 128, 112), (88, 98, 90), (48, 50, 50), (138, 152, 136), (84, 44, 38))
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -47,4 +48,5 @@ CABINAS = {
     'SNCF_BB15000': europea('sncf_bb15000', 'SNCF_BB15000', 'SNCF BB 15000', 'BB 15001', 'clasica', 200, FRANCESA, volante='negro', ayudante=-.62, x=.62, fondo=-5.79),
     'NS_1100': europea('ns_1100', 'NS_1100', 'NS 1100', '1110', 'clasica', 150, VERDE, volante='negro', ayudante=.62, x=-.62, fondo=-4.32),
     'RZD_ChS7': europea('rzd_chs7', 'RZD_ChS7', 'RZD ЧС7', 'ЧС7-014', 'clasica', 200, RUSA, volante='negro', ayudante=.66, x=-.66, fondo=-6.08),
+    'RZD_2TE116': europea('rzd_2te116', 'RZD_2TE116', 'RZD 2ТЭ116', '2ТЭ116-1406', 'clasica', 120, RUSA_D, volante='negro', ayudante=.66, x=-.66, fondo=-7.39),
 }

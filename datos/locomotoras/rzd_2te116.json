@@ -1,0 +1,31 @@
+{
+  "id": "rzd_2te116",
+  "nombre": "RZD 2ТЭ116",
+  "tipo": "diesel",
+  "potencia_kw": 4500,
+  "esfuerzo_arranque_kn": 797,
+  "velocidad_max_kmh": 100,
+  "masa_t": 276,
+  "longitud_m": 36.3,
+  "distancia_pivotes_m": 10.1,
+  "radio_rueda_m": 0.525,
+  "secciones": [
+    {
+      "centro_m": -8.8,
+      "girado": false
+    },
+    {
+      "centro_m": 8.8,
+      "girado": true
+    }
+  ],
+  "longitud_seccion_m": 18.15,
+  "precio_compra": 2100000,
+  "alquiler_mensual": 32000,
+  "mantenimiento_km": 4.6,
+  "notas": "",
+  "modelo": "modelos/locomotoras/rzd_2te116/RZD_2TE116",
+  "modelo_cabina": "modelos/locomotoras/rzd_2te116/RZD_2TE116_Cabina",
+  "velocimetro_kmh": 120,
+  "cabinas": 2
+}
