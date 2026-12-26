@@ -135,6 +135,12 @@ El portaautomóviles MA5 y la tolva de balasto T3 son un vagón de dos ejes dupl
 
 El material se dibuja por un solo lado: una cara del revés deja un hueco en el juego, y en los renders de Blender no se nota. Antes de entregar un modelo se pasa `python modelos/comprobar_caras.py <GLB…>`, que falla si más del 1 % de lo que se ve desde fuera está del revés.
 
+## Sin parpadeos
+
+Un rótulo o una banda pegados a menos de 2,5 mm de la chapa parpadean al alejarse, y en los renders de Blender tampoco se nota. Lo que va pintado se incrusta: la chapa se recorta con su forma y la pieza ocupa el hueco. En el [molde de unidades](../modelos/unidades/comun/README.md) lo hace la opción `enrasado` de `Coche`.
+
+Se comprueba con `python modelos/comprobar_parpadeo.py <GLB…>`, que falla si pasa en más del 0,1 % de lo que se ve. Lo cumplen el 102, el 103, el 449, el 594 y el 599. Los demás trenes son anteriores a esta regla y todavía no se han repasado.
+
 ## Presupuesto de triángulos
 
 | | LOD0 | LOD1 | LOD2 |

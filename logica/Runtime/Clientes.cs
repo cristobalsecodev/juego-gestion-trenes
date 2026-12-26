@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Trenes.Logica
+{
+    /// <summary>Una zona del mundo vista como alguien que pide cosas: le van llegando vagones de lo que le hace falta. No crece con ellos: todas se quedan como salen al inventar el mapa. Un pueblo es una zona más, que da viajeros.</summary>
+    public sealed class Cliente
+    {
+        public Zona Zona { get; internal set; }
+        public string Nombre => Zona.Nombre;
+        public bool EsPueblo { get; internal set; }
+
+        /// <summary>Lo que le hace falta de lo que dan las demás zonas. No cambia en toda la partida, y lo va pidiendo por turno. Vacío si ninguna da nada que le sirva.</summary>
+        public IReadOnlyList<Peticion> Necesita { get; internal set; }
+        /// <summary>La mercancía que pide ahora, o null si no le hace falta nada; cuántos vagones, y cuántos tiene ya.</summary>
+        public string Pide { get; internal set; }
+        public int PideVagones { get; internal set; }
+        public int Llevados => Pide == null ? 0 : Guardados(Pide);
+        public int PedidosCumplidos { get; internal set; }
+        internal readonly Dictionary<string, int> guarda = new Dictionary<string, int>();
+        /// <summary>Los vagones que tiene de algo que le sirve: si llega antes de pedirlo, no se pierde.</summary>
+        public int Guardados(string mercancia) => guarda.TryGetValue(mercancia, out int n) ? n : 0;
+        public bool LeSirve(string mercancia) => mercancia != null && (mercancia == Pide || Necesita.Any(n => n.Mercancia == mercancia));
+
+        /// <summary>En un pueblo, los que viven en las casas que hay en él, también en las que pone el jugador; y los viajes que han hecho en tren los que salen de él o vienen.</summary>
+        public int Habitantes { get; internal set; }
+        public int Viajeros { get; internal set; }
+    }
+
+    // Lo que piden las zonas. Pedir no obliga a nada: no hay prisa, y lo que producen no depende de lo que reciban.
+    public sealed partial class Partida
+    {
+        const int PrimerPedido = 4, PedidoMaximo = 12;
+        /// <summary>Los vagones vacíos que trae un tren cuando se piden para una mercancía.</summary>
+        const int VaciosMinimo = 4, VaciosMaximo = 8;
+
+        readonly List<Cliente> clientes = new List<Cliente>();
+
+        /// <summary>Una por zona, en el mismo orden.</summary>
+        public IReadOnlyList<Cliente> Clientes { get { Mirar(); return clientes; } }
+        public IEnumerable<Cliente> Pueblos => Clientes.Where(c => c.EsPueblo);
+
+        void Fundar()
+        {
+            if (Mundo == null) return; var necesita = Mundo.Necesidades(Catalogo);
+            foreach (var z in Mundo.Zonas) { var c = new Cliente { Zona = z, EsPueblo = Catalogo.Mundo.Zona(z.Tipo).Viajeros, Necesita = necesita[z] }; clientes.Add(c); Pedir(c); }
+        }
+
+        // Lo siguiente de lo que necesita, y cada vez algo más.
+        static void Pedir(Cliente c)
+        {
+            if (c.Necesita.Count == 0) { c.Pide = null; c.PideVagones = 0; return; }
+            int i = c.Necesita.ToList().FindIndex(n => n.Mercancia == c.Pide); c.Pide = c.Necesita[(i + 1) % c.Necesita.Count].Mercancia; c.PideVagones = Math.Min(PedidoMaximo, PrimerPedido + c.PedidosCumplidos);
+        }
+
+        // Se ha vaciado un vagón en un edificio.
+        void Entregar(Trazado.Objeto donde, string mercancia, List<Evento> eventos)
+        {
+            var c = clientes.FirstOrDefault(x => x.Zona.Contiene(donde.X, donde.Fila)); if (c == null || !c.LeSirve(mercancia)) return;
+            c.guarda[mercancia] = c.Guardados(mercancia) + 1;
+            // Con lo que ya tenía guardado puede completar también el siguiente.
+            while (c.Pide != null && c.Llevados >= c.PideVagones)
+            {
+                string que = Catalogo.NombreMercancia(c.Pide); int cuantos = c.PideVagones; c.guarda[c.Pide] -= cuantos; c.PedidosCumplidos++; Pedir(c); eventos.Add(new Evento(TipoEvento.PedidoServido, Motivo.Ninguno, 0));
+                noticias.Enqueue($"{c.Nombre} ya tiene sus {cuantos} vagones de {que}. Ahora pide {c.PideVagones} de {Catalogo.NombreMercancia(c.Pide)}");
+            }
+        }
+
+        /// <summary>
+        /// El jugador quiere vagones vacíos para llevar una mercancía. Vienen todos iguales, con una locomotora sin pantógrafo que
+        /// puede con ellos llenos: así sirve en cualquier vía. Espera fuera, como los demás trenes. Falso si ya esperan demasiados.
+        /// </summary>
+        public bool PedirVagones(string mercancia, int cuantos)
+        {
+            if (ParaPedidos >= EsperaMaxima) return false; cuantos = Math.Max(VaciosMinimo, Math.Min(VaciosMaximo, cuantos));
+            var ficha = azar.Elegir(Catalogo.Vagones.Values.Where(v => v.Mercancias.Contains(mercancia) && Cargador.Cargar("", v, mercancia, Catalogo, new Azar(1)) != null).ToList()); double lleno = ficha.TaraT + ficha.CargaMaxT;
+            var locos = Catalogo.Locomotoras.Values.Where(l => !l.EsUnidad && !l.EsElectrica && Puede(l)).ToList(); var fuertes = locos.Where(l => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima) >= cuantos * lleno).ToList();
+            var tren = new TrenEntrante { Numero = siguienteTren++, Vehiculos = { Vehiculo.Nueva(NuevoId(), azar.Elegir(fuertes.Count > 0 ? fuertes : locos), false, true) } };
+            for (int i = 0; i < cuantos; i++) { var v = Vehiculo.SinCarga(NuevoId(), ficha, azar.Entre(0, 1) == 1); if (i >= VaciosMinimo && tren.LongitudM + v.LongitudM > TrenMaximoM) break; tren.Vehiculos.Add(v); }
+            esperan.Add(tren); return true;
+        }
+    }
+}

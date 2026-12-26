@@ -8,6 +8,16 @@
 	],
 	"zonas": [
 		{"id": "monte", "nombre": "Monte maderero", "rotulo": "Monte de {0}", "mercancias": ["madera"],
+			"pide": [
+				{"mercancia": "combustible", "para": "las motosierras y los tractores"},
+				{"mercancia": "abono", "para": "los árboles recién plantados"},
+				{"mercancia": "carbon", "para": "la caldera del secadero"},
+				{"mercancia": "acero", "para": "las sierras del aserradero"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "cemento", "para": "el suelo de las naves"},
+				{"mercancia": "balasto", "para": "los caminos del monte"},
+				{"mercancia": "paletizada", "para": "reponer el almacén"}
+			],
 			"suelos": [
 				{"tipo": "bosque", "x": 0, "fila": 0, "hasta_x": 44, "hasta_fila": 66},
 				{"tipo": "tierra", "x": 6, "fila": 11, "hasta_x": 32, "hasta_fila": 27}
@@ -26,6 +36,17 @@
 			]
 		},
 		{"id": "mina", "nombre": "Mina de carbón", "rotulo": "Mina de {0}", "mercancias": ["carbon"],
+			"pide": [
+				{"mercancia": "madera", "para": "apuntalar las galerías"},
+				{"mercancia": "acero", "para": "las vías de la mina"},
+				{"mercancia": "combustible", "para": "las excavadoras"},
+				{"mercancia": "cemento", "para": "reforzar los pozos"},
+				{"mercancia": "ceniza", "para": "rellenar las galerías viejas"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "grano", "para": "las mulas"},
+				{"mercancia": "balasto", "para": "los caminos"},
+				{"mercancia": "paletizada", "para": "reponer el almacén"}
+			],
 			"suelos": [
 				{"tipo": "carbon", "x": 6, "fila": 9, "hasta_x": 28, "hasta_fila": 27}
 			],
@@ -40,6 +61,16 @@
 			]
 		},
 		{"id": "cantera", "nombre": "Cantera", "rotulo": "Cantera de {0}", "mercancias": ["balasto"],
+			"pide": [
+				{"mercancia": "combustible", "para": "los camiones y las palas"},
+				{"mercancia": "acero", "para": "las machacadoras"},
+				{"mercancia": "madera", "para": "los talleres"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "carbon", "para": "la calefacción de los talleres"},
+				{"mercancia": "cemento", "para": "arreglar las naves"},
+				{"mercancia": "paletizada", "para": "reponer el almacén"},
+				{"mercancia": "vehiculos_militares", "para": "hacer prácticas"}
+			],
 			"suelos": [
 				{"tipo": "grava", "x": 6, "fila": 7, "hasta_x": 28, "hasta_fila": 27}
 			],
@@ -54,6 +85,19 @@
 			]
 		},
 		{"id": "puerto", "nombre": "Puerto", "rotulo": "Puerto de {0}", "mercancias": ["contenedores"], "costa": true,
+			"pide": [
+				{"mercancia": "automoviles", "para": "embarcarlos"},
+				{"mercancia": "grano", "para": "llenar los barcos"},
+				{"mercancia": "bobinas", "para": "embarcarlas"},
+				{"mercancia": "carbon", "para": "embarcarlo"},
+				{"mercancia": "madera", "para": "embarcarla"},
+				{"mercancia": "vehiculos_militares", "para": "embarcarlos"},
+				{"mercancia": "cemento", "para": "embarcarlo"},
+				{"mercancia": "combustible", "para": "los depósitos de los barcos"},
+				{"mercancia": "chatarra", "para": "embarcarla"},
+				{"mercancia": "paletizada", "para": "embarcarla"},
+				{"mercancia": "balasto", "para": "arreglar el muelle"}
+			],
 			"suelos": [
 				{"tipo": "cemento", "x": 0, "fila": 20, "hasta_x": 44, "hasta_fila": 66}
 			],
@@ -73,6 +117,17 @@
 			]
 		},
 		{"id": "campo", "nombre": "Campo de cereal", "rotulo": "Campos de {0}", "mercancias": ["grano", "abono"],
+			"pide": [
+				{"mercancia": "combustible", "para": "los tractores"},
+				{"mercancia": "paletizada", "para": "la tienda de la cooperativa"},
+				{"mercancia": "madera", "para": "las cajas de la fruta"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "balasto", "para": "los caminos"},
+				{"mercancia": "cemento", "para": "las acequias"},
+				{"mercancia": "carbon", "para": "el secadero de grano"},
+				{"mercancia": "acero", "para": "arreglar los silos"},
+				{"mercancia": "bobinas", "para": "los tejados de los almacenes"}
+			],
 			"suelos": [
 				{"tipo": "trigo", "x": 0, "fila": 0, "hasta_x": 17, "hasta_fila": 11},
 				{"tipo": "arado", "x": 18, "fila": 0, "hasta_x": 44, "hasta_fila": 11},
@@ -88,6 +143,15 @@
 			]
 		},
 		{"id": "cementera", "nombre": "Cementera", "rotulo": "Cementera de {0}", "mercancias": ["cemento", "ceniza"],
+			"pide": [
+				{"mercancia": "carbon", "para": "el horno"},
+				{"mercancia": "balasto", "para": "la trituradora"},
+				{"mercancia": "combustible", "para": "las máquinas"},
+				{"mercancia": "madera", "para": "los palés de los sacos"},
+				{"mercancia": "acero", "para": "las bolas de los molinos"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "paletizada", "para": "reponer el almacén"}
+			],
 			"suelos": [
 				{"tipo": "cemento", "x": 6, "fila": 5, "hasta_x": 26, "hasta_fila": 29}
 			],
@@ -99,6 +163,15 @@
 			]
 		},
 		{"id": "refineria", "nombre": "Refinería", "rotulo": "Refinería de {0}", "mercancias": ["combustible"],
+			"pide": [
+				{"mercancia": "acero", "para": "las tuberías"},
+				{"mercancia": "cemento", "para": "los cimientos de los depósitos"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "balasto", "para": "las calles de la planta"},
+				{"mercancia": "carbon", "para": "las calderas"},
+				{"mercancia": "madera", "para": "los andamios"},
+				{"mercancia": "paqueteria", "para": "las oficinas"}
+			],
 			"suelos": [
 				{"tipo": "cemento", "x": 6, "fila": 5, "hasta_x": 28, "hasta_fila": 31}
 			],
@@ -109,6 +182,15 @@
 			]
 		},
 		{"id": "aceria", "nombre": "Acería", "rotulo": "Acería de {0}", "mercancias": ["bobinas", "acero", "chatarra"],
+			"pide": [
+				{"mercancia": "carbon", "para": "los hornos"},
+				{"mercancia": "combustible", "para": "las grúas y los camiones"},
+				{"mercancia": "madera", "para": "calzar las bobinas"},
+				{"mercancia": "balasto", "para": "las vías de la fábrica"},
+				{"mercancia": "cemento", "para": "arreglar las naves"},
+				{"mercancia": "contenedores", "para": "la maquinaria nueva"},
+				{"mercancia": "paletizada", "para": "reponer el almacén"}
+			],
 			"suelos": [
 				{"tipo": "grava", "x": 6, "fila": 13, "hasta_x": 30, "hasta_fila": 32}
 			],
@@ -124,6 +206,20 @@
 			]
 		},
 		{"id": "poligono", "nombre": "Polígono industrial", "rotulo": "Polígono de {0}", "mercancias": ["paletizada", "paqueteria"],
+			"pide": [
+				{"mercancia": "contenedores", "para": "llenar los almacenes"},
+				{"mercancia": "bobinas", "para": "los talleres de chapa"},
+				{"mercancia": "madera", "para": "hacer muebles"},
+				{"mercancia": "combustible", "para": "las furgonetas"},
+				{"mercancia": "acero", "para": "los talleres"},
+				{"mercancia": "automoviles", "para": "el concesionario"},
+				{"mercancia": "grano", "para": "hacer pienso"},
+				{"mercancia": "cemento", "para": "hacer bloques"},
+				{"mercancia": "carbon", "para": "la calefacción"},
+				{"mercancia": "vehiculos_militares", "para": "repararlos"},
+				{"mercancia": "chatarra", "para": "los talleres"},
+				{"mercancia": "balasto", "para": "los aparcamientos"}
+			],
 			"suelos": [
 				{"tipo": "cemento", "x": 3, "fila": 7, "hasta_x": 31, "hasta_fila": 31},
 				{"tipo": "asfalto", "x": 3, "fila": 17.2, "hasta_x": 31, "hasta_fila": 20.8}
@@ -140,6 +236,18 @@
 			]
 		},
 		{"id": "coches", "nombre": "Fábrica de automóviles", "rotulo": "Automóviles {0}", "mercancias": ["automoviles"],
+			"pide": [
+				{"mercancia": "bobinas", "para": "las carrocerías"},
+				{"mercancia": "acero", "para": "los motores"},
+				{"mercancia": "paletizada", "para": "los asientos y las ruedas"},
+				{"mercancia": "contenedores", "para": "las piezas que vienen de fuera"},
+				{"mercancia": "combustible", "para": "llenar el depósito de los coches"},
+				{"mercancia": "carbon", "para": "los hornos de pintura"},
+				{"mercancia": "madera", "para": "los embalajes"},
+				{"mercancia": "cemento", "para": "arreglar las naves"},
+				{"mercancia": "chatarra", "para": "la fundición"},
+				{"mercancia": "balasto", "para": "la pista de pruebas"}
+			],
 			"suelos": [
 				{"tipo": "cemento", "x": 7, "fila": 3, "hasta_x": 29, "hasta_fila": 32}
 			],
@@ -150,6 +258,18 @@
 			]
 		},
 		{"id": "cuartel", "nombre": "Cuartel", "rotulo": "Cuartel de {0}", "mercancias": ["vehiculos_militares"],
+			"pide": [
+				{"mercancia": "combustible", "para": "los camiones y los tanques"},
+				{"mercancia": "paqueteria", "para": "el correo de los soldados"},
+				{"mercancia": "grano", "para": "hacer el pan"},
+				{"mercancia": "madera", "para": "las literas"},
+				{"mercancia": "carbon", "para": "las cocinas"},
+				{"mercancia": "automoviles", "para": "los mandos"},
+				{"mercancia": "contenedores", "para": "el material"},
+				{"mercancia": "cemento", "para": "los barracones"},
+				{"mercancia": "balasto", "para": "el patio"},
+				{"mercancia": "acero", "para": "los talleres"}
+			],
 			"suelos": [
 				{"tipo": "tierra", "x": 6, "fila": 7, "hasta_x": 26, "hasta_fila": 27}
 			],
@@ -158,6 +278,20 @@
 			]
 		},
 		{"id": "pueblo", "nombre": "Pueblo", "rotulo": "{0}", "mercancias": [], "viajeros": true,
+			"pide": [
+				{"mercancia": "madera", "para": "arreglar los tejados"},
+				{"mercancia": "cemento", "para": "las obras"},
+				{"mercancia": "carbon", "para": "las estufas"},
+				{"mercancia": "combustible", "para": "la gasolinera"},
+				{"mercancia": "paqueteria", "para": "repartirla"},
+				{"mercancia": "grano", "para": "hacer el pan"},
+				{"mercancia": "paletizada", "para": "las tiendas"},
+				{"mercancia": "automoviles", "para": "el concesionario"},
+				{"mercancia": "balasto", "para": "arreglar las calles"},
+				{"mercancia": "contenedores", "para": "las tiendas"},
+				{"mercancia": "acero", "para": "las obras"},
+				{"mercancia": "vehiculos_militares", "para": "el desfile de las fiestas"}
+			],
 			"suelos": [
 				{"tipo": "asfalto", "x": 7.7, "fila": 5, "hasta_x": 8.3, "hasta_fila": 40},
 				{"tipo": "asfalto", "x": 23.7, "fila": 5, "hasta_x": 24.3, "hasta_fila": 40},

@@ -58,6 +58,7 @@ namespace Trenes.Logica
 
         public static List<Cuerpo> Cuerpos(FichaLocomotora f)
         {
+            if (f.EsUnidad) return f.Coches.Select(c => { double e = (c.Ficha.DistanciaPivotesM ?? c.Ficha.DistanciaEjesM ?? c.Ficha.LongitudM * 0.6) / 2; return new Cuerpo { Modelo = c.Ficha.Modelo, CentroM = c.CentroM, Girado = c.Girado, DelanteM = e, DetrasM = -e, BogiesM = c.Ficha.DistanciaPivotesM.HasValue ? new[] { e, -e } : Array.Empty<double>(), RadioRuedaM = c.Ficha.RadioRuedaM }; }).ToList();
             double d = f.DistanciaPivotesM / 2;
             Cuerpo Una(double centro, bool girado) => new Cuerpo { Modelo = f.Modelo, CentroM = centro, Girado = girado, DelanteM = d, DetrasM = -d, BogiesM = f.BogiesM?.Select(b => -b).ToArray() ?? new[] { d, -d }, ApoyosGrupoM = f.ApoyosGrupoM?.ToArray(), RadioRuedaM = f.RadioRuedaM, RadioRuedaLibreM = f.RadioRuedaLibreM };
             if (f.Secciones != null) return f.Secciones.Select(s => Una(-s.CentroM, s.Girado)).ToList();

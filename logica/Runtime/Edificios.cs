@@ -46,6 +46,8 @@ namespace Trenes.Logica
         /// <summary>Lo más lejos que puede quedar el tren del final de la vía para que una rampa lo alcance.</summary>
         const double AlcanceRampaM = 3;
         const double PasoM = 0.5, MargenParadaM = 0.3;
+        /// <summary>A un andén se llega más deprisa que a un cargadero: hay que empezar a frenar antes.</summary>
+        internal const double AntesDelAndenM = 400;
 
         readonly List<Faena> faenas = new List<Faena>();
         readonly List<(Trazado.Objeto cochera, Vehiculo locomotora)> guardadas = new List<(Trazado.Objeto, Vehiculo)>();
@@ -115,6 +117,61 @@ namespace Trenes.Logica
             return null;
         }
 
+        // ---- lo que hace en ellos un tren que va solo
+
+        /// <summary>Los que hay en una vía, funcionen allí o no para cargar.</summary>
+        public IEnumerable<Trazado.Objeto> CargaderosEn(Tramo via) => Cargaderos.Where(o => Corte.MetrosHasta(new[] { new Paso(via, true) }, 0, o.X, o.Fila).HasValue);
+        /// <summary>Lo que se puede cargar en una vía, y lo que se puede vaciar. Con un tren, solo lo que cabe en sus vagones.</summary>
+        public IEnumerable<(string mercancia, string subtipo)> SeCargaEn(Tramo via, Corte tren = null) =>
+            CargaderosEn(via).SelectMany(o => (tren == null ? Catalogo.Vagones.Values : tren.Vehiculos.Where(v => !v.EsLocomotora).Select(v => v.Vagon).Distinct()).SelectMany(v => Cabe(o, v))).Distinct();
+        public IEnumerable<string> SeVaciaEn(Tramo via, Corte tren = null) =>
+            CargaderosEn(via).SelectMany(o => Trazado.Ficha(o).Carga.Mercancias).Where(m => tren == null || tren.Vehiculos.Any(v => !v.EsLocomotora && v.Vagon.Mercancias.Contains(m))).Distinct();
+
+        /// <summary>
+        /// Los vagones que le faltan por cargar o vaciar a un tren en la vía a la que ha ido, y cuánto hay que moverlo para dejar cada
+        /// uno en su sitio: hacia la cabeza si es positivo. De una rampa, solo el que toca ahora.
+        /// </summary>
+        internal List<(Oferta que, double metros)> PorHacer(IReadOnlyList<Vehiculo> tren, List<Paso> camino, double inicioM, Viaje v)
+        {
+            var r = new List<(Oferta, double)>(); bool vaciar = v.Luego == AlLlegar.Vaciar; double largo = tren.Sum(x => x.LongitudM);
+            if (v.Luego == AlLlegar.Viajeros)
+            {
+                // El tren entero, con su centro en el del andén.
+                if (v.hechos == 0 && EstacionDe(v.Estacion) is Estacion e && tren.FirstOrDefault(x => x.Plazas > 0) is Vehiculo coche && AndenEn(camino, inicioM, e) is var (centro, _)) r.Add((new Oferta { Edificio = e.Edificio, Vagon = coche }, centro - largo / 2));
+                return r;
+            }
+            if (v.mejor == null) v.mejor = new HashSet<string>(v.Recorrido == null ? Enumerable.Empty<string>() : v.Recorrido.Paradas.Where(x => x.Luego == AlLlegar.Vaciar).SelectMany(x => SeVaciaEn(x.Via)));
+            foreach (var o in CargaderosEn(v.Via))
+            {
+                if (!(Corte.MetrosHasta(camino, inicioM, o.X, o.Fila) is double s)) continue;
+                var ficha = Trazado.Ficha(o);
+                Oferta Para(Vehiculo w)
+                {
+                    if (w.EsLocomotora || w.Vacio == vaciar) return null;
+                    if (vaciar) return ficha.Carga.Mercancias.Contains(w.Mercancia) && (v.Mercancia == null || v.Mercancia == w.Mercancia) ? new Oferta { Edificio = o, Vagon = w } : null;
+                    return Cabe(o, w.Vagon).Where(x => v.Mercancia == null || x.mercancia == v.Mercancia && (v.Subtipo == null || x.subtipo == v.Subtipo)).OrderBy(x => v.mejor.Contains(x.mercancia) ? 0 : 1)
+                        .Select(x => new Oferta { Edificio = o, Vagon = w, Mercancia = x.mercancia, Subtipo = x.subtipo }).FirstOrDefault();
+                }
+                if (ficha.AlFinal)
+                {
+                    bool enCabeza = s > largo / 2; var alcance = (enCabeza ? tren.Reverse() : tren).TakeWhile(w => !w.EsLocomotora && w.Vagon.Mercancias.Any(ficha.Carga.Mercancias.Contains)).ToList();
+                    var w = vaciar ? alcance.FirstOrDefault(x => !x.Vacio) : alcance.TakeWhile(x => x.Vacio).LastOrDefault(); double lejos = enCabeza ? s - largo : -s;
+                    if (w != null && Para(w) is Oferta q) r.Add((q, lejos <= AlcanceRampaM ? 0 : (enCabeza ? 1 : -1) * (lejos - AlcanceRampaM + 1)));
+                    continue;
+                }
+                double desde = 0; foreach (var w in tren) { if (Para(w) is Oferta q) r.Add((q, s - desde - w.LongitudM / 2)); desde += w.LongitudM; }
+            }
+            return r;
+        }
+
+        /// <summary>Lo que falta, en el sentido de la marcha, para dejar en su sitio el primer vagón que haya que cargar o vaciar en la vía a la que va.</summary>
+        internal double? HastaElTrabajo(Marcha marcha, double hastaM, Viaje v)
+        {
+            var (tren, camino) = Patio.PorDelante(marcha, hastaM); double? mejor = null;
+            foreach (var (que, d) in PorHacer(tren.Vehiculos, camino, tren.InicioM, v)) if (!Trazado.Ficha(que.Edificio).AlFinal && d > MargenParadaM && d <= hastaM && !(mejor < d)) mejor = d;
+            return mejor;
+        }
+
         double? Desvio(Vehiculo v, Trazado.Objeto o) { var c = Patio.CorteDe(v); return c.MetrosHasta(o.X, o.Fila) is double s ? Math.Abs(s - c.InicioDe(v) - v.LongitudM / 2) : (double?)null; }
 
         void AvanzarEdificios(double segundos, List<Evento> eventos)
@@ -122,18 +179,29 @@ namespace Trenes.Logica
             void Paso(TipoEvento t) => eventos.Add(new Evento(t, Motivo.Ninguno, 0));
             foreach (var f in faenas.ToList())
             {
-                if (!Patio.Vehiculos.Contains(f.Vagon) || !(Desvio(f.Vagon, f.Edificio) is double d) || Math.Abs(d - f.DesvioM) > PasoM) { faenas.Remove(f); Paso(TipoEvento.CargaInterrumpida); continue; }
+                if (!Patio.Vehiculos.Contains(f.Vagon) || !(Desvio(f.Vagon, f.Edificio) is double d) || Math.Abs(d - f.DesvioM) > PasoM) { faenas.Remove(f); Paso(f.Vagon.Plazas > 0 ? TipoEvento.SalidaAntesDeTiempo : TipoEvento.CargaInterrumpida); continue; }
                 if ((f.FaltaS -= segundos) > 0) continue;
-                faenas.Remove(f);
+                faenas.Remove(f); var suyo = Patio.Sola(Patio.CorteDe(f.Vagon))?.Viaje;
+                if (f.Vagon.Plazas > 0)
+                {
+                    if (EstacionDe(f.Edificio) is Estacion e)
+                    {
+                        var (bajan, suben) = Mover(Patio.CorteDe(f.Vagon), e); if (suyo != null) { suyo.bajan = bajan; suyo.suben = suben; if (suyo.Recorrido != null) suyo.Recorrido.Viajeros += bajan; }
+                        else noticias.Enqueue(CuentaDe(bajan, suben, e));
+                    }
+                    Paso(suyo != null ? TipoEvento.TrabajoDeOtro : TipoEvento.ViajerosListos); continue;
+                }
+                if (f.Contenido == null) Entregar(f.Edificio, f.Vagon.Mercancia, eventos);
+                if (f.Contenido == null && suyo?.Recorrido != null) suyo.Recorrido.LlevadoT += f.Vagon.MasaCargaT;
                 if (f.Contenido != null) f.Vagon.Cargar(f.Contenido); else f.Vagon.Vaciar();
-                Paso(f.Contenido != null ? TipoEvento.CargaTerminada : TipoEvento.DescargaTerminada);
+                Paso(suyo != null ? TipoEvento.TrabajoDeOtro : f.Contenido != null ? TipoEvento.CargaTerminada : TipoEvento.DescargaTerminada);
             }
             if (Giro != null && (Giro.FaltaS = Math.Max(0, Giro.FaltaS - segundos)) <= 0) { Giro.Tren.MediaVuelta(); Giro = null; Paso(TipoEvento.GiroTerminado); }
         }
 
         /// <summary>
-        /// Metros que faltan, en el sentido de la marcha, para dejar bien puesto el siguiente vagón vacío que hace falta cargar, o la
-        /// locomotora en el centro del puente giratorio. Sirve para ayudar a parar en el sitio. Null si no hay ninguno.
+        /// Metros que faltan, en el sentido de la marcha, para dejar bien puesto el siguiente vagón vacío que hace falta cargar, la
+        /// locomotora en el centro del puente giratorio, o un tren de viajeros en el centro del andén. Sirve para ayudar a parar en el sitio. Null si no hay ninguno.
         /// Con una vía, solo cuentan los edificios que están en ella.
         /// </summary>
         public double? HastaElSitio(double hastaM, Tramo en = null) => Patio.Conducida == null ? null : HastaElSitio(Patio.Actual, hastaM, en);
@@ -141,17 +209,19 @@ namespace Trenes.Logica
         {
             var sitios = Cargaderos.Where(o => !Trazado.Ficha(o).AlFinal).ToList(); var puentes = Trazado.Objetos.Where(o => Trazado.Ficha(o).RadioM.HasValue).ToList();
             if (en != null) { bool Aqui(Trazado.Objeto o) => Corte.MetrosHasta(new[] { new Paso(en, true) }, 0, o.X, o.Fila).HasValue; sitios = sitios.Where(Aqui).ToList(); puentes = puentes.Where(Aqui).ToList(); }
-            if (sitios.Count + puentes.Count == 0) return null;
+            var andenes = Patio.CorteDe(marcha.Locomotora).Vehiculos.Any(v => v.Plazas > 0) ? Estaciones.Where(e => e.Sirve && (en == null || e.Via == en)).ToList() : new List<Estacion>();
+            if (sitios.Count + puentes.Count + andenes.Count == 0) return null; if (andenes.Count > 0) hastaM = Math.Max(hastaM, AntesDelAndenM);
             var (tren, camino) = Patio.PorDelante(marcha, hastaM); double? mejor = null;
-            void Mirar(double d) { if (d > MargenParadaM && d <= hastaM && !(mejor < d)) mejor = d; }
+            void Apuntar(double d) { if (d > MargenParadaM && d <= hastaM && !(mejor < d)) mejor = d; }
             foreach (var o in sitios)
             {
                 if (!(Corte.MetrosHasta(camino, tren.InicioM, o.X, o.Fila) is double s)) continue;
                 var util = Pedido.Lineas.Where(l => Patio.Vehiculos.Count(l.Vale) < l.Cantidad).ToList(); double desde = 0;
-                foreach (var v in tren.Vehiculos) { if (v.Vacio && Cabe(o, v.Vagon).Any(x => util.Any(l => l.Mercancia == x.mercancia && l.Subtipo == x.subtipo))) Mirar(s - desde - v.LongitudM / 2); desde += v.LongitudM; }
+                foreach (var v in tren.Vehiculos) { if (v.Vacio && Cabe(o, v.Vagon).Any(x => util.Any(l => l.Mercancia == x.mercancia && l.Subtipo == x.subtipo))) Apuntar(s - desde - v.LongitudM / 2); desde += v.LongitudM; }
             }
             if (tren.Vehiculos.All(v => v.EsLocomotora) && tren.LongitudM <= LargoPuenteM)
-                foreach (var o in puentes) if (Corte.MetrosHasta(camino, tren.InicioM, o.X, o.Fila) is double s) Mirar(s - tren.LongitudM / 2);
+                foreach (var o in puentes) if (Corte.MetrosHasta(camino, tren.InicioM, o.X, o.Fila) is double s) Apuntar(s - tren.LongitudM / 2);
+            foreach (var e in andenes) if (AndenEn(camino, tren.InicioM, e) is var (centro, _)) Apuntar(centro - tren.LongitudM / 2);
             return mejor;
         }
 
@@ -171,8 +241,8 @@ namespace Trenes.Logica
         // Para inventar el pedido, un vagón vacío cuenta como si ya llevara lo que se le puede cargar, y lo más pesado que puede ir.
         IEnumerable<Vehiculo> ComoSiCargados()
         {
-            var vacios = Vagones.Where(v => v.Vacio).ToList(); if (vacios.Count == 0) return Vagones;
-            var cuantos = Vagones.Where(v => !v.Vacio).GroupBy(v => (v.Mercancia, v.Subtipo)).ToDictionary(g => g.Key, g => g.Count()); var r = Vagones.Where(v => !v.Vacio).ToList();
+            var vacios = Disponibles.Where(v => v.Vacio).ToList(); if (vacios.Count == 0) return Disponibles;
+            var cuantos = Disponibles.Where(v => !v.Vacio).GroupBy(v => (v.Mercancia, v.Subtipo)).ToDictionary(g => g.Key, g => g.Count()); var r = Disponibles.Where(v => !v.Vacio).ToList();
             foreach (var v in vacios)
             {
                 var puede = SePuedeCargar(v.Vagon).ToList(); if (puede.Count == 0) continue;       // se ha quitado su cargadero: no se cuenta con él
@@ -278,7 +348,7 @@ namespace Trenes.Logica
         string EdificiosEnUso(Trazado nuevo)
         {
             if (Giro != null) return "Espera a que el puente acabe de girar";
-            if (faenas.Any(f => !nuevo.Objetos.Contains(f.Edificio))) return "Ese edificio está cargando un vagón";
+            if (faenas.FirstOrDefault(f => !nuevo.Objetos.Contains(f.Edificio)) is Faena q) return q.Vagon.Plazas > 0 ? "En esa estación está subiendo gente a un tren" : "Ese edificio está cargando un vagón";
             if (guardadas.Any(g => !nuevo.Objetos.Contains(g.cochera))) return "Hay locomotoras guardadas dentro: sácalas antes";
             return null;
         }

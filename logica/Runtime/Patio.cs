@@ -4,7 +4,16 @@ using System.Linq;
 
 namespace Trenes.Logica
 {
-    public enum TipoEvento { Enganche, EngancheBrusco, ChoqueTopera, Parada, CargaTerminada, DescargaTerminada, CargaInterrumpida, GiroTerminado }
+    public enum TipoEvento
+    {
+        Enganche, EngancheBrusco, ChoqueTopera, Parada, CargaTerminada, DescargaTerminada, CargaInterrumpida, GiroTerminado,
+        /// <summary>Un tren que va solo ha acabado de cargar o vaciar uno de sus vagones.</summary>
+        TrabajoDeOtro,
+        /// <summary>Ha acabado de subir y bajar la gente del tren que lleva el jugador; o se ha ido antes de que acabara.</summary>
+        ViajerosListos, SalidaAntesDeTiempo,
+        /// <summary>Una zona ya tiene lo que pedía.</summary>
+        PedidoServido,
+    }
 
     /// <summary>Algo que ha pasado y que el juego puede contar o hacer sonar.</summary>
     public readonly struct Evento

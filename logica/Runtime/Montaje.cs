@@ -35,7 +35,32 @@ namespace Trenes.Logica
         public static List<PiezaMontada> Todo(Trazado t) => Via(t).Concat(Catenaria(t)).Concat(Objetos(t)).ToList();
 
         public static List<PiezaMontada> Objetos(Trazado t) =>
-            t.Objetos.Select(o => new PiezaMontada { Modelo = t.Ficha(o).Modelo, Postura = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90), Objeto = o }).ToList();
+            t.Objetos.SelectMany(o => new[] { new PiezaMontada { Modelo = t.Ficha(o).Modelo, Postura = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90), Objeto = o } }.Concat(Anden(t, o))).ToList();
+
+        /// <summary>Las que pueden estar esperando en un andén, de pie. Más de estas no se dibujan.</summary>
+        public const int PersonasMaximas = 16;
+        static readonly string[] Gente = { "Viajera_Maleta", "Viajero_Traje", "Viajera_Joven", "Viajero_Mayor", "Viajero_Mochila", "Nina", "Viajera_Mayor", "Viajero_Joven", "Viajera_Vestido", "Nino", "Viajera_Invierno", "Viajero_Invierno" };
+        /// <summary>Dónde se pone cada persona que espera en una estación, por orden: con menos gente están las primeras, y no se mueven de su sitio.</summary>
+        public static List<PiezaMontada> Personas(Trazado t, Trazado.Objeto o)
+        {
+            var r = new List<PiezaMontada>(); if (!(t.Anden(o) is var (desde, hasta))) return r; var origen = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90); double Parte(double x) => x - Math.Floor(x); double h = Parte((o.X * 13 + o.Fila * 7) * 0.137);
+            // Repartidas a lo largo sin que se junten, detrás de la línea del borde y delante de los bancos, y mirando a la vía más o menos.
+            for (int i = 0; i < PersonasMaximas; i++) r.Add(new PiezaMontada { Modelo = "modelos/vida/personas/" + Gente[(i + (int)(h * Gente.Length)) % Gente.Length], AlturaM = AltoAndenM, Objeto = o,
+                Postura = origen.Mover(2.8 + 1.5 * Parte(h + i * 0.7549), desde + 2 + (hasta - desde - 4) * Parte(h + i * 0.618), 90 + 110 * (Parte(h + i * 0.4142) - 0.5)) });
+            return r;
+        }
+
+        const string Estacion = "modelos/escenario/estacion/";
+        /// <summary>Sobre la cabeza del carril.</summary>
+        public const double AltoAndenM = 0.68;
+        static IEnumerable<PiezaMontada> Anden(Trazado t, Trazado.Objeto o)
+        {
+            if (!(t.Anden(o) is var (desde, hasta))) yield break; var origen = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90);
+            PiezaMontada Pieza(string modelo, Postura p, double altura = 0) => new PiezaMontada { Modelo = modelo, Postura = p, AlturaM = altura, Objeto = o };
+            yield return Pieza(Estacion + "Anden_Rampa", origen.Mover(0, desde)); yield return Pieza(Estacion + "Anden_Rampa_Fin", origen.Mover(0, hasta));
+            for (double m = desde; m < hasta - 0.1; m += Trazado.ModuloAndenM) yield return Pieza(Estacion + "Anden_6", origen.Mover(0, m));
+            foreach (var c in t.Ficha(o).Anden.Cosas) foreach (double m in c.AvancesM) if (m > desde + 1 && m < hasta - 1) yield return Pieza(c.Modelo, origen.Mover(c.DerechaM, m, c.Giro), c.AlturaM);
+        }
 
         static Postura EnPunto(int x, int fila, double rumbo) { var (px, pz) = Eje.Sitio(x, fila); return new Postura(px, pz, rumbo); }
         static double Rumbo(int baja) => 90 + baja * Eje.GiroGrados;

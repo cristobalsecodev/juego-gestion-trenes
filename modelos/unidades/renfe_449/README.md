@@ -30,9 +30,9 @@ Un coche suelto queda con un extremo en el aire: el bogie que le falta lo trae e
 
 | Nivel | A1 | A4 | A3 | Para qué |
 |---|---|---|---|---|
-| LOD0 | 58 707 | 30 336 | 12 032 | Primeros planos. Trae las animaciones |
-| LOD1 | 17 519 | 10 768 | 4 888 | Uso general |
-| LOD2 | 3 429 | 2 104 | 382 | Vista lejana |
+| LOD0 | 63 365 | 31 144 | 12 880 | Primeros planos. Trae las animaciones |
+| LOD1 | 18 127 | 11 264 | 5 504 | Uso general |
+| LOD2 | 4 091 | 2 424 | 846 | Vista lejana |
 
 Las cifras son triángulos. Los tres comparten texturas: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 
@@ -57,6 +57,7 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md). Además lleva
 | Anchura y altura | 2,94 y 4,265 m | Publicadas. Renfe da 4,30 de alto |
 | Piso | 1,27 m, y 0,79 en el `A3` | Publicadas |
 | Perfil del morro, ventanas, franjas y retrovisor | — | Medidos en una foto lateral de *Vía Libre* |
+| Faros, rejilla y luna, vistos de frente | — | Medidos en las fotos de *Vía Libre* en las que la 449 y la 599 posan juntas |
 | Sitio de las puertas y de las bandas de ventanas | — | Calculado por perspectiva en una foto del tren entero |
 
 Fuentes: [ficha de Renfe](https://grupo.renfe.com/es/es/conoce-renfe/nuestros-trenes/r449), [Vía Libre, noviembre de 2008](https://vialibre-ffe.com/pdf/11642_pdf_05.pdf), [Wikipedia](https://es.wikipedia.org/wiki/Serie_449_de_Renfe) y fotos de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Renfe_Class_449). Ninguna foto se incluye aquí.

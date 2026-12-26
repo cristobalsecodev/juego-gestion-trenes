@@ -1,19 +1,23 @@
 # Modo «Formar trenes»
 
-Cómo se juega al primer modo. Las reglas están programadas y probadas en [`logica/`](../logica/README.md); se puede jugar en el [prototipo de navegador](../prototipo/README.md), y el aspecto definitivo llegará con Unity.
+Cómo se juega al primer modo, el de maniobras, que es también el del mapa con zonas. Las reglas están programadas y probadas en [`logica/`](../logica/README.md); se puede jugar en el [prototipo de navegador](../prototipo/README.md), y el aspecto definitivo llegará con Unity.
 
 Estado de cada cosa: **decidido** (lo ha elegido el responsable del proyecto), **propuesto** (ya funciona así, pero falta su visto bueno) y **abierto**.
 
 ## La idea
 
-Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía deja cada uno y, con los vagones que han traído, le hacen un pedido: «3 vagones de carbón, 2 de grano y 5 de madera, para Sevilla». Conduce la locomotora de maniobras, cambia agujas, engancha, empuja y suelta hasta formar el tren. Luego le pone una locomotora de línea, da la salida, y llega el siguiente pedido. Si las vías se le quedan cortas, construye otras.
+Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía deja cada uno y, con los vagones que han traído, le hacen un pedido: «3 vagones de carbón, 2 de grano y 5 de madera, para Sevilla». Uno de cada tres es un tren de viajeros, que se hace igual pero con coches. Conduce la locomotora de maniobras, cambia agujas, engancha, empuja y suelta hasta formar el tren. Luego le pone una locomotora de línea, da la salida, y llega el siguiente pedido. Si las vías se le quedan cortas, construye otras.
 
 **Decidido:**
 
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
 - El jugador construye sus propias vías de maniobra, y es gratis.
+- No hay dinero: ni se gana ni se gasta.
 - Los edificios se ponen donde el jugador quiera.
+- Se juega en un mapa inventado con las zonas que elija el jugador. Es parte de las maniobras, no un modo aparte.
+- Ninguna zona crece: son las que se eligen al configurar la partida, y se quedan como salen. Lo principal es hacer maniobras. Las zonas que crecen van en otro modo: [«Ciudad»](ciudad.md).
+- El pueblo es una zona más: su estación da viajeros como la mina da carbón.
 - A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
@@ -38,20 +42,22 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 **Propuesto** lo demás:
 
-| Zona | Qué da | Qué hay |
-|---|---|---|
-| Monte maderero | Madera | Bosque, aserradero y pilas de troncos |
-| Mina de carbón | Carbón | Mina y montones |
-| Cantera | Balasto | Cantera y montones |
-| Puerto | Contenedores | Muelle, grúas, barcos y mar |
-| Campo de cereal | Grano y abono | Campos, cooperativa y silos |
-| Cementera | Cemento y ceniza | Fábrica |
-| Refinería | Combustible | Refinería y depósitos |
-| Acería | Bobinas, acero y chatarra | Acería y chatarrería |
-| Polígono industrial | Mercancía en palés y paquetería | Naves |
-| Fábrica de automóviles | Automóviles | Fábrica |
-| Cuartel | Vehículos militares | Cuartel |
-| Pueblo | Viajeros, más adelante | Casas, plaza, iglesia y estación. De momento es decorado |
+| Zona | Qué da | Qué pide primero, si alguien lo da | Qué hay |
+|---|---|---|---|
+| Monte maderero | Madera | Combustible, abono, carbón | Bosque, aserradero y pilas de troncos |
+| Mina de carbón | Carbón | Madera, acero, combustible | Mina y montones |
+| Cantera | Balasto | Combustible, acero, madera | Cantera y montones |
+| Puerto | Contenedores | Automóviles, grano, bobinas | Muelle, grúas, barcos y mar |
+| Campo de cereal | Grano y abono | Combustible, palés, madera | Campos, cooperativa y silos |
+| Cementera | Cemento y ceniza | Carbón, balasto, combustible | Fábrica |
+| Refinería | Combustible | Acero, cemento, contenedores | Refinería y depósitos |
+| Acería | Bobinas, acero y chatarra | Carbón, combustible, madera | Acería y chatarrería |
+| Polígono industrial | Mercancía en palés y paquetería | Contenedores, bobinas, madera | Naves |
+| Fábrica de automóviles | Automóviles | Bobinas, acero, palés | Fábrica |
+| Cuartel | Vehículos militares | Combustible, paquetería, grano | Cuartel |
+| Pueblo | Viajeros | Madera, cemento, carbón | Casas, plaza, iglesia y estación |
+
+Lo que pide cada una está contado en [Lo que piden las zonas](#lo-que-piden-las-zonas).
 
 | Tamaño | Terreno | Zonas |
 |---|---|---|
@@ -61,7 +67,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 - Si se eligen más zonas de las que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
 - Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
-- **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
+- **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará y qué se puede vaciar. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
 - Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
 - Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren. Se puede ir a 60 km/h, porque hay más distancia.
 - Los edificios de las zonas se pueden quitar, y también poner otros.
@@ -101,15 +107,31 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 ## Mandar un tren a una vía
 
-**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo. Puede haber varios a la vez.
+**Decidido:** se le pone nombre a un tramo de vías, se manda allí un tren y va solo. Puede haber varios a la vez, y pueden repetir sus viajes hasta que se les diga.
 
 **Propuesto** cómo:
 
-- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya** o **soltar los vagones**.
+- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya**, **soltar los vagones** o, si allí hay un cargadero, **cargar** o **vaciar**.
+- Para cargar o vaciar, va poniendo cada vagón en su sitio, uno detrás de otro. Si a alguno no llega porque falta vía para moverse, lo dice.
 - Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
 - Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
 - Ir solo no cambia los puntos.
+
+### Repetir viajes
+
+**Propuesto** cómo:
+
+- En la misma ventana, «Que lo repita». Se añaden las paradas en orden, cada una con su vía y lo que hace allí: «cargar en la mina, vaciar en el puerto». Hacen falta dos por lo menos.
+- Da vueltas hasta que se pare. Abajo se ve por cuál va, qué vagón está cargando y qué le toca después.
+- **También cambia de vagones:** «enganchar los de la vía 2, cargar en la mina, soltar en la vía 3». Solo engancha vagones sueltos, nunca un tren con su locomotora.
+- **Carga lo que luego pueda vaciar** en las otras paradas, si no se le dice qué.
+- **Si le falta algo, espera** y sale solo cuando lo hay: que haya vagones, que haya sitio, que se quite lo que estorba o que pase otro tren. Dice a qué espera.
+- **Si no tiene arreglo, se para y dice por qué,** por ejemplo si se ha quitado el cargadero. Con «Continuar» sigue por la parada que le tocaba, también después de llevarlo a mano o de mandarlo a otro sitio.
+- **No se encierra:** en una vía sin salida o en una rampa entra empujando los vagones. Si para eso la locomotora tiene que ir al otro lado, se le ponen dos paradas más, soltar y enganchar en una vía con dos salidas, y ella da la vuelta.
+- Sus vagones no cuentan para los pedidos mientras da vueltas.
+- Se guarda con la partida. Si se parte una vía al construir, va al trozo que tiene el cargadero.
+- No da estrellas ni dinero. Solo se ve lo que lleva hecho.
 
 ### Varios a la vez
 
@@ -127,6 +149,42 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 - Si hay dos locomotoras iguales, cada una lleva su número.
 
 Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
+
+## Lo que piden las zonas
+
+**Decidido:** todas las zonas piden algo que dan las demás, para que cada viaje tenga un destino. No se gana nada con ello: al completar un pedido se avisa, se cuenta y la zona pide otra cosa. **Propuesto** todo lo demás:
+
+- **Cada zona necesita hasta tres cosas,** de las que dan las otras zonas del mapa, y las va pidiendo por turno. Las primeras son las más suyas: carbón para los hornos de la acería, madera para apuntalar la mina. Con cualquier mezcla de zonas, lo que da una lo necesita alguna otra. En un mapa pequeño, alguna puede no pedir nada.
+- **Empieza por 4 vagones** y cada pedido completo tiene uno más que el anterior, hasta 12.
+- **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
+- **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
+- **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y cuántos pedidos ha completado. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
+- **No hay prisa ni castigo.** Una zona da siempre lo suyo, aunque no reciba nada, y si no se le hace caso se queda como está. No da estrellas.
+- Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y las que empezaron cuando las zonas crecían conservan los edificios que salieron.
+
+Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mundo.json).
+
+## El pueblo y los viajeros
+
+**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. **Propuesto** todo lo demás:
+
+- **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
+- **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
+- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas, que casi llenan cualquier tren. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
+- **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por la línea, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
+- **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
+- **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
+- Las eléctricas necesitan catenaria hasta el andén.
+
+| Tren | Qué lleva |
+|---|---|
+| Ferrobús, TRD, «Camello» y serie 599 | Unidades diésel. Van a cualquier vía |
+| Cercanías 440 y 447 | Unidades eléctricas |
+| Coches 8000 con una «Mikado» | Vapor, tres coches |
+| Coches 10000 con una 319 | Diésel, tres coches |
+| Coches Estrella con una 269 | Eléctrica, cuatro coches |
+
+La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Los trenes articulados, como el AVE, el Talgo, la Civia y la 449, quedan para más adelante: sus coches comparten bogie, y las reglas de colocación aún no lo contemplan. Una unidad no se parte; de una locomotora sí se sueltan los coches.
 
 ## Construir vías
 
@@ -222,6 +280,8 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 - **Por grupos:** los de cada mercancía, seguidos.
 - **Exacto:** los grupos, además, en el orden del pedido, empezando por la locomotora de línea.
 
+**Decidido:** también se forman trenes de viajeros, y sus coches pueden ser de colores distintos. Cómo, en [Trenes de viajeros](#trenes-de-viajeros).
+
 **Propuesto:** ocho niveles, con dos pedidos en cada uno. El último se repite sin fin.
 
 | Nivel | Mercancías | Vagones | Orden |
@@ -235,17 +295,27 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 | 7 | 3 | 6 a 9 | Exacto |
 | 8 | 4 | 8 a 12 | Exacto |
 
+### Trenes de viajeros
+
+Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
+
+- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido el pueblo. Jugando solo en la playa, siempre.
+- **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual, y esto está decidido: los verdes, los azules y los Estrella se pueden mezclar en un tren.
+- **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
+- **Los coches llegan en un tren,** mezclados: los que faltan y alguno más, hasta que sobren dos contando los que ya haya en la playa. Son largos, y con más no quedaría sitio para maniobrar. Los que sobran sirven para el siguiente.
+- **Si hacen falta más,** «Que venga otro tren con coches» los trae.
+- **Los trenes de viajeros ya formados,** los que se piden para el pueblo, no cuentan: ni el pedido se hace pensando en sus coches, ni se resuelve nunca con uno de ellos tal como viene. Se pueden desmontar, si se quiere.
+- **Un tren de coches que no es el del pedido se puede ir.** Al dar la salida, el juego dice qué le falta y deja elegir entre corregirlo y que se vaya sin contar. Así se va el tren que ha llevado a la gente, o los coches que estorban. Si se va sin contar, no cuesta estrella.
+
 ## Puntos
 
-**Propuesto:** sin reloj y sin dinero. Cada tren da de una a tres estrellas: una por salir, otra si estaba bien a la primera y otra si no hubo golpes. No se puede perder.
+**Decidido:** sin dinero. **Propuesto:** sin reloj. Cada tren da de una a tres estrellas: una por salir, otra si estaba bien a la primera y otra si no hubo golpes. No se puede perder.
 
 ## Abierto
 
-- **Órdenes seguidas y que se repitan:** «coge los de la vía 3, déjalos en la 5 y vuelve».
+- **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
-- **Lo que falta del mundo:** viajeros, dinero y un pueblo que crezca. Ver la [propuesta](ciudad.md).
-- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones, las fábricas y las casas siguen siendo de adorno.
+- **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
+- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
-- **Dinero:** las fichas de las locomotoras tienen precio de compra y alquiler, que este modo aún no usa. Construir vías seguiría siendo gratis.
-- **Viajeros:** de momento, solo mercancías.

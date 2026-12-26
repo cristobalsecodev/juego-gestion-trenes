@@ -17,7 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../logica/Runtime/**/*.cs" LinkBase="Logica" />
-    <EmbeddedResource Include="../datos/locomotoras/*.json;../datos/vagones/*.json;../datos/cargas/*.json;../datos/mercancias.json;../datos/construcciones.json;../datos/mundo.json;../datos/patios/patio_2.json;../datos/patios/patio_linea.json" LogicalName="$([System.String]::Copy('%(RelativeDir)').Replace('\','/').Replace('../datos/',''))%(Filename)" />
+    <EmbeddedResource Include="../datos/locomotoras/*.json;../datos/vagones/*.json;../datos/cargas/*.json;../datos/unidades/*.json;../datos/coches/*.json;../datos/trenes_viajeros.json;../datos/mercancias.json;../datos/construcciones.json;../datos/mundo.json;../datos/patios/patio_2.json;../datos/patios/patio_linea.json" LogicalName="$([System.String]::Copy('%(RelativeDir)').Replace('\','/').Replace('../datos/',''))%(Filename)" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
   <!-- Los artefactos de Claude no admiten carpetas que empiecen por «_». -->

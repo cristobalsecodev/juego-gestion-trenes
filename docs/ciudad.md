@@ -1,93 +1,71 @@
-# El mundo alrededor de la playa
+# Modo «Ciudad»
 
-**Ya se puede elegir el mundo y jugar en él;** lo demás está sin decidir y sin programar. La idea de abajo es del responsable del proyecto; el resto son propuestas para poder elegir. Cada punto lleva su estado, como en [«Formar trenes»](formar_trenes.md): **idea suya**, **propuesto** o **abierto**.
+**Es para más adelante y no hay nada programado.** Solo está **decidido** que las zonas que crecen van aquí, y no en las maniobras. El mapa con zonas, los trenes que van solos y los viajeros son del juego de maniobras, y están contados en [«Formar trenes»](formar_trenes.md).
 
 ## La idea
 
-**Idea del responsable:** al empezar, eliges de qué zonas se compone tu mundo según lo que quieras transportar, y el juego inventa uno distinto cada vez, pero bien ordenado. Luego pones los cargaderos donde quieras, haces tu zona de maniobras en un sitio concreto y vas uniendo las zonas.
+Una ciudad que crece y tiene necesidades ferroviarias, que se cubren construyendo infraestructura y líneas.
 
-| Zona | Qué se lleva |
-|---|---|
-| Maderera | Madera |
-| Puerto | Contenedores |
-| Carbón | Carbón |
-| Pueblo | Viajeros. Se genera un pueblecillo |
-| Otras | Cualquier mercancía que ya tenga vagón |
-
-- El mapa es pequeño, mediano o grande según cuántas zonas se elijan. **Esto ya funciona:** ver [«Elegir el mundo»](formar_trenes.md#elegir-el-mundo).
-- Parte del trabajo va solo: se nombra un tramo de vías y se manda allí un tren, o varios a la vez. **Esto ya funciona:** ver [«Mandar un tren a una vía»](formar_trenes.md#mandar-un-tren-a-una-vía).
-
-Así, la playa y el mundo son la misma partida, y no dos modos separados: los trenes que ahora llegan de fuera vendrían de tus zonas. Más adelante, el pueblo puede crecer si recibe lo que necesita.
+| | «Formar trenes» | «Ciudad» |
+|---|---|---|
+| A qué se juega | A formar los trenes que se piden, y a llevar a cada zona lo que le falta | A mover todo lo que necesita una ciudad |
+| Las zonas | Las que se eligen al configurar la partida. No cambian | Crecen con lo que se les lleva |
+| El pueblo | Una zona más, que da viajeros | Crece hasta ser ciudad |
+| Dinero | No hay | Abierto |
 
 ## Una vuelta completa
 
-1. El pueblo o una zona pide algo: «hace falta carbón en el puerto», «200 personas quieren ir al norte cada día».
+**Propuesto:**
+
+1. La ciudad pide algo: «hace falta carbón en la central», «200 personas quieren ir al norte cada día».
 2. Se tiende la vía entre los dos sitios y se ponen los edificios de carga, los andenes y las señales.
 3. Se crea una **línea**: de dónde a dónde, con qué tren y cada cuánto.
 4. Los trenes van solos. Se les puede seguir con la cámara, subir a la cabina o coger los mandos.
 5. Lo que llega hace crecer la ciudad: más casas, más gente, industrias nuevas y pedidos mayores.
 
-## Lo que ya sirve
+## Lo que ya serviría
 
 | Pieza | Qué se aprovecha |
 |---|---|
 | Reglas de las vías, los desvíos y la conducción | Tal cual, dentro de estaciones y playas |
-| Cargar y vaciar vagones | Es lo mismo que haría cada industria |
-| «Formar trenes» | Sería la playa de la ciudad: quien quiera forma los trenes a mano |
-| Modelos | Hay industrias que producen o reciben cada mercancía, estaciones, calles, edificios, personas y paisajes |
+| El mapa con zonas, y lo que da y pide cada una | Los alrededores de la ciudad |
+| Trenes que van solos, se esperan y repiten sus viajes | La base de las líneas |
+| Cargar y vaciar vagones, y los trenes de viajeros | Tal cual |
+| Modelos | Hay estaciones, calles, edificios, servicios, vehículos y personas |
 
-Lo que falta es lo más grande: que los trenes repitan sus viajes sin mandarlos cada vez, los viajeros y el crecimiento de la ciudad.
+## Lo que ya se probó
+
+Las zonas llegaron a crecer en el prototipo, antes de decidir que eso no era para las maniobras. Funcionaba, y se puede recuperar del [commit `adab5eb`](https://github.com/cristobalsecodev/juego-gestion-trenes/tree/adab5eb): está en `Clientes.cs` y en los `barrios` de `datos/mundo.json`.
+
+- **A las industrias** les salía un edificio con cada pedido completo, de 7 a 10 por zona, lejos de la parte de las vías. Un solo tren de cuatro vagones llenaba una acería en unos 100 minutos.
+- **Al pueblo** le salían casas, también con cada viajero: primero en los huecos de sus calles y luego en calles nuevas, hasta pasar de unos 200 habitantes a más de 1.000.
 
 ## Las decisiones
 
-Ordenadas por lo que condicionan a las demás. En las abiertas va primero lo que propongo.
+Todas abiertas. En cada una va primero lo que propongo.
 
-### 1. Quién lleva los trenes (abierto)
+### Quién lleva los trenes
 
-- **Van solos, y se puede coger cualquiera.** Propuesta. Con muchos trenes no se puede llevar todo a mano, y así no se pierde lo de conducir. Ya funciona así, mandándolos uno a uno.
+- **Van solos, y se puede coger cualquiera.** Con muchos trenes no se puede llevar todo a mano, y así no se pierde lo de conducir. En «Formar trenes» ya es así.
 - Los lleva siempre el jugador. Solo cabría un puñado de trenes.
 - Van siempre solos. Más sencillo, pero se pierde la cabina.
 
-### 2. Dinero (abierto)
+### Quién hace la ciudad
 
-- **Los trenes ganan y se gasta en comprar otros; construir vías es gratis.** Propuesta. Respeta lo decidido en el primer modo, y las fichas de las locomotoras ya tienen precio. No se puede quebrar: sin dinero solo se espera.
-- Sin dinero. Se construye y se compra lo que se quiera.
-- Dinero para todo, con préstamos y quiebra.
-
-### 3. El mapa (decidido y hecho)
-
-- **Inventado por el juego con las zonas que se elijan,** en tres tamaños.
-- **Un cargadero solo funciona en su zona,** que es amplia: así las zonas significan algo y queda sitio para elegir.
-- **Más o menos escarpado, con una barra.** Para llegar a una zona hay que atravesar un monte con un túnel o rodearlo.
-
-### 4. Quién hace la ciudad (abierto)
-
-- **Crece sola alrededor de las estaciones.** Propuesta. El jugador se ocupa de los trenes.
+- **Crece sola, con la gente que viaja y con lo que se le lleva.** El jugador se ocupa de los trenes.
 - El jugador pone también calles y barrios. Son casi dos juegos.
 
-### 5. Viajeros o mercancías (abierto)
+### Dinero
 
-- **Primero mercancías y después viajeros.** Propuesta. Las reglas de carga ya existen; las unidades y los coches de viajeros aún no están en las reglas.
-- Las dos cosas desde el principio.
+- **Tampoco,** como en «Formar trenes».
+- Construir y comprar trenes cuesta, y se cobra por lo que se lleva. Las fichas de las locomotoras ya tienen precio de compra y de alquiler, que no usa nadie.
 
-### 6. Época (abierto)
+### Época
 
-- **Todo disponible desde el principio.** Propuesta. De la «Garrafeta» al AVE, sin mirar el año.
+- **Todo disponible desde el principio.** De la «Garrafeta» al AVE, sin mirar el año.
 - Se empieza con vapor y los trenes aparecen con los años.
 
-### 7. Señales y choques (abierto)
+### Señales
 
-- **Los trenes que van solos se esperan unos a otros, y las señales las pone el juego.** Propuesta. Lo que no se quiere son atascos difíciles de entender. Ya funciona así, sin señales a la vista: cada tren reserva su camino, y se dice a quién espera cada uno.
-- Las señales las pone el jugador, como en otros juegos de trenes.
-
-## Por dónde empezaría
-
-Cada paso se puede jugar o probar antes del siguiente:
-
-1. ~~Más terreno, para poner los edificios donde se quiera.~~ Hecho.
-2. ~~Vías con nombre y trenes que van solos a ellas.~~ Hecho.
-3. ~~Vías con curvas, para poder unir sitios que no están en fila.~~ Hecho. Quedan las cuestas.
-4. ~~La pantalla para elegir zonas, tamaño y montes, y el juego que inventa el mapa.~~ Hecho. Las vías van por túneles y trincheras.
-5. ~~Varios trenes solos a la vez, que se esperan.~~ Hecho. Quedan las órdenes que se repiten.
-6. Viajeros y el pueblo.
-7. Dinero y compra de trenes, si se decide que haya.
+- **Las pone el juego,** y los trenes se esperan unos a otros. Lo que no se quiere son atascos difíciles de entender. En «Formar trenes» ya es así, sin señales a la vista.
+- Las pone el jugador, como en otros juegos de trenes.

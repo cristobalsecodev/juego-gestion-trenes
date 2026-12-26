@@ -1,0 +1,11 @@
+[
+  { "id": "ferrobus", "nombre": "Ferrobús, serie 591", "unidad": "renfe_591" },
+  { "id": "trd", "nombre": "TRD, serie 594", "unidad": "renfe_594" },
+  { "id": "camello", "nombre": "«Camello», serie 592", "unidad": "renfe_592" },
+  { "id": "md_diesel", "nombre": "Media distancia, serie 599", "unidad": "renfe_599" },
+  { "id": "unidad_440", "nombre": "Unidad de cercanías 440", "unidad": "renfe_440" },
+  { "id": "unidad_447", "nombre": "Unidad de cercanías 447", "unidad": "renfe_447" },
+  { "id": "mikado", "nombre": "Coches 8000 con una «Mikado» de vapor", "locomotora": "renfe_141f", "coches": ["renfe_bb8500", "renfe_aa8000", "renfe_bb8500"] },
+  { "id": "coches_azules", "nombre": "Coches 10000 con una 319", "locomotora": "renfe_319", "coches": ["renfe_b11x_azul", "renfe_a10x_azul", "renfe_b11x_azul"] },
+  { "id": "estrella", "nombre": "Coches Estrella con una 269", "locomotora": "renfe_269", "coches": ["renfe_b11x_estrella", "renfe_a10x_estrella", "renfe_b11x_estrella", "renfe_b11x_estrella"] }
+]
