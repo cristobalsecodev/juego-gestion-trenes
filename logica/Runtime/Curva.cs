@@ -30,7 +30,27 @@ namespace Trenes.Logica
         public double LargoM { get; private set; }
 
         /// <summary>Un trecho recto o un arco. Los metros se miden como en la cuadrícula: por las esquinas.</summary>
-        public struct Trecho { public Postura Inicio; public double DesdeM, LargoM, Giro; }
+        public struct Trecho
+        {
+            public Postura Inicio; public double DesdeM, LargoM, Giro;
+            double RadioM => Math.Sign(Giro) * Eje.RadioM;
+            double PorMetro => Giro / LargoM;       // grados de arco en cada metro medido por las esquinas
+
+            /// <summary>La postura a esos metros de su principio.</summary>
+            internal Postura En(double m)
+            {
+                if (Giro == 0) return Inicio.Mover(0, m); double g = m * PorMetro, a = g * Math.PI / 180;
+                return Inicio.Mover(RadioM * (1 - Math.Cos(a)), RadioM * Math.Sin(a), g);
+            }
+            /// <summary>A cuántos metros de su principio está una postura que va por aquí, en un sentido o en el otro; null si no va.</summary>
+            internal double? Donde(Postura p)
+            {
+                var (derecha, avance, giro) = Inicio.Relativa(p); double m = avance;
+                if (Giro != 0) { double g = Math.Atan2(avance * Math.Sign(Giro), (RadioM - derecha) * Math.Sign(Giro)) * 180 / Math.PI; m = g / PorMetro; }
+                if (m < -0.01 || m > LargoM + 0.01) return null; var (d, a, h) = En(m).Relativa(p);
+                return Math.Abs(d) + Math.Abs(a) < 0.1 && (Math.Abs(h) < 1 || Math.Abs(h) > 179) ? m : (double?)null;
+            }
+        }
         public readonly List<Trecho> Trechos = new List<Trecho>();
         /// <summary>Las esquinas, en metros a la derecha y hacia abajo en el plano. Con un arco de 190 m en cada una sale la vía.</summary>
         public IReadOnlyList<(double x, double y)> Esquinas => esquinas;

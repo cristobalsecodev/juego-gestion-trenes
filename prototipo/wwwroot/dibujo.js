@@ -5,16 +5,17 @@ export const COLOR = {
   segunda: '#3a6ea5', primera: '#d9a514', cafeteria: '#c0392b',
 };
 // Lo que se ve de un coche desde arriba: el techo, el costado y la raya del costado.
-const LIBREA = [[/591/, '#e9e0c8', '#7b2b22', '#7b2b22'], [/592/, '#2f74c0', '#f0c93c', '#2f74c0'], [/594|599/, '#6b7074', '#f4f4f1', '#8a2f74'], [/440/, '#9aa1a5', '#2f74c0', '#f0c93c'], [/447/, '#5b6165', '#f4f4f1', '#d8322c'], [/8000|8500/, '#9aa19c', '#37492f', '#c9a23c'], [/azul/, '#a9b1b6', '#f1f2f4', '#3353b0'], [/estrella/, '#75695c', '#ead9b6', '#6b3524']];
+const LIBREA = [[/591/, '#e9e0c8', '#7b2b22', '#7b2b22'], [/592/, '#2f74c0', '#f0c93c', '#2f74c0'], [/594|599/, '#6b7074', '#f4f4f1', '#8a2f74'], [/440/, '#9aa1a5', '#2f74c0', '#f0c93c'], [/447/, '#5b6165', '#f4f4f1', '#d8322c'], [/8000|8500/, '#9aa19c', '#37492f', '#c9a23c'], [/azul/, '#a9b1b6', '#f1f2f4', '#3353b0'], [/estrella/, '#75695c', '#ead9b6', '#6b3524'],
+  [/_100$/, '#d9dbdc', '#f4f4f1', '#6d3a78'], [/_102$/, '#c9cccf', '#f4f4f1', '#7a2f7d'], [/_103$/, '#e3e4e5', '#f4f4f1', '#8a2f74'], [/_106$/, '#8c2a86', '#7a1f76', '#f08a24'], [/_130$/, '#e6e7e8', '#f4f4f1', '#6d3a78'], [/_449$/, '#6b7074', '#f4f4f1', '#8a2f74'], [/civia/, '#8b9094', '#f4f4f1', '#c8322c'], [/talgo/, '#3b4763', '#22304f', '#efe6cd']];
 const LOCO = { diesel: ['#f7c600', '#25282a'], electrica: ['#e9e7df', '#c8201e'], vapor: ['#1f2224', '#a81a18'] };
 const A = 3.4;   // ancho dibujado: algo más que el real, para que se vea bien de lejos
 const azar = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
 
 export function dibujarVehiculo(c, v, p, opciones) {
   if (!v.coches?.length) return uno(c, v, p, opciones);
-  // Una unidad: un trozo por coche, del último al primero. En línea recta se reparte por lo que mide cada uno.
+  // Una unidad o una rama, que no tiene cabinas: un trozo por coche, del último al primero. En línea recta se reparte por lo que mide cada uno.
   const n = v.coches.length, total = v.coches.reduce((s, l) => s + l, 0); let q = p.puntos, s = 0; if (!q) { q = [[p[0], p[1]]]; for (let i = n - 1; i >= 0; i--) { s += v.coches[i] / total; q.push([p[0] + (p[2] - p[0]) * s, p[1] + (p[3] - p[1]) * s]) } }
-  for (let i = 0; i < n; i++) uno(c, { ...v, largo: v.coches[n - 1 - i], detras: i === 0, delante: i === n - 1 }, [...q[i], ...q[i + 1]], opciones);
+  for (let i = 0; i < n; i++) uno(c, { ...v, largo: v.coches[n - 1 - i], detras: v.loco && i === 0, delante: v.loco && i === n - 1 }, [...q[i], ...q[i + 1]], opciones);
 }
 function uno(c, v, p, { sirve, activa, z }) {
   const dx = p[2] - p[0], dy = p[3] - p[1], l = v.largo - .9, r = (x, y, w, h, col, rd = 0) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, rd); c.fill() };
@@ -25,7 +26,7 @@ function uno(c, v, p, { sirve, activa, z }) {
   if (v.plazas) coche(c, v, l, r); else if (v.loco) locomotora(c, v, l, r); else vagon(c, v, l, r);
   c.restore();
   if (sirve && z > 1.6) { const x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2, R = Math.min(2.2, Math.max(1.5, 8 / z)); c.fillStyle = '#ffd21f'; c.strokeStyle = '#25282a'; c.lineWidth = .3; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#25282a'; c.font = `700 ${R * 1.6}px Barlow,sans-serif`; c.textAlign = 'center'; c.fillText(sirve, x, y + R * .57) }
-  if (v.loco && z > 1.8 && v.delante !== false) { c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 3 / z; c.font = `700 ${Math.max(1.8, 13 / z)}px Barlow,sans-serif`; c.textAlign = 'center'; const t = v.nombre.replace(/^Renfe serie |, serie.*|,.*$/g, ''), x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2 - 2.4; c.strokeText(t, x, y); c.fillText(t, x, y) }
+  if (v.loco && z > 1.8 && v.delante !== false) { c.fillStyle = '#25282a'; c.strokeStyle = '#fff'; c.lineWidth = 3 / z; c.font = `700 ${Math.max(1.8, 13 / z)}px Barlow,sans-serif`; c.textAlign = 'center'; const t = v.nombre.replace(/^Renfe serie |, serie.*|,.*$| \(serie.*$/g, ''), x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2 - 2.4; c.strokeText(t, x, y); c.fillText(t, x, y) }
 }
 
 // El extremo 1 mira a +x.

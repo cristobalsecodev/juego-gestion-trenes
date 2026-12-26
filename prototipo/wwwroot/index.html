@@ -12,7 +12,7 @@
  <canvas id="tres" aria-hidden="true"></canvas>
  <canvas id="vista" tabindex="0" aria-label="Playa de vías"></canvas>
  <canvas id="mapa" aria-label="Plano de toda la playa"></canvas>
- <div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="seguir" aria-pressed="true">Seguir</button><button id="camara">Cámara</button><button id="modo">Plano</button></div>
+ <div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="seguir" aria-pressed="true">Seguir</button><button id="camara">Cámara</button><button id="modo">Ver en 3D</button></div>
  <div id="faena" aria-live="polite"></div>
  <div id="aviso" role="status" aria-live="polite"></div>
  <div id="dialogo" role="dialog" aria-modal="true" hidden></div>
@@ -22,7 +22,7 @@
  <section class="vias"><span>Poner las agujas para ir a la vía</span><div id="vias"></div></section>
  <section class="marcha">
   <button id="izq" aria-label="Mover a la izquierda, mantener pulsado">◀</button>
-  <div class="vel"><output id="vel">0 km/h</output><div id="velocidades" role="group" aria-label="Velocidad"></div></div>
+  <div class="vel"><output id="vel">0 km/h</output><span id="cuesta" role="img"></span><div id="velocidades" role="group" aria-label="Velocidad"></div></div>
   <button id="der" aria-label="Mover a la derecha, mantener pulsado">▶</button>
  </section>
  <section class="mas"><button id="zonas" hidden>Zonas</button><button id="trenes">Trenes</button><button id="mandar">Mandar un tren</button><button id="loco">Cambiar de locomotora</button><button id="salida">Dar la salida</button><button id="construir">Construir</button><button id="menu">Ayuda</button></section>

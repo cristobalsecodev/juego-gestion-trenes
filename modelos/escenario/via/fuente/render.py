@@ -21,4 +21,11 @@ def niveles():
     v.foto(SAL+'niveles.jpg', (6.5, -7, 8), (6.5, 8, -.4), 30)
 def escape():
     v = Vista(); v.pon('via/Desvio_Hormigon_D', 0, 0); v.pon('via/Desvio_Hormigon_D', 4.5, 69, 180); [v.pon('via/Via_Hormigon_6', 0, 34.5+6*i) for i in range(7)]; [v.pon('via/Via_Hormigon_6', 4.5, 28.5-6*i) for i in range(6)]; v.foto(SAL+'escape.jpg', (13, 8, 11), (1.6, 34, 0), 30)
-if __name__ == '__main__': [globals()[n]() for n in sys.argv[1:] or ('rectas', 'desvio', 'corazon', 'agujas', 'travesia', 'toperas', 'paso', 'niveles', 'escape')]
+def cruces():
+    v = Vista()
+    for x, gr in ((0, 45), (15, 80)):
+        w = math.radians(gr); H = 2.25/math.sin(w); v.pon(f'via/Cruce_{gr}', x, 0)
+        for t, u in (('Madera', 0), ('Hormigon', w)):
+            for d in (H, H+6)[:1 if u else 2]: v.pon(f'via/Via_{t}_6', x+d*math.sin(u), d*math.cos(u), math.degrees(u)); v.pon(f'via/Via_{t}_6', x-d*math.sin(u), -d*math.cos(u), math.degrees(u)+180)
+    v.foto(SAL+'cruces.jpg', (7.5, -17, 13), (7.5, -.6, 0), 34)
+if __name__ == '__main__': [globals()[n]() for n in sys.argv[1:] or ('rectas', 'desvio', 'corazon', 'agujas', 'travesia', 'cruces', 'toperas', 'paso', 'niveles', 'escape')]

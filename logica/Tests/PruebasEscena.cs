@@ -26,16 +26,31 @@ namespace Trenes.Logica.Pruebas
             Assert.That(Lejos(e.En(e.LargoM), new Postura(108, -4.5, 90)), Is.LessThan(1e-9));
         }
 
+        /// <summary>Las cuatro puntas de un cruce: donde cada vía está a 2,25 m de la otra.</summary>
+        internal static IEnumerable<Postura> Puntas(PiezaMontada m)
+        {
+            int medio = m.Una.Count / 2; Assert.That(Lejos(m.Una[medio], m.Postura) + Lejos(m.Otra[medio], m.Postura), Is.LessThan(1e-3)); Assert.That(Postura.Normal(m.Otra[medio].Rumbo - m.Una[medio].Rumbo), Is.InRange(23.5, 90 + 1e-6));
+            Postura En(IReadOnlyList<Postura> l, double s) { int i = Math.Min(l.Count - 2, (int)(s + medio)); double u = s + medio - i; return new Postura(l[i].X + (l[i + 1].X - l[i].X) * u, l[i].Z + (l[i + 1].Z - l[i].Z) * u, l[i].Rumbo + Postura.Normal(l[i + 1].Rumbo - l[i].Rumbo) * u); }
+            foreach (var (yo, otra) in new[] { (m.Una, m.Otra), (m.Otra, m.Una) })
+                foreach (int lado in new[] { -1, 1 })
+                {
+                    double cerca = 1, lejos = medio - 1; double Aparta(double s) { var p = En(yo, lado * s); double t = 0; for (int k = 0; k < 4; k++) t += En(otra, t).Relativa(p).avance; return Math.Abs(En(otra, t).Relativa(p).derecha); }
+                    while (lejos - cerca > 1e-3) { double s = (cerca + lejos) / 2; if (Aparta(s) > 2.25) lejos = s; else cerca = s; }
+                    yield return En(yo, lado * cerca).Mover(0, 0, lado > 0 ? 0 : 180);
+                }
+        }
+
         /// <summary>Cada extremo de cada pieza toca el de otra, o es el final de una vía.</summary>
         internal static void Encaja(Trazado t)
         {
             var piezas = Montaje.Via(t); var puntos = new List<(Postura p, bool curva)>();
-            foreach (var m in piezas.Where(m => !m.Modelo.Contains("Topera") && !m.Modelo.Contains("Final") && !m.Modelo.Contains("Motor") && !m.Modelo.Contains("Palanca")))
+            foreach (var m in piezas.Where(m => m.Una != null)) foreach (var p in Puntas(m)) puntos.Add((p, false));
+            foreach (var m in piezas.Where(m => m.Una == null && !m.Modelo.Contains("Topera") && !m.Modelo.Contains("Final") && !m.Modelo.Contains("Motor") && !m.Modelo.Contains("Palanca")))
                 foreach (var c in Fichas[m.Modelo]["conexiones"]) puntos.Add((m.Postura.Mover((double)c["posicion_m"][0], (double)c["posicion_m"][2] * m.Largo, (double)c["giro_grados"]), m.Modelo.Contains("R190")));
-            int sueltos = 0; string cuales = "";
+            int sueltos = 0; string cuales = ""; var franjas = puntos.ToLookup(o => (int)Math.Floor(o.p.X));      // para no comparar todos con todos
             foreach (var (p, _) in puntos)
             {
-                var pareja = puntos.Where(o => Lejos(o.p, p) < 0.35 && Math.Abs(Postura.Normal(o.p.Rumbo - p.Rumbo - 180)) < 0.6).ToList();   // en un arco hecho con módulos rectos, cada uno gira medio grado respecto al anterior
+                int f = (int)Math.Floor(p.X); var pareja = new[] { f - 1, f, f + 1 }.SelectMany(k => franjas[k]).Where(o => Lejos(o.p, p) < 0.35 && Math.Abs(Postura.Normal(o.p.Rumbo - p.Rumbo - 180)) < 0.6).ToList();   // en un arco hecho con módulos rectos, cada uno gira medio grado respecto al anterior
                 if (pareja.Count == 0) { sueltos++; cuales += $" {p.X / 13.5:0.00},{-p.Z / 4.5:0.00},{p.Rumbo:0}"; } else Assert.That(pareja.Count(o => Lejos(o.p, p) < pareja.Min(q => Lejos(q.p, p)) + 0.01), Is.EqualTo(1), $"{p.X:0.0} {p.Z:0.0}");
             }
             int finales = t.Compilar().Nodos.Count(n => n.Tipo == TipoNodo.Topera || n.Tipo == TipoNodo.Salida);
@@ -70,6 +85,28 @@ namespace Trenes.Logica.Pruebas
                 double l = v.Largo * (v.Modelo.EndsWith("30") ? 30 : 50); Assert.That(l, Is.LessThan(60));
                 foreach (var p in new[] { v.Postura, v.Postura.Mover(0, l) }) Assert.That(soportes.Min(s => Lejos(s, p)), Is.LessThan(0.01));
             }
+        }
+
+        [Test]
+        public void Ningun_poste_queda_en_medio_de_una_via()
+        {
+            var azar = new Azar(3); int postes = 0, cruces = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                var t = Datos.Trazado(2).ConTerreno(new Trazado.Terreno { XMin = -120, XMax = 102, FilaMin = -120, FilaMax = 100 });
+                foreach (int f in new[] { -60, -80, -81 }) t = t.Tender(-100, f, 20, f, true).Resultado;
+                for (int k = 0; k < 3; k++) if (t.Unir(azar.Entre(-90, 0), azar.Entre(0, 1) == 0 ? -80 : -60, azar.Entre(-90, 0), azar.Entre(-110, -20), k == 0, azar.Entre(0, 2)) is var c && c.Error == null) t = c.Resultado;
+                cruces += t.Compilar().Cruces.Count; var curvas = t.Curvas.Select(z => new Eje(z.Esquinas.Select(e => (e.x, -e.y)))).SelectMany(e => Enumerable.Range(0, (int)(e.LargoM * 2)).Select(k => e.En(k / 2.0))).ToLookup(q => (int)Math.Floor(q.X / 2));
+                foreach (var m in Montaje.Catenaria(t).Where(m => m.Modelo.Contains("Poste_") || m.Modelo.Contains("/Portico_")))
+                {
+                    int n = m.Modelo.Contains("Poste_") ? 0 : int.Parse(m.Modelo.Substring(m.Modelo.Length - 1)); foreach (double d in n == 0 ? new[] { 3.2 } : new[] { -3.2, (n - 1) * 4.5 + 3.2 })
+                    {
+                        postes++; var pie = m.Postura.Mover(d * m.Ancho, 0); int f = (int)Math.Floor(pie.X / 2);
+                        foreach (var q in curvas[f - 1].Concat(curvas[f]).Concat(curvas[f + 1])) Assert.That(Lejos(q, pie), Is.GreaterThan(1.9), $"{i}: {m.Modelo} {pie.X:0} {pie.Z:0}");
+                    }
+                }
+            }
+            Assert.That(postes, Is.GreaterThan(1000)); Assert.That(cruces, Is.GreaterThan(60));
         }
 
         [Test]

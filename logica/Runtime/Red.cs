@@ -7,14 +7,25 @@ namespace Trenes.Logica
     public enum TipoNodo { Union, Desvio, Topera, Salida }
 
     /// <summary>Un trozo de vía sin desvíos, con dos extremos: A y B.</summary>
-    public sealed class Tramo
+    public sealed class Tramo : IReservable
     {
         public string Id, Nombre;
         public double LongitudM;
         public bool Electrificado;
         /// <summary>Las piezas que lo forman, de A a B. Una curva va siempre sola en su tramo.</summary>
         public IReadOnlyList<Pieza> Piezas = Array.Empty<Pieza>();
+        /// <summary>Lo que es parte de una recta larga, en metros desde A. Ahí se puede ir a <see cref="DefinicionPatio.VelocidadRectaKmh"/>.</summary>
+        public List<(double desde, double hasta)> Rectas = new List<(double, double)>();
+        /// <summary>A qué altura va, en metros sobre la playa, a trozos iguales desde A hasta B. Null si va toda a cero.</summary>
+        public float[] Alturas;
+        /// <summary>La altura a esos metros de A.</summary>
+        public double AlturaEn(double metros)
+        {
+            if (Alturas == null) return 0; double u = Math.Max(0, Math.Min(1, metros / LongitudM)) * (Alturas.Length - 1); int i = Math.Min(Alturas.Length - 2, (int)u); return Alturas[i] + (Alturas[i + 1] - Alturas[i]) * (u - i);
+        }
         internal Nodo NodoA, NodoB;
+        /// <summary>Los cruces por los que pasa: a cuántos metros de A, y si es la segunda de sus dos vías.</summary>
+        internal readonly List<(Cruce cruce, double metros, bool otra)> Cruces = new List<(Cruce, double, bool)>();
     }
 
     /// <summary>Lo que hay en el extremo de un tramo. Las conexiones se escriben «tramo.A» o «tramo.B».</summary>
@@ -46,6 +57,8 @@ namespace Trenes.Logica
             foreach (var z in Piezas) { if (metros <= z.LargoM + Corte.Eps) return z.ALaDerecha(Directo ? metros : z.LargoM - metros) == Directo; metros -= z.LargoM; }
             return Piezas.Last() is Pieza u && u.ALaDerecha(Directo ? u.LargoM : 0) == Directo;
         }
+        /// <summary>Sus cruces, en el orden en que se pasa por ellos y con los metros desde su principio.</summary>
+        internal IEnumerable<(Cruce cruce, double metros, bool otra)> Cruces { get { double l = Tramo.LongitudM; return Directo ? Tramo.Cruces : Tramo.Cruces.AsEnumerable().Reverse().Select(x => (x.cruce, l - x.metros, x.otra)); } }
         public Nodo NodoFinal => Directo ? Tramo.NodoB : Tramo.NodoA;
         internal string Llegada => Tramo.Id + (Directo ? ".B" : ".A");
         public override string ToString() => Tramo.Id + (Directo ? ">" : "<");
@@ -55,8 +68,11 @@ namespace Trenes.Logica
     {
         public string Id, Nombre;
         public double VelocidadMaxKmh = 30;
+        /// <summary>A la que se puede ir en las rectas largas, si es más.</summary>
+        public double VelocidadRectaKmh;
         public List<Tramo> Tramos = new List<Tramo>();
         public List<Nodo> Nodos = new List<Nodo>();
+        public List<Cruce> Cruces = new List<Cruce>();
     }
 
     /// <summary>Las vías y cómo se unen.</summary>
@@ -85,6 +101,23 @@ namespace Trenes.Logica
                 }
             }
             foreach (var t in d.Tramos) if (t.NodoA == null || t.NodoB == null) throw new FormatException($"El tramo {t.Id} tiene un extremo suelto");
+            foreach (var x in d.Cruces) for (int lado = 0; lado < 2; lado++) PonerCruce(x, lado);
+            foreach (var t in d.Tramos) t.Cruces.Sort((a, b) => a.metros.CompareTo(b.metros));
+        }
+
+        // En sus tramos y, si está tan cerca del final de uno que llega al siguiente, también en ese.
+        void PonerCruce(Cruce x, int lado)
+        {
+            var suyos = x.alcance[lado];
+            for (int i = 0; i < suyos.Count; i++)
+            {
+                var (t, metros) = suyos[i]; t.Cruces.Add((x, metros, lado == 1));
+                foreach (bool directo in new[] { true, false })
+                {
+                    double falta = directo ? t.LongitudM - metros : metros; if (falta >= x.MargenM || falta < -x.MargenM) continue;      // del cruce al final del tramo
+                    foreach (var s in Salidas(new Paso(t, directo))) { double donde = s.Directo ? -falta : s.Tramo.LongitudM + falta; if (!suyos.Any(o => o.tramo == s.Tramo && Math.Abs(o.metros - donde) < 0.5)) suyos.Add((s.Tramo, donde)); }
+                }
+            }
         }
 
         Paso Entrar(string conexion)
@@ -130,5 +163,5 @@ namespace Trenes.Logica
     }
 
     /// <summary>Por qué se para un movimiento.</summary>
-    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos, Reservada }
+    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos, Reservada, Cruce }
 }

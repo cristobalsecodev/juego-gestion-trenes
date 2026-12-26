@@ -17,7 +17,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - Los edificios se ponen donde el jugador quiera.
 - Se juega en un mapa inventado con las zonas que elija el jugador. Es parte de las maniobras, no un modo aparte.
 - Ninguna zona crece: son las que se eligen al configurar la partida, y se quedan como salen. Lo principal es hacer maniobras. Las zonas que crecen van en otro modo: [«Ciudad»](ciudad.md).
-- El pueblo es una zona más: su estación da viajeros como la mina da carbón.
+- El pueblo es una zona más: su estación da viajeros como la mina da carbón. En los mapas medianos y grandes puede haber varios.
 - A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
@@ -59,17 +59,18 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 Lo que pide cada una está contado en [Lo que piden las zonas](#lo-que-piden-las-zonas).
 
-| Tamaño | Terreno | Zonas |
-|---|---|---|
-| Pequeño | 2,6 × 1,1 km | Hasta 3 |
-| Mediano | 3,6 × 1,6 km | Hasta 6 |
-| Grande | 4,8 × 2,2 km | Hasta 9 |
+| Tamaño | Terreno | Zonas | De ellas, pueblos |
+|---|---|---|---|
+| Pequeño | 2,6 × 1,1 km | Hasta 3 | Uno |
+| Mediano | 3,6 × 1,6 km | Hasta 6 | Hasta 2 |
+| Grande | 4,8 × 2,2 km | Hasta 9 | Hasta 3 |
 
-- Si se eligen más zonas de las que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
+- Si se eligen más zonas o más pueblos de los que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
 - Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
 - **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará y qué se puede vaciar. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
 - Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
-- Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren. Se puede ir a 60 km/h, porque hay más distancia.
+- Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren.
+- Se va más deprisa que en la playa: ver [Velocidad](#velocidad).
 - Los edificios de las zonas se pueden quitar, y también poner otros.
 - Se puede jugar sin zonas, como hasta ahora. Las partidas ya empezadas siguen igual.
 
@@ -82,11 +83,24 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 **Propuesto** lo demás:
 
 - La barra va de **llano** a **muy escarpado**, pasando por **con lomas** y **montañoso**. El mapa se ve cambiar al moverla. Las zonas no se mueven de sitio. Al principio sale un poco por debajo de la mitad.
-- **En túnel o en trinchera, sin elegirlo.** La vía siempre es llana. Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
+- **En túnel o en trinchera, sin elegirlo.** Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
 - **Rodear siempre se puede.** A cada zona se llega sin túneles, por lo llano o por un puerto entre los montes, aunque se tarde más.
 - Un túnel no cuesta nada ni tiene largo máximo, como el resto de lo que se construye. Puede llevar curvas y desvíos dentro.
-- La playa de vías, las zonas y la línea general están en llano. En una ladera no se pueden poner edificios.
+- La playa de vías, las zonas y la línea general no tienen montes encima. En una ladera no se pueden poner edificios.
 - En el plano, los túneles van a rayas y los trenes que van dentro se ven más claros. Desde la cabina se ve el túnel por dentro.
+
+### Cuestas
+
+**Decidido:** las vías suben y bajan. **Propuesto** cómo:
+
+- **La vía va siempre pegada al suelo,** y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
+- **La playa, la línea general y la costa están a la misma altura, y cada zona a la suya.** El monte maderero, la mina y la cantera suelen quedar en alto. El suelo de cada zona es llano. En un mapa pequeño quedan tan cerca de la playa que no da tiempo a subir mucho: ahí lo que hay son lomas por el camino.
+- **La misma barra de los montes dice cuánto.** En llano no hay cuestas. Con la barra a la mitad son de 28 milésimas como mucho, es decir, 28 metros por kilómetro, y en lo más escarpado, de 46. Entre el sitio más alto y el más bajo suele haber unos 14 metros en un mapa pequeño y 25 en los demás; en lo más escarpado, 23 y unos 40.
+- **Los montes van encima,** con sus túneles y sus trincheras, y un túnel puede ir en cuesta. Rodear también sirve para subir más despacio.
+- **Cuesta arriba, un tren cargado tarda más en coger velocidad;** cuesta abajo, menos. Con 20 vagones y una cuesta de 25 milésimas, 1350 m se hacen en casi 4 minutos en lugar de 2 y pico. A una locomotora sola casi no le afecta.
+- **Ninguno se queda sin poder subir.** Por debajo de 20 km/h siempre queda fuerza para seguir, por mucho que pese. Al frenar se para en los mismos metros que en llano, y un tren o un vagón parado no se va cuesta abajo.
+- **Se ve antes de construir.** En el plano, cada línea fina son 5 metros más de altura, y al lado del nombre de cada zona pone cuánto está por encima de la playa. Al tender una vía sale lo que sube, su cuesta más dura y un dibujo de su perfil. Al conducir, la cuesta que lleva el tren sale junto a la velocidad: «↗ 12‰».
+- Las partidas que ya estaban empezadas siguen siendo llanas.
 
 ## La playa de vías
 
@@ -115,7 +129,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 - Para cargar o vaciar, va poniendo cada vagón en su sitio, uno detrás de otro. Si a alguno no llega porque falta vía para moverse, lo dice.
 - Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
-- Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
+- Va a la velocidad elegida, que en un mundo es la que pueda si no se le dice otra, y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
 - Ir solo no cambia los puntos.
 
 ### Repetir viajes
@@ -139,7 +153,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 - Se pueden mandar todos los que se quiera, cada uno a su velocidad, y llevar otro a mano mientras tanto. Mandar un tren no cambia el que se lleva; con «Ver» se pasa a mirar otro, que sigue yendo solo.
 - Abajo sale una línea por cada uno: adónde va, a qué espera si espera, y un botón para pararlo.
-- **Cada tren reserva su camino antes de salir,** entero, y suelta lo que va dejando atrás. Por eso no se quedan a medias tapándose el paso. Si el camino coincide con el de otro, espera a que pase, o da un rodeo si es corto.
+- **Cada tren reserva su camino antes de salir,** entero, y suelta lo que va dejando atrás. Por eso no se quedan a medias tapándose el paso. Si el camino coincide con el de otro, espera a que pase, o da un rodeo si es corto. Si solo se cruza con él, sale, y espera al llegar al [cruce](#cruces) si hace falta.
 - **Si cada uno quiere ir adonde está el otro,** uno se aparta a una vía libre, deja pasar y luego sigue. Solo cuando no hay dónde apartarse se quedan parados, y lo dicen: hay que mandar uno a otra parte.
 - **El tren que lleva el jugador** se para solo antes de la vía por la que va a pasar otro, y sigue después si se mantiene pulsada la flecha. Con la ayuda quitada, no.
 - Las agujas de un camino reservado salen en gris y no se pueden mover. En el plano, el camino sale en azul.
@@ -166,25 +180,34 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 
 ## El pueblo y los viajeros
 
-**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. **Propuesto** todo lo demás:
+**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. En los mapas medianos y grandes puede haber varios, y la gente viaja de uno a otro. **Propuesto** todo lo demás:
 
-- **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
+- **Es la única zona que se puede repetir:** hasta dos pueblos en un mapa mediano y tres en uno grande. Al elegir el pueblo sale debajo «Cuántos pueblos».
+- **Quedan lejos unos de otros:** siempre a más de 1 km, y lo normal son unos 2. Así hay viaje, y rectas para los trenes rápidos.
+- **No son iguales.** El primero es el de siempre. El segundo es más grande, con pisos y casas con soportales, y el tercero es de chalés. Tampoco empiezan pidiendo lo mismo.
+- **Hacen falta dos estaciones con vía.** Cada pueblo ya viene con la suya: basta con una vía que pase por las de dos pueblos. Si solo hay uno, la otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
-- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas, que casi llenan cualquier tren. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
+- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo. Tarda unos 8 minutos. En el primero viven unas 200 personas, que llenan un tren de cercanías, pero no un AVE; en el segundo, unas 600, que sí lo llenan; y en el de chalés, unas 170. Si el jugador pone más casas, hay más gente.
+- **Cada pueblo manda a los suyos,** así que un tren va lleno de gente en los dos sentidos. Si se bajan en una estación de fuera, quieren volver al cabo de un par de minutos. Un viaje entre dos pueblos cuenta en los dos. Nadie se enfada ni se va, por mucho que tarde el tren.
 - **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por la línea, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
-- **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
+- **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén: un tren más largo que el andén abre solo los coches que tiene delante. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
 - **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
 - Las eléctricas necesitan catenaria hasta el andén.
 
 | Tren | Qué lleva |
 |---|---|
 | Ferrobús, TRD, «Camello» y serie 599 | Unidades diésel. Van a cualquier vía |
-| Cercanías 440 y 447 | Unidades eléctricas |
+| Cercanías 440 y 447, Civia y serie 449 | Unidades eléctricas |
+| AVE 100, 102 «Pato» y 103, y Avlo | Unidades eléctricas de 200 m, con entre 318 y 581 plazas |
+| Alvia 130 | Unidad eléctrica de 184 m |
+| Talgo Pendular con una 354 | Diésel, siete coches que van siempre juntos |
 | Coches 8000 con una «Mikado» | Vapor, tres coches |
 | Coches 10000 con una 319 | Diésel, tres coches |
 | Coches Estrella con una 269 | Eléctrica, cuatro coches |
 
-La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Los trenes articulados, como el AVE, el Talgo, la Civia y la 449, quedan para más adelante: sus coches comparten bogie, y las reglas de colocación aún no lo contemplan. Una unidad no se parte; de una locomotora sí se sueltan los coches.
+La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Una unidad no se parte; de una locomotora sí se sueltan los coches. El Talgo se engancha y se suelta entero, porque sus coches comparten las ruedas, y por eso no sirve para los pedidos de viajeros.
+
+Los rápidos corren más que los demás en las rectas largas: ver [Velocidad](#velocidad). Un tren de 200 m cabe en la línea y en casi todas las vías de la playa.
 
 ## Construir vías
 
@@ -196,7 +219,7 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 | Celda, a lo largo | 13,50 m | Un tercio de lo que hace falta para cambiar de vía |
 | Pasar a la vía de al lado | 40,50 m, tres celdas | Los mismos dos desvíos |
 
-- **Tender:** se arrastra de un punto a otro. Donde toca otra vía se pone el desvío solo, y donde dos se cruzan, la travesía.
+- **Tender:** se arrastra de un punto a otro. Donde toca otra vía se pone el desvío solo, y donde dos se cruzan, la travesía. Por ella pasan los trenes de uno en uno, como en cualquier [cruce](#cruces).
 - **Curva:** une dos puntos cualesquiera; ver [Curvas](#curvas).
 - **Quitar:** una vía entera, de desvío a desvío, o solo un trozo.
 - **Catenaria:** se pone y se quita en cada vía.
@@ -210,10 +233,23 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
 - El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
 - Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
-- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. De momento el cruce es solo de aspecto: las dos vías se ven una encima de otra y dos trenes no chocarían en él.
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. Ver [Cruces](#cruces).
 - Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
 - Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
 - Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
+
+### Cruces
+
+**Decidido:** donde se cruzan dos vías, un tren espera a que pase el otro, y el cruce tiene su propio modelo. **Propuesto** cómo:
+
+- **Los trenes que van solos** piden el cruce al acercarse, no al salir, para no tener parados a los demás mientras vienen de lejos. El que llega segundo se para unos 10 m antes, dice a quién espera y sigue él solo.
+- **El que lleva el jugador** también se para solo si viene otro, a unos 25 m, y sigue si se mantiene pulsada la flecha. Con la ayuda quitada no se para, y puede chocar.
+- **Un vagón cierra el cruce si está encima,** a menos de 8 m del centro, o de menos si las vías se cruzan casi en ángulo recto. Más lejos no estorba, como pasa con los desvíos. Si nadie lo va a mover, los trenes dan un rodeo o esperan a que se quite.
+- Un tren que va solo intenta no quedarse parado encima de un cruce.
+- En el plano, un cruce cerrado lleva un aro naranja.
+- Las vías se pueden cruzar con cualquier ángulo a partir de 24°. Con menos, casi en paralelo, el juego no deja.
+- El modelo se pone solo, siempre con traviesas de madera, y se ajusta al ángulo y a la curva. Si está pegado a un desvío o a otro cruce no cabe, y las vías se ven una encima de otra. Los trenes esperan igual.
+- Los postes de la catenaria se apartan para no quedar en medio de la vía que cruza.
 
 ### Edificios
 
@@ -269,8 +305,29 @@ Propuestas todas, salvo las de las agujas, que están decididas. La intención e
 | Aguja con vehículos encima | No se mueve |
 | Vagón parado cerca de un desvío | No molesta a la vía de al lado. En 3D dos vagones podrían llegar a rozarse; se acepta |
 | Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero y la línea |
-| Velocidad | 30 km/h como mucho dentro de la playa |
-| Peso | Un tren pesado tarda más en arrancar y en frenar |
+| Velocidad | 30 km/h como mucho si se juega sin zonas. En un mundo, más: ver [Velocidad](#velocidad) |
+| Peso | Un tren pesado tarda más en arrancar y en frenar, y más todavía en coger velocidad cuesta arriba: ver [Cuestas](#cuestas) |
+
+## Velocidad
+
+**Decidido:** en un mundo, los trenes rápidos pasan de 60 km/h en las rectas largas, y en las curvas siguen a 60.
+
+**Propuesto** cómo:
+
+- **Una recta es larga desde 500 m.** Da igual que tenga desvíos por en medio, si el tren sigue recto. También vale lo que va recto dentro de una vía con curvas.
+- **Cada tren corre lo que pueda el más lento de sus vehículos,** hasta 160 km/h. Los de mercancías también: sus vagones aguantan 80, 100 o 120.
+- **Frena solo antes de la curva,** y no vuelve a correr hasta que ha salido entero de ella. Pasa siempre, también a mano y con la ayuda quitada. Si se mueve una aguja justo delante de un tren que va deprisa, da un frenazo, pero no descarrila.
+- **Mira más lejos cuanto más corre,** así que llega despacio a un vagón, a un andén o a una vía por la que va a pasar otro.
+- El último botón de velocidad es lo que puede el tren que se lleva. Al mandar uno solo se elige entre 30, 60 y «Lo que pueda».
+- Las partidas ya empezadas con zonas también lo tienen. Sin zonas, el límite sigue siendo de 30 km/h.
+
+Saliendo parado y con una curva al final, se llega más o menos a esto:
+
+| Recta | AVE 103 | Talgo Pendular | «Camello» |
+|---|---|---|---|
+| 1 km | 96 km/h | 93 km/h | 70 km/h |
+| 2 km | 126 km/h | 118 km/h | 85 km/h |
+| 3,4 km | 156 km/h | 143 km/h | 102 km/h |
 
 ## Pedidos
 
@@ -299,7 +356,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
 
-- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido el pueblo. Jugando solo en la playa, siempre.
+- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido algún pueblo. Jugando solo en la playa, siempre.
 - **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual, y esto está decidido: los verdes, los azules y los Estrella se pueden mezclar en un tren.
 - **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
 - **Los coches llegan en un tren,** mezclados: los que faltan y alguno más, hasta que sobren dos contando los que ya haya en la playa. Son largos, y con más no quedaría sitio para maniobrar. Los que sobran sirven para el siguiente.
@@ -315,7 +372,6 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 - **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
-- **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
-- **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
+- **Ríos y puentes:** el suelo sube y baja, pero no hay nada que cruzar por encima. Tampoco puede pasar una vía por encima de otra.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

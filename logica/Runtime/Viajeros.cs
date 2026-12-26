@@ -41,7 +41,7 @@ namespace Trenes.Logica
     {
         /// <summary>De cada cien habitantes, los que salen de viaje cada minuto; y lo que tardan en querer volver.</summary>
         const double SalenPorMinuto = 12, VueltaS = 120;
-        /// <summary>Esperan como mucho tantos como viven en el pueblo, que llenan casi cualquier tren; si es muy pequeño, estos.</summary>
+        /// <summary>Esperan como mucho tantos como viven en el pueblo, que llenan un tren de cercanías; si es muy pequeño, estos.</summary>
         const int EsperanMinimo = 40;
         /// <summary>Lo que para un tren: un rato fijo y algo más por cada uno que sube o baja.</summary>
         const double ParadaS = 8, PorViajeroS = 0.12, ParadaMaximaS = 40;
@@ -172,7 +172,7 @@ namespace Trenes.Logica
         {
             if (esperan.Count(t => t.DeViajeros) >= EsperaMaxima) return false; var f = Catalogo.TrenesViajeros.First(x => x.Id == id); var tren = new TrenEntrante { Numero = siguienteTren++ };
             tren.Vehiculos.Add(Vehiculo.Nueva(NuevoId(), f.Unidad != null ? Catalogo.Unidades[f.Unidad] : Catalogo.Locomotoras[f.Locomotora], false, true));
-            foreach (string c in f.Coches) tren.Vehiculos.Add(Vehiculo.SinCarga(NuevoId(), Catalogo.Coches[c], true));
+            foreach (string c in f.Coches) tren.Vehiculos.Add(Vehiculo.SinCarga(NuevoId(), Catalogo.Remolque(c), true));
             esperan.Add(tren); return true;
         }
     }

@@ -11,7 +11,7 @@ namespace Trenes.Logica.Pruebas
     {
         static Catalogo Cat => Datos.Catalogo;
         static readonly Vehiculo L = Datos.Loco("L", "renfe_319", false), B1 = Coche("b1", "renfe_b11x_azul"), B2 = Coche("b2", "renfe_bb8500"), A = Coche("a", "renfe_a10x_estrella"), C = Coche("c", "renfe_br4x_estrella");
-        static Vehiculo Coche(string id, string ficha) => Vehiculo.SinCarga(id, Cat.Coches[ficha]);
+        static Vehiculo Coche(string id, string ficha) => Vehiculo.SinCarga(id, Cat.Remolque(ficha));
         static Pedido DosYUno(OrdenPedido orden) => new Pedido { Orden = orden, RampaMilesimas = 15, Lineas = { new LineaPedido { Coche = "segunda", Cantidad = 2 }, new LineaPedido { Coche = "primera", Cantidad = 1 } } };
         static List<string> Revisar(OrdenPedido o, params Vehiculo[] tren) => DosYUno(o).Revisar(tren, Cat);
         /// <summary>Una partida en la que ya se han hecho esos pedidos. Con dos, toca uno de viajeros.</summary>

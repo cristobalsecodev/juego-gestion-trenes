@@ -1,6 +1,7 @@
 // El tiempo que hace. No cambia las reglas del juego, solo lo que se ve y se oye.
 // No sabe de modelos: es un añadido al material de todos, con tres medidas (mojado, nieve y polvo) que suben y bajan
 // despacio, y unas partículas alrededor de la cámara. En Unity se haría igual: un sombreador común y un sistema global.
+import { conSuelo } from './suelo.js';
 
 /** cielo: de arriba al horizonte y al suelo. sol: fuerza. niebla: color y de dónde a dónde. */
 export const TIEMPOS = {
@@ -21,7 +22,7 @@ float cRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(c
   function vestir(m, suelo = 0) {
     if (!m.isMeshStandardMaterial || m.userData.clima || m.transparent) return m; m.userData.clima = true; const limpio = /carril|rail/i.test(m.name);     // los carriles los limpian las ruedas
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { cMojado: u.mojado, cNieve: u.nieve, cPolvo: u.polvo });
+      Object.assign(conSuelo(s).uniforms, { cMojado: u.mojado, cNieve: u.nieve, cPolvo: u.polvo });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 cSitio;varying float cArriba;').replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 q=vec4(transformed,1.);vec3 n=objectNormal;
         #ifdef USE_INSTANCING
@@ -54,10 +55,10 @@ float cRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(c
     for (let i = 0; i < cuantas; i++) { const q = [Math.random(), Math.random(), Math.random()]; for (let k = 0; k < n; k++) { p.set(q, (i * n + k) * 3); e[i * n + k] = k } }
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('extremo', new T.BufferAttribute(e, 1));
     const m = new T.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { hora: u.hora, ojo: { value: new T.Vector3() }, caja: { value: new T.Vector3(...caja) }, vel: { value: new T.Vector3(...vel) }, raya: { value: raya }, tam: { value: tam }, color: { value: new T.Color(color) }, opaco: { value: 0 }, revuelo: { value: revuelo }, hueco: { value: 0 }, alto: { value: 800 } },
-      vertexShader: `attribute float extremo;uniform vec3 ojo,caja,vel;uniform float hora,raya,tam,revuelo,hueco,alto;varying float vA;
+      transparent: true, depthWrite: false, uniforms: { hora: u.hora, ojo: { value: new T.Vector3() }, caja: { value: new T.Vector3(...caja) }, vel: { value: new T.Vector3(...vel) }, raya: { value: raya }, tam: { value: tam }, color: { value: new T.Color(color) }, opaco: { value: 0 }, revuelo: { value: revuelo }, hueco: { value: 0 }, alto: { value: 800 }, piso: { value: 0 } },
+      vertexShader: `attribute float extremo;uniform vec3 ojo,caja,vel;uniform float hora,raya,tam,revuelo,hueco,alto,piso;varying float vA;
         void main(){vec3 b=position*caja,q=b+vel*hora*(.8+.4*position.x);q+=revuelo*vec3(sin(hora*1.3+position.y*40.),sin(hora*1.7+position.x*33.)*.4,cos(hora*1.1+position.z*37.));
-        q=mod(q-ojo,caja)-caja*.5;float d=length(q);vA=smoothstep(.5,.36,max(max(abs(q.x)/caja.x,abs(q.y)/caja.y),abs(q.z)/caja.z))*smoothstep(hueco,hueco+.6,d)*step(-.7,ojo.y+q.y);
+        q=mod(q-ojo,caja)-caja*.5;float d=length(q);vA=smoothstep(.5,.36,max(max(abs(q.x)/caja.x,abs(q.y)/caja.y),abs(q.z)/caja.z))*smoothstep(hueco,hueco+.6,d)*step(piso-.7,ojo.y+q.y);
         q+=ojo-normalize(vel)*raya*extremo;vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(tam*alto/max(.3,-v.z),1.,26.);}`,
       fragmentShader: `uniform vec3 color;uniform float opaco;varying float vA;void main(){float a=1.;${raya ? '' : 'a=smoothstep(.5,.12,length(gl_PointCoord-.5));'}gl_FragColor=vec4(color,a*opaco*vA);
         #include <colorspace_fragment>
@@ -73,8 +74,8 @@ float cRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(c
 
   // ---- el agua, la nieve y el polvo en la luna de la cabina. Su UV va en metros
   const mLuna = new T.ShaderMaterial({
-    transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { hora: u.hora, agua: { value: 0 }, copos: { value: 0 }, polvo: { value: 0 } },
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    transparent: true, depthWrite: false, side: T.DoubleSide,
+    ...conSuelo({ uniforms: { hora: u.hora, agua: { value: 0 }, copos: { value: 0 }, polvo: { value: 0 } }, vertexShader: '#include <common>\nvarying vec2 vUv;void main(){vUv=uv;vec3 transformed=position;\n#include <project_vertex>\n}' }),
     fragmentShader: `varying vec2 vUv;uniform float hora,agua,copos,polvo;${RUIDO}
       float gotas(vec2 p,float n,float cae){p.y+=cae*hora;vec2 q=p*n,i=floor(q),f=fract(q)-.5;float z=cAzar(i),t=fract(z*7.+hora*(.25+z*.3));vec2 c=(vec2(cAzar(i+3.),cAzar(i+7.))-.5)*.5;
         float d=length((f-c)*vec2(1.,.8)),R=.05+.2*z*z;return smoothstep(R,R*.55,d)*step(.35,z)*smoothstep(0.,.08,t)*smoothstep(1.,.6,t);}
@@ -99,15 +100,15 @@ float cRuido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(c
   let techo = false, sombra = 0;
   /** Dentro de un túnel no llueve ni entra el sol. */
   const bajoTecho = si => techo = si;
-  /** Hace pasar el tiempo. Devuelve si hay que volver a pintar. */
-  function pasar(dt, camara, fija) {
+  /** Hace pasar el tiempo. «piso» es la altura del suelo bajo la cámara. Devuelve si hay que volver a pintar. */
+  function pasar(dt, camara, fija, piso = 0) {
     let cambia = false; u.hora.value += dt;
     if (sombra !== +techo) { sombra = techo ? Math.min(1, sombra + dt * 2.5) : Math.max(0, sombra - dt * 2.5); sol.intensity = meta.sol * (1 - .75 * sombra); escena.environmentIntensity = meta.luz * (1 - .6 * sombra); cambia = true }
     for (const q of ['mojado', 'nieve', 'polvo']) { const m = meta[q] ?? 0, v = u[q].value; if (v !== m) { u[q].value = m > v ? Math.min(m, v + dt / SUBE[q]) : Math.max(m, v - dt / BAJA[q]); cambia = true } }
     for (const n in cae) for (const o of cae[n]) {
       const d = o.material.uniforms, m = n === tipo ? o.userData.opaco : 0; if (d.opaco.value !== m) d.opaco.value += Math.max(-dt * .5, Math.min(dt * .5, m - d.opaco.value)); o.visible = d.opaco.value > .001 && !techo; if (!o.visible) continue; cambia = true;
       // Lejos, la caja se pone delante de la cámara para que siga viéndose caer. Dentro de una cabina no llueve.
-      d.ojo.value.copy(camara.position); if (!fija) { camara.getWorldDirection(DIR); d.ojo.value.addScaledVector(DIR, 14) } d.hueco.value = dentro ? 3.2 : fija ? .3 : 0; d.alto.value = r.domElement.height;
+      d.ojo.value.copy(camara.position); if (!fija) { camara.getWorldDirection(DIR); d.ojo.value.addScaledVector(DIR, 14) } d.hueco.value = dentro ? 3.2 : fija ? .3 : 0; d.alto.value = r.domElement.height; d.piso.value = piso;
     }
     mLuna.uniforms.agua.value = tipo === 'lluvia' ? 1 : 0; mLuna.uniforms.copos.value = tipo === 'nieve' ? 1 : 0; mLuna.uniforms.polvo.value = u.polvo.value;
     return cambia;

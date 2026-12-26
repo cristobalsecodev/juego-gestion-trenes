@@ -17,7 +17,7 @@ namespace Trenes.Logica
         public bool Girado;
         /// <summary>Los dos puntos por los que se apoya en la vía, el de delante primero.</summary>
         public double DelanteM, DetrasM;
-        /// <summary>Los pivotes de Bogie_1, Bogie_2…</summary>
+        /// <summary>Los pivotes de Bogie_1, Bogie_2… En un tren articulado el modelo puede no traer alguno: en ese sitio está el del coche de al lado.</summary>
         public double[] BogiesM = Array.Empty<double>();
         /// <summary>En una Garratt, los ejes por los que se coloca cada grupo motor, desde su pivote y hacia su extremo.</summary>
         public double[] ApoyosGrupoM;
@@ -51,14 +51,22 @@ namespace Trenes.Logica
         // En las fichas de los trenes, las posiciones a lo largo crecen hacia el extremo 2: por eso cambian de signo.
         public static List<Cuerpo> Cuerpos(FichaVagon f)
         {
+            if (f.EsRama) return Cuerpos(f.Coches);
             double d = (f.DistanciaPivotesM ?? f.DistanciaEjesM ?? f.LongitudM * 0.6) / 2;
             Cuerpo Uno(double centro, bool girado) => new Cuerpo { Modelo = f.Modelo, CentroM = centro, Girado = girado, DelanteM = d, DetrasM = -d, BogiesM = f.DistanciaPivotesM.HasValue ? new[] { d, -d } : Array.Empty<double>(), RadioRuedaM = f.RadioRuedaM };
             return f.Mitades == null ? new List<Cuerpo> { Uno(0, false) } : f.Mitades.Select(m => Uno(-m.CentroM, m.Girado)).ToList();
         }
 
+        // En una articulación, el pivote es también el punto de enganche: los dos coches se apoyan en el mismo sitio de la vía y no se separan en las curvas.
+        static List<Cuerpo> Cuerpos(List<CocheDeUnidad> coches) => coches.Select(c =>
+        {
+            double e = (c.Ficha.DistanciaPivotesM ?? c.Ficha.DistanciaEjesM ?? c.Ficha.LongitudM * 0.6) / 2;
+            return new Cuerpo { Modelo = c.Ficha.Modelo, CentroM = c.CentroM, Girado = c.Girado, DelanteM = e, DetrasM = -e, BogiesM = c.Ficha.DistanciaPivotesM.HasValue ? new[] { e, -e } : Array.Empty<double>(), RadioRuedaM = c.Ficha.RadioRuedaM };
+        }).ToList();
+
         public static List<Cuerpo> Cuerpos(FichaLocomotora f)
         {
-            if (f.EsUnidad) return f.Coches.Select(c => { double e = (c.Ficha.DistanciaPivotesM ?? c.Ficha.DistanciaEjesM ?? c.Ficha.LongitudM * 0.6) / 2; return new Cuerpo { Modelo = c.Ficha.Modelo, CentroM = c.CentroM, Girado = c.Girado, DelanteM = e, DetrasM = -e, BogiesM = c.Ficha.DistanciaPivotesM.HasValue ? new[] { e, -e } : Array.Empty<double>(), RadioRuedaM = c.Ficha.RadioRuedaM }; }).ToList();
+            if (f.EsUnidad) return Cuerpos(f.Coches);
             double d = f.DistanciaPivotesM / 2;
             Cuerpo Una(double centro, bool girado) => new Cuerpo { Modelo = f.Modelo, CentroM = centro, Girado = girado, DelanteM = d, DetrasM = -d, BogiesM = f.BogiesM?.Select(b => -b).ToArray() ?? new[] { d, -d }, ApoyosGrupoM = f.ApoyosGrupoM?.ToArray(), RadioRuedaM = f.RadioRuedaM, RadioRuedaLibreM = f.RadioRuedaLibreM };
             if (f.Secciones != null) return f.Secciones.Select(s => Una(-s.CentroM, s.Girado)).ToList();

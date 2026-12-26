@@ -260,13 +260,15 @@ Las piezas `Curva_*_R190` están hechas exactamente con ese método. Sirven para
 | Radio mínimo | 190 m; en vías de maniobra muy apuradas, 150 m | Supuesto |
 | Desvío | radio 190 m, tangente 1:9 (6,34°) | Muy parecido al de tangente 0,11 de Renfe |
 
+**En cuesta no hace falta ninguna pieza distinta.** Todo se coloca como si el terreno fuera llano, y luego se sube cada vértice lo que mide el suelo en ese punto, `(x, y, z)` → `(x, y + suelo(x, z), z)`: vías, desvíos, cruces, trenes, edificios, bocas de túnel y árboles. Con cuestas de hasta 46 milésimas y cambios de pendiente suaves, la deformación no se ve. Para que una pieza larga siga el suelo tiene que llevar un corte cada 10 m como mucho en cualquiera de sus niveles; las de vía lo cumplen. En el prototipo lo hace el sombreador (`suelo.js`), y en Unity se puede hacer igual o al doblar la malla. Así las conexiones de dos piezas coinciden también en cuesta, porque están en el mismo punto del plano.
+
 No hay vía de ancho estándar. El AVE 100 está modelado con las ruedas a ancho ibérico, como los demás, y circula bien por estas vías; en una de 1435 mm no cabría.
 
 #### Conexiones y línea central
 
 Cada extremo de una pieza es un punto vacío, `Via_A`, `Via_B`…, a la altura del carril y con el frente mirando hacia fuera. Dos piezas se unen haciendo coincidir sus puntos, uno de cara al otro.
 
-La ficha repite esos puntos en `conexiones` y da en `lineas` el camino que siguen los trenes: de qué conexión a cuál, y sus tramos en orden (`recta` con `largo_m`, `curva` con `radio_m` y `giro_grados`). Con eso el juego sabe dónde está el tren a cualquier distancia sin mirar la malla. `A` es siempre el origen. En un desvío hay dos líneas, `directa` y `desviada`; en una travesía, `recta` y `diagonal`.
+La ficha repite esos puntos en `conexiones` y da en `lineas` el camino que siguen los trenes: de qué conexión a cuál, y sus tramos en orden (`recta` con `largo_m`, `curva` con `radio_m` y `giro_grados`). Con eso el juego sabe dónde está el tren a cualquier distancia sin mirar la malla. `A` es siempre el origen. En un desvío hay dos líneas, `directa` y `desviada`; en una travesía, `recta` y `diagonal`, y en un cruce, `una` y `otra`.
 
 #### Cómo cierran las piezas
 
@@ -279,6 +281,22 @@ Todo sale de que con tangente 1:9 dos vías a 4,50 m se unen en 40,5 m justos.
 | **Haz de vías** (peine) sobre una recta | Un desvío cada 40,5 m: entre uno y otro, un módulo de 6 m |
 | **Haz en diagonal** | Los desvíos van sobre la diagonal, uno cada 40,75 m: entre ellos, un módulo de 6 m estirado un 4 % |
 | **Cruzar una vía intermedia** | Desvío, travesía y desvío. Ocupa 109,5 m |
+
+#### Cruces
+
+Una curva puede cruzar otra vía con cualquier ángulo. `Cruce_30`, `Cruce_45`, `Cruce_60` y `Cruce_80` están dibujados con dos vías rectas, y el juego los ajusta a las de verdad.
+
+- El origen está donde se cruzan los ejes. `una` va a lo largo y `otra` pasa hacia su derecha, girada los grados del nombre (`angulo_grados`, en la ficha).
+- Acaban donde el eje de cada vía está a **2,25 m** del de la otra (`hasta_la_otra_via_m`). Desde ahí sigue la vía normal.
+- **Cómo se ajusta:** cada vértice se lleva al punto que está a las mismas distancias de los dos ejes. Así no cambian ni el ancho de vía ni las gargantas. En las cuatro puntas, el corte se pone a escuadra con su vía, para que case con el módulo que sigue. La cuenta está en `Encaje`, en [`trazado.py`](../modelos/escenario/comun/trazado.py), y para el navegador en [`cruces.js`](../prototipo/wwwroot/cruces.js). Como la malla doblada, se hace una sola vez, al construir.
+- Las dos vías de un cruce pueden ser rectas o curvas de 190 m de radio o más.
+
+| Ángulo entre las vías | Modelo |
+|---|---|
+| De 23,5 a 37° | `Cruce_30` |
+| De 37 a 52° | `Cruce_45` |
+| De 52 a 70° | `Cruce_60` |
+| De 70 a 90° | `Cruce_80` |
 
 #### Desvíos
 

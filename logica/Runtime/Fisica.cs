@@ -12,6 +12,8 @@ namespace Trenes.Logica
         public const double Rendimiento = 0.85;
         /// <summary>Frenada máxima, en m/s².</summary>
         public const double FrenadaMax = 0.6;
+        /// <summary>Lo que frena, en m/s², un tren que se encuentra de pronto con que ahí no se puede ir tan deprisa.</summary>
+        public const double FrenadaDeApuro = 1.2;
         /// <summary>Lo menos que tiene que correr un tren en la rampa más dura de su línea.</summary>
         public const double VelocidadMinRampaKmh = 20;
 

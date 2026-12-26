@@ -23,7 +23,7 @@ namespace Trenes.Logica.Pruebas
         {
             for (ulong s = 1, vistas = 0; vistas != 3; s++)
             {
-                var (m, t) = Mundo.Inventar(Cat, Playa(playa), new[] { tipo, "pueblo", "monte" }, "pequeno", s); var z = m.Zonas.First(x => x.Tipo == tipo); ulong lado = z.Girada ? 1ul : 2ul;
+                var (m, t) = Mundo.Inventar(Cat, Playa(playa), new[] { tipo, "pueblo", "monte" }.Distinct(), "pequeno", s); var z = m.Zonas.First(x => x.Tipo == tipo); ulong lado = z.Girada ? 1ul : 2ul;
                 if ((vistas & lado) != 0) continue; vistas |= lado; yield return (m, t, z);
             }
         }
