@@ -34,7 +34,7 @@ def revisa(n):
         fuga += k is None and not luna; esp += e > 0 and not luna and k in (None, 'Exterior')
     di(fuga <= N*.002, f'{fuga} de {N} miradas se escapan por un agujero'); di(esp <= N*.002, f'{esp} de {N} miradas ven la espalda de la pared')
     via = [mira(V((math.tan(math.radians(a)), -1, math.tan(math.radians(e)))).normalized()) for a in range(-12, 13, 2) for e in range(-5, 3)] ; libre = sum(l for _, l, _ in via)/len(via)
-    if f['familia'] == 'vapor': libre = max(sum(mira(V((math.tan(math.radians(c+a)), -1, math.tan(math.radians(e)))).normalized())[1] for a in range(-5, 6, 2) for e in range(-5, 3))/48 for c in range(-40, 41, 4))
+    if f['familia'] == 'vapor': libre = max(sum(mira(V((math.tan(math.radians(c+a)), -1, math.tan(math.radians(e)))).normalized())[1] for a in range(-5, 6, 2) for e in range(-5, 3))/48 for c in range(-14, 15, 2))          # por la ventanilla de delante, no por la del costado
     # la 100 lleva el maquinista en el centro y el montante de sus dos lunas delante
     di(libre > (.45 if n == 'Renfe_100_M' else .6), f'solo se ve por delante el {libre:.0%}')
     ag = bpy.data.objects['Aguja_Velocidad'].matrix_world.translation; h = sc.ray_cast(dg, ojo, (ag-ojo).normalized()); di(h[0] and (h[1]-ag).length < .05, f'el velocimetro no se ve: lo tapa {h[4].name if h[0] else "nada"}'); baja = math.degrees(math.atan2(ojo.z-ag.z, math.hypot(ojo.x-ag.x, ojo.y-ag.y)))

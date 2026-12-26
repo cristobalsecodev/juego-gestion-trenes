@@ -24,7 +24,7 @@ La máquina y el ténder son dos modelos, para que cada uno siga la vía en las 
 | `LNER_A4_Maquina_LOD0.glb` y `LNER_A4_Tender_LOD0.glb` | 81 616 y 35 804 | Primeros planos. Traen la animación de las ruedas; la de la máquina mueve también las bielas y la distribución |
 | `LNER_A4_Maquina_LOD1.glb` y `LNER_A4_Tender_LOD1.glb` | 26 524 y 9 566 | Uso general |
 | `LNER_A4_Maquina_LOD2.glb` y `LNER_A4_Tender_LOD2.glb` | 3 934 y 2 356 | Vista lejana. Solo lleva las bielas y las crucetas |
-| `LNER_A4_Maquina_Cabina.glb` | 15 648 | [Cabina por dentro](../../cabinas/README.md) |
+| `LNER_A4_Maquina_Cabina.glb` | 16 025 | [Cabina por dentro](../../cabinas/README.md) |
 
 Cada modelo tiene sus texturas. En LOD0, color y normales de 4096 px, y rugosidad y metal de 2048 px; LOD1 usa la mitad y LOD2 la cuarta parte.
 
