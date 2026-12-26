@@ -346,7 +346,9 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 
 ## Repostar
 
-**Decidido:** los edificios que dan agua, arena y combustible a las locomotoras sirven para algo. **Propuesto** cómo:
+**Decidido:** los edificios que dan agua, arena y combustible a las locomotoras sirven para algo, pero **viene quitado de entrada**. Se pone en las opciones, con «Las locomotoras gastan agua, combustible y arena». Mientras está quitado, todo va como si esto no existiera: nadie gasta ni reposta, y esos edificios son de adorno.
+
+**Propuesto** cómo es cuando está puesto:
 
 - **Qué gasta cada una.** Las de vapor, agua y además fuel o carbón: la 151F y la A4 queman carbón, y las demás fuel. Las diésel, gasóleo. Las eléctricas no gastan. Todas llevan arena. Llegan llenas, y las de las partidas de antes también lo están.
 - **Se gasta al andar,** y más cuanto más pesa el tren. Con uno de 400 t, el agua da para 25 km, el fuel y el carbón para 50 y el gasóleo para 80. Con la locomotora sola dan para algo más, y con un tren de 1.200 t, para la mitad. Paradas no gastan.
@@ -356,7 +358,7 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 - **El depósito de agua y el de combustible** hacen que las tomas que tengan a menos de 150 m llenen el doble de deprisa. No hacen falta para que funcionen.
 - **La ayuda para el tren en su sitio,** con el ténder debajo del brazo, solo si a la locomotora le queda menos de la mitad.
 - **Los trenes que van solos** también repostan: es una de las cosas que pueden hacer al llegar. Si en la vía hay varias tomas, pasa por todas las que le sirven. En un recorrido, esa parada se la salta mientras lleve más de la mitad.
-- **Se puede quitar.** En las opciones, «Las locomotoras gastan agua, combustible y arena». Al quitarlo quedan todas llenas.
+- **Se pone y se quita cuando se quiera,** también a media partida. Al quitarlo quedan todas llenas.
 
 ## Reglas de las maniobras
 

@@ -297,7 +297,7 @@ namespace Trenes.Logica
                 m.Camino.Clear(); m.Camino.AddRange(camino); var luego = m.Despues.SelectMany(t => t.Piezas).Where(donde.ContainsKey).Select(z => donde[z].tramo).ToList(); m.Despues.Clear(); m.Despues.UnionWith(luego);
             }
             foreach (var n in red.Nodos.Values) n.ADesviada = n.Tipo == TipoNodo.Desvio && Patio.Red.Nodos.TryGetValue(n.Id, out var viejo) && viejo.ADesviada;
-            var deAntes = Patio; Trazado = nuevo; Patio = new Patio(red);
+            var deAntes = Patio; Trazado = nuevo; Patio = new Patio(red) { EchanArena = gastan };
             foreach (var c in cortes) Patio.Reponer(c);
             Patio.Traer(deAntes); foreach (var (m, _) in caminos) Patio.RehacerCruces(m);
             // La misma vía de antes: si se ha partido, el trozo con el cargadero o el que conserva el nombre. Si ya no está, se queda la vieja y el tren se parará.

@@ -13,7 +13,8 @@ namespace Trenes.Logica.Pruebas
         static Trazado Bien(Trazado.Cambio c) { Assert.That(c.Error, Is.Null); return c.Resultado; }
         // La playa con las tomas que se digan en la vía 1, y además un silo en ella si hace falta.
         static Trazado Con(params (string que, int x)[] tomas) { var t = Datos.Trazado(2); foreach (var (que, x) in tomas) t = Bien(t.PonerObjeto(que, x, 0, false)); return t; }
-        static Partida Nueva(params (string que, int x)[] tomas) => Partida.Nueva(Datos.Catalogo, Con(tomas), 1);
+        static Partida Nueva(params (string que, int x)[] tomas) => Gastando(Partida.Nueva(Datos.Catalogo, Con(tomas), 1));
+        static Partida Gastando(Partida p) { p.Gastan = true; return p; }
         static Vehiculo Loco(Partida p, string ficha, string via, double desde, params Vehiculo[] vagones) { var l = Datos.Loco("L", ficha, false); p.Patio.Colocar(new[] { l }.Concat(vagones), via, desde); p.Patio.Conducir(l); return l; }
         static Vehiculo L(Partida p) => p.Patio.Vehiculos.Single(v => v.Id == "L");
         static Parada En(Partida p, string via, AlLlegar luego) => new Parada(p.Patio.Red.Tramos[via], luego);
@@ -21,7 +22,7 @@ namespace Trenes.Logica.Pruebas
         static Partida Quedan(Partida p, params (string que, double cuanto)[] niveles)
         {
             var j = Newtonsoft.Json.Linq.JObject.Parse(p.Guardar()); var v = j["cortes"].SelectMany(c => c["vehiculos"]).Single(x => (string)x["id"] == "L"); var d = new Newtonsoft.Json.Linq.JObject(); foreach (var (que, cuanto) in niveles) d[que] = cuanto; v["depositos"] = d;
-            return Partida.Cargar(Datos.Catalogo, j.ToString());
+            return Gastando(Partida.Cargar(Datos.Catalogo, j.ToString()));
         }
         static double Pasar(Partida p, Conductor c, Func<bool> hasta, double maximo = 1500)
         {
@@ -160,8 +161,8 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Con_arena_arranca_mejor_un_tren_pesado_y_se_va_gastando()
         {
-            double Tarda(double arena, out double queda) { var p = Nueva(); Loco(p, "renfe_310", "linea", 20, Enumerable.Range(0, 12).Select(i => Datos.Vagon("w" + i)).ToArray()); p = Quedan(p, ("arena", arena)); var c = new Conductor { VelocidadKmh = 15, Hacia = -1 }; double x = p.Patio.Andado(), t = Pasar(p, c, () => p.Patio.VelocidadMs > 2.5); queda = L(p).Depositos["arena"]; return t; }
-            double con = Tarda(1, out double q), sin = Tarda(0, out _); TestContext.WriteLine($"{con:0.0} s con arena, {sin:0.0} sin ella; queda {q:0.000}"); Assert.That(con, Is.LessThan(sin * 0.85)); Assert.That(q, Is.InRange(0.8, 0.9999));
+            double Tarda(double arena, out double queda, bool gastan = true) { var p = Nueva(); Loco(p, "renfe_310", "linea", 20, Enumerable.Range(0, 12).Select(i => Datos.Vagon("w" + i)).ToArray()); p = Quedan(p, ("arena", arena)); p.Gastan = gastan; var c = new Conductor { VelocidadKmh = 15, Hacia = -1 }; double x = p.Patio.Andado(), t = Pasar(p, c, () => p.Patio.VelocidadMs > 2.5); queda = L(p).Depositos["arena"]; return t; }
+            double con = Tarda(1, out double q), sin = Tarda(0, out _), quitado = Tarda(1, out _, false); Assert.That(quitado, Is.EqualTo(sin), "si no gastan, arrancan como sin arena"); TestContext.WriteLine($"{con:0.0} s con arena, {sin:0.0} sin ella; queda {q:0.000}"); Assert.That(con, Is.LessThan(sin * 0.85)); Assert.That(q, Is.InRange(0.8, 0.9999));
         }
 
         [Test]
@@ -175,6 +176,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Se_puede_jugar_sin_que_gasten()
         {
+            Assert.That(Partida.Nueva(Datos.Catalogo, Con(), 1).Gastan, Is.False, "de entrada viene quitado");
             var p = Nueva(); Loco(p, Vapor, "v2", 60); p = Quedan(p, ("agua", 0)); var l = L(p); p.Gastan = false; Assert.That(l.Depositos.Values, Is.All.EqualTo(1)); var c = new Conductor { VelocidadKmh = 15, Hacia = 1 }; for (int i = 0; i < 400; i++) { c.Mandar(p); p.Avanzar(0.05); } Assert.That(l.Depositos.Values, Is.All.EqualTo(1));
         }
 

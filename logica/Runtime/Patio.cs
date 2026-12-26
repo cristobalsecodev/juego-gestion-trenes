@@ -32,6 +32,8 @@ namespace Trenes.Logica
         public const double EngancheSuaveKmh = 5;
 
         public readonly Red Red;
+        /// <summary>Si las locomotoras echan arena cuando les cuesta arrancar.</summary>
+        internal bool EchanArena;
         readonly List<Corte> cortes = new List<Corte>();
         public IReadOnlyList<Corte> Cortes => cortes;
 
@@ -181,7 +183,7 @@ namespace Trenes.Logica
                     double empuje = m.Regulador * Fisica.EsfuerzoN(l, v);
                     double resistencia = masa * (v > 0 ? Fisica.ResistenciaRodarNt : Fisica.ResistenciaArranqueNt) + m.Freno * Fisica.FrenadaMax * masa * 1000;
                     double sube = EnCuesta(m, (empuje - resistencia) / (masa * 1000), v);
-                    if (m.Freno == 0 && m.Regulador > 0.5 && v < Depositos.HastaMs && sube < Depositos.LeCuestaMs2 && m.Locomotora.Depositos[Depositos.Arena] > 0)
+                    if (EchanArena && m.Freno == 0 && m.Regulador > 0.5 && v < Depositos.HastaMs && sube < Depositos.LeCuestaMs2 && m.Locomotora.Depositos[Depositos.Arena] > 0)
                     { sube = EnCuesta(m, (m.Regulador * Fisica.EsfuerzoN(l, v, true) - resistencia) / (masa * 1000), v); m.ArenaS += dt; }
                     if (m.Locomotora.Agotada && v > Depositos.AgotadaKmh / 3.6) sube = Math.Min(sube, 0);
                     double tope = Math.Max(Tope(m, Fisica.FrenadaMax, v + 0.1), v - Fisica.FrenadaDeApuro * dt);

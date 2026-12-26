@@ -49,7 +49,7 @@ namespace Trenes.Prototipo
         static Vehiculo V(string id) => P.Vehiculos.FirstOrDefault(v => v.Id == id);
 
         /// <summary>Las partidas de antes de que el terreno creciera ganan el sitio que les falta.</summary>
-        static bool gastan = true;
+        static bool gastan;
         /// <summary>Si las locomotoras gastan agua y combustible. Vale para todas las partidas.</summary>
         [JSExport] public static void Gastan(bool si) { gastan = si; if (partida != null) partida.Gastan = si; }
         static void Empezar(Partida p) { partida = p; p.Gastan = gastan; conductor = new Conductor(); cede = null; obras.Clear(); if (p.Mundo == null) p.Construir(p.Trazado.ConTerreno(Leer(patio).Limites)); }

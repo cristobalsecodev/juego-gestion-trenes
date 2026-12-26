@@ -38,9 +38,9 @@ namespace Trenes.Logica
         public const double AlcanceReservaM = 150;
         const double RepostarMinimoS = 6;
 
-        bool gastan = true;
-        /// <summary>Si las locomotoras gastan. Al quitarlo quedan todas llenas, y así siguen.</summary>
-        public bool Gastan { get => gastan; set { gastan = value; if (!value) foreach (var v in Todos) v.Llenar(); } }
+        bool gastan;
+        /// <summary>Si las locomotoras gastan. De entrada, no. Al quitarlo quedan todas llenas, y así siguen. No se guarda con la partida: al cargarla hay que volver a decirlo.</summary>
+        public bool Gastan { get => gastan; set { gastan = Patio.EchanArena = value; if (!value) foreach (var v in Todos) v.Llenar(); } }
 
         /// <summary>Los edificios que llenan depósitos y tienen la vía puesta en su sitio.</summary>
         public IEnumerable<Trazado.Objeto> Tomas => Trazado.Objetos.Where(o => Trazado.Ficha(o).Repone != null && EnSuVia(o));
