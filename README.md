@@ -84,6 +84,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Locomotora D 10 del ferrocarril del Zillertal](modelos/locomotoras/zb_d10/README.md) | Terminado. Austriaca, de vía estrecha. Diésel del Zillertal, roja con franja crema |
 | [De 6/6 de los ferrocarriles suizos, el «cocodrilo del Seetal» (15301)](modelos/locomotoras/sbb_de66/README.md) | Terminado. Suiza. El «cocodrilo del Seetal», rojo, con capós que giran con los bogies y bielas animadas |
 | [Ge 6/6 I del Ferrocarril Rético, el «cocodrilo rético» (414)](modelos/locomotoras/rhb_ge66/README.md) | Terminado. Suiza. El «cocodrilo rético», marrón, con capós que giran con los bogies y bielas animadas |
+| [LNER A4 60007 «Sir Nigel Gresley»](modelos/locomotoras/lner_a4/README.md) | Terminado. Reino Unido. De vapor y carenada, hermana de la del récord de velocidad, azul de los expresos británicos, con su ténder de pasillo y todo el mecanismo en movimiento |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
@@ -125,7 +126,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 
 | Grupo | Estado |
 |---|---|
-| [Cabinas por dentro](modelos/cabinas/README.md): 35, para la vista del maquinista de todas las locomotoras y unidades, con mandos, agujas y limpiaparabrisas que se mueven | Terminado. Solo tres están hechas con fotos del original; las demás, por el tipo de puesto de su época |
+| [Cabinas por dentro](modelos/cabinas/README.md): 54, para la vista del maquinista de todas las locomotoras y unidades, con mandos, agujas y limpiaparabrisas que se mueven | Terminado. Solo tres están hechas con fotos del original; las demás, por el tipo de puesto de su época |
 
 ## Cargas
 

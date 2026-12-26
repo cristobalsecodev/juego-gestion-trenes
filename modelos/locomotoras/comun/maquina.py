@@ -204,8 +204,8 @@ def cabina(o, d0, d1, zs, F=None, w=None, zc=None, col='interior', mesa=None, as
 
 # ================= MAQUINA =================
 class Maquina:
-    """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan, y con recto(True), la chapa tampoco. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio. doble: la locomotora son dos secciones iguales, esta y otra girada, unidas por el extremo 2; aqui solo cuenta para las vistas"""
-    def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None, W_cornisa=None, doble=False)); s.__dict__.update(k)
+    """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan, y con recto(True), la chapa tampoco. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio. doble: la locomotora son dos secciones iguales, esta y otra girada, unidas por el extremo 2; aqui solo cuenta para las vistas. detras: [(nombre, y)], modelos que van enganchados a este, como el tender, para sacarlos en las vistas"""
+    def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None, W_cornisa=None, doble=False, detras=())); s.__dict__.update(k)
 class _Recto:
     def __init__(s, o, chapa): s.o, s.chapa = o, chapa
     def __enter__(s): s.a = (len(s.o.P.v), len(s.o.G.v), len(s.o.C.v))
@@ -329,6 +329,7 @@ def trae(U, niv='LOD0'):
     for k in range(2 if U.doble else 1):
         ya = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{U.sal}/{U.nombre}_{niv}.glb')
         if k: raiz = next(q for q in bpy.data.objects if q not in ya and q.parent is None and not q.name.startswith('Icosphere')); raiz.rotation_mode = 'XYZ'; raiz.rotation_euler = (0, 0, pi); raiz.location = (0, 2*U.E2, 0)
+    for n, y in U.detras: ya = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{U.sal}/{n}_{niv}.glb'); next(q for q in bpy.data.objects if q not in ya and q.parent is None and not q.name.startswith('Icosphere')).location = (0, y, 0)
 def vistas(U, VISTAS, arg):
     r = u.cargar('r252', RAIZ+'/modelos/locomotoras/renfe_252/fuente/render.py'); rap = 'rapido' in arg; niv = next((a for a in arg if a.startswith('LOD')), 'LOD0'); bpy.ops.wm.read_factory_settings(use_empty=True); trae(U, niv)
     for q in bpy.data.objects:

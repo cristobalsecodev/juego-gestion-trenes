@@ -1,0 +1,37 @@
+{
+  "id": "lner_a4",
+  "nombre": "LNER A4 60007 «Sir Nigel Gresley»",
+  "tipo": "vapor",
+  "potencia_kw": 1790,
+  "esfuerzo_arranque_kn": 157.7,
+  "velocidad_max_kmh": 160,
+  "masa_t": 169.8,
+  "masa_adherente_t": 67,
+  "longitud_m": 21.65,
+  "distancia_pivotes_m": 4.42,
+  "bogies_m": [
+    -4.8385,
+    5.106
+  ],
+  "enganche_1_m": 7.331,
+  "enganche_2_m": 6.619,
+  "radio_rueda_m": 1.016,
+  "radio_rueda_libre_m": 0.4825,
+  "modelo": "modelos/locomotoras/lner_a4/LNER_A4_Maquina",
+  "modelo_cabina": "modelos/locomotoras/lner_a4/LNER_A4_Maquina_Cabina",
+  "velocimetro_kmh": 200,
+  "cabinas": 1,
+  "tender": {
+    "modelo": "modelos/locomotoras/lner_a4/LNER_A4_Tender",
+    "masa_t": 65.2,
+    "distancia_pivotes_m": 3.276,
+    "enganche_1_m": 3.71,
+    "radio_rueda_m": 0.635,
+    "agua_l": 23000,
+    "carbon_t": 8.1
+  },
+  "precio_compra": 1600000,
+  "alquiler_mensual": 22000,
+  "mantenimiento_km": 6.8,
+  "notas": "Locomotora británica carenada para los expresos de Londres a Edimburgo, 35 unidades entre 1935 y 1938; es la 60007, que lleva el nombre de su diseñador, con el azul de los expresos de British Railways y el ténder con pasillo. Publicado: 21,65 m, masas, ruedas de 2 032 mm, tres cilindros, 157,7 kN, carbón y agua. La masa y la longitud son de la máquina con su ténder; la máquina sola pesa 104,6 t. distancia_pivotes_m es el empate de los ejes acoplados, que son los que la guían en las curvas. La potencia es una estimación y los 160 km/h, un valor del juego: una hermana suya, la Mallard, tiene el récord del vapor con 202 km/h. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego."
+}

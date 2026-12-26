@@ -9,6 +9,7 @@ Las locomotoras europeas comparten este código. Cada una pone en su `fuente/mod
 | `piezas.py` | Piezas de caja y techo: topes, enganche, mangas, faros, puertas, asideros, lamas, limpiaparabrisas, aisladores |
 | `bogies.py` | Piezas de bogie: largueros, muelles, ballestas, cajas de grasa, areneros, zapatas, motores y ruedas de radios |
 | `pantografos.py` | Pantógrafos de rombo y de un solo brazo, con su animación. Desplegados tocan el hilo a 5,30 m |
+| `vapor.py` | Ruedas de radios con su manivela, bielas acanaladas y distribución Walschaerts, resuelta con sus articulaciones en toda la vuelta |
 
 ## El frente
 

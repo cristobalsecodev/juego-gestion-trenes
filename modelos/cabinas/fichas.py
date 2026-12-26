@@ -19,6 +19,7 @@ FRANCESA = C((168, 178, 172), (104, 118, 116), (62, 70, 72), (50, 53, 54), (128,
 RUSA = C((206, 208, 204), (128, 132, 134), (104, 108, 112), (50, 50, 50), (146, 150, 150), (84, 44, 38))
 RUSA_D = C((184, 200, 182), (114, 128, 112), (88, 98, 90), (48, 50, 50), (138, 152, 136), (84, 44, 38))
 RETICA = C((150, 154, 150), (112, 116, 114), (104, 108, 106), (58, 60, 60), (128, 132, 130), (52, 40, 32), (78, 74, 68), (150, 152, 148))
+VAPOR_LNER = {**VAPOR, 'pared': ((46, 50, 60), .5, 0, 'grano'), 'zocalo': ((34, 37, 45), .5, 0, 'grano'), 'techo': ((150, 150, 144), .7, 0, 'grano')}
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -55,4 +56,5 @@ CABINAS = {
     'ZB_D10': europea('zb_d10', 'ZB_D10', 'Zillertalbahn D 10', 'D 10', 'clasica', 100, GRIS, ayudante=.55, x=-.55, planta=[(0, -3.125), (.55, -3.12), (1.065, -3.10), (1.065, -1.32), (.55, -1.295), (0, -1.29)], suelo=1.50, ojo_z=2.86, fondo=-1.29, ventanas_desde=2.2),
     'SBB_DE66': europea('sbb_de66', 'SBB_DE66', 'SBB De 6/6', '15301', 'clasica', 80, SUIZA, volante='laton', aro='laton', esferas='blancas', ayudante=-.60, x=.60, planta=[(0, -3.075), (.985, -3.075), (1.30, -2.52), (1.30, -1.75), (0, -1.75)], suelo=1.50, ojo_z=3.04, fondo=-1.75, ventanas_desde=2.4),
     'RHB_GE66': europea('rhb_ge66', 'RHB_GE66', 'RhB Ge 6/6 I', '414', 'clasica', 80, RETICA, volante='negro', aro='laton', esferas='blancas', x=.52, planta=[(0, -3.305), (.890, -3.305), (1.225, -2.80), (1.225, -2.05), (0, -2.05)], suelo=1.30, ojo_z=2.86, fondo=-2.05, ventanas_desde=2.1),
+    'LNER_A4': {'de': L+'lner_a4/LNER_A4_Maquina', 'nombre': 'LNER A4', 'numero': '60007', 'familia': 'vapor', 'velocimetro': 200, 'colores': VAPOR_LNER, 'planta': [(0, 4.72), (.86, 4.72), (1.27, 5.12), (1.27, 6.38), (0, 6.38)], 'x': .92, 'ojo_y': 5.72, 'ojo_z': 3.20, 'fondo': 6.38, 'caldera_y': 4.74, 'caldera_z': 3.62},
 }
