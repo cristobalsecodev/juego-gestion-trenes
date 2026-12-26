@@ -55,6 +55,7 @@ Cada cabina es un fichero aparte, `<modelo>_Cabina.glb`, junto a los niveles de 
 | `OBB_1163` | ÖBB 1163 | Moderna | Derecha | 120 km/h |
 | `ZB_D10` | Zillertalbahn D 10 | Clásica | Derecha | 100 km/h |
 | `SBB_DE66` | SBB De 6/6 | Clásica | Izquierda | 80 km/h |
+| `RHB_GE66` | RhB Ge 6/6 I | Clásica | Izquierda | 80 km/h |
 | `Renfe_141F` | Renfe 141F | Vapor | Derecha | 120 km/h |
 | `Renfe_151F` | Renfe 151F | Vapor | Derecha | 100 km/h |
 | `Renfe_242F` | Renfe 242F | Vapor | Derecha | 160 km/h |

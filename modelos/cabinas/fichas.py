@@ -18,6 +18,7 @@ BELGA = C((150, 166, 150), (104, 122, 106), (80, 92, 82), (52, 56, 53), (132, 14
 FRANCESA = C((168, 178, 172), (104, 118, 116), (62, 70, 72), (50, 53, 54), (128, 140, 136), (42, 40, 40))
 RUSA = C((206, 208, 204), (128, 132, 134), (104, 108, 112), (50, 50, 50), (146, 150, 150), (84, 44, 38))
 RUSA_D = C((184, 200, 182), (114, 128, 112), (88, 98, 90), (48, 50, 50), (138, 152, 136), (84, 44, 38))
+RETICA = C((150, 154, 150), (112, 116, 114), (104, 108, 106), (58, 60, 60), (128, 132, 130), (52, 40, 32), (78, 74, 68), (150, 152, 148))
 CABINAS = {
     # electricas clasicas
     'Renfe_269': loco('269', '269-038', 'clasica', 160, VERDE, ayudante=.70, esfuerzo=350), 'Renfe_279': loco('279', '279', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_289': loco('289', '289', 'clasica', 140, VERDE, ayudante=.70), 'Renfe_251': loco('251', '251', 'clasica', 180, GRIS, ayudante=.70, fondo=-7.45),
@@ -53,4 +54,5 @@ CABINAS = {
     'OBB_1163': europea('obb_1163', 'OBB_1163', 'ÖBB 1163', '1163 016-7', 'moderna', 120, GRIS, ayudante=.62, x=-.62, planta=[(0, -2.36), (.7, -2.34), (1.40, -2.26), (1.40, 1.36), (.7, 1.43), (0, 1.45)], suelo=1.80, ojo_z=3.12, fondo=1.45, ventanas_desde=2.9),
     'ZB_D10': europea('zb_d10', 'ZB_D10', 'Zillertalbahn D 10', 'D 10', 'clasica', 100, GRIS, ayudante=.55, x=-.55, planta=[(0, -3.125), (.55, -3.12), (1.065, -3.10), (1.065, -1.32), (.55, -1.295), (0, -1.29)], suelo=1.50, ojo_z=2.86, fondo=-1.29, ventanas_desde=2.2),
     'SBB_DE66': europea('sbb_de66', 'SBB_DE66', 'SBB De 6/6', '15301', 'clasica', 80, SUIZA, volante='laton', aro='laton', esferas='blancas', ayudante=-.60, x=.60, planta=[(0, -3.075), (.985, -3.075), (1.30, -2.52), (1.30, -1.75), (0, -1.75)], suelo=1.50, ojo_z=3.04, fondo=-1.75, ventanas_desde=2.4),
+    'RHB_GE66': europea('rhb_ge66', 'RHB_GE66', 'RhB Ge 6/6 I', '414', 'clasica', 80, RETICA, volante='negro', aro='laton', esferas='blancas', x=.52, planta=[(0, -3.305), (.890, -3.305), (1.225, -2.80), (1.225, -2.05), (0, -2.05)], suelo=1.30, ojo_z=2.86, fondo=-2.05, ventanas_desde=2.1),
 }
