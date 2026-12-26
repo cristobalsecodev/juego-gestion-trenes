@@ -64,7 +64,7 @@ namespace Trenes.Logica
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
         /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
-        /// cuántos montes hay por medio y lo altos que son. No cambia dónde caen las zonas. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
+        /// cuántos montes hay por medio, lo altos que son y lo empinadas que son las cuestas. No cambia dónde caen las zonas. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
         /// </summary>
         public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, int escarpado = 0)
         {
@@ -102,7 +102,7 @@ namespace Trenes.Logica
                 }
                 if (m.Zonas.Count != fichas.Count) continue;
                 var punta = piezas.Where(p => p.Fila == playa.Salida.Fila && p.FinFila == p.Fila).OrderBy(p => p.X).First();
-                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla);
+                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla, z => cat.Mundo.Zona(z.Tipo).Alta);
                 return (m, playa.EnMundo(limites, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
             }
             throw new InvalidOperationException("No se ha encontrado sitio para las zonas");
@@ -174,6 +174,8 @@ namespace Trenes.Logica
         public string Rotulo;
         public List<string> Mercancias = new List<string>();
         public bool Costa;
+        /// <summary>Está en lo alto: hasta ella se sube, y de ella se baja cargado.</summary>
+        public bool Alta;
         /// <summary>Aquí vive gente, que viaja en los trenes de viajeros. Ver Viajeros.cs.</summary>
         public bool Viajeros;
         /// <summary>Lo que puede pedir, si alguna otra zona lo da. Primero, lo que más falta le hace.</summary>

@@ -87,6 +87,16 @@ namespace Trenes.Logica
             return (camino[camino.Count - 1], s);
         }
 
+        /// <summary>
+        /// La cuesta en la que está, contando cada vehículo por lo que pesa: lo que sube por cada metro hacia la cabeza. Negativa si hacia ella baja.
+        /// </summary>
+        public double Pendiente()
+        {
+            if (camino.All(p => p.Tramo.Alturas == null)) return 0; double Altura(double m) { var (p, en) = Punto(m); return p.Tramo.AlturaEn(p.Directo ? en : p.Tramo.LongitudM - en); }
+            double masa = 0, suma = 0, s = 0, antes = Altura(0); foreach (var v in lista) { s += v.LongitudM; double h = Altura(s), t = v.MasaT; suma += t * (h - antes) / v.LongitudM; masa += t; antes = h; }
+            return suma / masa;
+        }
+
         /// <summary>Las piezas que pisa, de la cola a la cabeza, y si va del principio al fin de cada una; y los metros que hay de vía libre en la primera.</summary>
         internal (List<(Pieza pieza, bool directo)> piezas, double metros) Pisadas()
         {

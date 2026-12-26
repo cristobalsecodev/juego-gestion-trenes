@@ -9,6 +9,32 @@ export function leerRelieve(d, paso) {
   return { x, y, w, h, paso, en, alto, x0: x * paso, y0: y * paso, x1: (x + w - 1) * paso, y1: (y + h - 1) * paso };
 }
 
+/** De lo que devuelve Cuestas(): lo mismo para el suelo sobre el que va todo. Más allá de la rejilla sigue igual que en su borde. */
+export function leerCuestas(d, paso) {
+  if (!d.length) return null; const [x, y, w, h] = d, a = Float32Array.from(d.slice(4)), x0 = x * paso, z0 = y * paso;
+  const alto = (px, pz) => { const u = entre((px - x0) / paso, 0, w - 1), v = entre((pz - z0) / paso, 0, h - 1), i = Math.min(w - 2, Math.floor(u)), j = Math.min(h - 2, Math.floor(v)), s = u - i, t = v - j, k = j * w + i; return s + t < 1 ? a[k] * (1 - s - t) + a[k + 1] * s + a[k + w] * t : a[k + w + 1] * (s + t - 1) + a[k + w] * (1 - s) + a[k + 1] * (1 - t) };
+  let max = 0, min = 0; for (const v of a) { max = Math.max(max, v); min = Math.min(min, v) } return { x0, z0, w, h, paso, a, alto, max, min };
+}
+
+/** El suelo que sube y baja, en el plano: más claro cuanto más alto, con una línea cada tantos metros de altura. «k» son los píxeles por metro. */
+export function pintarCuestas(c, C, k, cada = 5) {
+  if (!C) return; const { w, h, a, x0, z0, paso } = C, s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d'), m = x.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) { const v = a[i], q = i * 4; m.data[q] = v > 0 ? 226 : 40; m.data[q + 1] = v > 0 ? 208 : 74; m.data[q + 2] = v > 0 ? 140 : 58; m.data[q + 3] = 255 * Math.min(.5, Math.abs(v) / 46) }
+  x.putImageData(m, 0, 0); c.save(); c.imageSmoothingEnabled = true; c.drawImage(s, x0 - paso / 2, z0 - paso / 2, w * paso, h * paso);
+  c.lineJoin = c.lineCap = 'round'; const n0 = Math.ceil(C.min / cada), n1 = Math.floor(C.max / cada), corta = (v, p, q) => (v - p) / (q - p);
+  for (let n = n0; n <= n1; n++) {
+    if (!n) continue; const v = n * cada + .013; c.beginPath();      // un poco más arriba, para que no siga el borde de un llano que está justo a esa altura
+    for (let j = 0; j + 1 < h; j++) for (let i = 0; i + 1 < w; i++) {
+      const o = j * w + i, A = a[o], B = a[o + 1], D = a[o + w], E = a[o + w + 1]; if ((A > v) === (B > v) && (A > v) === (D > v) && (A > v) === (E > v)) continue;
+      const X = x0 + i * paso, Z = z0 + j * paso, H = (B > v) !== (D > v) ? [X + paso * (1 - corta(v, B, D)), Z + paso * corta(v, B, D)] : null;      // los dos triángulos de la casilla
+      const uno = l => { if (l.length === 2) { c.moveTo(...l[0]); c.lineTo(...l[1]) } }, p = [], q = []; if (H) { p.push(H); q.push(H) }
+      if ((A > v) !== (B > v)) p.push([X + paso * corta(v, A, B), Z]); if ((A > v) !== (D > v)) p.push([X, Z + paso * corta(v, A, D)]); if ((B > v) !== (E > v)) q.push([X + paso, Z + paso * corta(v, B, E)]); if ((D > v) !== (E > v)) q.push([X + paso * corta(v, D, E), Z + paso]); uno(p); uno(q);
+    }
+    c.strokeStyle = n % 2 ? '#5b4a2485' : '#5b4a24b8'; c.lineWidth = Math.max(n % 2 ? .8 : 1.3, (n % 2 ? .8 : 1.2) / k); c.stroke();
+  }
+  c.restore();
+}
+
 // De la hierba a la roca. El último número es la altura a la que toca ese color.
 const HIERBA = [127, 141, 77], TONOS = [[...HIERBA, 0], [...HIERBA, 5], [112, 127, 67, 20], [126, 126, 78, 48], [142, 130, 98, 80], [156, 148, 130, 112], [198, 194, 184, 150]];
 function tono(h, seco) {
@@ -38,9 +64,9 @@ const arco = n => { const p = [[-ANCHO, -.8]]; for (let i = 0; i <= n; i++) { co
 
 /**
  * El terreno de los montes, con las trincheras abiertas y las bocas de los túneles. «fuera» son trozos de vía a la luz y «dentro», los que
- * van en túnel; de cada uno, sus puntos y si cada extremo es una boca. Devuelve los objetos y cómo iluminar el túnel en el que se está.
+ * van en túnel; de cada uno, sus puntos y si cada extremo es una boca. «inclinacion» es la del suelo de debajo. Devuelve los objetos y cómo iluminar el túnel en el que se está.
  */
-export function levantarMontes(T, R, fuera, dentro, mMonte, mPiedra, mTecho) {
+export function levantarMontes(T, R, fuera, dentro, mMonte, mPiedra, mTecho, inclinacion) {
   const grupo = new T.Group(), tubos = [], SUELO = -.75, F = 4, G = R.paso;
   // Los trozos de vía que pasan cerca de cada casilla. Junto a una boca se acorta el trozo, para que el monte caiga encima de ella.
   const cerca = new Map();
@@ -55,7 +81,7 @@ export function levantarMontes(T, R, fuera, dentro, mMonte, mPiedra, mTecho) {
   const pos = [], nor = [], col = [], uv = [], idx = [], C = new T.Color(), base = new T.Color().setRGB(...HIERBA.map(v => v / 255), T.SRGBColorSpace), punto = (x, y, h, d) => {
     const dx = (alto(x + d, y) - alto(x - d, y)) / (2 * d), dy = (alto(x, y + d) - alto(x, y - d)) / (2 * d), l = 1 / Math.sqrt(1 + dx * dx + dy * dy), t = tono(h, h < 3 ? 0 : Math.min(1, (h - 3) / 9) * (30 * Math.hypot(dx, dy) - 12 + 9 * Math.sin(x / 23) * Math.cos(y / 19)));
     const corte = entre((R.alto(x, y) - h - .4) / 2.5, 0, .85); if (corte > 0) for (let k = 0; k < 3; k++) t[k] += ([146, 130, 100][k] - t[k]) * corte;      // lo excavado se queda en tierra
-    pos.push(x, h > 0 ? SUELO + h : SUELO - .3, y); nor.push(-dx * l, l, -dy * l); C.setRGB(t[0] / 255, t[1] / 255, t[2] / 255, T.SRGBColorSpace); col.push(C.r / base.r, C.g / base.g, C.b / base.b);      // el color es lo que cambia respecto a la hierba, que es la textura que lleva
+    pos.push(x, h > 0 ? SUELO + h : SUELO - .3, y); { const [sx, sy] = inclinacion(x, y), k = 1 / Math.hypot(dx + sx, dy + sy, 1); nor.push(-(dx + sx) * k, k, -(dy + sy) * k) } C.setRGB(t[0] / 255, t[1] / 255, t[2] / 255, T.SRGBColorSpace); col.push(C.r / base.r, C.g / base.g, C.b / base.b);      // el color es lo que cambia respecto a la hierba, que es la textura que lleva
     uv.push(x, y); return pos.length / 3 - 1;
   };
   const gruesos = new Map(), grueso = (i, j) => { const k = j * 4096 + i; if (!gruesos.has(k)) { const x = (R.x + i) * G, y = (R.y + j) * G; gruesos.set(k, punto(x, y, alto(x, y), G * .6)) } return gruesos.get(k) };

@@ -285,6 +285,9 @@ namespace Trenes.Logica
         /// <summary>Los metros de túnel de unas piezas seguidas.</summary>
         public double MetrosDeTunel(IReadOnlyList<Pieza> piezas) => Relieve == null || piezas.Count == 0 ? 0 : Relieve.Tuneles(piezas).Sum(x => x.hasta - x.desde);
 
+        /// <summary>A qué altura va una vía, a trozos iguales de su principio a su fin. Null si va toda a la de la playa.</summary>
+        public float[] Perfil(IReadOnlyList<Pieza> piezas) => piezas.Count == 0 ? null : Relieve?.Cuestas?.Perfil(piezas);
+
         /// <summary>Lo mismo en un mapa de otro tamaño y con lo que hay en sus zonas, sin sus edificios que cargan vagones. Lo que no cabe se queda sin poner.</summary>
         internal Trazado EnMundo(Terreno limites, IEnumerable<Objeto> nuevos)
         {
@@ -682,7 +685,7 @@ namespace Trenes.Logica
             foreach (var c in Cadenas(uniones, true))
             {
                 var n = vias.FirstOrDefault(v => c.Any(v.En));
-                var t = new Tramo { Id = n?.Id ?? "t" + c[0], Nombre = n?.Nombre, LongitudM = c.Sum(p => p.LargoM), Electrificado = piezas[c[0]], Piezas = c };
+                var t = new Tramo { Id = n?.Id ?? "t" + c[0], Nombre = n?.Nombre, LongitudM = c.Sum(p => p.LargoM), Electrificado = piezas[c[0]], Piezas = c, Alturas = Relieve?.Cuestas?.Perfil(c) };
                 d.Tramos.Add(t); porInicio.Add(c[0], t); porFin.Add(c[c.Count - 1], t);
             }
             if (VelocidadRectaKmh > VelocidadMaxKmh) MarcarRectas(uniones, d.Tramos);

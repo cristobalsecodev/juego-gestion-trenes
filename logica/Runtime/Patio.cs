@@ -179,11 +179,23 @@ namespace Trenes.Logica
                     double empuje = m.Regulador * Fisica.EsfuerzoN(l, v);
                     double resistencia = masa * (v > 0 ? Fisica.ResistenciaRodarNt : Fisica.ResistenciaArranqueNt) + m.Freno * Fisica.FrenadaMax * masa * 1000;
                     double tope = Math.Max(Tope(m, Fisica.FrenadaMax, v + 0.1), v - Fisica.FrenadaDeApuro * dt);
-                    m.VelocidadMs = Math.Max(0, Math.Min(tope, v + (empuje - resistencia) / (masa * 1000) * dt));
+                    m.VelocidadMs = Math.Max(0, Math.Min(tope, v + EnCuesta(m, (empuje - resistencia) / (masa * 1000), v) * dt));
                     if (m.VelocidadMs > 0) Desplazar(m, m.Sentido * m.VelocidadMs * dt, eventos);
                 }
             return eventos;
         }
+
+        // Lo que cambia la velocidad con la cuesta, sabiendo lo que cambiaría en llano. Al frenar, los frenos de todo el tren ya cuentan con ella: se para
+        // en los mismos metros. Y subiendo, un tren que arranca en llano no se queda nunca parado: como poco, coge poco a poco la velocidad mínima.
+        double EnCuesta(Marcha m, double enLlano, double v)
+        {
+            if (m.Freno > 0) return enLlano; double sube = CuestaDe(m) * Fisica.G, r = enLlano - sube;
+            return sube > 0 && m.Regulador > 0 && enLlano > 0 && v < Fisica.VelocidadMinRampaKmh / 3.6 ? Math.Max(r, enLlano * 0.35) : r;
+        }
+        /// <summary>La cuesta que tiene un tren hacia donde va, en metros que sube por cada metro. Negativa si baja.</summary>
+        internal double CuestaDe(Marcha m) { double p = CorteDe(m.Locomotora).Pendiente(); return m.Locomotora.Girado == (m.Sentido > 0) ? -p : p; }
+        /// <summary>La del tren que se conduce, en milésimas.</summary>
+        public double CuestaMilesimas => Conducida == null ? 0 : CuestaDe(actual) * 1000;
 
         /// <summary>
         /// Lo más deprisa que puede ir ahora un tren, en m/s. En cualquier vía, lo que permitan ellas y el más lento de sus vehículos.

@@ -7,7 +7,7 @@
 		{"id": "grande", "nombre": "Grande", "celdas": 356, "filas": 488, "zonas": 9, "pueblos": 3}
 	],
 	"zonas": [
-		{"id": "monte", "nombre": "Monte maderero", "rotulo": "Monte de {0}", "mercancias": ["madera"],
+		{"id": "monte", "nombre": "Monte maderero", "rotulo": "Monte de {0}", "alta": true, "mercancias": ["madera"],
 			"pide": [
 				{"mercancia": "combustible", "para": "las motosierras y los tractores"},
 				{"mercancia": "abono", "para": "los árboles recién plantados"},
@@ -35,7 +35,7 @@
 				{"tipos": ["pila_troncos"], "x": 28, "fila": 24}
 			]
 		},
-		{"id": "mina", "nombre": "Mina de carbón", "rotulo": "Mina de {0}", "mercancias": ["carbon"],
+		{"id": "mina", "nombre": "Mina de carbón", "rotulo": "Mina de {0}", "alta": true, "mercancias": ["carbon"],
 			"pide": [
 				{"mercancia": "madera", "para": "apuntalar las galerías"},
 				{"mercancia": "acero", "para": "las vías de la mina"},
@@ -60,7 +60,7 @@
 				{"tipos": ["monton_carbon"], "x": 24, "fila": 22}
 			]
 		},
-		{"id": "cantera", "nombre": "Cantera", "rotulo": "Cantera de {0}", "mercancias": ["balasto"],
+		{"id": "cantera", "nombre": "Cantera", "rotulo": "Cantera de {0}", "alta": true, "mercancias": ["balasto"],
 			"pide": [
 				{"mercancia": "combustible", "para": "los camiones y las palas"},
 				{"mercancia": "acero", "para": "las machacadoras"},

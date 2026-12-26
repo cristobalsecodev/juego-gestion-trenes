@@ -10,7 +10,8 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | `preparar.mjs` | Aligera los modelos para el navegador y los deja en `wwwroot/modelos` |
 | `wwwroot/juego.js` | Pantalla para elegir el mundo, mandos, cámara, avisos, obras y dibujo del plano |
 | `wwwroot/escena.js` | La vista en 3D: coloca cada modelo donde dicen las reglas |
-| `wwwroot/relieve.js` | Los montes en el plano y en 3D, con sus trincheras y las bocas de los túneles |
+| `wwwroot/relieve.js` | Los montes en el plano y en 3D, con sus trincheras y las bocas de los túneles, y las líneas de altura del plano |
+| `wwwroot/suelo.js` | El suelo que sube y baja en 3D, y que todo suba y baje con él |
 | `wwwroot/clima.js` | Lluvia, nieve y tormenta de arena |
 | `wwwroot/dibujo.js` | Cada vehículo en el plano |
 | `wwwroot/cruces.js` | Ajusta el modelo de un cruce a sus dos vías |
@@ -27,6 +28,7 @@ Usa [three.js](https://threejs.org). `escena.js` no calcula nada del juego: preg
 - **Edificios:** los que tienen piezas que se mueven van sueltos y no en lotes. `trabajar()` pone cada pieza según por dónde va el trabajo, y va llenando el vagón.
 - **Los viajeros:** la gente que espera sale en el andén, hasta 16 personas por estación, en los sitios que dicen las reglas. Mientras suben, el tren abre las puertas de ese lado, en los coches que quedan junto al andén. Los modelos de las estaciones traen un nombre de ejemplo; la página pone encima el de cada una.
 - **El mundo:** el suelo de cada zona, el mar y los bosques los dibuja la página con lo que dicen las reglas (`Mundo`). Los árboles son formas sencillas repetidas, para que un mapa grande cueste lo mismo que la playa sola. De un túnel solo se enseña por dentro aquel en el que está la cámara.
+- **Las cuestas:** la escena se monta como si todo fuera llano. Al dibujar, la tarjeta gráfica sube cada punto lo que mide el suelo ahí, así que ni los modelos ni las posturas cambian. La cámara y lo que se toca con el ratón hacen la misma cuenta en `suelo.js`. La luz del terreno exagera la cuesta, que a su escala casi no se ve.
 - **El tiempo:** se elige en «Ayuda», o que vaya cambiando. No hay capas por modelo: todos los materiales llevan el mismo añadido con tres medidas (mojado, nieve y polvo), y las partículas van con la cámara. En Unity se haría igual, con un sombreador común y un sistema global. Solo se ve y se oye: las reglas no cambian.
 - **Si el equipo va justo,** baja la nitidez él solo. El 3D nunca impide jugar: si falla o tarda demasiado, se abre el plano y se puede volver a intentar con «Ver en 3D».
 - La chatarra y el abono no tienen modelo propio dentro de algunos vagones: es el de otra mercancía, teñido.

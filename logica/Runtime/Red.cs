@@ -16,6 +16,13 @@ namespace Trenes.Logica
         public IReadOnlyList<Pieza> Piezas = Array.Empty<Pieza>();
         /// <summary>Lo que es parte de una recta larga, en metros desde A. Ahí se puede ir a <see cref="DefinicionPatio.VelocidadRectaKmh"/>.</summary>
         public List<(double desde, double hasta)> Rectas = new List<(double, double)>();
+        /// <summary>A qué altura va, en metros sobre la playa, a trozos iguales desde A hasta B. Null si va toda a cero.</summary>
+        public float[] Alturas;
+        /// <summary>La altura a esos metros de A.</summary>
+        public double AlturaEn(double metros)
+        {
+            if (Alturas == null) return 0; double u = Math.Max(0, Math.Min(1, metros / LongitudM)) * (Alturas.Length - 1); int i = Math.Min(Alturas.Length - 2, (int)u); return Alturas[i] + (Alturas[i + 1] - Alturas[i]) * (u - i);
+        }
         internal Nodo NodoA, NodoB;
         /// <summary>Los cruces por los que pasa: a cuántos metros de A, y si es la segunda de sus dos vías.</summary>
         internal readonly List<(Cruce cruce, double metros, bool otra)> Cruces = new List<(Cruce, double, bool)>();

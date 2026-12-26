@@ -83,11 +83,24 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 **Propuesto** lo demás:
 
 - La barra va de **llano** a **muy escarpado**, pasando por **con lomas** y **montañoso**. El mapa se ve cambiar al moverla. Las zonas no se mueven de sitio. Al principio sale un poco por debajo de la mitad.
-- **En túnel o en trinchera, sin elegirlo.** La vía siempre es llana. Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
+- **En túnel o en trinchera, sin elegirlo.** Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
 - **Rodear siempre se puede.** A cada zona se llega sin túneles, por lo llano o por un puerto entre los montes, aunque se tarde más.
 - Un túnel no cuesta nada ni tiene largo máximo, como el resto de lo que se construye. Puede llevar curvas y desvíos dentro.
-- La playa de vías, las zonas y la línea general están en llano. En una ladera no se pueden poner edificios.
+- La playa de vías, las zonas y la línea general no tienen montes encima. En una ladera no se pueden poner edificios.
 - En el plano, los túneles van a rayas y los trenes que van dentro se ven más claros. Desde la cabina se ve el túnel por dentro.
+
+### Cuestas
+
+**Decidido:** las vías suben y bajan. **Propuesto** cómo:
+
+- **La vía va siempre pegada al suelo,** y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
+- **La playa, la línea general y la costa están a la misma altura, y cada zona a la suya.** El monte maderero, la mina y la cantera suelen quedar en alto. El suelo de cada zona es llano. En un mapa pequeño quedan tan cerca de la playa que no da tiempo a subir mucho: ahí lo que hay son lomas por el camino.
+- **La misma barra de los montes dice cuánto.** En llano no hay cuestas. Con la barra a la mitad son de 28 milésimas como mucho, es decir, 28 metros por kilómetro, y en lo más escarpado, de 46. Entre el sitio más alto y el más bajo suele haber unos 14 metros en un mapa pequeño y 25 en los demás; en lo más escarpado, 23 y unos 40.
+- **Los montes van encima,** con sus túneles y sus trincheras, y un túnel puede ir en cuesta. Rodear también sirve para subir más despacio.
+- **Cuesta arriba, un tren cargado tarda más en coger velocidad;** cuesta abajo, menos. Con 20 vagones y una cuesta de 25 milésimas, 1350 m se hacen en casi 4 minutos en lugar de 2 y pico. A una locomotora sola casi no le afecta.
+- **Ninguno se queda sin poder subir.** Por debajo de 20 km/h siempre queda fuerza para seguir, por mucho que pese. Al frenar se para en los mismos metros que en llano, y un tren o un vagón parado no se va cuesta abajo.
+- **Se ve antes de construir.** En el plano, cada línea fina son 5 metros más de altura, y al lado del nombre de cada zona pone cuánto está por encima de la playa. Al tender una vía sale lo que sube, su cuesta más dura y un dibujo de su perfil. Al conducir, la cuesta que lleva el tren sale junto a la velocidad: «↗ 12‰».
+- Las partidas que ya estaban empezadas siguen siendo llanas.
 
 ## La playa de vías
 
@@ -293,7 +306,7 @@ Propuestas todas, salvo las de las agujas, que están decididas. La intención e
 | Vagón parado cerca de un desvío | No molesta a la vía de al lado. En 3D dos vagones podrían llegar a rozarse; se acepta |
 | Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero y la línea |
 | Velocidad | 30 km/h como mucho si se juega sin zonas. En un mundo, más: ver [Velocidad](#velocidad) |
-| Peso | Un tren pesado tarda más en arrancar y en frenar |
+| Peso | Un tren pesado tarda más en arrancar y en frenar, y más todavía en coger velocidad cuesta arriba: ver [Cuestas](#cuestas) |
 
 ## Velocidad
 
@@ -359,5 +372,6 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 - **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
+- **Ríos y puentes:** el suelo sube y baja, pero no hay nada que cruzar por encima. Tampoco puede pasar una vía por encima de otra.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

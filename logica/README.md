@@ -19,6 +19,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
 | `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
+| `Runtime/Cuestas.cs` | El suelo que sube y baja: a qué altura está cada punto del mapa y, con eso, cada vía |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Cruce.cs` | Dónde se cruzan dos vías, con qué ángulo y qué vehículos están encima |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
@@ -90,6 +91,14 @@ no = partida.Subir(partida.Patio.CorteDe(unidad), partida.Estaciones[0]);   // l
 foreach (var c in partida.Clientes) { }                                     // de cada zona, qué pide, para qué y cuánto tiene
 partida.PedirVagones("carbon", 4);                                          // vagones vacíos para llevarlo, con una locomotora que puede con ellos
 while (partida.Noticia() is string que) { }                                 // lo que ha pasado en las zonas, para contarlo
+```
+
+En un mundo escarpado las vías suben y bajan. Todo lo que sale para dibujar va como si el terreno fuera llano; lo que hay que subirlo lo dice `Relieve.Suelo`:
+
+```csharp
+double alto = mundo.Relieve?.Suelo(x, y) ?? 0;                              // metros sobre la playa; null si el mapa es llano
+float[] perfil = partida.Trazado.Perfil(obra.Piezas);                       // la altura de una vía, a trozos iguales; null si es llana
+double cuesta = partida.Patio.CuestaMilesimas;                              // la del tren que se conduce, positiva si sube
 ```
 
 Para dibujar:

@@ -240,6 +240,8 @@ Las piezas `Curva_*_R190` están hechas exactamente con ese método. Sirven para
 | Radio mínimo | 190 m; en vías de maniobra muy apuradas, 150 m | Supuesto |
 | Desvío | radio 190 m, tangente 1:9 (6,34°) | Muy parecido al de tangente 0,11 de Renfe |
 
+**En cuesta no hace falta ninguna pieza distinta.** Todo se coloca como si el terreno fuera llano, y luego se sube cada vértice lo que mide el suelo en ese punto, `(x, y, z)` → `(x, y + suelo(x, z), z)`: vías, desvíos, cruces, trenes, edificios, bocas de túnel y árboles. Con cuestas de hasta 46 milésimas y cambios de pendiente suaves, la deformación no se ve. Para que una pieza larga siga el suelo tiene que llevar un corte cada 10 m como mucho en cualquiera de sus niveles; las de vía lo cumplen. En el prototipo lo hace el sombreador (`suelo.js`), y en Unity se puede hacer igual o al doblar la malla. Así las conexiones de dos piezas coinciden también en cuesta, porque están en el mismo punto del plano.
+
 No hay vía de ancho estándar. El AVE 100 está modelado con las ruedas a ancho ibérico, como los demás, y circula bien por estas vías; en una de 1435 mm no cabría.
 
 #### Conexiones y línea central
