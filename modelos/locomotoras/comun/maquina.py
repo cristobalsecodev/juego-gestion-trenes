@@ -61,7 +61,7 @@ class Frente:
             k = (T-l)/max(ro, 1e-9); r.append((X*k*(1 if x >= 0 else -1), Z*k+s.zc))
         return np.array(r)
     def param(s, pts, cerrado=False):
-        q = np.array(list(pts)+([pts[0]] if cerrado else []), float); q = np.vstack([q[i]+(q[i+1]-q[i])*k/8 for i in range(len(q)-1) for k in range(8)]+[q[-1:]]); p = s.plano(q); return np.c_[.5+p[:, 0]/s.LU, 1-(p[:, 1]-s.b0)/s.LV]
+        l = pts[0][0] == 'l'; q = np.array([v[1:] if l else v for v in list(pts)+([pts[0]] if cerrado else [])], float); q = np.vstack([q[i]+(q[i+1]-q[i])*k/8 for i in range(len(q)-1) for k in range(8)]+[q[-1:]]); p = s.plano([('l', *v) for v in q] if l else q); return np.c_[.5+p[:, 0]/s.LU, 1-(p[:, 1]-s.b0)/s.LV]
     def uv(s, p, lado): p = np.asarray(p); return np.c_[.5+lado*p[:, 0]/s.LU, 1-(p[:, 1]-s.b0)/s.LV]
     def campo(s, w, h): a, b = np.meshgrid(((np.arange(w)+.5)/w*2-1)*s.A, s.b1-(np.arange(h)+.5)/h*s.LV); q = s.X(np.stack([np.abs(a), b], -1)); return (q[..., 0]*np.sign(a)).astype(np.float32), q[..., 1].astype(np.float32), q[..., 2].astype(np.float32)
     def en(s, x, z, k=0.):
@@ -204,8 +204,8 @@ def cabina(o, d0, d1, zs, F=None, w=None, zc=None, col='interior', mesa=None, as
 
 # ================= MAQUINA =================
 class Maquina:
-    """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio"""
-    def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None, W_cornisa=None)); s.__dict__.update(k)
+    """L: longitud entre topes. bogies: [NS(fn, y, ejes, r, giro, [eje])]: pieza, posicion del pivote, posiciones de los ejes respecto al pivote y radio de las ruedas; los que comparten fn comparten malla. pantos: [NS(tipo, d, z, giro, alzado)]. dibuja(o): la caja y sus detalles. afila(d): por cuanto se multiplica el ancho a cada distancia; las piezas dibujadas dentro de 'with o.recto()' no lo notan. mas(U, o, root, pieza, vacio, copia): piezas con nombre propio. doble: la locomotora son dos secciones iguales, esta y otra girada, unidas por el extremo 2; aqui solo cuenta para las vistas"""
+    def __init__(s, nombre, carpeta, sal, hoja, L, W, alto, bogies, dibuja, **k): s.__dict__.update(dict(nombre=nombre, carpeta=carpeta, sal=sal, hoja=hoja, L=L, W=W, alto=alto, bogies=bogies, dibuja=dibuja, pantos=[], afila=None, ze=1.04, E1=L/2, E2=L/2, mas=None, maximo=(120000, 40000, 9000), animas=set(), ancho_total=None, W_cornisa=None, doble=False)); s.__dict__.update(k)
 class _Recto:
     def __init__(s, o): s.o = o
     def __enter__(s): s.a = (len(s.o.P.v), len(s.o.G.v))
@@ -324,8 +324,13 @@ def verificar(U, ruta, tol=.02, topes=True):
 def vistas_de(L, extra=None):
     """camaras de siempre: la maquina, con la punta del frente 1 en y = -L/2"""
     h = L/2; R = (1500, 900); return {'tres_cuartos': ((-8.8, -h-7.6, 2.7), (-.3, -h+5.8, 2.1), 40, R), 'morro': ((-4.6, -h-4.4, 2.6), (-.1, -h+.9, 2.25), 36, R), 'frente': ((0, -h-30, 2.3), (0, -h, 2.75), 180, (1000, 1000)), 'o_lateral': ((-60, 0, 2.62), (0, 0, 2.62), L+.9, (1900, 560)), 'bogie': ((-5.6, -h+1.6, 1.3), (-1.0, -h+4.4, .95), 36, R), 'techo': ((-7.5, -h-3, 9.5), (0, -h+7.5, 3.4), 36, R), 'o_planta': ((0, 0, 40), (0, 0, 0), L+.9, (1900, 480)), **(extra or {})}
+def trae(U, niv='LOD0'):
+    """importa el modelo; si son dos secciones, tambien la segunda, girada"""
+    for k in range(2 if U.doble else 1):
+        ya = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{U.sal}/{U.nombre}_{niv}.glb')
+        if k: raiz = next(q for q in bpy.data.objects if q not in ya and q.parent is None and not q.name.startswith('Icosphere')); raiz.rotation_mode = 'XYZ'; raiz.rotation_euler = (0, 0, pi); raiz.location = (0, 2*U.E2, 0)
 def vistas(U, VISTAS, arg):
-    r = u.cargar('r252', RAIZ+'/modelos/locomotoras/renfe_252/fuente/render.py'); rap = 'rapido' in arg; niv = next((a for a in arg if a.startswith('LOD')), 'LOD0'); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{U.sal}/{U.nombre}_{niv}.glb')
+    r = u.cargar('r252', RAIZ+'/modelos/locomotoras/renfe_252/fuente/render.py'); rap = 'rapido' in arg; niv = next((a for a in arg if a.startswith('LOD')), 'LOD0'); bpy.ops.wm.read_factory_settings(use_empty=True); trae(U, niv)
     for q in bpy.data.objects:
         if q.name.startswith('Icosphere'): q.hide_render = True
         if q.animation_data: q.animation_data.action = None; [setattr(t, 'mute', True) for t in q.animation_data.nla_tracks]

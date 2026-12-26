@@ -51,12 +51,12 @@ def toma_calefaccion(P, x, y0, z, caida=.62, lado=-1):
     """caja y cable grueso de la calefaccion del tren"""
     if P.lv == 2: return
     P.box((x-.055, y0-.10, z-.02), (x+.055, y0+.01, z+.20), 'negro', .010); P.lathe((x, y0-.055, z+.20), (0, 0, 1), [(.045, 0), (.045, .06), (.03, .075), (0, .08)], 10, 'negro'); P.tube([(x, y0-.055, z), (x, y0-.09, z-.30), (x+lado*.05, y0-.13, z-caida), (x+lado*.17, y0-.13, z-caida-.05), (x+lado*.27, y0-.08, z-caida+.10), (x+lado*.28, y0-.03, z-caida+.26)], .026, 8 if P.lv == 0 else 5, 'goma', bend=.10)
-def sa3(P, y0, yt, z=1.06):
-    """enganche automatico sovietico SA-3: mano grande y pulgar pequeno, con su caja"""
-    d1, d2 = P.lv == 0, P.lv < 2; bv = .012 if d1 else 0; P.box((-.24, y0-.05, z-.20), (.24, y0+.02, z+.20), 'negro', bv); P.box((-.10, yt+.34, z-.10), (.10, y0, z+.09), 'hierro', bv)
-    if P.lv == 2: P.box((-.20, yt, z-.13), (.20, yt+.36, z+.13), 'hierro', 0); return
-    P.prism([(-.115, yt+.40), (.115, yt+.40), (.165, yt+.30), (.235, yt+.20), (.235, yt+.07), (.165, yt+.03), (.120, yt+.05), (.105, yt+.165), (-.055, yt+.19), (-.085, yt+.06), (-.155, yt), (-.225, yt+.03), (-.225, yt+.15), (-.165, yt+.26)], 'z', z-.155, z+.135, 'hierro', bv); P.prism([(-.09, yt+.155), (.10, yt+.14), (.10, yt+.20), (-.09, yt+.20)], 'z', z-.10, z+.08, 'acero'); P.cyl((-.10, yt+.27, z-.16), (-.10, yt+.27, z-.23), .02, 8, 'hierro')
-    P.tube([(-.13, yt+.30, z+.02), (-.30, yt+.36, z-.05), (-.60, y0-.08, z-.02), (-1.0, y0-.06, z+.02)], .012, 5, 'hierro', bend=.06)
+def sa3(P, y0, yt, z=1.06, col='hierro', barra=.62, xb=1.05):
+    """enganche automatico sovietico SA-3: mano grande y pulgar pequeno, con su caja y, a la altura 'barra', la palanca de desenganche que llega hasta xb en el lado -X"""
+    d1, d2 = P.lv == 0, P.lv < 2; bv = .012 if d1 else 0; P.box((-.24, y0-.05, z-.20), (.24, y0+.02, z+.20), 'negro', bv); P.box((-.10, yt+.34, z-.10), (.10, y0, z+.09), col, bv)
+    if P.lv == 2: P.box((-.20, yt, z-.13), (.20, yt+.36, z+.13), col, 0); return
+    P.prism([(-.115, yt+.40), (.115, yt+.40), (.165, yt+.30), (.235, yt+.20), (.235, yt+.07), (.165, yt+.03), (.120, yt+.05), (.105, yt+.165), (-.055, yt+.19), (-.085, yt+.06), (-.155, yt), (-.225, yt+.03), (-.225, yt+.15), (-.165, yt+.26)], 'z', z-.155, z+.135, col, bv); P.prism([(-.09, yt+.155), (.10, yt+.14), (.10, yt+.20), (-.09, yt+.20)], 'z', z-.10, z+.08, 'acero'); P.cyl((-.10, yt+.27, z-.16), (-.10, yt+.27, z-.23), .02, 8, col)
+    if barra: P.tube([(-.13, yt+.27, z-.20), (-.20, yt+.30, barra+.06), (-.30, y0-.10, barra), (-xb+.10, y0-.10, barra), (-xb, y0-.10, barra-.05), (-xb, y0-.10, barra-.22)], .012, 5, 'hierro', bend=.05); [P.box((-x-.02, y0-.115, barra-.02), (-x+.02, y0+.02, barra+.03), 'negro', 0) for x in (.45, xb-.18)]
 def quitapiedras(P, y, w, z0, z1, col='negro', fondo=.10, barra=True):
     """chapa quitapiedras delante de cada rueda y barra que las une"""
     for s in (1, -1): P.prism([(y, z1), (y, z0+.05), (y-fondo*.5, z0), (y-fondo*.5-.02, z0+.02), (y-.02, z1)], 'x', *sorted((s*(w-.16), s*w)), col, 0)

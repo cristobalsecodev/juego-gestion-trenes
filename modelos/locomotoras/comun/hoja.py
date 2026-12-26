@@ -77,6 +77,11 @@ class Hoja:
         for k, (w, h, fo, e, fn) in s.rot.items(): R = s.RECT['r:'+k]; im = Image.new('RGB', (R[2], R[3]), T_(s.C[fo] if fo in s.C else rgb(fo))); fn(im, ImageDraw.Draw(im), e); pon(R, mix(np.asarray(im, np.float32), s.SU, np.float32(.028*s.mugre)), .32)
         hb = cv2.GaussianBlur(hgt, (0, 0), .7); a = cv2.Sobel(hb, cv2.CV_32F, 1, 0, ksize=3)/8; b = cv2.Sobel(hb, cv2.CV_32F, 0, 1, ksize=3)/8; n = np.dstack([-a*1.8, b*1.8, np.ones_like(a)]); n /= np.linalg.norm(n, axis=2, keepdims=True); g = np.random.default_rng(4).normal(0, .6, (N, N, 1)).astype(np.float32)
         cv2.imwrite(f'{s.sal}/{s.base}_Color.png', np.uint8(np.clip(col+g, 0, 255))[..., ::-1]); cv2.imwrite(f'{s.sal}/{s.base}_Normal.png', np.uint8(np.round((n*.5+.5)*255))[..., ::-1]); cv2.imwrite(f'{s.sal}/{s.base}_ORM.png', np.uint8(cv2.resize(np.dstack([metal, np.clip(rough, .05, 1), np.ones_like(rough)]), (N//2, N//2), interpolation=cv2.INTER_AREA)*255))
+def sello(t, alto, fuente='Sans-Bold', an=1.):
+    """texto para pintarlo dentro de la funcion de color de un frente, sin placa: devuelve f(u, v) -> 0..1, con u hacia donde se lee y v hacia arriba, en metros desde el centro. alto: el de las mayusculas"""
+    from PIL import Image, ImageDraw, ImageFont
+    F = ImageFont.truetype(f'{LB}{fuente}.ttf', 128); a = F.getbbox('H'); h = a[3]-a[1]; w = int(F.getlength(t))+16; I = Image.new('L', (w, h+16), 0); ImageDraw.Draw(I).text((8, 8-a[1]), t, 255, F); M = np.asarray(I, np.float32)/255; k = h/alto
+    return lambda u, v: cv2.remap(cv2.GaussianBlur(M, (0, 0), max(.6, k/900)), (np.asarray(u)*k/an+w/2).astype(np.float32), (h/2+8-np.asarray(v)*k).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 # ---- rotulos frecuentes
 def letrero(t, color, k=.70, base=.84, fuente='Sans-Bold', an=1., orla=None, centro=True):
     """texto centrado en su placa; orla: (color, grosor en px)"""

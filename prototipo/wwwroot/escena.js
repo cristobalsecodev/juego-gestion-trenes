@@ -346,8 +346,8 @@ export function crearEscena(lienzo) {
   // ---- dentro de la locomotora
   let puesto = null;   // la cabina en la que se está
   const EXTERIOR = /^(Caja|Detalles|Cristales)(_LOD\d)?$/;
-  function verPorFuera(v, si) { for (const n of v.cuerpos?.[0]?.niveles ?? []) n?.o.traverse(o => { if (EXTERIOR.test(o.name)) o.visible = si }); sucio = true }
-  function salirDeCabina() { if (!puesto) return; if (puesto.grupo) puesto.grupo.visible = false; verPorFuera(puesto.v, true); puesto = null; clima.enCabina(null) }
+  function verPorFuera(v, si, cual = 0) { for (const n of v.cuerpos?.[cual]?.niveles ?? []) n?.o.traverse(o => { if (EXTERIOR.test(o.name)) o.visible = si }); sucio = true }
+  function salirDeCabina() { if (!puesto) return; if (puesto.grupo) puesto.grupo.visible = false; verPorFuera(puesto.v, true, puesto.cual); puesto = null; clima.enCabina(null) }
   function traerCabina(v) {
     v.cabina = { listo: false }; cargar(v.figura.cabina).then(m => {
       if (!m || v.fuera) return; const g = new T.Group(), o = m.niveles[0].clone(true); g.add(o); g.visible = false; v.cuerpos[0].raiz.add(g); g.updateMatrixWorld(true);
@@ -358,16 +358,18 @@ export function crearEscena(lienzo) {
   }
   /**
    * Los ojos del maquinista. Mira hacia donde va la locomotora, que lo dicen los mandos. Con dos cabinas se cambia
-   * de una a otra; con una sola, si va hacia atrás, se asoma por la ventanilla. Falso mientras no esté lista.
+   * de una a otra; con una sola, si va hacia atrás, se asoma por la ventanilla. Si son dos secciones, cada cabina va
+   * en la suya. Falso mientras no esté lista.
    */
   function cabina(id, mirada, mandos, kmh, dt) {
-    const v = flota.get(id), c = v?.cuerpos?.[0]; if (!c || !v.figura?.cabina) { salirDeCabina(); return false }
+    const v = flota.get(id), delante = mandos[2] > 0, dos = v?.figura?.cabinas > 1, cual = dos && !delante && v.cuerpos?.length > 1 ? 1 : 0, c = v?.cuerpos?.[cual]; if (!c || !v.figura?.cabina) { salirDeCabina(); return false }
     if (!v.cabina) traerCabina(v); const k = v.cabina; if (!k.listo) { salirDeCabina(); return false }
-    const g = c.raiz.rotation.y, delante = mandos[2] > 0, dos = v.figura.cabinas > 1, asomado = !dos && !delante;
-    if (puesto?.v !== v || puesto.asomado !== asomado) { salirDeCabina(); puesto = { v, grupo: k.grupo, asomado }; k.grupo.visible = !asomado; verPorFuera(v, asomado) }
-    k.grupo.rotation.y = dos && !delante ? Math.PI : 0; c.raiz.updateMatrixWorld(true);
+    const g = c.raiz.rotation.y, asomado = !dos && !delante, atras = delante || cual ? 0 : Math.PI;
+    if (puesto?.v !== v || puesto.asomado !== asomado || puesto.cual !== cual) { salirDeCabina(); puesto = { v, grupo: k.grupo, asomado, cual }; k.grupo.visible = !asomado; verPorFuera(v, asomado, cual) }
+    if (k.grupo.parent !== c.raiz) c.raiz.add(k.grupo);
+    k.grupo.rotation.y = dos ? atras : 0; c.raiz.updateMatrixWorld(true);
     const p = V3.copy(k.ojo); if (asomado) { p.x = Math.sign(p.x || 1) * 1.78; p.y -= .15; c.raiz.localToWorld(p) } else k.grupo.localToWorld(p);
-    fija = { x: p.x, y: p.y, z: p.z, giro: Math.PI - g + (delante ? 0 : Math.PI), mira: { giro: Math.PI - g + (delante ? 0 : Math.PI) + mirada.giro, baja: (asomado ? .08 : .17) + mirada.baja } };
+    fija = { x: p.x, y: p.y, z: p.z, giro: Math.PI - g + atras, mira: { giro: Math.PI - g + atras + mirada.giro, baja: (asomado ? .08 : .17) + mirada.baja } };
     const [regulador, freno, sentido] = mandos, pon = (n, u) => { const a = k.acciones[n + '_mover']; if (!a) return; const q = a.getClip(), t0 = Math.min(...q.tracks.map(x => x.times[0])), t = t0 + entre(u, 0, 1) * (q.duration - t0) * .9999; a.time = mezcla(a.time, t, 1 - Math.exp(-dt * 7)) };
     pon('Mando_Traccion', regulador); pon('Regulador', regulador); pon('Mando_Freno', freno); pon('Freno_Loco', freno); pon('Aguja_Freno', freno); pon('Inversor', (dos && !delante ? -sentido : sentido) > 0 ? 1 : 0); pon('Aguja_Velocidad', kmh / (v.figura.velocimetro || 120)); pon('Aguja_Caldera', .8);
     const l = k.acciones.Limpia_barrer; if (l) { if (clima.limpia) l.time = (l.time + dt) % l.getClip().duration; else if (l.time > .05) l.time = (l.time + dt) % l.getClip().duration < l.time ? 0 : l.time + dt }

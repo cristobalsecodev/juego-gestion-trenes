@@ -1,0 +1,31 @@
+{
+  "id": "rzd_chs7",
+  "nombre": "RZD ЧС7 (ČS7)",
+  "tipo": "electrica",
+  "potencia_kw": 6160,
+  "esfuerzo_arranque_kn": 320.2,
+  "velocidad_max_kmh": 180,
+  "masa_t": 172,
+  "longitud_m": 34.04,
+  "distancia_pivotes_m": 7.9,
+  "radio_rueda_m": 0.625,
+  "secciones": [
+    {
+      "centro_m": -8.46,
+      "girado": false
+    },
+    {
+      "centro_m": 8.46,
+      "girado": true
+    }
+  ],
+  "longitud_seccion_m": 17.02,
+  "precio_compra": 2400000,
+  "alquiler_mensual": 36000,
+  "mantenimiento_km": 3.9,
+  "notas": "",
+  "modelo": "modelos/locomotoras/rzd_chs7/RZD_ChS7",
+  "modelo_cabina": "modelos/locomotoras/rzd_chs7/RZD_ChS7_Cabina",
+  "velocimetro_kmh": 200,
+  "cabinas": 2
+}
