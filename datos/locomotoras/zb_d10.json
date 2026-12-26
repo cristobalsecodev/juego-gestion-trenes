@@ -1,0 +1,20 @@
+{
+  "id": "zb_d10",
+  "nombre": "Zillertalbahn D 10",
+  "tipo": "diesel",
+  "potencia_kw": 470,
+  "esfuerzo_arranque_kn": 110,
+  "velocidad_max_kmh": 70,
+  "masa_t": 33.1,
+  "longitud_m": 12.0,
+  "distancia_pivotes_m": 5.4,
+  "radio_rueda_m": 0.425,
+  "precio_compra": 420000,
+  "alquiler_mensual": 6500,
+  "mantenimiento_km": 1.1,
+  "notas": "Diésel hidráulica de vía estrecha del ferrocarril del Zillertal, en el Tirol. La construyó Đuro Đaković en 1970 para las líneas de 760 mm de Yugoslavia, donde era la 740-007, y llegó a Austria en 1980. Es como iba hacia 2007, con el motor Jenbacher de 470 kW. La longitud, la masa y la velocidad son las que lleva pintadas; el esfuerzo de arranque es el de la serie 740. En el juego rueda por vía ibérica, así que las ruedas van más separadas que las de verdad. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/zb_d10/ZB_D10",
+  "modelo_cabina": "modelos/locomotoras/zb_d10/ZB_D10_Cabina",
+  "velocimetro_kmh": 100,
+  "cabinas": 1
+}

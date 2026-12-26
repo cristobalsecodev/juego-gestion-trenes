@@ -39,7 +39,7 @@ Los números son triángulos.
 |---|---|---|
 | Largo del puente giratorio | 27,70 m | La locomotora más larga del juego, la 242F, mide 26,83 m |
 | Largo útil de la cochera | 27,80 m | La misma |
-| Puertas de la cochera | 5,35 m de alto | Más que la locomotora más alta sin pantógrafo (4,44 m). No entra la catenaria |
+| Puertas de la cochera | 5,35 m de alto | Más que la locomotora más alta sin pantógrafo (la rusa 2ТЭ116, 5,09 m). No entra la catenaria |
 | Boca de la aguada y de la toma de fuel | 4,32 m | Por encima del ténder más alto, 4,29 m |
 | Lo demás | — | Supuesto, con proporciones habituales |
 

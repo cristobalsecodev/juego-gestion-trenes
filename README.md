@@ -66,6 +66,25 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Renfe serie 282F, «Garrafeta»](modelos/locomotoras/renfe_282f/README.md) | Terminado. Garratt: vapor articulada, con dos grupos motores que giran en las curvas |
 | [Renfe serie 310](modelos/locomotoras/renfe_310/README.md) | Terminado. Diésel de maniobras |
 | [Renfe serie 303](modelos/locomotoras/renfe_303/README.md) | Terminado. Diésel pequeña de maniobras, con tres ejes unidos por bielas |
+| [DB serie 140 (E 40 128)](modelos/locomotoras/db_140/README.md) | Terminado. Alemana. Eléctrica de mercancías de los años cincuenta, verde botella, con pantógrafos de rombo rojos |
+| [DB serie 103.1 de caja corta (103 113-7)](modelos/locomotoras/db_103/README.md) | Terminado. Alemana. La eléctrica de los TEE y los Intercity, 200 km/h, crema y rojo |
+| [SBB Ae 6/6 (11411 «Zug»)](modelos/locomotoras/sbb_ae66/README.md) | Terminado. Suiza. Eléctrica de seis ejes del San Gotardo, verde con bigote cromado y escudo de cantón |
+| [FS E.424 N «navetta» (E.424.243)](modelos/locomotoras/fs_e424/README.md) | Terminado. Italiana. Eléctrica de los años cuarenta con la reforma «navetta», gris con flechas rojas |
+| [FS E.636 (E.636.131)](modelos/locomotoras/fs_e636/README.md) | Terminado. Italiana. Eléctrica articulada de tres bogies, en castaño e isabella |
+| [SNCB serie 54 (5404)](modelos/locomotoras/sncb_54/README.md) | Terminado. Belga. Diésel NOHAB de morro redondo, verde con bandas amarillas |
+| [MÁV serie M61 (M61.006)](modelos/locomotoras/mav_m61/README.md) | Terminado. Húngara. Diésel NOHAB de morro redondo, roja con banda crema y estrella alada |
+| [OSE serie A 411-430 (A 420)](modelos/locomotoras/ose_a411/README.md) | Terminado. Griega. Diésel-hidráulica, la V 200.1 alemana en crema y azul |
+| [SNCF BB 15000 (BB 15001)](modelos/locomotoras/sncf_bb15000/README.md) | Terminado. Francesa. Morro quebrado «nez cassé», gris, roja y naranja de los TEE |
+| [OSE serie A 301-310 (A 304)](modelos/locomotoras/ose_a301/README.md) | Terminado. Griega. Diésel Alco DL500C, hermana de la 318 de Renfe, roja con uve blanca |
+| [NS serie 1100 (la 1110)](modelos/locomotoras/ns_1100/README.md) | Terminado. Neerlandesa. Alsthom, gris y amarilla con el «morro de choque» |
+| [ČS7 (ЧС7) de los ferrocarriles rusos (la 014)](modelos/locomotoras/rzd_chs7/README.md) | Terminado. Rusa, checoslovaca de origen. Dos secciones, dos azules con franja blanca |
+| [2TE116 (2ТЭ116) de los ferrocarriles rusos (la 1406)](modelos/locomotoras/rzd_2te116/README.md) | Terminado. Rusa. Diésel de dos secciones, verde con rectángulos naranjas |
+| [VL80S (ВЛ80С) de los ferrocarriles rusos (la 206)](modelos/locomotoras/rzd_vl80/README.md) | Terminado. Rusa. Eléctrica de dos secciones, verde con franjas rojas |
+| [Serie 1163 de los ferrocarriles austriacos (1163 016-7)](modelos/locomotoras/obb_1163/README.md) | Terminado. Austriaca. Eléctrica de maniobras con la cabina en el centro, roja y gris |
+| [Locomotora D 10 del ferrocarril del Zillertal](modelos/locomotoras/zb_d10/README.md) | Terminado. Austriaca, de vía estrecha. Diésel del Zillertal, roja con franja crema |
+| [De 6/6 de los ferrocarriles suizos, el «cocodrilo del Seetal» (15301)](modelos/locomotoras/sbb_de66/README.md) | Terminado. Suiza. El «cocodrilo del Seetal», rojo, con capós que giran con los bogies y bielas animadas |
+| [Ge 6/6 I del Ferrocarril Rético, el «cocodrilo rético» (414)](modelos/locomotoras/rhb_ge66/README.md) | Terminado. Suiza. El «cocodrilo rético», marrón, con capós que giran con los bogies y bielas animadas |
+| [LNER A4 60007 «Sir Nigel Gresley»](modelos/locomotoras/lner_a4/README.md) | Terminado. Reino Unido. De vapor y carenada, hermana de la del récord de velocidad, azul de los expresos británicos, con su ténder de pasillo y todo el mecanismo en movimiento |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
@@ -107,7 +126,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 
 | Grupo | Estado |
 |---|---|
-| [Cabinas por dentro](modelos/cabinas/README.md): 35, para la vista del maquinista de todas las locomotoras y unidades, con mandos, agujas y limpiaparabrisas que se mueven | Terminado. Solo tres están hechas con fotos del original; las demás, por el tipo de puesto de su época |
+| [Cabinas por dentro](modelos/cabinas/README.md): 54, para la vista del maquinista de todas las locomotoras y unidades, con mandos, agujas y limpiaparabrisas que se mueven | Terminado. Solo tres están hechas con fotos del original; las demás, por el tipo de puesto de su época |
 
 ## Cargas
 

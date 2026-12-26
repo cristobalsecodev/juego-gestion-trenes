@@ -30,6 +30,13 @@ def _lazo(g):
         if len(L) > len(mejor): mejor = L
     return [v.co.copy() for v in mejor]
 
+def _repasa(L, n, area, vs, tris):
+    """si el borde se estrangula en un vertice, el lazo se corta y solo cuenta un trozo del cristal: entonces se rehace con la union de sus triangulos"""
+    from shapely.geometry import Polygon; from shapely.ops import unary_union
+    e = n.orthogonal().normalized(); g = n.cross(e); c = sum(vs, V())/len(vs); q = lambda p: ((p-c).dot(e), (p-c).dot(g))
+    if abs(Polygon([q(p) for p in L]).area-area) < .12*area: return L
+    u = unary_union([Polygon([q(vs[i]) for i in t]).buffer(.002, join_style='mitre') for t in tris]).buffer(-.002, join_style='mitre').simplify(.001); u = max(getattr(u, 'geoms', [u]), key=lambda k: k.area); return [c+e*x+g*y for x, y in u.exterior.coords[:-1]]
+
 class Exterior:
     def __init__(s, ruta):
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=ruta); bpy.context.view_layer.update()
@@ -57,7 +64,7 @@ class Exterior:
             idx = {}; tr = []
             for f in g:
                 q = [idx.setdefault(v, len(idx)) for v in f.verts]; tr += [(q[0], q[i], q[i+1]) for i in range(1, len(q)-1)]
-            w = Ventana(L, n, [v.co.copy() for v in idx], tr); w.area = a
+            L = _repasa(L, n, a, [v.co for v in idx], tr); w = Ventana(L, n, [v.co.copy() for v in idx], tr); w.area = a
             if any((w.c-c).length < .02 for c in cs): continue                      # el cristal de doble cara cuenta una vez
             cs.append(w.c.copy()); s.ventanas.append(w)
         bm.free(); s.tmp = {}

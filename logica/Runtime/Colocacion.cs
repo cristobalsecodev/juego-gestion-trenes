@@ -5,7 +5,7 @@ using System.Linq;
 namespace Trenes.Logica
 {
     /// <summary>
-    /// Uno de los modelos que forman un vehículo: la máquina, el ténder, una mitad del portaautomóviles… Todas las medidas
+    /// Uno de los modelos que forman un vehículo: la máquina, el ténder, una mitad del portaautomóviles, una sección de la ČS7… Todas las medidas
     /// van a lo largo, positivas hacia el extremo 1, que es como mira el modelo (+Z).
     /// </summary>
     public sealed class Cuerpo
@@ -68,8 +68,9 @@ namespace Trenes.Logica
         {
             if (f.EsUnidad) return Cuerpos(f.Coches);
             double d = f.DistanciaPivotesM / 2;
-            var maquina = new Cuerpo { Modelo = f.Modelo, DelanteM = d, DetrasM = -d, BogiesM = f.BogiesM?.Select(b => -b).ToArray() ?? new[] { d, -d }, ApoyosGrupoM = f.ApoyosGrupoM?.ToArray(), RadioRuedaM = f.RadioRuedaM, RadioRuedaLibreM = f.RadioRuedaLibreM };
-            var r = new List<Cuerpo> { maquina };
+            Cuerpo Una(double centro, bool girado) => new Cuerpo { Modelo = f.Modelo, CentroM = centro, Girado = girado, DelanteM = d, DetrasM = -d, BogiesM = f.BogiesM?.Select(b => -b).ToArray() ?? new[] { d, -d }, ApoyosGrupoM = f.ApoyosGrupoM?.ToArray(), RadioRuedaM = f.RadioRuedaM, RadioRuedaLibreM = f.RadioRuedaLibreM };
+            if (f.Secciones != null) return f.Secciones.Select(s => Una(-s.CentroM, s.Girado)).ToList();
+            var maquina = Una(0, false); var r = new List<Cuerpo> { maquina };
             if (f.Tender != null)
             {
                 double t = f.Tender.DistanciaPivotesM / 2;

@@ -7,6 +7,7 @@ Todos los trenes siguen estas reglas. Lo que es ferroviario y no es un tren (ví
 - **glTF binario (`.glb`)** con las texturas dentro. Unity lo importa con el paquete oficial **glTFast** (`com.unity.cloud.gltfast`).
 - Un archivo por nivel de detalle: `<Tren>_LOD0.glb` (primer plano), `_LOD1` (uso general) y `_LOD2` (vista lejana).
 - Unidades en **metros**, a escala real.
+- Todas las ruedas van en el **ancho ibérico** (1 668 mm), también las de los trenes de otros países, para que rueden por la misma vía.
 - Los modelos de naturaleza, ciudad, agua y vida guardan las normales y el color en 4 bytes (extensión `KHR_mesh_quantization`). Pesan un 40 % menos y glTFast los lee sin hacer nada.
 
 ## Orientación
@@ -85,6 +86,22 @@ Una Garratt es **un solo modelo**, sin ténder: la caldera y la cabina van sobre
 - Los ejes se numeran seguidos desde delante. Las bielas añaden el número del grupo: `Motriz_izq_1`, `Motriz_izq_2`.
 - Las dos animaciones son las mismas y mueven los dos grupos a la vez.
 
+### Cocodrilos
+
+Los dos «cocodrilos» suizos, la De 6/6 y la Ge 6/6 I, son eléctricos pero se apoyan igual que una Garratt: la caja va en medio y cada `Bogie_i` es un grupo motor completo, que gira entero. También llevan `apoyos_grupo_m`.
+
+- El capó es una pieza aparte, `Capo_i`, hija de su `Bogie_i`: gira con él y no con la caja.
+- El falso eje, el que recibe la fuerza del motor y no toca el carril, se llama `Falso_eje_i`. No cuenta en la numeración de los ejes.
+- Las bielas se llaman `Acople_izq_i` y `Acople_der_i`, con el número del grupo. `Ruedas_avance` mueve a la vez los ejes, los falsos ejes y las bielas.
+
+## Locomotoras de dos secciones
+
+La ЧС7, la 2ТЭ116 y la ВЛ80С son dos locomotoras iguales, unidas para siempre por el extremo sin cabina. Como en los [vagones de dos mitades](#vagones-de-dos-mitades), el modelo es **una sección** y se coloca dos veces, la segunda girada 180°.
+
+- `secciones`, en la ficha, dice dónde va el centro de cada una con la vía recta. En las curvas se unen por sus puntos `Enganche_2`, que quedan en el mismo sitio.
+- `longitud_m`, la masa, la potencia y el esfuerzo son de la locomotora entera. `longitud_seccion_m` y `distancia_pivotes_m`, de cada sección.
+- Cada sección trae una cabina, la del extremo 1. La ficha dice `cabinas: 2` porque cuenta las dos: la segunda ya queda en su sitio al girar la sección, así que no hay que girarla otra vez.
+
 ## Piezas
 
 El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y LOD2 cada nombre lleva el sufijo `_LOD1` o `_LOD2`.
@@ -92,9 +109,9 @@ El objeto raíz se llama como el tren (`Renfe_252`, `Renfe_TT4`…). En LOD1 y L
 | Pieza | Para qué la usa el juego |
 |---|---|
 | `Caja`, `Detalles` | Partes fijas |
-| `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes. Una locomotora de tres bogies (la 251 y la 278) lleva también `Bogie_3`: el del centro es el 2, y `distancia_pivotes_m` va del 1 al 3. En las curvas el central, además de girar, se desplaza hacia un lado para seguir la vía |
+| `Bogie_1`, `Bogie_2` | Giran sobre su eje vertical en las curvas. El 1 es el delantero. Origen en el pivote, a la altura de los ejes. Una locomotora de tres bogies (la 251, la 278 y la E.636) lleva también `Bogie_3`: el del centro es el 2, y `distancia_pivotes_m` va del 1 al 3. En las curvas el central, además de girar, se desplaza hacia un lado para seguir la vía |
 | `Eje_1`, `Eje_2`… | Hijos de su bogie (en un vagón de dos ejes, sin bogies, de la raíz), numerados desde el extremo 1. Giran según la velocidad. Origen en el centro del eje |
-| `Acople_izq`, `Acople_der` | Bielas que unen los ejes. Las llevan las [locomotoras de vapor](#locomotoras-de-vapor) y también la diésel 303, que no tiene bogies: sus tres ejes son hijos de la raíz y `distancia_pivotes_m` va del primero al último. `Ruedas_avance` mueve los ejes y las bielas a la vez |
+| `Acople_izq`, `Acople_der` | Bielas que unen los ejes. Las llevan las [locomotoras de vapor](#locomotoras-de-vapor), los [cocodrilos](#cocodrilos) y también la diésel 303, que no tiene bogies: sus tres ejes son hijos de la raíz y `distancia_pivotes_m` va del primero al último. `Ruedas_avance` mueve los ejes y las bielas a la vez |
 | `Cristales` | En coches de viajeros: los cristales, con su propio material transparente. En LOD2 no está, porque los cristales son opacos y van en `Caja` |
 | `Pantografo_1`, `Pantografo_2` | Solo en trenes eléctricos |
 | `Enganche_1`, `Enganche_2` | Puntos vacíos en el plano de enganche de cada extremo. Obligatorios en las unidades de tren |
@@ -129,7 +146,8 @@ Se comprueba con `python modelos/comprobar_parpadeo.py <GLB…>`, que falla si p
 | | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
 | Locomotora o coche motor | 120 000 | 40 000 | 9 000 |
-| Vagón o coche sin motor | 70 000 | 22 000 | 6 000 |
+| Cada sección de una locomotora doble | 85 000 | 26 000 | 6 000 |
+| Vagón, ténder o coche sin motor | 70 000 | 22 000 | 6 000 |
 
 Los vagones y los coches llevan menos porque un tren enseña muchos a la vez. El tope de un vagón incluye su carga: una plataforma tiene que dejar sitio para lo que lleve encima.
 
@@ -142,7 +160,7 @@ Todo tren con puesto de conducción lleva, además de sus tres niveles, su **cab
 - Mientras se ve, el juego **oculta `Caja`, `Detalles` y `Cristales`** de ese vehículo. Todo lo demás, incluidos sus bogies y el resto del tren, sigue a la vista.
 - Tope de 30 000 triángulos.
 
-En la ficha, `modelo_cabina` es la ruta del fichero sin `.glb`. En las unidades de tren está en cada coche con `cabina: true`. En una locomotora, `cabinas` dice cuántas tiene: si son 2, la del extremo 2 es el mismo modelo **girado 180°**. `velocimetro_kmh` es lo que marca el velocímetro con la aguja al final.
+En la ficha, `modelo_cabina` es la ruta del fichero sin `.glb`. En las unidades de tren está en cada coche con `cabina: true`. En una locomotora, `cabinas` dice cuántas tiene: si son 2, la del extremo 2 es el mismo modelo **girado 180°** (en las [de dos secciones](#locomotoras-de-dos-secciones) ya lo está la sección). `velocimetro_kmh` es lo que marca el velocímetro con la aguja al final.
 
 | Pieza | Para qué la usa el juego |
 |---|---|
@@ -173,7 +191,7 @@ Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, c
 
 Cada vehículo y cada carga suelta tiene su ficha en `datos/` (masa, longitud, velocidad máxima, distancia entre pivotes, radio de rueda…). En las unidades de tren, la ficha es una sola y trae los datos de cada coche. El campo `modelo` es la ruta del modelo sin el sufijo de nivel: a `modelos/…/Renfe_252` se le añade `_LOD0.glb`, `_LOD1.glb` o `_LOD2.glb`. `modelo_cabina` es la de su [cabina](#cabinas).
 
-**Posiciones a lo largo.** Se miden desde el origen del vehículo y **crecen hacia el extremo 2**, al revés que el avance del GLB: así van `cunas`, `huecos_carga_m`, `mitades`, `pisos` y `bogies_m`. La excepción es `apoyos_grupo_m`, en las Garratt.
+**Posiciones a lo largo.** Se miden desde el origen del vehículo y **crecen hacia el extremo 2**, al revés que el avance del GLB: así van `cunas`, `huecos_carga_m`, `mitades`, `secciones`, `pisos` y `bogies_m`. La excepción es `apoyos_grupo_m`, en las Garratt y en los cocodrilos.
 
 En una locomotora, si hace falta para ponerla en la vía:
 
@@ -209,6 +227,8 @@ Vías, señales, cargaderos, catenaria, depósitos y estaciones. Están en `mode
 ### Gálibo
 
 Medido en los 75 vehículos que hay: el más ancho por debajo de 1,20 m llega a 1,65 m del eje, y por encima a 1,80 m (la 269, a la altura de las ventanillas). El más alto de los que no llevan pantógrafo, la 242F, mide 4,44 m.
+
+Las locomotoras europeas caben en esas medidas, menos en la altura: las rusas están hechas para un gálibo mayor. La diésel 2ТЭ116 mide 5,09 m, así que **no pasa por un hueco de 5,00 m**; por las puertas de la cochera del depósito, de 5,35 m, sí. La ЧС7 y la ВЛ80С llegan a 5,28 y 5,18 m con el pantógrafo bajado, muy cerca del hilo.
 
 | Zona | Nada fijo a menos de |
 |---|---|

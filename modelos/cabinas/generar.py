@@ -17,7 +17,7 @@ def elige(ext, f):
     """cristales que son de la cabina: ni faros ni ventanas de mas atras"""
     out = []
     for w in ext.ventanas:
-        faro = w.n.y < -.35 and (w.hi.x-w.lo.x < .75 and w.area < .20 or w.lo.z < f.get('suelo', 0)+.2) and 'planta' not in f or w.hi.z < 1.95
+        faro = w.n.y < -.35 and (w.hi.x-w.lo.x < .75 and w.area < .20 or w.lo.z < f.get('suelo', 0)+.2) and 'planta' not in f or w.hi.z < f.get('ventanas_desde', 1.95)
         if faro or w.c.y > f.get('fondo', 99)+.12 or w.hi.y > f.get('fondo', 99)+.12: continue
         out.append(w)
     if 'planta' in f: return out
@@ -25,7 +25,7 @@ def elige(ext, f):
     return [w for w in out if w.n.y >= -.35 or g.lo.z-.05 < w.c.z < g.hi.z]
 def suelo_y_fondo(ext, f):
     """lo que la ficha no dice sale del modelo: la altura del piso y de donde a donde va la cabina"""
-    fr = [w for w in ext.ventanas if w.n.y < -.35 and w.lo.z > 1.95 and (w.area > .2 or 'planta' in f) and w.c.y < ext.y0+6.5 or 'planta' in f and w.n.y < -.35]; sill = min(w.lo.z for w in fr); alto = max(w.hi.z for w in fr); ym = max(w.hi.y for w in fr)
+    fr = [w for w in ext.ventanas if w.n.y < -.35 and w.lo.z > 1.95 and (w.area > .2 or 'planta' in f) and w.c.y < ext.y0+6.5 or 'planta' in f and w.n.y < -.35 and w.hi.z > f.get('ventanas_desde', 0)]; sill = min(w.lo.z for w in fr); alto = max(w.hi.z for w in fr); ym = max(w.hi.y for w in fr)
     zs = f.get('suelo'); zs = zs if zs is not None else (sill-1.45 if f['familia'] == 'vapor' else sill-.86)
     ze = f.get('ojo_z') or min(max(zs+1.28, sill+.22), alto-.17); ye = f.get('ojo_y')
     if ye is None:                                                                  # un metro por detras del parabrisas, a la altura de los ojos

@@ -1,0 +1,20 @@
+{
+  "id": "sncf_bb15000",
+  "nombre": "SNCF BB 15000",
+  "tipo": "electrica",
+  "potencia_kw": 4400,
+  "esfuerzo_arranque_kn": 295,
+  "velocidad_max_kmh": 160,
+  "masa_t": 90,
+  "longitud_m": 17.48,
+  "distancia_pivotes_m": 9.694,
+  "radio_rueda_m": 0.625,
+  "precio_compra": 1900000,
+  "alquiler_mensual": 28500,
+  "mantenimiento_km": 2.5,
+  "notas": "Locomotora francesa de la familia «nez cassé», la del morro quebrado que dibujó Paul Arzens: 65 unidades de 1971 a 1978 para los rápidos de París a Estrasburgo. El modelo es la BB 15001, con los colores TEE. Publicado: 17,48 m, 90 t, 4 400 kW, 295 kN, ruedas de 1 250 mm y 160 km/h en servicio. Lleva un solo pantógrafo, como la real. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/sncf_bb15000/SNCF_BB15000",
+  "modelo_cabina": "modelos/locomotoras/sncf_bb15000/SNCF_BB15000_Cabina",
+  "velocimetro_kmh": 200,
+  "cabinas": 2
+}

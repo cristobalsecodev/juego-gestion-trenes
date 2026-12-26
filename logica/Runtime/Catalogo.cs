@@ -20,7 +20,9 @@ namespace Trenes.Logica
         [JsonProperty("enganche_2_m")] public double? Enganche2M;
         public List<double> BogiesM, ApoyosGrupoM;
         public FichaTender Tender;
-        /// <summary>El puesto de conducción por dentro. Si hay dos cabinas, la del extremo 2 es el mismo modelo girado.</summary>
+        /// <summary>Las locomotoras de dos secciones iguales (la ČS7): el modelo es una y va dos veces. Las demás no lo traen.</summary>
+        public List<Mitad> Secciones;
+        /// <summary>El puesto de conducción por dentro. Si hay dos cabinas, la del extremo 2 es el mismo modelo girado. Con dos secciones, cada una lleva la suya.</summary>
         public string ModeloCabina;
         public int Cabinas;
         /// <summary>Lo que marca el velocímetro con la aguja al final.</summary>

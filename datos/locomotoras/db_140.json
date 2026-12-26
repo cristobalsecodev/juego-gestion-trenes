@@ -1,0 +1,20 @@
+{
+  "id": "db_140",
+  "nombre": "DB serie 140 (E 40)",
+  "tipo": "electrica",
+  "potencia_kw": 3700,
+  "esfuerzo_arranque_kn": 275,
+  "velocidad_max_kmh": 110,
+  "masa_t": 83,
+  "longitud_m": 16.49,
+  "distancia_pivotes_m": 7.9,
+  "radio_rueda_m": 0.625,
+  "precio_compra": 1100000,
+  "alquiler_mensual": 17000,
+  "mantenimiento_km": 2.1,
+  "notas": "Locomotora alemana de mercancías de la familia unificada, 879 unidades entre 1957 y 1973; el modelo es la E 40 128 en su verde botella de origen. Publicado: 16,49 m, 83 t, 3 700 kW, 275 kN, ruedas de 1 250 mm y 110 km/h (100 hasta 1969). Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/db_140/DB_140",
+  "modelo_cabina": "modelos/locomotoras/db_140/DB_140_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}

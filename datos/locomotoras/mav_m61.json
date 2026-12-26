@@ -1,0 +1,20 @@
+{
+  "id": "mav_m61",
+  "nombre": "MÁV serie M61",
+  "tipo": "diesel",
+  "potencia_kw": 1435,
+  "esfuerzo_arranque_kn": 290,
+  "velocidad_max_kmh": 105,
+  "masa_t": 108,
+  "longitud_m": 18.9,
+  "distancia_pivotes_m": 10.3,
+  "radio_rueda_m": 0.52,
+  "precio_compra": 900000,
+  "alquiler_mensual": 13500,
+  "mantenimiento_km": 2.1,
+  "notas": "Diésel-eléctrica húngara construida por NOHAB en Suecia, de 1963 y 1964; el modelo es la M61.006 que conserva MÁV Nosztalgia, roja con banda crema y estrella alada. Publicado: 18,90 m, 108 t, 1 950 CV, ruedas de 1 040 mm y 105 km/h. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/mav_m61/MAV_M61",
+  "modelo_cabina": "modelos/locomotoras/mav_m61/MAV_M61_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}

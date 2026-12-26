@@ -279,7 +279,7 @@ namespace Trenes.Prototipo
         {
             cuerpos = Colocacion.Cuerpos(v).Select(c => new { modelo = c.Modelo, radio = c.RadioRuedaM, libre = c.RadioRuedaLibreM }),
             cargas = (EnFaena(v)?.Contenido is Contenido q ? Colocacion.Cargas(v.Vagon, q.Cargas, catalogo) : Colocacion.Cargas(v, catalogo)).Select(c => new { modelo = catalogo.Cargas[c.Carga].Modelo, cuerpo = c.Cuerpo, altura = c.AlturaM, avance = c.AvanceM, girada = c.Girada }),
-            cabina = v.Locomotora?.ModeloCabina, cola = v.Locomotora?.Coches?.Last().Ficha.ModeloCabina, cabinas = v.Locomotora?.Cabinas ?? 0, velocimetro = v.Locomotora?.VelocimetroKmh ?? 0,
+            cabina = v.Locomotora?.ModeloCabina, cola = v.Locomotora?.Coches?.Last().Ficha.ModeloCabina ?? (v.Locomotora?.Secciones != null ? v.Locomotora.ModeloCabina : null), cabinas = v.Locomotora?.Cabinas ?? 0, velocimetro = v.Locomotora?.VelocimetroKmh ?? 0,
         }));
 
         /// <summary>Vías, catenaria y edificios, pieza a pieza: modelo, X, Z, rumbo, altura, cuánto se estira a lo ancho y a lo largo, desvío y número de edificio. Los cruces llevan además por dónde van sus dos vías.</summary>

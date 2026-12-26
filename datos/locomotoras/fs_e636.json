@@ -1,0 +1,25 @@
+{
+  "id": "fs_e636",
+  "nombre": "FS E.636",
+  "tipo": "electrica",
+  "potencia_kw": 2100,
+  "esfuerzo_arranque_kn": 226,
+  "velocidad_max_kmh": 110,
+  "masa_t": 101,
+  "longitud_m": 18.25,
+  "distancia_pivotes_m": 10.4,
+  "bogies_m": [
+    -5.2,
+    0,
+    5.2
+  ],
+  "radio_rueda_m": 0.625,
+  "precio_compra": 900000,
+  "alquiler_mensual": 13500,
+  "mantenimiento_km": 1.9,
+  "notas": "Locomotora italiana articulada de tres bogies, 469 unidades entre 1940 y 1962; el modelo es la E.636.131, en castaño e isabella. Publicado: 18,25 m, 101 t, 2 100 kW, ruedas de 1 250 mm y 110 km/h. La caja de la real se articula sobre el bogie central; la del modelo es rígida. El esfuerzo de arranque es una estimación. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/fs_e636/FS_E636",
+  "modelo_cabina": "modelos/locomotoras/fs_e636/FS_E636_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}

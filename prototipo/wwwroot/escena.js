@@ -431,7 +431,7 @@ export function crearEscena(lienzo) {
   /**
    * Los ojos del maquinista. Mira hacia donde va la locomotora, que lo dicen los mandos. Con dos cabinas se cambia
    * de una a otra; con una sola, si va hacia atrás, se asoma por la ventanilla. En una unidad, la otra cabina está en su último
-   * coche, que ya va mirando hacia atrás. Falso mientras no esté lista.
+   * coche, que ya va mirando hacia atrás; y en una locomotora de dos secciones, en la segunda. Falso mientras no esté lista.
    */
   function cabina(id, mirada, mandos, kmh, dt) {
     const v = flota.get(id), cola = mandos[2] <= 0 && v?.figura?.cola, c = v?.cuerpos?.[cola ? v.cuerpos.length - 1 : 0]; if (!c || !v.figura?.cabina) { salirDeCabina(); return false }

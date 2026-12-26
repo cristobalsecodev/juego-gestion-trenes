@@ -1,0 +1,20 @@
+{
+  "id": "obb_1163",
+  "nombre": "ÖBB serie 1163",
+  "tipo": "electrica",
+  "potencia_kw": 1600,
+  "esfuerzo_arranque_kn": 260,
+  "velocidad_max_kmh": 100,
+  "masa_t": 80,
+  "longitud_m": 16.4,
+  "distancia_pivotes_m": 8.1,
+  "radio_rueda_m": 0.5725,
+  "precio_compra": 1500000,
+  "alquiler_mensual": 22000,
+  "mantenimiento_km": 1.9,
+  "notas": "Eléctrica austríaca de maniobras y trenes ligeros, con la cabina en el centro: veinte máquinas de 1994 y 1995. Es la 1163 016 con los colores y el emblema de sus primeros años. Las medidas principales, la masa, la potencia y el esfuerzo son los de la hoja de datos de la ÖBB. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/obb_1163/OBB_1163",
+  "modelo_cabina": "modelos/locomotoras/obb_1163/OBB_1163_Cabina",
+  "velocimetro_kmh": 120,
+  "cabinas": 1
+}

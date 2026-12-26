@@ -1,0 +1,20 @@
+{
+  "id": "sncb_54",
+  "nombre": "SNCB serie 54",
+  "tipo": "diesel",
+  "potencia_kw": 1265,
+  "esfuerzo_arranque_kn": 245,
+  "velocidad_max_kmh": 120,
+  "masa_t": 108,
+  "longitud_m": 18.85,
+  "distancia_pivotes_m": 10.3,
+  "radio_rueda_m": 0.505,
+  "precio_compra": 850000,
+  "alquiler_mensual": 12800,
+  "mantenimiento_km": 2.1,
+  "notas": "Diésel-eléctrica belga con licencia NOHAB-GM, de 1955 a 1957; las series 52, 53 y 54 son casi iguales y el modelo es la 5404, en su verde de origen con bandas amarillas. Publicado: 18,85 m, 108 t, 245 kN, ruedas de 1 010 mm y 120 km/h. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/sncb_54/SNCB_54",
+  "modelo_cabina": "modelos/locomotoras/sncb_54/SNCB_54_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}

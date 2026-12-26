@@ -1,0 +1,24 @@
+{
+  "id": "sbb_de66",
+  "nombre": "SBB De 6/6 «Seetalkrokodil»",
+  "tipo": "electrica",
+  "potencia_kw": 850,
+  "esfuerzo_arranque_kn": 170,
+  "velocidad_max_kmh": 50,
+  "masa_t": 73,
+  "longitud_m": 14.06,
+  "distancia_pivotes_m": 4.15,
+  "apoyos_grupo_m": [
+    3.32,
+    -0.73
+  ],
+  "radio_rueda_m": 0.52,
+  "precio_compra": 900000,
+  "alquiler_mensual": 12000,
+  "mantenimiento_km": 2.6,
+  "notas": "El «cocodrilo del Seetal»: tres máquinas de 1926 para el tren de mercancías de la línea de Lucerna a Lenzburg, que va pegada a la carretera. Es la 15301 como se conserva en Hochdorf, roja y con los pasamanos amarillos. Cada grupo motor gira entero, con su capó, sus topes y sus bielas, y la caja se apoya en los dos: apoyos_grupo_m se explica en el contrato de los modelos. La longitud es con los topes que lleva ahora; al principio medía 14,00 m. Longitud, pivotes, rueda, masa, potencia y velocidad, publicados. El esfuerzo de arranque no se ha encontrado: es el que da su masa con una adherencia del 24 %. En el juego rueda por vía ibérica, así que las ruedas y las bielas van más separadas que las de verdad. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/sbb_de66/SBB_DE66",
+  "modelo_cabina": "modelos/locomotoras/sbb_de66/SBB_DE66_Cabina",
+  "velocimetro_kmh": 80,
+  "cabinas": 2
+}

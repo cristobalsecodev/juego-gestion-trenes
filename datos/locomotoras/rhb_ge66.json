@@ -1,0 +1,24 @@
+{
+  "id": "rhb_ge66",
+  "nombre": "RhB Ge 6/6 I «cocodrilo rético»",
+  "tipo": "electrica",
+  "potencia_kw": 840,
+  "esfuerzo_arranque_kn": 195,
+  "velocidad_max_kmh": 55,
+  "masa_t": 66,
+  "longitud_m": 13.3,
+  "distancia_pivotes_m": 6.6,
+  "apoyos_grupo_m": [
+    1.875,
+    -1.4
+  ],
+  "radio_rueda_m": 0.535,
+  "precio_compra": 900000,
+  "alquiler_mensual": 12000,
+  "mantenimiento_km": 2.6,
+  "notas": "El «cocodrilo rético»: quince máquinas de 1921 a 1929 para las rampas del Albula y del Engadina, con dos motores que mueven los tres ejes de cada grupo por medio de un falso eje y bielas. Es la 414, que sigue en los trenes históricos. Cada grupo motor gira entero, con su capó, su quitanieves y sus bielas, y la caja se apoya en los dos: apoyos_grupo_m se explica en el contrato de los modelos. Longitud, anchura, rueda, masa, potencia, esfuerzo y velocidad, publicados; la posición de los pivotes no se ha encontrado y está estimada. La de verdad es de vía métrica: en el juego rueda por vía ibérica, así que las ruedas, el bastidor y las bielas van más separados, y se engancha a la altura de los demás trenes. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/rhb_ge66/RHB_GE66",
+  "modelo_cabina": "modelos/locomotoras/rhb_ge66/RHB_GE66_Cabina",
+  "velocimetro_kmh": 80,
+  "cabinas": 2
+}
