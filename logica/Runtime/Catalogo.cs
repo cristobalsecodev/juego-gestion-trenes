@@ -128,9 +128,9 @@ namespace Trenes.Logica
         public string Id, Nombre, Tipo, Modelo;
         /// <summary>Solo en los coches de viajeros, de datos/coches.</summary>
         public int Plazas, Clase;
-        public bool Cafeteria;
-        /// <summary>Cómo se pide un coche: «primera», «segunda» o «cafeteria». Null si es un vagón.</summary>
-        [JsonIgnore] public string TipoDeCoche => Plazas == 0 ? null : EsRama ? "rama" : Cafeteria ? "cafeteria" : Clase == 1 ? "primera" : "segunda";
+        public bool Cafeteria, Literas, Camas;
+        /// <summary>Cómo se pide un coche: «primera», «segunda», «cafeteria», «literas» o «camas». Null si es un vagón.</summary>
+        [JsonIgnore] public string TipoDeCoche => Plazas == 0 ? null : EsRama ? "rama" : Cafeteria ? "cafeteria" : Camas ? "camas" : Literas ? "literas" : Clase == 1 ? "primera" : "segunda";
         /// <summary>Solo en las ramas, que son varios coches que no se separan: cada uno en su sitio, del extremo 1 al 2.</summary>
         [JsonIgnore] public List<CocheDeUnidad> Coches;
         /// <summary>Varios coches en una pieza, como un Talgo. No sirve para los pedidos: ver Pedido.cs.</summary>

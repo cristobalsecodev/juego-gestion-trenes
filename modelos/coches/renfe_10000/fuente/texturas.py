@@ -1,8 +1,8 @@
-"""Atlas de los coches de la serie 10000, uno por coche: primera (A10x), segunda (B11x) y segunda con cafeteria (BR4x), con la decoracion Estrella y con la blanca y azul."""
+"""Atlas de los coches de la serie 10000, uno por coche: primera (A10x), segunda (B11x), segunda con cafeteria (BR4x) y literas (Bc10x), con la decoracion Estrella y con la blanca y azul."""
 import os, sys, math, numpy as np; AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = AQUI+'/salida'; sys.path.insert(0, os.path.join(AQUI, '../../../vagones/renfe_mmc3/fuente')); import plataforma as pl; co = pl.co
 from PIL import ImageDraw
 pl.PAL.update({'forro': ('#cfc6b2', .6, 0), 'suelo': ('#5b4a3c', .85, 0), 'madera': ('#b58c5a', .45, 0), 'cabezal': ('#ddd9cd', .8, 0), 'lechoso': ('#cfd3cf', .3, 0), 'aluminio': ('#b9bcbc', .35, .7), 'asiento_1': ('#7a3f2a', .9, 0), 'asiento_2': ('#b3602a', .85, 0), 'cortina': ('#c06a24', .9, 0),
-    'naranja_p': ('#c2561c', .4, 0), 'blanco_p': ('#dcdddb', .35, 0), 'laton': ('#b4b8ba', .3, .85), 'cofre': ('#6c6a63', .75, .1), 'bastidor10': ('#5d605f', .65, .2), 'techo_e': ('#5a5148', .6, 0), 'techo_b': ('#9fabb5', .55, 0), 'inox': ('#c4c7c8', .28, .9), 'optica': ('#d5d8d6', .15, .6), 'verde_p': ('#2f6b48', .4, 0)})
+    'naranja_p': ('#c2561c', .4, 0), 'blanco_p': ('#dcdddb', .35, 0), 'laton': ('#b4b8ba', .3, .85), 'cofre': ('#6c6a63', .75, .1), 'bastidor10': ('#5d605f', .65, .2), 'techo_e': ('#5a5148', .6, 0), 'techo_b': ('#9fabb5', .55, 0), 'inox': ('#c4c7c8', .28, .9), 'optica': ('#d5d8d6', .15, .6), 'verde_p': ('#2f6b48', .4, 0), 'manta': ('#8a4a2c', .95, 0), 'almohada': ('#e6e3da', .8, 0)})
 v3 = lambda h, d=3: tuple('#'+''.join(f'{int(np.clip(int(h[i:i+2], 16)*k, 0, 255)):02x}' for i in (1, 3, 5)) for k in (1, 1+d/100, 1-d/100))
 rgb = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 MARRON, CREMA, NARANJA, BLANCO, AZUL, GRIS = '#5e2d1c', '#dccda6', '#b5611c', '#dfe0de', '#2b3f94', '#4d565b'
@@ -12,9 +12,9 @@ PU = (11.42, 12.44)                                                            #
 LIBREAS = {'estrella': dict(bandas=((Z0, MARRON), (1.09, CREMA), (1.60, NARANJA), (1.73, CREMA), (1.87, MARRON), (3.05, CREMA)), techo='#5f564c', puerta='naranja_p', letra=rgb('#d9cfa0'), fondo=MARRON),
            'azul': dict(bandas=((Z0, GRIS), (1.12, BLANCO), (1.25, AZUL), (1.72, BLANCO)), techo='#a3aeb7', puerta='blanco_p', letra=(40, 52, 104), fondo=BLANCO)}
 class Coche:
-    """n departamentos de 'paso' metros con ventanas de 'vano'; banco: plazas de cada asiento. bar: el resto del coche es cafeteria"""
-    def __init__(s, k, librea, uic, serie, clase, n, paso, vano, banco, tara, plazas, bar=False):
-        s.k, s.librea, s.uic, s.serie, s.clase, s.n, s.paso, s.vano, s.banco, s.tara, s.plazas, s.bar = k, librea, uic, serie, clase, n, paso, vano, banco, tara, plazas, bar; s.asiento = f'asiento_{clase}'; s.nombre = 'Renfe_'+k; s.dc = pl.digito(uic); s.L = L = LIBREAS[librea]
+    """n departamentos de 'paso' metros con ventanas de 'vano'; banco: plazas de cada asiento. bar: el resto del coche es cafeteria. literas: los departamentos llevan tres camas a cada lado"""
+    def __init__(s, k, librea, uic, serie, clase, n, paso, vano, banco, tara, plazas, bar=False, literas=False):
+        s.k, s.librea, s.uic, s.serie, s.clase, s.n, s.paso, s.vano, s.banco, s.tara, s.plazas, s.bar, s.literas = k, librea, uic, serie, clase, n, paso, vano, banco, tara, plazas, bar, literas; s.asiento = f'asiento_{clase}'; s.nombre = 'Renfe_'+k; s.dc = pl.digito(uic); s.L = L = LIBREAS[librea]
         s.tex = pl.Atlas(Z0-.02, ZA+.03, 260, largo=13.2, iguales=True, relieve=s.relieve, lado=[(z, v3(c)) for z, c in L['bandas']], zonas={'techo': (420, v3(L['techo']))}, altos=(200, 200))
     def ventanas(s):
         """(r, ancho, clase) de un costado: d departamento, b cafeteria, t extrema, w retrete"""
@@ -44,9 +44,10 @@ class Coche:
         f = AM if es else (225, 225, 222)
         for a, t in ((1.2, f'{s.tara} t'), (1.62, '26,4 m'), (2.15, 'R 160'), (2.65, 'AIRE ACONDICIONADO'), (-6.4, 'FRENO DE AIRE'), (-7.3, 'REV. 24 M')): T(a, 1.055, t, .042, f)
         for a in (-1.62, .80): R(a, a+.20, 1.22, 1.60, tuple(int(v*.82) for v in (rgb(CREMA) if es else rgb(AZUL))), 2)          # registros
+        if s.literas: [centro(e*10.27+.0, 1.93, 'LITERAS', .045, AM) for e in (1, -1)]
         if s.bar: centro(-1.75, 2.50, 'CAFETERIA', .16, AM, 1.)
 COCHES = {c.k: c for c in (
-    Coche('A10x_Estrella', 'estrella', '50711970012', 'A10x-10012', 1, 10, 2.066, 1.28, 3, 44, 60), Coche('B11x_Estrella', 'estrella', '51712170204', 'B11x-10204', 2, 11, 1.878, 1.16, 4, 44, 88), Coche('BR4x_Estrella', 'estrella', '51718570807', 'BR4x-10807', 2, 4, 1.878, 1.16, 4, 44, 32, True),
+    Coche('A10x_Estrella', 'estrella', '50711970012', 'A10x-10012', 1, 10, 2.066, 1.28, 3, 44, 60), Coche('B11x_Estrella', 'estrella', '51712170204', 'B11x-10204', 2, 11, 1.878, 1.16, 4, 44, 88), Coche('BR4x_Estrella', 'estrella', '51718570807', 'BR4x-10807', 2, 4, 1.878, 1.16, 4, 44, 32, True), Coche('Bc10x_Estrella', 'estrella', '51715070601', 'Bc10x-10601', 2, 10, 2.066, 1.16, 3, 44, 60, literas=True),
     Coche('A10x_Azul', 'azul', '50711970025', 'A10x-10025', 1, 10, 2.066, 1.28, 3, 44, 60), Coche('B11x_Azul', 'azul', '51712170243', 'B11x-10243', 2, 11, 1.878, 1.16, 4, 44, 88), Coche('BR4x_Azul', 'azul', '51718570814', 'BR4x-10814', 2, 4, 1.878, 1.16, 4, 44, 32, True))}
 def main():
     for k in sys.argv[1:] or COCHES: c = COCHES[k]; es = c.librea == 'estrella'; c.tex.pintar(SAL, c.k, v3(c.L['fondo']), ('#3a3733', '#45413c', '#2c2a27'), '#4a3324', c.rotulos, None, fondo='#8d7c5c' if es else '#a9abab', mugre=.05, dano=.02)

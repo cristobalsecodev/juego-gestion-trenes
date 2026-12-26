@@ -231,6 +231,9 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 | Coches 8000 con una «Mikado» | Vapor, tres coches |
 | Coches 10000 con una 319 | Diésel, tres coches |
 | Coches Estrella con una 269 | Eléctrica, cuatro coches |
+| Expreso de noche con una 269 | Eléctrica, cuatro coches: uno de segunda, dos de literas y uno de camas |
+| TEE francés «Grand Confort» con una BB 15000 | Eléctrica, cuatro coches |
+| TEE «Rheingold» con una 103 | Eléctrica, cuatro coches, con el mirador |
 
 La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Una unidad no se parte; de una locomotora sí se sueltan los coches. El Talgo se engancha y se suelta entero, porque sus coches comparten las ruedas, y por eso no sirve para los pedidos de viajeros.
 
@@ -426,8 +429,9 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
 
 - **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido algún pueblo. Jugando solo en la playa, siempre.
-- **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual, y esto está decidido: los verdes, los azules y los Estrella se pueden mezclar en un tren.
+- **Hay cinco tipos de coche:** de primera, de segunda, con cafetería, de literas y de camas. Un coche restaurante cuenta como cafetería. La decoración y el país dan igual: que los colores se mezclan está decidido, y los coches franceses y alemanes entran igual que los de Renfe.
 - **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
+- **Uno de cada cuatro es de noche:** lleva coches de literas, dos como mucho, y uno de camas si es de tres tipos, en lugar de primera y cafetería. Los demás son de segunda.
 - **Los coches llegan en un tren,** mezclados: los que faltan y alguno más, hasta que sobren dos contando los que ya haya en la playa. Son largos, y con más no quedaría sitio para maniobrar. Los que sobran sirven para el siguiente.
 - **Si hacen falta más,** «Que venga otro tren con coches» los trae.
 - **Los trenes de viajeros ya formados,** los que se piden para el pueblo, no cuentan: ni el pedido se hace pensando en sus coches, ni se resuelve nunca con uno de ellos tal como viene. Se pueden desmontar, si se quiere.

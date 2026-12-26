@@ -1,0 +1,17 @@
+{
+	"id": "db_apmz121",
+	"nombre": "Coche Apmz 121, de salón, en colores TEE",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 48,
+	"tara_t": 43,
+	"velocidad_max_kmh": 200,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 19.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/db_tee/DB_Apmz121",
+	"notas": "Coche de los TEE e Intercity alemanes, con 16 filas de butacas de dos y una y una ventana estrecha por fila. Longitud, pivotes, tara, velocidad y plazas, publicados. El radio de rueda es supuesto."
+}

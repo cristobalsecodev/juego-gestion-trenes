@@ -18,9 +18,10 @@ namespace Trenes.Logica.Pruebas
         static Partida Con(int hechos, ulong semilla = 1) => Partida.Nueva(Cat, Datos.Trazado(1), semilla, pedidosCumplidos: hechos);
 
         [Test]
-        public void Hay_coches_de_los_tres_tipos()
+        public void Hay_coches_de_todos_los_tipos()
         {
             foreach (string tipo in new[] { "primera", "segunda", "cafeteria" }) Assert.That(Cat.Coches.Values.Count(c => c.TipoDeCoche == tipo), Is.GreaterThanOrEqualTo(2), tipo);
+            foreach (string tipo in new[] { "literas", "camas" }) Assert.That(Cat.Coches.Values.Count(c => c.TipoDeCoche == tipo), Is.GreaterThanOrEqualTo(1), tipo);
             Assert.That(Cat.Vagones.Values.Select(v => v.TipoDeCoche), Is.All.Null);
         }
 
@@ -29,6 +30,14 @@ namespace Trenes.Logica.Pruebas
         {
             Assert.That(Revisar(OrdenPedido.Libre, L, B1, A, B2), Is.Empty); Assert.That(Revisar(OrdenPedido.PorGrupos, L, A, B2, B1), Is.Empty); Assert.That(Revisar(OrdenPedido.Exacto, L, B2, B1, A), Is.Empty);
             Assert.That(DosYUno(OrdenPedido.Libre).Texto(Cat), Is.EqualTo("2 coches de segunda, 1 de primera"));
+        }
+
+        [Test]
+        public void Las_literas_y_las_camas_no_valen_por_segunda_ni_por_primera()
+        {
+            var literas = Vehiculo.SinCarga("l", Cat.Coches["renfe_bc10x_estrella"]); var camas = Vehiculo.SinCarga("k", Cat.Coches["renfe_wl7100"]);
+            Assert.That(Revisar(OrdenPedido.Libre, L, B1, literas, A), Is.EqualTo(new[] { "Falta 1 coche de segunda", "Sobra 1 coche de literas, que no se ha pedido" }));
+            Assert.That(Revisar(OrdenPedido.Libre, L, B1, B2, camas), Is.EqualTo(new[] { "Falta 1 coche de primera", "Sobra 1 coche de camas, que no se ha pedido" }));
         }
 
         [Test]
@@ -45,15 +54,18 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Los_pedidos_son_trenes_que_podrian_existir()
         {
+            int deNoche = 0;
             for (int nivel = 1; nivel <= GeneradorPedidos.NivelMaximo; nivel++)
                 for (ulong s = 1; s <= 200; s++)
                 {
                     var p = GeneradorPedidos.DeViajeros(3, nivel, 26.4, 300, new Azar(s)); int De(string t) => p.Lineas.Where(l => l.Coche == t).Sum(l => l.Cantidad); int total = p.Lineas.Sum(l => l.Cantidad); string que = $"nivel {nivel}, semilla {s}: {p.Texto(Cat)}";
                     Assert.That(p.DeViajeros && p.Lineas.All(l => l.Mercancia == null && l.Cantidad > 0) && p.Lineas.Select(l => l.Coche).Distinct().Count() == p.Lineas.Count, que);
                     Assert.That(total, Is.InRange(2, 7), que); Assert.That(De("segunda"), Is.GreaterThanOrEqualTo(1), que); Assert.That(De("primera"), Is.LessThanOrEqualTo(2), que); Assert.That(De("cafeteria"), Is.LessThanOrEqualTo(1), que); Assert.That(p.Lineas.Count, Is.InRange(2, 3), que);
+                    bool noche = De("literas") > 0; if (noche) deNoche++; Assert.That(De("literas"), Is.LessThanOrEqualTo(2), que); Assert.That(De("camas"), Is.LessThanOrEqualTo(noche ? 1 : 0), que); if (noche) Assert.That(De("primera") + De("cafeteria"), Is.Zero, que);
                     var corto = GeneradorPedidos.DeViajeros(3, nivel, 26.4, 100, new Azar(s)); Assert.That(27 + 26.4 * corto.Lineas.Sum(l => l.Cantidad), Is.LessThanOrEqualTo(100), que);
                     Assert.That(GeneradorPedidos.DeViajeros(3, nivel, 26.4, -20, new Azar(s)).Lineas.Sum(l => l.Cantidad), Is.EqualTo(1), "aunque las vías sean muy cortas, se pide uno");
                 }
+            Assert.That(deNoche / (200.0 * GeneradorPedidos.NivelMaximo), Is.InRange(.18, .32), "uno de cada cuatro es de noche");
         }
 
         [Test]

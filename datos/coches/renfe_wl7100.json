@@ -1,0 +1,19 @@
+{
+	"id": "renfe_wl7100",
+	"nombre": "Coche camas WL26x-7100",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 24,
+	"departamentos": 12,
+	"camas": true,
+	"tara_t": 44,
+	"velocidad_max_kmh": 160,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 19.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/renfe_7100/Renfe_WL7100",
+	"notas": "Coche camas para trenes de noche, reformado a partir de los de la serie 8000. Longitud y distancia entre pivotes, las de la serie 8000. Los doce departamentos salen de las ventanas de una foto; que sean de dos camas, la tara y la velocidad son supuestos. El radio de rueda es supuesto."
+}

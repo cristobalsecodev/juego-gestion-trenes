@@ -1,0 +1,18 @@
+{
+	"id": "db_avmz111",
+	"nombre": "Coche Avmz 111, de departamentos, en colores TEE",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 54,
+	"departamentos": 9,
+	"tara_t": 44,
+	"velocidad_max_kmh": 200,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 19.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/db_tee/DB_Avmz111",
+	"notas": "Coche de los TEE e Intercity alemanes: nueve departamentos de seis plazas. Longitud, pivotes, tara, velocidad y plazas, publicados. El radio de rueda es supuesto."
+}

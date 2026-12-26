@@ -26,6 +26,7 @@ Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast)
 modelos/locomotoras/<tren>/   modelo .glb en tres niveles de detalle, renders y scripts
 modelos/vagones/<vagon>/      lo mismo, para vagones
 modelos/coches/<coche>/       lo mismo, para coches de viajeros que lleva una locomotora
+modelos/coches/comun/         molde de los coches de viajeros europeos y del coche camas: caja, puertas, interiores y comprobación
 modelos/unidades/<unidad>/    lo mismo, para trenes autopropulsados de viajeros: un modelo por coche
 modelos/cabinas/              scripts de los puestos de conducción por dentro; cada cabina está junto a su tren
 modelos/cargas/<grupo>/       lo mismo, para lo que se pone encima de una plataforma
@@ -99,7 +100,10 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Civia, series 462 a 465](modelos/unidades/renfe_civia/README.md) | Terminado. Cinco coches articulados, para trenes de dos a cinco |
 | [Ferrobús, serie 591](modelos/unidades/renfe_591/README.md) | Terminado. Dos coches de dos ejes, con puertas de fuelle |
 | [Coches de viajeros serie 8000](modelos/coches/renfe_8000/README.md) | Terminado. Uno de primera y otro de segunda, en verde. Primeros coches para llevar con locomotora |
-| [Coches de viajeros serie 10000](modelos/coches/renfe_10000/README.md) | Terminado. Primera, segunda y cafetería, cada uno en decoración Estrella y en blanco y azul |
+| [Coches de viajeros serie 10000](modelos/coches/renfe_10000/README.md) | Terminado. Primera, segunda y cafetería, cada uno en decoración Estrella y en blanco y azul, y uno de literas |
+| [Coche camas serie 7100](modelos/coches/renfe_7100/README.md) | Terminado. En blanco y morado, para los trenes de noche |
+| [Coches Grand Confort](modelos/coches/sncf_grand_confort/README.md) | Terminado. Departamentos, salón y restaurante de los TEE franceses, a juego con la BB 15000 |
+| [Coches TEE alemanes](modelos/coches/db_tee/README.md) | Terminado. Departamentos, salón, restaurante y el mirador del *Rheingold*, a juego con la 103 |
 | [Talgo Pendular](modelos/coches/talgo_pendular/README.md) | Terminado. Cinco coches en azul y crema para formar la rama que lleva la 354 |
 | [Tolva de carbón TT4](modelos/vagones/renfe_tt4/README.md) | Terminado |
 | [Tolva de cereales TT5](modelos/vagones/renfe_tt5/README.md) | Terminado |

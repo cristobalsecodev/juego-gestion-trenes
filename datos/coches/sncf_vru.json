@@ -1,0 +1,18 @@
+{
+	"id": "sncf_vru",
+	"nombre": "Coche Grand Confort Vru, restaurante",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 36,
+	"cafeteria": true,
+	"tara_t": 53,
+	"velocidad_max_kmh": 200,
+	"longitud_m": 25.5,
+	"distancia_pivotes_m": 18.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/sncf_grand_confort/SNCF_Vru",
+	"notas": "Coche restaurante de los TEE franceses de los setenta, con la cocina en un extremo. Las 36 plazas son las mesas del modelo, supuestas. Longitud y velocidad, publicadas; la tara, la distancia entre pivotes y el radio de rueda son supuestos."
+}
