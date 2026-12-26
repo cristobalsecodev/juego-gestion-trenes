@@ -1,8 +1,11 @@
 // La vista en 3D. No sabe de reglas: pone cada modelo donde le dice el juego.
-// Los ejes son los del plano: x hacia la derecha, z hacia abajo, y hacia arriba, en metros.
+// Los ejes son los del plano: x hacia la derecha, z hacia abajo, y hacia arriba, en metros. La altura se cuenta desde el suelo: de que cada cosa
+// suba y baje con él se encarga suelo.js al dibujarla.
 import * as T from './lib/tres.js';
+import { alto as delSuelo, ponerSuelo, seVe, plegar, losas, inclinacion } from './suelo.js';
 import { crearClima } from './clima.js';
 import { levantarMontes } from './relieve.js';
+import { ajustarCruce } from './cruces.js';
 
 const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
 const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
@@ -36,7 +39,15 @@ export function crearEscena(lienzo) {
   // ---- modelos
   const cargador = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), pedidos = new Map();
   // Con <img> y no con fetch, que la página puede tener prohibido para lo que va dentro del modelo.
-  cargador.register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagenes' } });
+  // Las texturas que comparten los coches de un tren vienen aparte, en un fichero por tren: se piden una vez, y la tarjeta gráfica guarda una sola copia.
+  const deTrenes = new Map(), juegos = new Map();
+  async function deTren(url) {
+    const [f, h] = url.split('#'); if (!juegos.has(f)) juegos.set(f, pedir(f).catch(e => { juegos.delete(f); throw e }));
+    const u = URL.createObjectURL(new Blob([Uint8Array.from(atob((await juegos.get(f))[h]), c => c.charCodeAt(0))], { type: 'image/webp' })); try { return await tex.loadAsync(u) } finally { URL.revokeObjectURL(u) }
+  }
+  cargador.register(p => {
+    const suyo = new T.TextureLoader(p.options.manager); return p.textureLoader = { load(url, bien, _, mal) { if (!url.startsWith('modelos/')) return suyo.load(url, bien, undefined, mal); if (!deTrenes.has(url)) deTrenes.set(url, deTren(url)); deTrenes.get(url).then(t => { const v = t.source.version, c = t.clone(); t.source.version = v; bien(c) }, e => { deTrenes.delete(url); mal(e) }) } }, { name: 'imagenes' };
+  });
   // El modelo viene como glTF en texto. Se rehace el GLB aquí, para no tener que pedir otra vez los datos que lleva dentro.
   // De seis en seis y con reintentos: pedir cien ficheros de golpe puede hacer que el servidor frene.
   let libres = 6; const cola = [];
@@ -56,7 +67,7 @@ export function crearEscena(lienzo) {
   function cargar(ruta) {
     const n = nombre(ruta); if (pedidos.has(n)) return pedidos.get(n);
     pendientes++; pedidas++;
-    const p = traer(`modelos/${n}.json`).then(b => cargador.parseAsync(b, '')).then(g => {
+    const p = traer(`modelos/${n}.json`).then(b => cargador.parseAsync(b, 'modelos/')).then(g => {
       const m = { nombre: n, clips: g.animations, niveles: [] };
       for (const e of g.scenes) { const k = +e.name.slice(3); e.updateMatrixWorld(true); e.traverse(o => { if (o.isMesh) { o.material = comun(o.material, !!o.geometry.attributes.color); if (!/_Cabina$/.test(n)) clima.vestir(o.material); o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8 } }); m.niveles[k] = e }
       if (g.animations.some(c => /^Pantografo_\d_subir/.test(c.name))) pantografos(m);
@@ -77,13 +88,15 @@ export function crearEscena(lienzo) {
   }
 
   // ---- vía, catenaria y edificios: muchas copias de pocos modelos, que se dibujan de una vez
-  let lotes = [], personas = [], tanda = 0, desvios = {}, edificios = [], maquinas = new Map(), version = 0;
+  let lotes = [], personas = [], tanda = 0, desvios = {}, edificios = [], maquinas = new Map(), cruces = new Map(), version = 0;
+  /** Un punto, a la altura a la que se ve. */
+  const subido = v => { v.y += delSuelo(v.x, v.z); return v };
   const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
   const matriz = ([, x, z, rumbo, y, ancho, largo]) => new T.Matrix4().compose(P.set(x, y, -z), Q.setFromAxisAngle(Y, Math.PI - rumbo * RAD), S.set(ancho, 1, largo));
   function lote(m, piezas) {
     const l = { m, piezas, niveles: m.niveles.map((e, k) => {
       if (!e) return null; const mallas = []; let tope = piezas.length;
-      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via|Curva|Travesia)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
+      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via|Curva|Travesia|Cruce_)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
       return { mallas, n: 0 };
     }), alto: m.caja.max.y };
     return l;
@@ -119,15 +132,22 @@ export function crearEscena(lienzo) {
     for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
     const antes = maquinas; for (const x of antes.values()) via.remove(x.raiz);
     lotes = []; desvios = {}; edificios = []; maquinas = new Map();
+    // Un cruce no se repite: cada uno se ajusta a sus dos vías. Los que siguen igual no se rehacen.
+    const tenia = cruces; cruces = new Map();
+    for (const p of piezas) {
+      const m = p[9] && modelos.get(p[0]); if (!m) continue; const k = p[0] + JSON.stringify(p[9]), suyo = tenia.get(k) ?? ajustarCruce(T, m, ...p[9]); cruces.set(k, suyo); tenia.delete(k);
+      const centro = new T.Vector3(p[1], 0, -p[2]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro: subido(centro.clone()) }]));
+    }
+    for (const m of tenia.values()) for (const e of m.niveles) e?.traverse(o => o.geometry?.dispose());
     for (const [ruta, m] of modelos) {
-      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), sola = p => p[8] >= 0 && m.clips.length > 0, fijas = suyas.filter(p => !p[7] && !sola(p));
-      if (fijas.length) lotes.push(lote(m, fijas.map(p => { const mt = matriz(p); return { mt, centro: new T.Vector3().setFromMatrixPosition(mt).add(new T.Vector3(...(/^Via|^Curva|^Trav/.test(m.nombre) ? [0, 0, (m.caja.min.z + m.caja.max.z) / 2 * p[6]] : [0, 0, 0])).applyQuaternion(Q.setFromAxisAngle(Y, Math.PI - p[3] * RAD))) } })));
+      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), sola = p => p[8] >= 0 && m.clips.length > 0, fijas = suyas.filter(p => !p[7] && !p[9] && !sola(p));
+      if (fijas.length) lotes.push(lote(m, fijas.map(p => { const mt = matriz(p); return { mt, centro: subido(new T.Vector3().setFromMatrixPosition(mt).add(new T.Vector3(...(/^Via|^Curva|^Trav/.test(m.nombre) ? [0, 0, (m.caja.min.z + m.caja.max.z) / 2 * p[6]] : [0, 0, 0])).applyQuaternion(Q.setFromAxisAngle(Y, Math.PI - p[3] * RAD)))) } })));
       for (const p of suyas) if (p[7]) {
         const D = desvios[p[7]] ??= { partes: [], u: null, meta: 0 }, raiz = new T.Group(); raiz.applyMatrix4(matriz(p)); via.add(raiz);
         D.partes.push({ raiz, niveles: m.niveles.map(e => { if (!e) return null; const o = e.clone(true); o.visible = false; o.traverse(x => { if (x.isMesh) x.castShadow = false }); raiz.add(o); return { o, claves: claves(m, o) } }) });
       }
       for (const p of suyas) if (sola(p)) maquinas.set(p[8], maquina(m, p, antes));
-      for (const p of suyas) if (p[8] >= 0) edificios.push({ i: p[8], caja: m.caja.clone().applyMatrix4(matriz(p)) });
+      for (const p of suyas) if (p[8] >= 0) { const caja = m.caja.clone().applyMatrix4(matriz(p)); caja.getCenter(V3); edificios.push({ i: p[8], caja: caja.translate(P.set(0, delSuelo(V3.x, V3.z), 0)) }) }
     }
     rotular(modelos, piezas, nombres); reagrupar = sucio = true;
   }
@@ -135,7 +155,7 @@ export function crearEscena(lienzo) {
   async function gente(lista) {
     const mia = ++tanda, modelos = await Promise.all([...new Set(lista.map(p => p[0]))].map(async r => [r, await cargar(r)])); if (mia !== tanda) return;
     for (const l of personas) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
-    personas = modelos.filter(([, m]) => m).map(([ruta, m]) => Object.assign(lote(m, lista.filter(p => p[0] === ruta).map(p => { const mt = matriz([...p, 1, 1]); return { mt, centro: new T.Vector3().setFromMatrixPosition(mt) } })), { gente: true })); reagrupar = sucio = true;
+    personas = modelos.filter(([, m]) => m).map(([ruta, m]) => Object.assign(lote(m, lista.filter(p => p[0] === ruta).map(p => { const mt = matriz([...p, 1, 1]); return { mt, centro: subido(new T.Vector3().setFromMatrixPosition(mt)) } })), { gente: true })); reagrupar = sucio = true;
   }
   // El principio y el final de la animación de agujas, para poder pararla en cualquier punto y en cualquier nivel.
   function claves(m, o, cual = /cambiar$/i) {
@@ -182,7 +202,7 @@ export function crearEscena(lienzo) {
     for (let i = 0; i < datos.length; i += 2) {
       const x = maquinas.get(datos[i]), q = faenas.find(f => f.edificio === datos[i]), p = datos[i + 1]; con.add(datos[i]);
       if (!q) { if (x) { x.grados = p; girarPuente(x); sucio = true } continue }
-      if (q.gente) { for (const id of q.vagones) { const v = flota.get(id); if (v?.cuerpos) { v.abre = Math.min(suave(p / .12), suave((1 - p) / .12)); puertas(v, v.abre, q.en); abiertos.add(v) } } continue }
+      if (q.gente) { for (const id of q.vagones) { const v = flota.get(id); if (v?.cuerpos) { v.abre = Math.min(suave(p / .12), suave((1 - p) / .12)); puertas(v, v.abre, q.en, q.largo); abiertos.add(v) } } continue }
       const v = flota.get(q.vagon), n = Math.max(1, Math.min(6, v?.cuerpos?.reduce((s, c) => s + c.cargas.length, 0) || 3)); if (v) llenar(v, q.descarga ? 1 - p : p);
       if (!x) continue; sucio = true;
       for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], postura(c, p, n)); x.activa = true;
@@ -200,10 +220,13 @@ export function crearEscena(lienzo) {
     }
   }
   const abiertos = new Set();
-  /** Abre las puertas de un coche del todo (1) o en parte, por el lado en el que está el andén. Sin andén, las de los dos lados se quedan como se diga. */
-  function puertas(v, u, anden) {
+  /**
+   * Abre las puertas de un tren del todo (1) o en parte, por el lado en el que está el andén y solo en los coches que tiene delante: un AVE es más
+   * largo que cualquiera. Sin andén, las de los dos lados se quedan como se diga.
+   */
+  function puertas(v, u, anden, largo) {
     for (const c of v.cuerpos ?? []) {
-      if (!c.m) continue; const lado = !anden ? null : c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])).x < 0 ? 'der' : 'izq';
+      if (!c.m || (anden && Math.abs(c.raiz.position.x - anden[0]) > largo / 2 + 5)) continue; const lado = !anden ? null : c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])).x < 0 ? 'der' : 'izq';
       for (const n of c.niveles) if (n) { n.puertas ??= Object.fromEntries(['izq', 'der'].map(l => [l, c.m.clips.filter(k => k.name.startsWith('Puertas_' + l)).flatMap(k => claves(c.m, n.o, new RegExp('^' + k.name + '$')))])); for (const l of lado ? [lado] : ['izq', 'der']) alPunto(n.puertas[l], u) }
     }
     sucio = true;
@@ -250,18 +273,19 @@ export function crearEscena(lienzo) {
   const grano = manchas(['#e9e9e9', '#d2d2d2', '#ffffff', '#c4c4c4', '#dedede'], 2600, 11, 'g', 5), mSuelos = {};
   /** Un abeto de pocas caras, con su tronco. De ellos hay cientos. */
   const abeto = (() => { const p = []; const cono = (r, y0, y1, n) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI; p.push(r * Math.sin(a), y0, r * Math.cos(a), r * Math.sin(b), y0, r * Math.cos(b), 0, y1, 0) } }; cono(.025, 0, .9, 4); cono(.23, .14, .62, 8); cono(.17, .4, .84, 8); cono(.1, .66, 1, 7); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g })();
-  /** «mundo», si lo hay: dónde está el mar (-1 arriba del plano, 1 abajo), los trozos de suelo [color, x0, z0, x1, z1, borde] y los árboles de sus bosques. */
+  /** «mundo», si lo hay: cómo sube y baja el suelo, dónde está el mar (-1 arriba del plano, 1 abajo), los trozos de suelo [color, x0, z0, x1, z1, borde] y los árboles de sus bosques. */
   let relieve = null, montes = null;
   const altura = (x, z) => relieve ? relieve.alto(x, z) : 0, mMonte = clima.vestir(new T.MeshStandardMaterial({ map: mHierba.map, vertexColors: true, roughness: 1 })), mPiedra = clima.vestir(new T.MeshStandardMaterial({ color: '#a59b89', map: grano, roughness: 1 })), mTecho = clima.vestir(new T.MeshStandardMaterial({ color: '#626b3c', roughness: 1 }));
   /** El terreno que sube, con lo que le abren las vías. «fuera» y «dentro» son los trozos a la luz y los que van en túnel. */
-  function levantar(fuera, dentro) { montes?.quitar(); montes = null; if (relieve) { montes = levantarMontes(T, relieve, fuera, dentro, mMonte, mPiedra, mTecho); escena.add(montes.grupo) } sucio = true }
+  function levantar(fuera, dentro) { montes?.quitar(); montes = null; if (relieve) { montes = levantarMontes(T, relieve, fuera, dentro, mMonte, mPiedra, mTecho, inclinacion); escena.add(montes.grupo) } sucio = true }
   function terreno(t, celda, fosos, mundo) {   // el puente giratorio necesita un agujero en el suelo
     for (const o of [...suelo.children]) { suelo.remove(o); o.geometry.dispose() }
-    relieve = mundo?.relieve ?? null;
-    const x0 = t.x_min * celda - 20, x1 = t.x_max * celda + 330, z0 = t.fila_min * FILA - 18, z1 = t.fila_max * FILA + 18, plano = (s, m, y) => { const o = new T.Mesh(new T.ShapeGeometry(s, 40), m); o.rotation.x = Math.PI / 2; o.position.y = y; m.side = T.BackSide; o.receiveShadow = true; suelo.add(o) };
+    relieve = mundo?.relieve ?? null; const cuestas = mundo?.cuestas ?? null; ponerSuelo(cuestas);
+    const x0 = t.x_min * celda - 20, x1 = t.x_max * celda + 330, z0 = t.fila_min * FILA - 18, z1 = t.fila_max * FILA + 18, tender = (g, m, y) => { const o = new T.Mesh(g, m); o.rotation.x = Math.PI / 2; o.position.y = y; m.side = T.BackSide; o.receiveShadow = true; suelo.add(o) }, plano = (s, m, y) => tender(plegar(new T.ShapeGeometry(s, 40)), m, y);
     zona = { x0, z0, x1, z1 }; mascara.repeat.set(1 / (x1 - x0), 1 / (z1 - z0)); mascara.offset.set(-x0 / (x1 - x0), -z0 / (z1 - z0));
-    const mar = mundo?.mar ?? 0, costa = mar > 0 ? t.fila_max * FILA + mundo.orilla : t.fila_min * FILA - (mundo?.orilla ?? 0), h = rect(x0 - 9000, mar < 0 ? costa : z0 - 9000, x1 + 9000, mar > 0 ? costa : z1 + 9000), p = rect(x0, z0, x1, z1); for (const [x, z, R] of fosos) for (const s of [h, p]) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); s.holes.push(c) }
-    plano(h, mHierba, -.72); plano(p, mPlaya, -.71);
+    const mar = mundo?.mar ?? 0, costa = mar > 0 ? t.fila_max * FILA + mundo.orilla : t.fila_min * FILA - (mundo?.orilla ?? 0);
+    for (const [c, m, y] of [[[x0 - 9000, mar < 0 ? costa : z0 - 9000, x1 + 9000, mar > 0 ? costa : z1 + 9000], mHierba, -.72], [[x0, z0, x1, z1], mPlaya, -.71]])
+      if (cuestas) for (const g of losas(...c, fosos)) tender(g, m, y); else { const s = rect(...c); for (const [x, z, R] of fosos) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); s.holes.push(c) } plano(s, m, y) }
     for (const [color, a, b, d, e, borde] of mundo?.suelos ?? []) { const encima = color === '#6e6f70' || color === '#a58f68', s = new T.Shape(borde.map(p => new T.Vector2(...p))); for (const [x, z, R] of fosos) if (x > a + R && x < d - R && z > b + R && z < e - R) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); s.holes.push(c) } plano(s, mSuelos[color] ??= clima.vestir(new T.MeshStandardMaterial({ color, map: grano, roughness: 1, polygonOffset: true, polygonOffsetFactor: encima ? .5 : 1, polygonOffsetUnits: encima ? 1 : 2 })), encima ? -.713 : -.716) }   // el asfalto y la tierra van encima de los demás suelos
     if (mar) {
       plano(rect(x0 - 9000, mar > 0 ? costa - 40 : costa - 9000, x1 + 9000, mar > 0 ? costa + 9000 : costa + 40), mMar, -3.2);
@@ -370,18 +394,24 @@ export function crearEscena(lienzo) {
 
   // ---- cámara
   const cam = { x: 0, z: 8, d: 95, giro: 0, alto: .5, y: 0 }; let fija = null;   // giro 0 mira al norte del plano; «alto» es el ángulo sobre el horizonte
-  const rayo = new T.Raycaster(), N2 = new T.Vector2(), V3 = new T.Vector3(), tierra = new T.Plane(Y, 0);
+  const rayo = new T.Raycaster(), N2 = new T.Vector2(), V3 = new T.Vector3(), tope = 2500;
   let subida = 0;
-  // La cámara no se mete en un monte, y sube lo que haga falta para ver por encima del que quede en medio. Lo que va por un túnel no se ve desde fuera.
-  function salvarMontes() {
-    const p = camara.position, alto = p.y; let y = alto; if (altura(cam.x, cam.z) < 9) for (let k = .1; k < 1; k += .05) { const h = altura(cam.x + (p.x - cam.x) * k, cam.z + (p.z - cam.z) * k); if (h > 0) y = Math.max(y, 3 + (h - 2.5) / k) }
-    y = Math.min(y, alto + cam.d * 1.6) - alto; subida += (y - subida) * .12; if (Math.abs(y - subida) < .05) subida = y; p.y = Math.max(alto + subida, altura(p.x, p.z) + 5);
+  // La cámara no se mete en un monte, y sube lo que haga falta para ver por encima del que quede en medio. Lo que va por un túnel no se ve desde
+  // fuera. «piso» es la altura del suelo donde se mira.
+  function salvarMontes(piso) {
+    const p = camara.position, alto = p.y, en = (x, z) => altura(x, z) + delSuelo(x, z); let y = alto; if (altura(cam.x, cam.z) < 9) for (let k = .1; k < 1; k += .05) { const x = cam.x + (p.x - cam.x) * k, z = cam.z + (p.z - cam.z) * k; if (altura(x, z) > 0) y = Math.max(y, piso + 3 + (en(x, z) - piso - 2.5) / k) }
+    y = Math.min(y, alto + cam.d * 1.6) - alto; subida += (y - subida) * .12; if (Math.abs(y - subida) < .05) subida = y; p.y = Math.max(alto + subida, en(p.x, p.z) + 5);
   }
   function situar() {
     const fov = fija?.mira ? 58 : 38; if (camara.fov !== fov) camara.fov = fov;
-    if (fija?.mira) { const { giro, baja } = fija.mira; camara.position.set(fija.x, fija.y, fija.z); V3.set(fija.x + Math.sin(giro) * Math.cos(baja), fija.y - Math.sin(baja), fija.z - Math.cos(giro) * Math.cos(baja)) }
-    else if (fija) { camara.position.set(fija.x, fija.y, fija.z); V3.set(fija.x + Math.sin(fija.giro) * 30, fija.y - 3.2, fija.z - Math.cos(fija.giro) * 30) }
-    else { cam.d = entre(cam.d, 14, 1600); cam.alto = entre(cam.alto, .06, 1.54); cam.giro = entre(cam.giro, -1.35, 1.35); const h = Math.cos(cam.alto) * cam.d; camara.position.set(cam.x - Math.sin(cam.giro) * h, Math.max(1.2, 1.2 + Math.sin(cam.alto) * cam.d), cam.z + Math.cos(cam.giro) * h); if (relieve) salvarMontes(); V3.set(cam.x, 1.2, cam.z) }
+    if (fija?.mira) {      // la vista sube y baja con la cuesta, como la cabina
+      const { giro, baja } = fija.mira, s = Math.sin(giro), c = -Math.cos(giro), cuesta = (delSuelo(fija.x + s * 8, fija.z + c * 8) - delSuelo(fija.x - s * 8, fija.z - c * 8)) / 16, h = Math.cos(baja);
+      camara.position.set(fija.x, fija.y + delSuelo(fija.x, fija.z), fija.z); V3.copy(camara.position).add(P.set(s * h, cuesta * h - Math.sin(baja), c * h));
+    } else if (fija) { camara.position.set(fija.x, fija.y + delSuelo(fija.x, fija.z), fija.z); subido(V3.set(fija.x + Math.sin(fija.giro) * 30, fija.y - 3.2, fija.z - Math.cos(fija.giro) * 30)) }
+    else {
+      cam.d = entre(cam.d, 14, 1600); cam.alto = entre(cam.alto, .06, 1.54); cam.giro = entre(cam.giro, -1.35, 1.35); const h = Math.cos(cam.alto) * cam.d, piso = delSuelo(cam.x, cam.z), p = camara.position;
+      p.set(cam.x - Math.sin(cam.giro) * h, piso + Math.max(1.2, 1.2 + Math.sin(cam.alto) * cam.d), cam.z + Math.cos(cam.giro) * h); if (relieve) salvarMontes(piso); p.y = Math.max(p.y, delSuelo(p.x, p.z) + 1.2); V3.set(cam.x, piso + 1.2, cam.z);
+    }
     camara.near = fija?.mira ? .08 : fija ? .3 : entre(cam.d * .02, .3, 6); camara.lookAt(V3); camara.updateProjectionMatrix(); camara.updateMatrixWorld(true); camara.matrixWorldInverse.copy(camara.matrixWorld).invert();
   }
 
@@ -420,9 +450,12 @@ export function crearEscena(lienzo) {
   const ancho = () => lienzo.clientWidth, alto = () => lienzo.clientHeight;
   const apuntar = (px, py) => { rayo.setFromCamera(N2.set(px / ancho() * 2 - 1, 1 - py / alto() * 2), camara); return rayo.ray };
   /** El punto del suelo que hay bajo un punto de la pantalla. */
-  const aSuelo = (px, py) => { const p = apuntar(px, py).intersectPlane(tierra, V3); return p && p.distanceTo(camara.position) < 2500 ? [p.x, p.z] : [camara.position.x + rayo.ray.direction.x * 1500, camara.position.z + rayo.ray.direction.z * 1500] };
+  const aSuelo = (px, py) => {
+    const { origin: o, direction: d } = apuntar(px, py), sobre = m => o.y + d.y * m - delSuelo(o.x + d.x * m, o.z + d.z * m); let a = 0, b = 2; while (b < tope && sobre(b) > 0) { a = b; b += Math.max(2, b * .03) } if (b >= tope) return [o.x + d.x * 1500, o.z + d.z * 1500];
+    for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (sobre(m) > 0) a = m; else b = m } return [o.x + d.x * b, o.z + d.z * b];
+  };
   /** Dónde se ve un punto del terreno; null si queda detrás. */
-  const aPantalla = (x, z, y = 0) => { V3.set(x, y, z).applyMatrix4(camara.matrixWorldInverse); if (V3.z > -.3) return null; const l = -V3.z; V3.applyMatrix4(camara.projectionMatrix); return [(V3.x + 1) / 2 * ancho(), (1 - V3.y) / 2 * alto(), l] };
+  const aPantalla = (x, z, y = 0) => { subido(V3.set(x, y, z)).applyMatrix4(camara.matrixWorldInverse); if (V3.z > -.3) return null; const l = -V3.z; V3.applyMatrix4(camara.projectionMatrix); return [(V3.x + 1) / 2 * ancho(), (1 - V3.y) / 2 * alto(), l] };
   const edificioEn = (px, py) => { const ray = apuntar(px, py); let m = -1, dm = 1e9; for (const e of edificios) { const p = ray.intersectBox(e.caja, V3), d = p ? p.distanceTo(camara.position) : 1e9; if (d < dm) { dm = d; m = e.i } } return m };
 
   const cono = new T.Frustum(), bola = new T.Sphere(), prev = new T.Matrix4(); let caras = 0;
@@ -431,29 +464,29 @@ export function crearEscena(lienzo) {
     if (Math.abs(px.x - Math.floor(w * nitidez)) > 1 || Math.abs(px.y - Math.floor(h * nitidez)) > 1) { r.setPixelRatio(nitidez); r.setSize(w, h, false); camara.aspect = w / h; sucio = true }
     situar(); if (!prev.equals(camara.matrixWorld)) { prev.copy(camara.matrixWorld); sucio = reagrupar = true }
     for (const k in desvios) { const d = desvios[k]; if (d.u !== d.meta) { d.u = d.meta > d.u ? Math.min(1, d.u + dt / .8) : Math.max(0, d.u - dt / .8); moverAgujas(d); sucio = true } }
-    if (montes) clima.bajoTecho(!!fija && montes.dentro(camara.position.x, camara.position.y, camara.position.z)); else clima.bajoTecho(false);
-    if (clima.pasar(dt, camara, fija)) sucio = true;
+    const piso = delSuelo(camara.position.x, camara.position.z); if (montes) clima.bajoTecho(!!fija && montes.dentro(camara.position.x, camara.position.y - piso, camara.position.z)); else clima.bajoTecho(false);
+    if (clima.pasar(dt, camara, fija, piso)) sucio = true;
     if (!sucio) return; sucio = false;
-    cono.setFromProjectionMatrix(M.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)); const ojo = camara.position, corte = [38 * CERCA, 150 * CERCA];
+    cono.setFromProjectionMatrix(M.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)); const ojo = camara.position, lejos = p => subido(V3.copy(p)).distanceTo(ojo), corte = [38 * CERCA, 150 * CERCA];
     const elegir = (l, d, k = 1) => { let n = d < corte[0] * k ? 0 : d < corte[1] * k ? 1 : 2; while (n < 2 && !l[n]) n++; while (n > 0 && !l[n]) n--; return n };
     if (reagrupar) {
       reagrupar = false;
       for (const l of [...lotes, ...personas]) {
         const esVia = l.alto < .5, R = l.m.caja.getBoundingSphere(bola).radius + 1, grande = esVia ? 1 : Math.max(1, R / 6); for (const n of l.niveles) if (n) n.n = 0;
-        for (const p of l.piezas) { bola.center.copy(p.centro); bola.radius = R; if ((esVia || l.gente) && !cono.intersectsSphere(bola) || (l.gente && p.centro.distanceTo(ojo) > 480)) continue; const n = l.niveles[elegir(l.niveles, p.centro.distanceTo(ojo), grande)]; for (const im of n.mallas) im.setMatrixAt(n.n, M.multiplyMatrices(p.mt, im.userData.propia)); n.n++ }
+        for (const p of l.piezas) { bola.center.copy(p.centro); bola.radius = R; if ((esVia || l.gente) && !seVe(cono, bola) || (l.gente && p.centro.distanceTo(ojo) > 480)) continue; const n = l.niveles[elegir(l.niveles, p.centro.distanceTo(ojo), grande)]; for (const im of n.mallas) im.setMatrixAt(n.n, M.multiplyMatrices(p.mt, im.userData.propia)); n.n++ }
         for (const n of l.niveles) for (const im of n?.mallas ?? []) { im.count = n.n; im.visible = n.n > 0; im.instanceMatrix.needsUpdate = true }
       }
-      for (const x of maquinas.values()) { const n = elegir(x.niveles, x.raiz.position.distanceTo(ojo) - 8, 1.6); x.niveles.forEach((l, i) => l && (l.o.visible = i === n)) }
-      for (const k in desvios) for (const p of desvios[k].partes) { const n = elegir(p.niveles, p.raiz.position.distanceTo(ojo) - 12, 1); p.niveles.forEach((x, i) => x && (x.o.visible = i === n)) }
+      for (const x of maquinas.values()) { const n = elegir(x.niveles, lejos(x.raiz.position) - 8, 1.6); x.niveles.forEach((l, i) => l && (l.o.visible = i === n)) }
+      for (const k in desvios) for (const p of desvios[k].partes) { const n = elegir(p.niveles, lejos(p.raiz.position) - 12, 1); p.niveles.forEach((x, i) => x && (x.o.visible = i === n)) }
     }
     for (const v of flota.values()) for (const c of v.cuerpos ?? []) {
-      const d = c.raiz.position.distanceTo(ojo) - 6, n = elegir(c.niveles, d, .9), f = c.niveles[n], cambia = c.nivel !== n;
+      const d = lejos(c.raiz.position) - 6, n = elegir(c.niveles, d, .9), f = c.niveles[n], cambia = c.nivel !== n;
       if (cambia) { c.niveles.forEach((x, i) => x && (x.o.visible = i === n)); for (const g of c.cargas) { const m = elegir(g.niveles, d, .6); g.niveles.forEach((x, i) => x && (x.visible = i === m)) } c.nivel = n }
       if (f && (c.pendiente || cambia)) { articular(c, f, n); c.pendiente = false }
     }
     // La sombra sigue a lo que se mira: cuanto más lejos, más abarca y menos fina es.
     const R = fija ? 90 : entre(cam.d * .8, 45, 260), cx = fija ? fija.x + Math.sin(fija.giro) * 60 : cam.x, cz = fija ? fija.z - Math.cos(fija.giro) * 60 : cam.z, paso = 2 * R / sol.shadow.mapSize.x * 8, S3 = sol.shadow.camera;
-    sol.target.position.set(Math.round(cx / paso) * paso, 0, Math.round(cz / paso) * paso); sol.position.copy(sol.target.position).addScaledVector(DIR_SOL, 260); S3.left = S3.bottom = -R; S3.right = S3.top = R; S3.near = 60; S3.far = 480; S3.updateProjectionMatrix();
+    sol.target.position.set(...[cx, delSuelo(cx, cz), cz].map(v => Math.round(v / paso) * paso)); sol.position.copy(sol.target.position).addScaledVector(DIR_SOL, 260); S3.left = S3.bottom = -R; S3.right = S3.top = R; S3.near = 60; S3.far = 480; S3.updateProjectionMatrix();
     r.render(escena, camara); caras = r.info.render.triangles;
     // Si el equipo no da para tanto, menos nitidez; y si le sobra, más.
     const ms = t - ultimo; ultimo = t; if (ms < 200) { if (ms > 30) { if (++lentos > 40 && nitidez > .8) { nitidez = Math.max(.8, nitidez * .8); lentos = 0 } } else if (lentos > 0) lentos-- }

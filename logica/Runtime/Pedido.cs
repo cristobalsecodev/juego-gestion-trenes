@@ -66,7 +66,8 @@ namespace Trenes.Logica
                 if (hay > l.Cantidad) faltas.Add(Cuenta("Sobra", hay - l.Cantidad) + l.De(cat));
             }
             if (vagones.Any(v => v.EsCoche != DeViajeros)) faltas.Add((DeViajeros ? "Los vagones de mercancías" : "Los coches de viajeros") + " no van en este tren: hay que soltarlos");
-            if (DeViajeros) foreach (var g in vagones.Where(v => v.EsCoche && !Lineas.Any(l => l.Vale(v))).GroupBy(v => v.Vagon.TipoDeCoche)) faltas.Add(Cuenta("Sobra", g.Count()) + LineaPedido.DeCoche(g.Key) + ", que no se ha pedido");
+            if (DeViajeros && vagones.FirstOrDefault(v => v.EsRama) is Vehiculo rama) faltas.Add($"El {rama.Vagon.Nombre} va siempre entero: no sirve para este tren");
+            if (DeViajeros) foreach (var g in vagones.Where(v => v.EsCoche && !v.EsRama && !Lineas.Any(l => l.Vale(v))).GroupBy(v => v.Vagon.TipoDeCoche)) faltas.Add(Cuenta("Sobra", g.Count()) + LineaPedido.DeCoche(g.Key) + ", que no se ha pedido");
             else foreach (var g in vagones.Where(v => !v.EsCoche && !Lineas.Any(l => l.Vale(v))).GroupBy(v => (v.Mercancia, v.Subtipo)))
                 if (g.Key.Mercancia != null) faltas.Add(Cuenta("Sobra", g.Count()) + "de " + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
                 else faltas.Add(g.Count() == 1 ? "Hay un vagón vacío" : $"Hay {g.Count()} vagones vacíos");

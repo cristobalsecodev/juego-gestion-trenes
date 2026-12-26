@@ -92,16 +92,20 @@ def cruce(M, A, sa, B, sb, y0, y1, punta=None):
     cab = [F(A, sa, G, G+K) & W, F(B, sb, G, G+K) & W, F(A, sa, G-GAR-K, G-GAR) & W2, F(B, sb, G-GAR-K, G-GAR) & W2]
     if punta: cab.append(punta)
     r = unary_union(cab)-F(A, sa, G-GAR, G)-F(B, sb, G-GAR, G)
+    macizo(M, r)
+def macizo(M, r, z0=-.155, z1=0, trozo=None):
+    """acero de una pieza con la planta que tenga r. Si llega arriba del todo, es superficie de rodadura. trozo: lo mas largo que puede ser un lado, si luego se va a doblar"""
     for q in (r.geoms if hasattr(r, 'geoms') else [r]):
         q = q.simplify(.002)
         if q.area < .004: continue
-        p = list(q.exterior.coords)[:-1]; hs = [list(h.coords)[:-1] for h in q.interiors]; p = p if q.exterior.is_ccw else p[::-1]; z0 = -.155; H = alto('rodadura'); M.n += 1
-        L = [[V((*a, 0)) for a in p]]+[[V((*a, 0)) for a in h] for h in hs]; t = [a for l in L for a in l]
+        if trozo: q = q.segmentize(trozo)
+        p = list(q.exterior.coords)[:-1]; hs = [list(h.coords)[:-1] for h in q.interiors]; p = p if q.exterior.is_ccw else p[::-1]; H = alto('rodadura'); M.n += 1
+        L = [[V((*a, z1)) for a in p]]+[[V((*a, z1)) for a in h] for h in hs]; t = [a for l in L for a in l]
         for f in geometry.tessellate_polygon(L):
-            f = [t[i] for i in f]; f = f if (f[1]-f[0]).cross(f[2]-f[0]).z > 0 else f[::-1]; M._cara(f, [uv('rodadura', a.y, H/2+max(-.02, min(.02, (a.x-f[0].x)*.1))) for a in f], 'rodadura', None)
+            f = [t[i] for i in f]; f = f if (f[1]-f[0]).cross(f[2]-f[0]).z > 0 else f[::-1]; M._cara(f, [uv('rodadura', a.y, H/2+max(-.02, min(.02, (a.x-f[0].x)*.1))) for a in f], 'rodadura', None) if z1 == 0 else M.cara(f, 'carril', nuevo=False)
         for l in [p]+hs:
             ccw = sum(l[i-1][0]*l[i][1]-l[i][0]*l[i-1][1] for i in range(len(l))) > 0; l = l if ccw == (l is p) else l[::-1]
-            for i in range(len(l)): a, b = l[i-1], l[i]; M.cara([(*a, z0), (*b, z0), (*b, 0), (*a, 0)], 'carril')
+            for i in range(len(l)): a, b = l[i-1], l[i]; M.cara([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], 'carril')
 def contracarril(M, ln, s, a, b):
     """carril guia por dentro del carril s (1 derecho, -1 izquierdo), con los extremos abiertos"""
     p = [(a, .06), (a+.5, 0), (b-.5, 0), (b, .06)]; M.piel([[V((*ln.lado(d, s*(G-GAR-e-w)), z)) for w, z in ((0, .012), (.065, .012), (.065, -.15), (0, -.15))] for d, e in p], ['rodadura', 'carril', 'carril', 'carril'])
@@ -174,6 +178,55 @@ def travesia(tipo, espejo):
             else: [(carril(M, R, s*EC, a, b, 6), carril(M, D, -s*EC, dd(a, 0), dd(b, 0), 6)) for a, b in (aa, (co-W[2], co+W[2]))]
         piedras(M, 700, lambda r: (lambda x, y: None if min(abs(abs(x)-EC), abs(abs(x-xd(y))-EC)) < .13 or abs((y/p) % 1-.5)*p < .16 else (x, y, BAL-.006))(float(r.uniform(-1.6, 1.6)), float(r.uniform(.1, L-.1))), 6)
         claro(g, M); g.nodo('Via_A', (0, 0, 0), 180); g.nodo('Via_B', (0, L, 0), 0); g.nodo('Via_C', (-dx, 0, 0), 180+GA); g.nodo('Via_D', (dx, L, 0), GA)
+    return f
+
+MEDIA = 2.25                                                     # hasta donde llega un cruce: media separacion entre vias, medida desde la otra
+def oblicuo(gr):
+    """dos vias que se cruzan con un angulo grande. El origen es el punto de corte y A va por el eje y; B, girada gr grados a la derecha. El juego lo ajusta a otros angulos y a las curvas (contrato, Cruces): por eso cada cosa se
+    dibuja a su distancia de los dos ejes, y las puntas de los carriles quedan a MEDIA de la otra via, para que casen dos cruces seguidos en vias paralelas"""
+    from shapely.geometry import box; from shapely.ops import unary_union
+    w = radians(gr); c, s_ = cos(w), sin(w); H = MEDIA/s_; A = Linea([('recta', 2*H)], 0, -H, 0); B = Linea([('recta', 2*H)], -H*s_, -H*c, w); O = (((0, 0), 0), ((0, 0), w))
+    y1, y2 = EC*(c-1)/s_, EC*(c+1)/s_                          # el carril derecho de A corta a los dos de B en y1 e y2; el izquierdo, en -y2 y -y1. Los de B, al reves
+    tira = lambda L, a, b, y0, y3: franja(*L, *sorted((a, b)), y0, y3); K = .07; U = []
+    for L, g in zip(O, (1, -1)):
+        for s in (1, -1):
+            a, b = (y1, y2) if s*g > 0 else (-y2, -y1); U.append(tira(L, s*G, s*(G+K), a-.35, b+.35)); a, b = a-.42, b+.42; U.append(tira(L, s*(G-GAR), s*(G-GAR-K), a, b))
+            for e, d in ((a, -.45), (b, .45)):                 # las puntas de los contracarriles se abren
+                from shapely.geometry import Polygon; q = tira(L, s*(G-GAR), s*(G-GAR-K), e, e+d); x = list(q.exterior.coords)[:-1]; n = (cos(L[1])*-s*.06, sin(L[1])*s*.06); U.append(Polygon([(px+(n[0] if i in (1, 2) else 0), py+(n[1] if i in (1, 2) else 0)) for i, (px, py) in enumerate(x)]))
+    U = unary_union(U)-unary_union([tira(L, s*(G-GAR), s*G, -9, 9) for L in O for s in (1, -1)])
+    def f(g):
+        M = g.pieza('Via'); lv = M.lv; q = PASO[lv]; ys = filas(M, 2*H, (.3, 1.5, 3.))
+        with M.en((0, -H, 0)): lecho(M, ys, lambda y: -BX, lambda y: BX, .01, .004, sem=11)
+        with M.en((-H*s_, -H*c, 0), -gr): lecho(M, ys, lambda y: -BX, lambda y: BX, .01, .009, sem=12)
+        n = round(2*H/TRAVIESA); p = 2*H/n; s0 = (1.4+1.3*c)/s_+.12       # a partir de s0 cabe una traviesa de B sin pisar las de A
+        def derecha(y):                                         # hasta donde llega una traviesa de A: si puede, tambien debajo del carril de B que se aleja
+            x, tope = (EC+y*s_)/c+.3 if c > .3 else 9, (s0-.36-abs(y)*c)/s_; return x if XT < x < tope else XT
+        for i in range(n):
+            y = p*(i+.5)-H; a, b = -derecha(-y), derecha(y); en = lambda x: U.distance(box(x-.02, y-.02, x+.02, y+.02)) > .12
+            with M.en((0, y, 0)): traviesa(M, 'Madera', a, b, [x for x in (-EC, EC) if en(x)]+[x for x in ((o+y*s_)/c for o in (-EC, EC)) if c > .3 and a+.2 < x < b-.2 and en(x) and min(abs(x-EC), abs(x+EC)) > .4], 900+i)
+            if lv < 2:                                          # placas debajo del acero macizo
+                r = U.buffer(.05).intersection(box(a+.05, y-.08, b-.05, y+.08)); iv = sorted(k.bounds[::2] for k in (r.geoms if hasattr(r, 'geoms') else [r]) if not k.is_empty); j = []
+                for k in iv:
+                    if j and k[0] < j[-1][1]+.12: j[-1][1] = max(j[-1][1], k[1])
+                    else: j.append([*k])
+                for x0, x1 in j: M.caja((x0, y-.08, TOP['Madera']), (x1, y+.08, TOP['Madera']+.014), 'v_oxido', caras='xXyYZ')
+        for i in range(n):
+            y = p*(i+.5)-H
+            if abs(y) > s0:                                     # las de B, donde caben
+                with M.en((y*s_, y*c, 0), -gr): traviesa(M, 'Madera', -XT, XT, (-EC, EC), 950+i)
+        for L, k in ((A, 1), (B, -1)):
+            for s in (1, -1):
+                a, b = (y1, y2) if s*k > 0 else (-y2, -y1)
+                if lv == 2: carril(M, L, s*EC, 0, 2*H, q)
+                else: carril(M, L, s*EC, 0, H+a-.33, q); carril(M, L, s*EC, H+b+.33, 2*H, q)
+        if lv < 2: macizo(M, U, trozo=(.6, 1.5)[lv])
+        if lv == 0: macizo(M, U.buffer(.032, join_style=2).simplify(.004), -.159, -.146, .6)
+        def sitio(r):
+            x, y = float(r.uniform(-H-1, H+1)), float(r.uniform(-H, H)); b = x*c-y*s_; t = x*s_+y*c
+            if min(abs(x), abs(b)) > 2.1 or abs(t) > H and abs(x) > 2.1 or min(abs(abs(x)-EC), abs(abs(b)-EC)) < .13 or abs(((y+H)/p) % 1-.5)*p < .17 and x < 2.9 or U.distance(box(x, y, x+.01, y+.01)) < .06: return None
+            return x, y, BAL-.006
+        piedras(M, int(330*H), sitio, 21); claro(g, M)
+        for i, L, y, a in (('A', A, 0, 180), ('B', A, 2*H, 0), ('C', B, 0, 180+gr), ('D', B, 2*H, gr)): g.nodo('Via_'+i, (*L.lado(y, 0), 0), a)
     return f
 
 # ================= ACCIONAMIENTOS =================
@@ -260,6 +313,9 @@ for t in ('Madera', 'Hormigon'):
         D = Linea([('recta', PUNTA), ('curva', RA, sg*GA), ('recta', RAMA-TG)]); R = Linea([('recta', ENT+SAL_)]); x, y, a = D.en(D.L)
         MODELOS[f'Desvio_{t}_{l}'] = (desvio(t, sg < 0), fv(f'Desvío a la {n}, {NT[t]}', 'desvio', R.L, [ln('directa', 'A', 'B', R), ln('desviada', 'A', 'C', D)], [con('A', 0, 0, 180), con('B', 0, R.L, 0), con('C', x, y, degrees(a))], 'En reposo está para la vía directa. La animación Agujas_cambiar lo pone para la desviada; al revés, lo devuelve. Radio y tangente, como los desvíos normales de estación; el reparto de longitudes está elegido para que las piezas cierren entre sí. La garganta de 90 mm es mayor que la real porque las ruedas de los modelos la necesitan.', traviesa=t.lower(), radio_m=RA, tangente='1:9', velocidad_max_desviada_kmh=40, accionamiento={'posicion_m': [round(-sg*2.35, 3), TOP[t], round(PUNTA+.45, 3)], 'espejo': sg < 0}, animaciones={'Agujas_cambiar': 1.5}))
         a2 = CT*tan(ALFA); T = Linea([('recta', 2*RAMA)], -sg*a2, 0, sg*ALFA); MODELOS[f'Travesia_{t}_{l}'] = (travesia(t, sg < 0), fv(f'Travesía 1:9 hacia la {n}, {NT[t]}', 'travesia', 2*CT, [ln('recta', 'A', 'B', Linea([('recta', 2*CT)])), ln('diagonal', 'C', 'D', T)], [con('A', 0, 0, 180), con('B', 0, 2*CT, 0), con('C', -sg*a2, 0, 180+sg*GA), con('D', sg*a2, 2*CT, sg*GA)], 'Dos vías que se cruzan sin poder pasar de una a otra. No tiene piezas móviles.', traviesa=t.lower(), tangente='1:9'))
+for gr in (30, 45, 60, 80):
+    H = MEDIA/sin(radians(gr)); A = Linea([('recta', 2*H)], 0, -H, 0); B = Linea([('recta', 2*H)], -H*sin(radians(gr)), -H*cos(radians(gr)), radians(gr)); MODELOS[f'Cruce_{gr}'] = (oblicuo(gr), fv(f'Cruce de dos vías a {gr} grados', 'cruce', 2*H, [ln('una', 'A', 'B', A), ln('otra', 'C', 'D', B)],
+        [con('A', 0, -H, 180), con('B', 0, H, 0), con('C', *B.lado(0, 0), 180+gr), con('D', *B.lado(2*H, 0), gr)], 'El origen es el punto donde se cortan. Se ajusta a cualquier ángulo parecido y a vías en curva: cada vértice conserva su distancia al eje de las dos vías. No tiene piezas móviles.', traviesa='madera', angulo_grados=gr, hasta_la_otra_via_m=MEDIA))
 MODELOS |= {
  'Palanca_Marmita': (palanca, {'nombre': 'Palanca de contrapeso con marmita', 'tipo': 'accionamiento', 'animaciones': {'Cambiar': 1.0}, 'notas': 'Se cuelga del nodo Accionamiento de un desvío. En uno a la izquierda se coloca girada 180°. Medidas supuestas.'}),
  'Motor_Aguja': (motor, {'nombre': 'Motor eléctrico de aguja', 'tipo': 'accionamiento', 'animaciones': {'Cambiar': 1.5}, 'notas': 'Se cuelga del nodo Accionamiento de un desvío. En uno a la izquierda se coloca girado 180°. Medidas supuestas.'}),

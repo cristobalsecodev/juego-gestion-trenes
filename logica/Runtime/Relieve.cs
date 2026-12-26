@@ -11,8 +11,9 @@ namespace Trenes.Logica
     public sealed class Puerto { public int X, Y, HastaX, HastaY; }
 
     /// <summary>
-    /// Los montes de un mundo. La vía va siempre llana: donde el monte es bajo se abre una trinchera y donde es alto, un túnel.
-    /// No hay que pedirlos ni cuestan nada. Lo que no se puede es levantar un edificio en una ladera.
+    /// El terreno de un mundo: las <see cref="Cuestas"/>, por las que la vía sube y baja, y encima los montes, que son demasiado empinados.
+    /// Donde el monte es bajo se abre una trinchera y donde es alto, un túnel. No hay que pedirlos ni cuestan nada. Lo que no se puede es
+    /// levantar un edificio en una ladera.
     /// </summary>
     public sealed class Relieve
     {
@@ -26,6 +27,10 @@ namespace Trenes.Logica
         public List<Monte> Montes = new List<Monte>();
         public List<Llano> Llanos = new List<Llano>();
         public List<Puerto> Puertos = new List<Puerto>();
+        /// <summary>Lo que sube y baja el suelo por el que van las vías. Null en los mundos de antes de que lo hubiera: son llanos.</summary>
+        public Cuestas Cuestas;
+        /// <summary>Metros sobre la playa a los que está el suelo, y con él la vía, en un punto del plano.</summary>
+        public double Suelo(double x, double y) => Cuestas?.Altura(x, y) ?? 0;
 
         /// <summary>Cada cuánto se sabe la altura.</summary>
         public const double PasoM = 13.5;
@@ -157,7 +162,7 @@ namespace Trenes.Logica
         /// Pone montes alrededor de lo que tiene que quedar llano. Los primeros se atraviesan en el camino recto de la playa a cada zona.
         /// A todas se puede llegar también rodeando, sin ningún túnel. Con la misma semilla, al subir lo escarpado crecen los mismos montes.
         /// </summary>
-        internal static Relieve Inventar(int escarpado, Trazado.Terreno limites, (int x0, int y0, int x1, int y1) playa, (int x, int fila) punta, List<Zona> zonas, int mar, ulong semilla)
+        internal static Relieve Inventar(int escarpado, Trazado.Terreno limites, (int x0, int y0, int x1, int y1) playa, (int x, int fila) punta, List<Zona> zonas, int mar, ulong semilla, Func<Zona, bool> alta = null)
         {
             escarpado = Math.Max(0, Math.Min(100, escarpado)); if (escarpado == 0) return null;
             const double C = Trazado.CeldaM, F = Trazado.SeparacionM; const int lejos = 100000;
@@ -186,7 +191,10 @@ namespace Trenes.Logica
                 double x = Suerte(limites.XMin * C, limites.XMax * C), y = Suerte(limites.FilaMin * F, limites.FilaMax * F), giro = Suerte(0, Math.PI), largo = Suerte(40, 260), ancho = Suerte(0.6, 1.2), alto = Suerte(0.5, 1.1);
                 if (i < estos) Poner(x, y, giro, largo * (0.5 + 0.5 * k), (80 + 120 * k) * ancho, (10 + 100 * k) * alto);
             }
-            r.AbrirPaso(limites, suyas); return r;
+            r.AbrirPaso(limites, suyas);
+            // De lo que se guarda alrededor de la playa, solo se queda a nivel lo que está cerca de sus vías.
+            var fijos = r.Llanos.Where(l => !suyas.Contains(l) && l != laPlaya).ToList(); fijos.Insert(0, new Llano { X = laPlaya.X + 100, Y = laPlaya.Y + 30, HastaX = laPlaya.HastaX, HastaY = laPlaya.HastaY - 30 });
+            r.Cuestas = Cuestas.Inventar(k, limites, fijos, zonas.Select((z, i) => (suyas[i], alta != null && alta(z))).ToList(), r.Montes.Take(cerradas).ToList(), mar != 0, semilla); return r;
         }
 
         // Si los montes cierran del todo el camino a una zona, se abre un puerto por donde menos cuesta.

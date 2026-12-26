@@ -17,7 +17,7 @@ namespace Trenes.Logica.Pruebas
         static List<Vehiculo> Tren(string id, string letra = "V")
         {
             var f = Cat.TrenesViajeros.First(x => x.Id == id); int n = 0;
-            return new[] { Vehiculo.Nueva(letra, f.Unidad != null ? Cat.Unidades[f.Unidad] : Cat.Locomotoras[f.Locomotora], false) }.Concat(f.Coches.Select(c => Vehiculo.SinCarga(letra + ++n, Cat.Coches[c]))).ToList();
+            return new[] { Vehiculo.Nueva(letra, f.Unidad != null ? Cat.Unidades[f.Unidad] : Cat.Locomotoras[f.Locomotora], false) }.Concat(f.Coches.Select(c => Vehiculo.SinCarga(letra + ++n, Cat.Remolque(c)))).ToList();
         }
 
         /// <summary>Un mundo con un pueblo y una vía que pasa por su estación y sigue hasta un apeadero que queda fuera.</summary>
@@ -52,12 +52,12 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Los_trenes_de_viajeros_se_montan_con_lo_que_hay()
         {
-            Assert.That(Cat.TrenesViajeros.Count, Is.GreaterThanOrEqualTo(6)); Assert.That(Cat.TrenesViajeros.Select(t => t.Id).Distinct().Count(), Is.EqualTo(Cat.TrenesViajeros.Count));
+            Assert.That(Cat.TrenesViajeros.Count, Is.GreaterThanOrEqualTo(17)); Assert.That(Cat.TrenesViajeros.Select(t => t.Grupo).Distinct(), Is.EquivalentTo(new[] { "cercanias", "rapidos", "locomotora" })); Assert.That(Cat.TrenesViajeros.Select(t => t.Id).Distinct().Count(), Is.EqualTo(Cat.TrenesViajeros.Count));
             foreach (var t in Cat.TrenesViajeros)
             {
                 var tren = Tren(t.Id); Assert.That(tren.Sum(v => v.Plazas), Is.GreaterThan(90), t.Id); Assert.That(tren.Skip(1).All(v => v.EsCoche && !v.Vacio && v.Plazas > 0), t.Id); double largo = tren.Sum(v => v.LongitudM);
-                Assert.That(largo, Is.InRange(25, 130), t.Id); TestContext.WriteLine($"{t.Nombre}: {largo:0} m, {tren.Sum(v => v.Plazas)} plazas, {tren.Sum(v => v.MasaT):0} t");
-                if (t.Unidad == null) continue; var l = tren[0].Locomotora; Assert.That(l.EsUnidad && l.Coches.Sum(c => c.Ficha.LongitudM) == l.LongitudM && l.MasaT == l.Coches.Sum(c => c.Ficha.MasaT), t.Id);
+                Assert.That(largo, Is.InRange(25, 205), t.Id); TestContext.WriteLine($"{t.Nombre}: {largo:0} m, {tren.Sum(v => v.Plazas)} plazas, {tren.Sum(v => v.MasaT):0} t");
+                Assert.That(t.Unidad != null, Is.EqualTo(tren[0].Locomotora.EsUnidad), t.Id); var l = tren.FirstOrDefault(v => v.Coches != null); if (l == null) continue; Assert.That(l.LongitudM, Is.EqualTo(l.Coches.Sum(c => c.Ficha.LongitudM)), t.Id); Assert.That(l.MasaT, Is.EqualTo(l.Coches.Sum(c => c.Ficha.MasaT)), t.Id);
                 // Los coches van uno detrás de otro, sin montarse ni dejar huecos.
                 double x = l.LongitudM / 2; foreach (var c in l.Coches) { Assert.That(c.CentroM + (c.Girado ? c.Ficha.Enganche2M : c.Ficha.Enganche1M), Is.EqualTo(x).Within(0.01), t.Id); x -= c.Ficha.LongitudM; }
                 Assert.That(x, Is.EqualTo(-l.LongitudM / 2).Within(0.01)); Assert.That(Colocacion.Cuerpos(l).Select(c => c.Modelo).All(m => File.Exists(Path.Combine(Datos.Carpeta, "..", m + "_LOD1.glb"))), t.Id);
@@ -101,7 +101,7 @@ namespace Trenes.Logica.Pruebas
         // ---- subir y bajar
 
         [Test]
-        public void El_pueblo_llena_su_estacion_y_un_tren_los_lleva_y_los_trae([Values("ferrobus", "coches_azules")] string tipo)
+        public void El_pueblo_llena_su_estacion_y_un_tren_los_lleva_y_los_trae([Values("ferrobus", "coches_azules", "ave_100", "talgo")] string tipo)
         {
             var (p, pueblo, dentro, fuera, via) = Mundo_con_pueblo(); Assert.That(pueblo.Habitantes, Is.InRange(150, 500)); Assert.That(dentro.Sirve && fuera.Sirve); Assert.That(dentro.Nombre, Is.EqualTo(pueblo.Nombre));
             var tren = Tren(tipo); p.Patio.Colocar(tren, via.Id, 5); var l = tren[0]; Pasar(p, null, () => dentro.Esperan >= 60, 600); Assert.That(fuera.Esperan, Is.Zero);
@@ -114,7 +114,7 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
-        public void El_tren_para_con_su_centro_en_el_del_anden([Values("ferrobus", "unidad_447", "estrella")] string tipo, [Values(1ul, 5ul)] ulong semilla)
+        public void El_tren_para_con_su_centro_en_el_del_anden([Values("ferrobus", "unidad_447", "estrella", "avlo")] string tipo, [Values(1ul, 5ul)] ulong semilla)
         {
             var (p, _, dentro, fuera, via) = Mundo_con_pueblo(semilla); var tren = Tren(tipo); p.Patio.Colocar(tren, via.Id, 5); var c = new Conductor { VelocidadKmh = 60 };
             foreach (var e in new[] { dentro, fuera, dentro })

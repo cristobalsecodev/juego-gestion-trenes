@@ -1,7 +1,7 @@
 import { dotnet } from './motor/dotnet.js';
 import { dibujarVehiculo, COLOR } from './dibujo.js';
 import { sonar, motor, silencio, ambiente } from './sonido.js';
-import { leerRelieve, pintarMontes, arbolesDeMonte } from './relieve.js';
+import { leerRelieve, leerCuestas, pintarCuestas, pintarMontes, arbolesDeMonte } from './relieve.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -9,7 +9,7 @@ const leer = (k, d) => { try { return JSON.parse(localStorage.getItem('trenes.' 
 const escribir = (k, v) => { try { localStorage.setItem('trenes.' + k, JSON.stringify(v)) } catch { } };
 
 // ---- forma de las vías. Sale de las reglas, en metros: x hacia la derecha e y hacia abajo en el plano.
-let GENTE = {}, vias, tramos, CELDA, PASO, GEO, RAYAS, TUNELES, RELIEVE = null, DESVIOS, TOPERAS, NOMBRES, T, PL;   // RAYAS: lo que va a la luz, y al final la línea general. TUNELES: lo que va bajo un monte. T: el terreno donde se puede construir, en metros. PL: la parte con algo, que es lo que enseña el plano pequeño
+let GENTE = {}, vias, tramos, CELDA, PASO, GEO, RAYAS, TUNELES, RELIEVE = null, CUESTAS = null, DESVIOS, TOPERAS, NOMBRES, T, PL;   // RAYAS: lo que va a la luz, y al final la línea general. TUNELES: lo que va bajo un monte. T: el terreno donde se puede construir, en metros. PL: la parte con algo, que es lo que enseña el plano pequeño
 const porNombre = (a, b) => (a.id[0] !== 'v') - (b.id[0] !== 'v') || a.id.localeCompare(b.id, 'es', { numeric: true });
 const enMetros = (x, f) => [x * CELDA, f * PASO];
 /** Los trozos rectos de una línea que viene como [x0, y0, x1, y1…]. */
@@ -17,7 +17,7 @@ const trozos = l => { const r = []; for (let i = 0; i + 3 < l.length; i += 2) r.
 function trazar() {
   vias = JSON.parse(J.Vias()); tramos = vias.tramos; CELDA = vias.celda; PASO = vias.fila;
   const t = vias.terreno; T = { x0: t.x_min * CELDA, x1: t.x_max * CELDA, y0: t.fila_min * PASO, y1: t.fila_max * PASO };
-  { const k = JSON.stringify([t, vias.mundo]); if (k !== paisajeDe) { paisajeDe = k; RELIEVE = leerRelieve(J.Relieve(false), CELDA); BOSQUE = [...plantar(vias.mundo), ...arbolesDeMonte(RELIEVE)]; hacerSuelo(); if (rapidez > vias.velocidad) rapidez = 30; pintaVel() } }
+  { const k = JSON.stringify([t, vias.mundo]); if (k !== paisajeDe) { paisajeDe = k; RELIEVE = leerRelieve(J.Relieve(false), CELDA); CUESTAS = leerCuestas(J.Cuestas(false), CELDA); BOSQUE = [...plantar(vias.mundo), ...arbolesDeMonte(RELIEVE)]; hacerSuelo(); if (rapidez > vias.recta) rapidez = 30; pintaVel() } }
   GEO = {};
   for (const v of tramos) {   // las esquinas, y a cuántos metros del principio está cada una
     const pts = [v.piezas[0].linea.slice(0, 2)], d = [0]; let s = 0, antes = null;
@@ -48,7 +48,7 @@ const parte = (g, a, b, via) => { const pts = [], d = []; if (a <= 0 && b >= g.l
 const punto = (g, s) => { s = Math.max(0, Math.min(g.l, s)); let i = 1; while (i < g.d.length - 1 && s > g.d[i]) i++; const u = (s - g.d[i - 1]) / (g.d[i] - g.d[i - 1]), a = g.pts[i - 1], b = g.pts[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] };
 
 // ---- estado
-let J, E, pos = [], libre = -1, vel = 0, listo = false;
+let J, E, pos = [], libre = -1, vel = 0, cuesta = 0, listo = false;
 let hacia = 0, rumbo = 0, sentido = 1, rapidez = 30, op = { ayuda: true, ritmo: 4, sonido: true, marcas: true, tiempo: 'despejado', ...leer('opciones', {}) };
 let E3 = null, en3d = false;   // la vista en 3D, si está abierta: ver escena.js
 let cam = { x: 0, y: 5, z: 4 }, seguir = true, ido = null, inicioPedido = null, tAviso = 0, cursor = null;
@@ -62,7 +62,7 @@ const ORDEN = { Libre: 'En cualquier orden', PorGrupos: 'Los de cada mercancía,
 
 const CUALES = p => p.viajeros ? ['coche', 'coches'] : ['vagón', 'vagones'];
 function refrescar() {
-  E = JSON.parse(J.Estado()); E.viaje = E.viajes.find(v => v.loco === E.conducida); for (const q of E.faenas) if (q.gente) q.en = medio(vias.objetos[q.edificio].anden); for (const v of E.viajes) if (v.estacion) v.trabaja = E.faenas.some(q => q.solo === v.loco); pintaVel(); colocar(J.Avanzar(0)); if (en3d) trenes3d();
+  E = JSON.parse(J.Estado()); E.viaje = E.viajes.find(v => v.loco === E.conducida); for (const q of E.faenas) if (q.gente) { const a = vias.objetos[q.edificio].anden; q.en = medio(a); q.largo = Math.abs(a[2] - a[0]) } for (const v of E.viajes) if (v.estacion) v.trabaja = E.faenas.some(q => q.solo === v.loco); pintaVel(); colocar(J.Avanzar(0)); if (en3d) trenes3d();
   const p = E.pedido, nuevos = E.esperan.length;
   if (!obra) $('pedido').innerHTML = `<h1>Tren ${p.viajeros ? 'de viajeros ' : ''}para ${esc(p.destino)}</h1><p>${p.viajeros ? ORDEN[p.orden].replace('mercancía', 'clase') : ORDEN[p.orden]}.${E.sobran ? ` ${E.sobran === 1 ? `Sobra 1 ${CUALES(p)[0]}` : `Sobran ${E.sobran} ${CUALES(p)[1]}`} en el tren que estás formando.` : ''}</p><div class="lineas">${p.lineas.map((l, i) => `<span class="${l.hay === l.cantidad ? 'ok' : ''}"><i style="background:${clase(l.mercancia, l.subtipo)}">${i + 1}</i>${l.cantidad} ${esc(l.nombre)}${l.hay ? ` (hay ${l.hay})` : porCargar(l) ? ` (por cargar: ${porCargar(l)})` : ''}</span>`).join('')}</div>`;
   $('zonas').hidden = !E.zonas.length;
@@ -74,7 +74,7 @@ function refrescar() {
 const medio = r => r && [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2], pueblo = () => E.zonas.find(z => z.pueblo), personas = n => n === 1 ? '1 persona' : n + ' personas';
 /** Cuántos vagones de una línea del pedido hay que cargar aquí, porque no han venido cargados. */
 const porCargar = l => Math.min(l.vacios, Math.max(0, l.cantidad - l.playa - l.llenos));
-const corto = n => n.replace(/^Renfe (serie )?|, serie.*|,.*$/g, '');   // «Renfe serie 319», «319»
+const corto = n => n.replace(/^Renfe (serie )?|, serie.*|,.*$| \(serie.*$/g, '');   // «Renfe serie 319», «319»
 let faenaPintada = '';
 /** Lo que se puede hacer con el tren donde está parado: cargar, vaciar, girar o guardar la locomotora; y lo que se está haciendo. */
 function pintarFaena() {
@@ -152,7 +152,9 @@ function mandar() {
   ordenar(E.conducida); pintarOrden();
 }
 /** Empieza una orden para una locomotora. Si ya tenía un recorrido, se puede cambiar. */
-function ordenar(id) { const r = recorridoDe(id); orden = { loco: id, via: null, estacion: null, luego: 'Parar', merc: '', repite: r ? '1' : '', paradas: r ? r.paradas.map(p => ({ ...p })) : [] } }
+function ordenar(id) { const r = recorridoDe(id); orden = { loco: id, via: null, estacion: null, luego: 'Parar', merc: '', va: corren() ? vias.recta : rapidez, repite: r ? '1' : '', paradas: r ? r.paradas.map(p => ({ ...p })) : [] } }
+/** En un mundo, en las rectas largas se corre más. */
+const corren = () => vias.recta > vias.velocidad;
 function pintarOrden() {
   const vagones = n => n ? n === 1 ? '1 vagón' : n + ' vagones' : '', locos = E.vehiculos.filter(v => v.loco), boton = (k, v, si, t, p) => `<button data-o="${k}" data-x="${v}" aria-pressed="${si}">${esc(t)}${p ? `<small>${esc(p)}</small>` : ''}</button>`;
   const cabe = E.sitios[orden.loco].plazas, sinCoches = cabe && !E.sitios[orden.loco].coches, paran = E.estaciones.filter(e => e.sirve);
@@ -168,6 +170,7 @@ function pintarOrden() {
   <p>${orden.repite ? cabe ? 'O a una vía' : cuantas ? 'Otra parada: a qué vía' : 'Primera parada: a qué vía' : cabe ? 'O a qué vía' : 'A qué vía'}</p><div class="fila orden">${tramos.filter(v => v.nombre).sort(porNombre).map(v => boton('via', v.id, orden.via === v.id, v.nombre, [vagones(E.ocupadas[v.id]), hace(v)].filter(Boolean).join(', '))).join('')}</div>
   ${orden.estacion ? '<p class="nota">Al llegar abre las puertas: bajan los que van allí y suben los que esperan.</p>' : ''}<div ${orden.estacion ? 'hidden' : ''}><p>Al llegar</p><div class="fila orden">${Object.entries(LUEGO).filter(([k]) => k !== 'Viajeros' && hay[k] !== 0 && !(sinCoches && (k === 'Enganchar' || k === 'Soltar'))).map(([k, t]) => boton('luego', k, orden.luego === k, k === 'Soltar' && cabe ? 'Soltar los coches' : t)).join('')}</div></div>
   ${que.length ? `<p>Qué carga</p><div class="fila orden">${boton('merc', '', !orden.merc, orden.repite ? 'Lo que luego pueda vaciar' : 'Lo que quepa')}${que.map(q => { const k = q.mercancia + '|' + (q.subtipo ?? ''); return boton('merc', k, orden.merc === k, q.nombre) }).join('')}</div>` : ''}
+  ${corren() ? `<p>A qué velocidad</p><div class="fila orden">${[30, ...E.sitios[orden.loco].corre > vias.velocidad ? [vias.velocidad] : []].map(v => boton('va', v, +orden.va === v, v + ' km/h')).join('')}${boton('va', vias.recta, +orden.va === vias.recta, 'Lo que pueda', `hasta ${E.sitios[orden.loco].corre} km/h${E.sitios[orden.loco].corre > vias.velocidad ? ' en las rectas largas' : ''}`)}</div>` : ''}
   <p id="porque" class="porque" role="status"></p><div class="fila">${orden.repite ? `<button class="${cuantas < 2 ? 'p' : ''}" data-a="parada" ${orden.via ? '' : 'disabled'}>Añadir parada</button><button class="${cuantas < 2 ? '' : 'p'}" data-a="recorrido" ${cuantas < 2 ? 'disabled' : ''}>Que empiece</button>` : `<button class="p" data-a="enviar" ${orden.via || orden.estacion ? '' : 'disabled'}>Que vaya</button><button id="espere" data-a="esperar" hidden>Que espere a que se pueda</button>`}<button data-c>Volver</button></div>`);
 }
 /** Lo que se toca al dar una orden. En un recorrido, tocar una estación ya la añade: allí no hay nada más que elegir. */
@@ -183,13 +186,13 @@ function proponer() {
 function noPuede(mal) { const puede = mal[0] === '?'; sonar('mal'); $('porque').textContent = mal.slice(puede) + '.'; if ($('espere')) $('espere').hidden = !puede; $('porque').scrollIntoView({ block: 'nearest' }) }
 function enMarcha(como) { cerrar(); refrescar(); guardar(); sonar('silbato'); if (orden.loco === E.conducida) { seguir = true; $('seguir').ariaPressed = 'true' } else aviso(`La ${E.vehiculos.find(v => v.id === orden.loco).nombre} ${como}. Tú sigues con la ${loco().nombre}.`) }
 function enviar(esperar = false) {
-  const [m, s] = orden.merc.split('|'), mal = orden.estacion ? J.EnviarAEstacion(orden.loco, orden.estacion, esperar) : J.Enviar(orden.loco, orden.via, orden.luego, m, s ?? '', esperar); if (mal) noPuede(mal); else enMarcha(esperar ? 'saldrá en cuanto pueda' : 'va sola');
+  J.Marcha(0, +orden.va, op.ayuda); const [m, s] = orden.merc.split('|'), mal = orden.estacion ? J.EnviarAEstacion(orden.loco, orden.estacion, esperar) : J.Enviar(orden.loco, orden.via, orden.luego, m, s ?? '', esperar); if (mal) noPuede(mal); else enMarcha(esperar ? 'saldrá en cuanto pueda' : 'va sola');
 }
 function anadirParada() {
   const [mercancia, subtipo] = orden.merc.split('|'), q = mercancia && JSON.parse(J.EnVia(orden.via, '')).carga.find(q => q.mercancia === mercancia && (q.subtipo ?? '') === subtipo);
   orden.paradas.push({ via: orden.via, luego: orden.luego, mercancia: mercancia || null, subtipo: subtipo || null, carga: q?.nombre }); Object.assign(orden, { via: null, luego: 'Parar', merc: '' }); sonar('aguja'); pintarOrden();
 }
-function mandarRecorrido() { const mal = J.MandarRecorrido(orden.loco, JSON.stringify(orden.paradas.map(({ via, estacion, luego, mercancia, subtipo }) => estacion ? { estacion } : { via, luego, mercancia, subtipo }))); if (mal) noPuede(mal); else enMarcha('empieza su recorrido') }
+function mandarRecorrido() { J.Marcha(0, +orden.va, op.ayuda); const mal = J.MandarRecorrido(orden.loco, JSON.stringify(orden.paradas.map(({ via, estacion, luego, mercancia, subtipo }) => estacion ? { estacion } : { via, luego, mercancia, subtipo }))); if (mal) noPuede(mal); else enMarcha('empieza su recorrido') }
 function soltar(a, b) { if (J.Soltar(a, b)) { sonar('soltar'); aviso('Vagones sueltos.') } else aviso('Para soltar, el tren tiene que estar parado.', true); refrescar(); guardar() }
 function conducir(id) { if (J.Conducir(id)) { refrescar(); seguir = true; $('seguir').ariaPressed = 'true'; llevas() } else aviso('Primero para el tren.', true) }
 function otraLoco() {
@@ -221,7 +224,7 @@ function salida(sinContar = false) {
 let alCerrar = null;
 function abrir(html, fin, clase = '') { mover(0); alCerrar = fin; const d = $('dialogo'); d.className = clase; d.innerHTML = html; d.hidden = false; d.querySelector('[data-c]')?.focus({ preventScroll: true }); d.scrollTop = 0 }
 function cerrar() { $('dialogo').hidden = true; const f = alCerrar; alCerrar = null; f?.() }
-const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>O que vaya sola.</b> Con «Mandar un tren» eliges un tren y una vía. Pone las agujas, da la vuelta donde haga falta y, al llegar, se para, engancha lo que haya, suelta sus vagones, o los carga o los vacía si hay un cargadero. A las vías se les pone nombre en «Construir».</li><li><b>Que lo repita.</b> Dale varias paradas, como cargar en la mina y vaciar en la playa, y dará vueltas hasta que lo pares. Si le falta algo, espera y te lo dice.</li><li><b>Lleva a la gente.</b> El pueblo da viajeros, como la mina da carbón, y ya tiene estación: haz que pase una vía por ella y pon otra lejos, al lado de una vía. Trae un tren de viajeros desde «Zonas», mándalo de una a otra y, si lo llevas tú, para en el andén y abre las puertas.</li><li><b>Lleva a cada zona lo que pide.</b> Cada una pide algo que dan las demás, como carbón para los hornos de la acería. En «Zonas» ves qué quiere, quién lo da y qué te falta, y puedes traer vagones vacíos para llevarlo.</li><li><b>Varios a la vez.</b> Puedes mandar más trenes y llevar tú otro mientras tanto. Cada uno reserva su camino, y si dos coinciden, uno espera a que pase el otro. Abajo ves adónde va cada uno y a qué espera.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número. Si el pedido es de viajeros, se hace igual con coches de primera, de segunda y con cafetería.</li><li><b>Carga los vagones vacíos.</b> Llévalos debajo del silo o al lado de la grúa que tenga lo que necesitas. El tren se para solo en el sitio y abajo salen los botones para cargar. Si el vagón se mueve antes de acabar, se queda como estaba.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye</b> tus vías y pon edificios con el botón «Construir». Es gratis y se puede deshacer. Con «Curva» unes dos puntos lejanos. En el puente giratorio una locomotora da media vuelta, y en la cochera se guarda.</li><li><b>Une las zonas.</b> Si has elegido un mundo, cada cargadero carga lo que da la zona donde lo pones. Llega hasta allí con una curva, ponle nombre a la vía y manda trenes.</li><li><b>Atraviesa los montes o rodéalos.</b> Donde el monte es alto, la vía va en túnel, y donde es bajo se abre una trinchera. Sale solo al tenderla. Para rodear, haz el camino con varias curvas por lo llano. En una ladera no se puede poner un edificio.</li><li><b>Mira por donde quieras.</b> Arrastra para moverte y usa la rueda o dos dedos para acercarte. Con el botón derecho, o moviendo dos dedos a la vez, se gira. «Cámara» cambia de punto de vista y «Plano» enseña las vías desde arriba.</li></ol>`;
+const AYUDA = `<h2>Cómo se juega</h2><ol><li><b>Da entrada</b> a los trenes que esperan. Traen los vagones con los que se hace el pedido.</li><li><b>Muévete</b> manteniendo pulsado ◀ o ▶, o las flechas del teclado. Al soltar, frena.</li><li><b>Elige la vía</b> donde dejar cada tren con los botones de abajo, o toca las agujas una a una. Una aguja no se mueve si tiene un vehículo encima.</li><li><b>O que vaya sola.</b> Con «Mandar un tren» eliges un tren y una vía. Pone las agujas, da la vuelta donde haga falta y, al llegar, se para, engancha lo que haya, suelta sus vagones, o los carga o los vacía si hay un cargadero. A las vías se les pone nombre en «Construir».</li><li><b>Que lo repita.</b> Dale varias paradas, como cargar en la mina y vaciar en la playa, y dará vueltas hasta que lo pares. Si le falta algo, espera y te lo dice.</li><li><b>Lleva a la gente.</b> El pueblo da viajeros, como la mina da carbón, y ya tiene estación: haz que pase una vía por ella y pon otra lejos, al lado de una vía, o únela con la de otro pueblo. Trae un tren de viajeros desde «Zonas», mándalo de una a otra y, si lo llevas tú, para en el andén y abre las puertas.</li><li><b>Lleva a cada zona lo que pide.</b> Cada una pide algo que dan las demás, como carbón para los hornos de la acería. En «Zonas» ves qué quiere, quién lo da y qué te falta, y puedes traer vagones vacíos para llevarlo.</li><li><b>Varios a la vez.</b> Puedes mandar más trenes y llevar tú otro mientras tanto. Cada uno reserva su camino, y si dos coinciden, o si sus vías se cruzan, uno espera a que pase el otro. Un cruce cerrado lleva un aro naranja en el plano. Abajo ves adónde va cada uno y a qué espera.</li><li><b>Engancha</b> acercándote despacio: al tocar un vagón, queda unido. <b>Suelta</b> tocando el punto blanco que hay entre dos vagones, con el tren parado.</li><li><b>Junta los vagones del pedido</b> en la vía que quieras. Los que sirven llevan un borde amarillo y su número. Si el pedido es de viajeros, se hace igual con coches de primera, de segunda y con cafetería.</li><li><b>Carga los vagones vacíos.</b> Llévalos debajo del silo o al lado de la grúa que tenga lo que necesitas. El tren se para solo en el sitio y abajo salen los botones para cargar. Si el vagón se mueve antes de acabar, se queda como estaba.</li><li><b>Para acabar</b>, pon una locomotora de línea delante, a la derecha del tren, y da la salida. Las agujas tienen que llevar a la línea. Una locomotora sola se puede ir cuando quieras.</li><li><b>Construye</b> tus vías y pon edificios con el botón «Construir». Es gratis y se puede deshacer. Con «Curva» unes dos puntos lejanos. En el puente giratorio una locomotora da media vuelta, y en la cochera se guarda.</li><li><b>Une las zonas.</b> Si has elegido un mundo, cada cargadero carga lo que da la zona donde lo pones. Llega hasta allí con una curva, ponle nombre a la vía y manda trenes.</li><li><b>Atraviesa los montes o rodéalos.</b> Donde el monte es alto, la vía va en túnel, y donde es bajo se abre una trinchera. Sale solo al tenderla. Para rodear, haz el camino con varias curvas por lo llano. En una ladera no se puede poner un edificio.</li><li><b>Cuenta con las cuestas.</b> El suelo sube y baja, y la vía con él. En el plano, cada línea fina son cinco metros más de altura, y al tender una vía ves lo que sube. Cuesta arriba un tren cargado tarda más en coger velocidad, pero ninguno se queda parado. Junto a la velocidad ves la cuesta que lleva tu tren: «↗ 12‰» es que sube 12 metros en un kilómetro.</li><li><b>Mira por donde quieras.</b> Arrastra para moverte y usa la rueda o dos dedos para acercarte. Con el botón derecho, o moviendo dos dedos a la vez, se gira. «Cámara» cambia de punto de vista y «Plano» enseña las vías desde arriba.</li></ol>`;
 function verTrenes() {
   const p = E.pedido;
   const varios = CUALES(p)[1], deViajeros = t => `<section class="tren"><h3>Tren ${t.numero}, de viajeros</h3><p>${esc(t.loco)}${t.electrica ? ', eléctrico: solo va por vías con catenaria' : ''}. ${t.plazas} plazas, ${Math.round(t.largo)} m.</p><button class="p" data-e="${t.numero}">Dar entrada al tren ${t.numero}</button></section>`;
@@ -231,7 +234,7 @@ function verTrenes() {
 /** Los trenes de viajeros que pueden venir. Traen la gente que suba en las estaciones, no la suya. */
 function traerViajeros() {
   const l = JSON.parse(J.TrenesDeViajeros()), sin = pueblo() ? E.estaciones.some(e => e.sirve) ? '' : 'Todavía no tienes ninguna estación. ' : 'En este mundo no hay ningún pueblo, así que no subirá nadie. ';
-  abrir(`<h2>Traer un tren de viajeros</h2><p>${sin}Los eléctricos necesitan catenaria en todo el camino.</p>${E.caben_viajeros ? `<div class="fila orden">${l.map(t => `<button data-j="${t.id}">${esc(t.nombre)}<small>${t.plazas} plazas, ${Math.round(t.largo)} m${t.electrica ? ', eléctrico' : ''}</small></button>`).join('')}</div>` : '<p>Ya esperan tres. Dales entrada antes de traer otro.</p>'}<div class="fila"><button data-c>Volver</button></div>`);
+  abrir(`<h2>Traer un tren de viajeros</h2><p>${sin}Los eléctricos necesitan catenaria en todo el camino.</p>${E.caben_viajeros ? Object.entries({ cercanias: 'Cercanías y media distancia', rapidos: 'AVE y otros rápidos', locomotora: 'Con locomotora' }).map(([g, titulo]) => `<p>${titulo}</p><div class="fila orden">${l.filter(t => t.grupo === g).map(t => `<button data-j="${t.id}">${esc(t.nombre)}<small>${t.plazas} plazas, ${Math.round(t.largo)} m${t.electrica ? ', eléctrico' : ''}</small></button>`).join('')}</div>`).join('') : '<p>Ya esperan tres. Dales entrada antes de traer otro.</p>'}<div class="fila"><button data-c>Volver</button></div>`);
 }
 const barra = (a, b) => `<i class="barra"><u style="width:${Math.min(100, 100 * a / b)}%"></u></i>`, loQuePide = z => z.necesita.find(n => n.id === z.pide);
 /** «4 vagones de carbón». Lo que pide puede ser algo de una partida vieja que ya no necesita. */
@@ -248,12 +251,12 @@ function verZonas() {
 function verZona(i) {
   const z = E.zonas[i], n = loQuePide(z), otras = z.necesita.filter(o => o !== n), da = m => { const l = quienDa(m); return l.length ? `${l.length > 1 ? 'Lo dan' : 'Lo da'} ${esc(lista(l.map(q => `«${q}»`)))}.` : '' };
   const falta = n && (n.se_carga && n.se_vacia ? 'Ya tienes dónde cargarlo y dónde vaciarlo.' : `${n.se_carga || n.se_vacia ? `Falta un edificio ${n.se_carga ? 'aquí, para vaciarlo' : 'allí, para cargarlo'}` : 'Faltan dos edificios, uno allí para cargarlo y otro aquí para vaciarlo'}: ${esc(lista(n.con).toLowerCase())}. ${n.se_carga || n.se_vacia ? 'Se pone' : 'Se ponen'} junto a una vía, en «Construir».`);
-  abrir(`<h2>${esc(z.nombre)}</h2><p>Da <b>${esc(loQueDa(vias.mundo.zonas[i]))}</b>.${z.pueblo ? ` Viven ${personas(z.habitantes)}. ${z.viajeros ? `Han viajado ${z.viajeros}` : 'Aún no ha viajado nadie'}.` : ''}</p>${z.pueblo ? verEstaciones() : ''}
+  abrir(`<h2>${esc(z.nombre)}</h2><p>Da <b>${esc(loQueDa(vias.mundo.zonas[i]))}</b>.${z.pueblo ? ` Viven ${personas(z.habitantes)}. ${z.viajeros ? `Han viajado ${z.viajeros}` : 'Aún no ha viajado nadie'}.` : ''}</p>${z.pueblo ? verEstaciones(z) : ''}
   ${z.pide ? `<h3>Pide ${cuanto(z)}</h3><p>${n ? `Para ${esc(n.para)}. ` : ''}${z.llevados ? `Tiene ${z.llevados}.` : 'Aún no tiene ninguno.'}${z.cumplidos ? ` Pedidos completos: ${z.cumplidos}.` : ''}</p>${barra(z.llevados, z.vagones)}<p>${da(z.pide)} ${falta ?? ''}</p>${E.caben ? `<div class="fila"><button data-v="${z.pide}" data-n="${z.vagones - z.llevados}">Traer vagones vacíos para llevarlo</button></div>` : '<p class="nota">Para traer vagones vacíos, da entrada antes a alguno de los trenes que esperan.</p>'}` : `<p>${E.zonas.length > 1 ? 'No le hace falta nada de lo que dan las demás zonas.' : 'No pide nada, porque en este mapa no hay más zonas.'}</p>`}
   ${otras.length ? `<h3>Luego pedirá</h3><p>Si se lo llevas ya, lo guarda.</p><ul class="paradas sin">${otras.map(o => `<li><span>${esc(o.nombre[0].toUpperCase() + o.nombre.slice(1))}<small>Para ${esc(o.para)}. ${da(o.id)}${o.guarda ? ` Guarda ${o.guarda === 1 ? '1 vagón' : o.guarda + ' vagones'}.` : ''}</small></span></li>`).join('')}</ul>` : ''}
   <div class="fila">${E.zonas.length > 1 ? '<button data-a="zonas">Todas las zonas</button>' : ''}<button data-a="ir" data-x="${i}">Ver en el mapa</button>${z.pueblo ? '<button data-a="viajeros">Traer un tren de viajeros</button>' : ''}<button class="p" data-c>Volver</button></div>`);
 }
-const verEstaciones = () => `<h3>Estaciones</h3>${E.estaciones.length ? `<ul class="paradas sin">${E.estaciones.map(e => `<li><span>${esc(e.nombre)}<small>${e.falta ? `No funciona: ${e.falta}` : `${e.esperan ? `esperan ${e.esperan}` : 'no espera nadie'}${e.nombre_via ? `, en ${esc(e.nombre_via)}` : ''}`}</small></span><button data-i="${e.edificio}">Ver</button></li>`).join('')}</ul>` : ''}${E.estaciones.filter(e => e.sirve).length < 2 ? '<p>Hacen falta dos con vía: la del pueblo, que ya está puesta, y otra donde quieras. En «Construir», tiende una vía que pase por la primera y pon la otra con «Edificios».</p>' : ''}`;
+const verEstaciones = z => `<h3>Estaciones</h3>${E.estaciones.length ? `<ul class="paradas sin">${[...E.estaciones].sort((a, b) => (b.pueblo === z.nombre) - (a.pueblo === z.nombre)).map(e => `<li><span>${esc(e.nombre)}<small>${e.falta ? `No funciona: ${e.falta}` : `${e.esperan ? `esperan ${e.esperan}` : 'no espera nadie'}${e.nombre_via ? `, en ${esc(e.nombre_via)}` : ''}`}</small></span><button data-i="${e.edificio}">Ver</button></li>`).join('')}</ul>` : ''}${E.estaciones.filter(e => e.sirve).length < 2 ? `<p>Hacen falta dos con vía. ${E.zonas.filter(o => o.pueblo).length > 1 ? 'Cada pueblo ya tiene la suya: en «Construir», tiende una vía que pase por dos de ellas. También puedes poner otras con «Edificios».' : 'La del pueblo ya está puesta, y la otra va donde quieras: en «Construir», tiende una vía que pase por la primera y pon la otra con «Edificios».'}</p>` : ''}`;
 /** Viene un tren vacío con vagones que valen para esa mercancía. */
 function traerVagones(m, n) { const hay = J.PedirVagones(m, n); refrescar(); guardar(); cerrar(); aviso(hay ? `Viene un tren con ${hay} vagones vacíos para ${nombreDe(m).toLowerCase()}. Dale entrada en «Trenes esperando».` : 'Ya esperan tres trenes. Dales entrada antes de traer otro.', !hay) }
 /** Lleva la cámara a un punto, sin seguir a ningún tren. */
@@ -306,7 +309,7 @@ const COLOR_ZONA = { monte: '#4d8a3a', mina: '#5b5f63', cantera: '#b3ab9c', puer
 const alAzar = () => 1 + Math.floor(Math.random() * 2e9), lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l.join('');
 let paisajeDe = '', BOSQUE = [], primera = false, catalogoZonas = null, boceto = null;
 let plan = { zonas: ['monte', 'mina', 'pueblo'], tamano: 'pequeno', escarpado: 40, playa: true, semilla: alAzar(), ...leer('mundo', {}) };
-const TERRENO = [[0, 'Llano', 'sin un solo monte'], [30, 'Con lomas', 'algún túnel corto si vas derecho'], [70, 'Montañoso', 'hay que elegir: túnel o rodeo'], [100, 'Muy escarpado', 'montes altos por todas partes']], terreno = () => { const [, a, b] = TERRENO.find(t => plan.escarpado <= t[0]); return `<b>${a}</b>: ${b}` };
+const TERRENO = [[0, 'Llano', 'ni montes ni cuestas'], [30, 'Con lomas', 'cuestas suaves y algún túnel corto'], [70, 'Montañoso', 'cuestas que se notan, y elegir entre túnel o rodeo'], [100, 'Muy escarpado', 'cuestas duras y montes altos por todas partes']], terreno = () => { const [, a, b] = TERRENO.find(t => plan.escarpado <= t[0]); return `<b>${a}</b>: ${b}` };
 /** Lo que ha puesto el juego en las zonas, que no es parte de la playa de vías. */
 const deZona = o => o.de_zona || o.grupo === 'Industrias' || o.grupo === 'Pueblo';
 const enSuelo = (s, celda = CELDA, paso = PASO) => [s.x * celda, s.fila * paso, s.hasta_x * celda, s.hasta_fila * paso];
@@ -339,51 +342,64 @@ function pintarPaisaje(c, m, t, celda, paso) {
 }
 /** Lo que está pidiendo una zona del mapa, en pocas palabras. */
 const encargo = v => { const z = E?.zonas[vias.mundo.zonas.indexOf(v)]; return z?.pide ? `Pide ${nombreDe(z.pide).toLowerCase()}: ${z.llevados} de ${z.vagones}` : '' };
+/** El nombre de una zona y, si no está a la altura de la playa, cuánto sube o baja. */
+const conAltura = v => v.nombre + (v.alto ? `, ${v.alto > 0 ? '+' : '−'}${Math.abs(v.alto)} m` : '');
 function letrerosDeZona(c, z) {
   c.textAlign = 'left'; c.lineJoin = 'round';
   for (const v of vias.mundo.zonas) {
     const [a, b, d, e] = enSuelo(v); c.strokeStyle = '#ffffff99'; c.lineWidth = 2 / z; c.setLineDash([10 / z, 7 / z]); c.strokeRect(a, b, d - a, e - b); c.setLineDash([]); if (z > 5) continue;
     const L = Math.min(17 / z, 60), x = Math.max(a, Math.min(cam.x - ancho() / 2 / z, d - 90 / z)) + 8 / z, y = b + L * 1.25; c.lineWidth = 4 / z; c.strokeStyle = '#ffffffd9'; c.fillStyle = '#25282a';
-    for (const [t, f, k] of [[v.nombre, 700, 0], ...z > .45 ? [['Da ' + loQueDa(v), 600, 1]] : [], ...z > .3 && encargo(v) ? [[encargo(v), 600, z > .45 ? 2 : 1]] : []]) { c.font = `${f} ${k ? L * .82 : L}px Barlow,sans-serif`; c.strokeText(t, x, y + k * L * 1.1); c.fillText(t, x, y + k * L * 1.1) }
+    for (const [t, f, k] of [[conAltura(v), 700, 0], ...z > .45 ? [['Da ' + loQueDa(v), 600, 1]] : [], ...z > .3 && encargo(v) ? [[encargo(v), 600, z > .45 ? 2 : 1]] : []]) { c.font = `${f} ${k ? L * .82 : L}px Barlow,sans-serif`; c.strokeText(t, x, y + k * L * 1.1); c.fillText(t, x, y + k * L * 1.1) }
   }
 }
 function elegirMundo() {
   catalogoZonas ??= JSON.parse(J.Zonas()); plan.zonas = plan.zonas.filter(z => catalogoZonas.zonas.some(o => o.id === z));
+  const cuantos = Math.max(...catalogoZonas.tamanos.map(t => t.pueblos)), donde = n => { const l = catalogoZonas.tamanos.filter(t => t.pueblos >= n).map(t => t.nombre.toLowerCase()); return l.length === catalogoZonas.tamanos.length ? 'en cualquier mapa' : l.length > 1 ? `mapa ${l.join(' o ')}` : `solo mapa ${l[0]}` };
   const uno = (k, v, si, t, p) => `<button data-m="${k}" data-x="${v}" aria-pressed="${si}">${t}<small>${p}</small></button>`, km = m => (m / 1000).toLocaleString('es', { maximumFractionDigits: 1 });
   abrir(`<h2>Elige tu mundo</h2><div class="dos"><div><p>Lo que hay en el mapa. Cada zona da unas cosas y pide otras que dan las demás. Tú pones las vías y los cargaderos, que solo cargan en la zona de su mercancía.</p>
   <div class="zonas">${catalogoZonas.zonas.map(z => `<button data-z="${z.id}" aria-pressed="${plan.zonas.includes(z.id)}"><i style="background:${COLOR_ZONA[z.id]}"></i><span>${esc(z.nombre)}<small>${z.viajeros ? 'viajeros' : esc(lista(z.mercancias.map(m => m.nombre)))}</small></span></button>`).join('')}</div>
+  <div id="cuantos"><p>Cuántos pueblos</p><div class="fila orden tamanos">${Array.from({ length: cuantos }, (_, i) => uno('pueblos', i + 1, false, ['Uno', 'Dos', 'Tres'][i] ?? i + 1, donde(i + 1))).join('')}</div></div>
   <p>Tamaño del mapa</p><div class="fila orden tamanos">${catalogoZonas.tamanos.map(t => uno('tamano', t.id, plan.tamano === t.id, t.nombre, `${km(t.ancho)} × ${km(t.alto)} km<br>hasta ${t.zonas} zonas`)).join('')}</div>
   <p>Con qué se empieza</p><div class="fila orden">${uno('playa', '1', plan.playa, 'La playa de vías hecha', 'con sus vías y sus desvíos')}${uno('playa', '', !plan.playa, 'Solo la línea', 'la playa la haces tú')}</div></div>
   <div class="ver"><canvas id="boceto" aria-label="Cómo queda el mapa"></canvas><p id="escarpado-p">Cómo es el terreno. <span id="escarpado-es">${terreno()}</span></p><input type="range" id="escarpado" min="0" max="100" step="5" value="${plan.escarpado}" aria-labelledby="escarpado-p"><p id="porque" class="porque" role="status"></p><div class="fila"><button data-a="otro">Otro mapa</button></div><div id="pediran"></div></div></div>
   <div class="fila"><button class="p" data-a="mundo">${primera ? 'Empezar' : 'Borrar la partida y empezar'}</button><button data-a="sola">${primera ? 'Solo la playa, sin zonas' : 'Borrarla y jugar sin zonas'}</button>${primera ? '' : '<button data-c>Volver</button>'}</div>`, null, 'mundo');
-  if (primera) $('dialogo').querySelector('[data-a=mundo]').focus({ preventScroll: true }); bosquejar();
+  marcarMundo(); if (primera) $('dialogo').querySelector('[data-a=mundo]').focus({ preventScroll: true }); bosquejar();
+}
+/** Cuántos pueblos se han elegido: es la única zona que se puede repetir. */
+const esPueblo = z => catalogoZonas.zonas.find(o => o.id === z)?.viajeros, pueblosDelPlan = () => plan.zonas.filter(esPueblo).length;
+/** Marca los botones con lo que se lleva elegido. */
+function marcarMundo() {
+  const D = $('dialogo'); D.querySelectorAll('[data-z]').forEach(o => o.ariaPressed = String(plan.zonas.includes(o.dataset.z))); $('cuantos').hidden = !pueblosDelPlan();
+  D.querySelectorAll('[data-m]').forEach(o => { const { m, x } = o.dataset; o.ariaPressed = String(m === 'tamano' ? plan.tamano === x : m === 'pueblos' ? pueblosDelPlan() === +x : plan[m] === !!x) });
 }
 function eligeMundo(b) {
-  const { z, m, x } = b.dataset, caben = t => catalogoZonas.tamanos.find(o => o.id === t).zonas, dice = t => $('porque').textContent = t; dice('');
-  if (z) {
-    if (plan.zonas.includes(z)) plan.zonas = plan.zonas.filter(o => o !== z);
-    else {      // si no cabe, el mapa crece
-      const t = catalogoZonas.tamanos.find(o => o.zonas > plan.zonas.length && o.zonas >= caben(plan.tamano)); if (!t) return dice(`En un mapa caben ${plan.zonas.length} zonas. Quita una para poner otra.`);
-      plan.zonas.push(z); plan.tamano = t.id;
-    }
-  } else if (m === 'tamano') { if (caben(x) < plan.zonas.length) return dice(`En ese tamaño caben ${caben(x)} zonas y has elegido ${plan.zonas.length}.`); plan.tamano = x } else plan[m] = !!x;
-  const D = $('dialogo'); D.querySelectorAll('[data-z]').forEach(o => o.ariaPressed = String(plan.zonas.includes(o.dataset.z)));
-  D.querySelectorAll('[data-m]').forEach(o => o.ariaPressed = String(o.dataset.m === 'tamano' ? plan.tamano === o.dataset.x : plan[o.dataset.m] === !!o.dataset.x)); bosquejar();
+  const { z, m, x } = b.dataset, ficha = t => catalogoZonas.tamanos.find(o => o.id === t), dice = t => $('porque').textContent = t; dice('');
+  const pon = zonas => {      // si no caben, el mapa crece
+    const n = zonas.filter(esPueblo).length, t = catalogoZonas.tamanos.find(o => o.zonas >= Math.max(zonas.length, ficha(plan.tamano).zonas) && o.pueblos >= n); if (!t) return dice(`En un mapa caben ${Math.max(...catalogoZonas.tamanos.map(o => o.zonas))} zonas. Quita una para poner otra.`);
+    plan.zonas = zonas; plan.tamano = t.id; return true;
+  };
+  if (z) { if (plan.zonas.includes(z)) plan.zonas = plan.zonas.filter(o => o !== z); else if (!pon([...plan.zonas, z])) return }
+  else if (m === 'pueblos') { const p = plan.zonas.find(esPueblo); if (!pon([...plan.zonas.filter(o => o !== p), ...Array(+x).fill(p)])) return }
+  else if (m === 'tamano') {
+    const t = ficha(x), n = pueblosDelPlan(); if (t.zonas < plan.zonas.length) return dice(`En ese tamaño caben ${t.zonas} zonas y has elegido ${plan.zonas.length}.`);
+    if (t.pueblos < n) return dice(`En ese tamaño ${t.pueblos === 1 ? 'solo cabe un pueblo' : `caben ${t.pueblos} pueblos`} y has elegido ${n}.`); plan.tamano = x;
+  } else plan[m] = !!x;
+  marcarMundo(); bosquejar();
 }
 /** Inventa el mapa y lo enseña. Al cambiar algo se conserva la semilla, para que cambie lo menos posible. */
 function bosquejar(otro) {   // al mover la barra se llama muchas veces seguidas
   if (otro) plan.semilla = alAzar(); escribir('mundo', plan); boceto = JSON.parse(J.Boceto(plan.zonas.join(), plan.tamano, plan.semilla, plan.escarpado, plan.playa));
   const b = boceto, t = b.terreno, X = t.x_min * b.celda - 60, Y = t.fila_min * b.fila - 90, W = (t.x_max - t.x_min) * b.celda + 120, H = (t.fila_max - t.fila_min) * b.fila + 180, cv = $('boceto'), c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
   cv.style.aspectRatio = `${W} / ${H}`; const w = cv.clientWidth, k = w / W; cv.width = Math.round(w * dpr); cv.height = Math.round(H * k * dpr); c.setTransform(dpr * k, 0, 0, dpr * k, -X * k * dpr, -Y * k * dpr);
-  c.fillStyle = '#8f9c5c'; c.fillRect(X, Y, W, H); const R = leerRelieve(J.Relieve(true), b.celda); pintarMontes(c, R); pintarPaisaje(c, b.mundo, t, b.celda, b.fila);
+  c.fillStyle = '#8f9c5c'; c.fillRect(X, Y, W, H); const R = leerRelieve(J.Relieve(true), b.celda); pintarCuestas(c, leerCuestas(J.Cuestas(true), b.celda), k, 10); pintarMontes(c, R); pintarPaisaje(c, b.mundo, t, b.celda, b.fila);
   for (const [x, y] of [...plantar(b.mundo), ...arbolesDeMonte(R)].filter((_, i) => !(i % 5))) { c.fillStyle = '#4d6b35'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill() }
   c.fillStyle = '#54595d'; for (const h of b.huellas) c.fillRect(h[0], h[1], h[2] - h[0], h[3] - h[1]);
   c.strokeStyle = '#25282a'; c.lineWidth = 1.6 / k; c.lineCap = 'round'; c.beginPath(); for (const l of [...b.lineas, [b.salida.x * b.celda, b.salida.fila * b.fila, X + W, b.salida.fila * b.fila]]) for (const [p, q, r, s] of trozos(l)) { c.moveTo(p, q); c.lineTo(r, s) } c.stroke();
   for (const z of b.mundo.zonas) { const [p, q, r, s] = enSuelo(z, b.celda, b.fila); c.strokeStyle = COLOR_ZONA[z.tipo]; c.lineWidth = 3 / k; c.strokeRect(p, q, r - p, s - q) }
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); for (const z of b.mundo.zonas) { const [p, q, r, s] = enSuelo(z, b.celda, b.fila), y = ((q + s) / 2 - Y) * k + 4; c.font = '700 13px Barlow,sans-serif'; const l = c.measureText(z.nombre).width / 2 + 4; rotulo(c, z.nombre, Math.max(l, Math.min(w - l, ((p + r) / 2 - X) * k)), y, '700 13px Barlow,sans-serif') }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); for (const z of b.mundo.zonas) { const [p, q, r, s] = enSuelo(z, b.celda, b.fila), y = ((q + s) / 2 - Y) * k + 4; c.font = '700 13px Barlow,sans-serif'; const l = c.measureText(conAltura(z)).width / 2 + 4; rotulo(c, conAltura(z), Math.max(l, Math.min(w - l, ((p + r) / 2 - X) * k)), y, '700 13px Barlow,sans-serif') }
   const pide = b.mundo.zonas.map(z => [z.nombre, z.necesita.map(n => n.nombre.toLowerCase())]), nada = pide.filter(p => !p[1].length).map(p => p[0]);
   $('pediran').innerHTML = pide.length > 1 ? `<h3>Lo que pedirá cada una</h3><ul>${pide.filter(p => p[1].length).map(p => `<li><b>${esc(p[0])}:</b> ${esc(lista(p[1]))}</li>`).join('')}</ul>${nada.length ? `<p class="nota">${esc(lista(nada))} no ${nada.length > 1 ? 'pedirán' : 'pedirá'} nada: las otras zonas no dan lo que necesita${nada.length > 1 ? 'n' : ''}.</p>` : ''}` : pide.length ? '<p class="nota">Con una zona más, se pedirán cosas la una a la otra.</p>' : '';
-  if (catalogoZonas.zonas.some(z => z.viajeros && plan.zonas.includes(z.id))) $('pediran').innerHTML += '<p class="nota">Con el pueblo, uno de cada tres trenes que tendrás que formar será de viajeros.</p>';
+  { const n = pueblosDelPlan(); if (n) $('pediran').innerHTML += `<p class="nota">${n > 1 ? 'Si unes las estaciones de los pueblos con una vía, la gente irá de uno a otro. ' : ''}Uno de cada tres trenes que tendrás que formar será de viajeros.</p>` }
   { const p = b.lineas.flat(), xs = p.filter((_, i) => !(i % 2)); rotulo(c, plan.playa ? 'Playa de vías' : 'Línea', ((Math.min(...xs) + Math.max(...xs)) / 2 - X) * k, (-Y) * k - 7, '700 13px Barlow,sans-serif') }
 }
 
@@ -450,14 +466,14 @@ function obraSuelta(px, py) {
   else { const p = piezaEn(px, py), o = !p && que === 'quitar' ? edificioEn(px, py) : -1; if (o >= 0) { J.QuitarObjeto(o); sonar('soltar'); cambiado(); return pintarObra() } if (!p) return aviso('Ahí no hay nada que cambiar.'); r = JSON.parse(J.ObraEnVia(que, p.id)); if (!r.error) ultima = null }
   if (r.error) return aviso(r.error + '.', true);
   sonar(que === 'quitar' ? 'soltar' : 'enganche'); cambiado(); pintarObra();
-  if (r.tunel && (que === 'tender' || que === 'curva')) aviso(`Vía tendida, con ${TUNEL(r.tunel)}.`);
+  if (que === 'tender' || que === 'curva') { const q = cuestaDe(r, de)?.texto, t = r.tunel && TUNEL(r.tunel); if (q || t) aviso(`Vía tendida${t ? `, con ${t}` : ''}${q ? '. ' + q[0].toUpperCase() + q.slice(1) : ''}.`) }
   if (que === 'electrificar') aviso(r.hilo ? 'Catenaria puesta.' : 'Catenaria quitada.');
 }
 
 /** Al poner una estación, si ya sirve o qué le falta. */
 function avisoDeEstacion() {
   const e = E.estaciones.findLast(e => e.edificio === vias.objetos.length - 1) ?? E.estaciones[E.estaciones.length - 1], [a, , b] = vias.objetos[e.edificio].anden ?? [0, 0, 0]; if (!e.sirve) return aviso(`Estación puesta, pero aún no funciona: ${e.falta}.`, true);
-  aviso(`Estación de «${e.nombre}», con un andén de ${Math.round(b - a)} m.${pueblo() && !e.pueblo && !E.estaciones.some(o => o.pueblo) ? ' Falta otra en el pueblo.' : ''}`);
+  aviso(`Estación de «${e.nombre}», con un andén de ${Math.round(b - a)} m.${pueblo() && !e.pueblo && !E.estaciones.some(o => o.pueblo) ? ` Falta otra en ${E.zonas.filter(z => z.pueblo).length > 1 ? 'un' : 'el'} pueblo.` : ''}`);
 }
 let bautizo = null;   // la pieza de vía a la que se le pone nombre
 function pedirNombre(p) {
@@ -478,7 +494,7 @@ let camara = 0, fosos = '', quienes = '';   // quienes: la gente de los andenes 
 const seVen = n => n <= 6 ? n : Math.min(16, 6 + Math.round((n - 6) / 6));
 function vias3d() {
   E3.montar(JSON.parse(J.Escena()), JSON.parse(J.Rotulos()));
-  const f = vias.objetos.filter(o => o.foso).map(o => [o.x * CELDA, o.fila * PASO, o.foso + .3]), k = JSON.stringify([f, paisajeDe]); if (k !== fosos) { fosos = k; E3.terreno(vias.terreno, CELDA, f, vias.mundo && { mar: vias.mundo.mar, muelle: vias.mundo.zonas.filter(z => z.tipo === 'puerto').map(z => { const [a, , d] = enSuelo(z); return z.girada ? [d - 579, d - 3] : [a + 3, a + 579] })[0], orilla: ORILLA, relieve: RELIEVE, bosque: BOSQUE, suelos: vias.mundo.suelos.map(s => [SUELO[s.tipo], ...enSuelo(s), borde(s)]) }) }
+  const f = vias.objetos.filter(o => o.foso).map(o => [o.x * CELDA, o.fila * PASO, o.foso + .3]), k = JSON.stringify([f, paisajeDe]); if (k !== fosos) { fosos = k; E3.terreno(vias.terreno, CELDA, f, vias.mundo && { mar: vias.mundo.mar, muelle: vias.mundo.zonas.filter(z => z.tipo === 'puerto').map(z => { const [a, , d] = enSuelo(z); return z.girada ? [d - 579, d - 3] : [a + 3, a + 579] })[0], orilla: ORILLA, relieve: RELIEVE, cuestas: CUESTAS, bosque: BOSQUE, suelos: vias.mundo.suelos.map(s => [SUELO[s.tipo], ...enSuelo(s), borde(s)]) }) }
   const linea = vias.salida; E3.levantar(RAYAS, TUNELES); E3.despejar([...RAYAS.slice(0, -1).flatMap(g => trozos(g.pts.flat())), [linea.x * CELDA, linea.fila * PASO, T.x1 + 340, linea.fila * PASO]], vias.objetos.filter(o => !deZona(o)).flatMap(o => o.huella), vias.objetos.filter(deZona).flatMap(o => o.huella));
 }
 function trenes3d() {
@@ -615,7 +631,10 @@ $('zonas').onclick = () => listo && verZonas(); $('salida').onclick = () => list
 $('trenes').onclick = () => listo && (E.esperan.length ? verTrenes() : (J.PedirTren(), refrescar(), guardar(), verTrenes())); $('mandar').onclick = () => listo && mandar(); $('construir').onclick = () => listo && construir(true);
 $('vias').onclick = e => { const v = e.target.dataset.v; if (v && listo) ruta(v) };
 let velPintada = '';   // la del tren que va solo, si es el que se mira; si no, la que pide el jugador
-function pintaVel() { const k = E?.viaje?.velocidad ?? rapidez, h = [5, 15, 30, ...vias?.velocidad > 30 ? [vias.velocidad] : []].map(v => `<button data-k="${v}" aria-pressed="${v === k}" aria-label="${v} kilómetros por hora">${v}</button>`).join(''); if (h !== velPintada) $('velocidades').innerHTML = velPintada = h }
+function pintaVel() {
+  if (!vias) return; const corre = E?.sitios?.[E.conducida]?.corre ?? 0, hay = [5, 15, 30, ...vias.velocidad > 30 ? [vias.velocidad] : [], ...corre > vias.velocidad ? [vias.recta] : []], k = Math.min(E?.viaje?.velocidad ?? rapidez, hay[hay.length - 1]);   // la última es lo que pueda ese tren en las rectas largas
+  const h = hay.map(v => { const n = Math.min(v, Math.max(corre, vias.velocidad)); return `<button data-k="${v}" aria-pressed="${v === k}" aria-label="${n} kilómetros por hora${v > vias.velocidad ? ' en las rectas largas' : ''}">${n}</button>` }).join(''); if (h !== velPintada) $('velocidades').innerHTML = velPintada = h;
+}
 $('velocidades').onclick = e => { const k = +e.target.dataset.k; if (!k) return; if (E?.viaje) { J.VelocidadDelViaje(k); E.viaje.velocidad = k } else { rapidez = k; if (hacia) mover(hacia) } pintaVel() };
 addEventListener('keydown', e => {
   if (!$('dialogo').hidden) { if (e.key === 'Escape') cerrar(); else if (e.key === 'Enter' && e.target.id === 'nombre') nombrar(); return }
@@ -626,13 +645,14 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if ((e.key === 'ArrowLeft' && hacia < 0) || (e.key === 'ArrowRight' && hacia > 0)) mover(0) });
 addEventListener('blur', () => mover(0));
+function pintaCuesta() { const o = $('cuesta'), n = Math.abs(cuesta), t = n < 2 ? '' : `${cuesta > 0 ? '↗' : '↘'} ${n}‰`; if (o.textContent === t) return; o.textContent = t; o.title = o.ariaLabel = t && `${cuesta > 0 ? 'Sube' : 'Baja'} ${n} metros por kilómetro` }
 document.addEventListener('visibilitychange', () => { if (document.hidden && listo) { mover(0); guardar() } });
 
 // ---- tiempo
 // Van en el mismo orden que E.vehiculos: de cada uno, su extremo 2 y su extremo 1, con las uniones de sus coches en medio.
 function colocar(r) {
-  vel = r[0]; libre = r[1]; sentido = r[2]; pos = [];
-  for (let i = 3; i < r.length;) {
+  vel = r[0]; libre = r[1]; sentido = r[2]; cuesta = Math.round(r[3]); pos = [];
+  for (let i = 4; i < r.length;) {
     const q = []; let bajo = true; for (let n = r[i++]; n--; i += 2) { const t = tramos[r[i]], s = r[i + 1]; q.push(punto(GEO[t.id], s)); bajo &&= t.tuneles.some(([a, b]) => s > a && s < b) }
     pos.push(Object.assign([...q[0], ...q[q.length - 1]], { puntos: q, bajo }));
   }
@@ -651,7 +671,7 @@ function avanzar(dt) {
       else if (tipo === 'TrabajoDeOtro') { if (E.viaje?.trabaja) sonar('hecho') }
       else if (AVISOS[tipo]) { const mal = tipo === 'CargaInterrumpida' || tipo === 'SalidaAntesDeTiempo'; sonar(mal ? 'mal' : 'hecho'); aviso(AVISOS[tipo], mal); if (vel < .01) guardar() }
       else if (tipo === 'Enganche') sonar('enganche'); else if (tipo !== 'Parada') { sonar('golpe'); aviso(`Golpe a ${Math.round(kmh)} km/h. Hasta 5 es suave.`, true) }
-      else if (motivo === 'AgujaEnContra') aviso('La aguja está en contra. Cámbiala para seguir.');
+      else if (motivo === 'Cruce') aviso('Hay algo encima del cruce: por ahí no se puede pasar.', true); else if (motivo === 'AgujaEnContra') aviso('La aguja está en contra. Cámbiala para seguir.');
       else if (motivo === 'SinCatenaria') aviso('Aquí se acaba la catenaria: una eléctrica no puede seguir.', true); else if (motivo === 'FinDeLinea') aviso('Fin de la playa. Para que el tren se vaya, da la salida.');
     }
     if (nuevas.length) aviso(nuevas.slice(-3).join(' '));
@@ -676,7 +696,7 @@ function cuadro(t) {
     rumbo = hacia || (E.viaje && !E.viaje.espera) ? 1 : 0;   // si lo que se conduce tiene que moverse
     if (ido && (ido.t += real) > 9) { ido = null; if (en3d) trenes3d() } else if (ido && en3d) E3.mover(J.PosturasIda(.5 * 9 * ido.t ** 2), ido.ids);
     if (ido && en3d && !seguir) { const p = E3.sitio(ido.ids[ido.ids.length - 1]), c = E3.cam, k = 1 - Math.exp(-real * 5); if (p) { c.x += (p.x + 15 - c.x) * k; c.z += (p.z - c.z) * k } }   // la cámara lo acompaña
-    $('vel').textContent = Math.round(vel) + ' km/h'; motor(vel, rumbo);
+    $('vel').textContent = Math.round(vel) + ' km/h'; pintaCuesta(); motor(vel, rumbo);
     if (en3d && seguir) { const i = E.vehiculos.findIndex(v => v.id === E.conducida), p = pos[i], c = E3.cam; if (camara === 3) delante(); else if (camara === 4 && !obra) enCabina(real); if (p) { const k = 1 - Math.exp(-real * 4); const [ux, uy] = avance(p); c.x += ((p[0] + p[2]) / 2 + ux * c.d * .2 - c.x) * k; c.z += ((p[1] + p[3]) / 2 + uy * c.d * .2 - c.z) * k } }
     else if (seguir) { const i = E.vehiculos.findIndex(v => v.id === E.conducida), p = pos[i]; if (p) { const k = 1 - Math.exp(-real * 5); const [ux, uy] = avance(p); cam.x += ((p[0] + p[2]) / 2 + ux * ancho() / cam.z * .16 - cam.x) * k; cam.y += ((p[1] + p[3]) / 2 + uy * alto() / cam.z * .16 - cam.y) * k } }
     cam.x = Math.max(T.x0 - 20, Math.min(T.x1 + 20, cam.x)); cam.y = Math.max(T.y0 - 20, Math.min(T.y1 + 20, cam.y));
@@ -695,7 +715,7 @@ function hacerSuelo() { // el terreno se pinta una vez
   let n = 7; const a = () => (n = n * 16807 % 2147483647) / 2147483647;
   c.fillStyle = '#8f9c5c'; c.fillRect(X, Y, W, H);
   for (let i = 0; i < 9000; i++) { c.fillStyle = ['#849253', '#99a666', '#7d8b4e'][i % 3]; c.beginPath(); c.ellipse(X + a() * W, Y + a() * H, 2 + a() * 7, 1 + a() * 3, 0, 0, 7); c.fill() }
-  if (vias.mundo) { pintarMontes(c, RELIEVE); return pintarPaisaje(c, vias.mundo, vias.terreno, CELDA, PASO) }
+  if (vias.mundo) { pintarCuestas(c, CUESTAS, K); pintarMontes(c, RELIEVE); return pintarPaisaje(c, vias.mundo, vias.terreno, CELDA, PASO) }
   const cy = T.y1 + 24; c.fillStyle = '#6e6f70'; c.fillRect(X, cy, W, 13); c.fillStyle = '#d8d6cc'; for (let x = X; x < X + W; x += 12) c.fillRect(x, cy + 6.2, 6, .6);
   const nave = (x, y, w, h, col) => { c.fillStyle = '#0003'; c.fillRect(x + 4, y + 4, w, h); c.fillStyle = col; c.fillRect(x, y, w, h); c.fillStyle = '#0002'; c.fillRect(x, y + h / 2, w, h / 2); c.strokeStyle = '#0002'; c.lineWidth = .5; for (let i = 4; i < w; i += 4) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke() } };
   const arriba = T.y0 - 18; nave(-180, arriba - 26, 92, 26, '#b5583f'); nave(60, arriba - 20, 34, 20, '#8b9194'); nave(230, arriba - 34, 130, 34, '#9aa3a8'); nave(560, arriba - 24, 80, 24, '#7c868b');
@@ -718,7 +738,7 @@ function hacerVias() { // balasto y traviesas, cada vez que cambian las vías
   for (const g of RAYAS) { camino(c, g); c.strokeStyle = '#8b8478'; c.lineWidth = 3.8; c.stroke() }
   for (const g of RAYAS) { camino(c, g); c.strokeStyle = '#5b4632'; c.lineWidth = 2.7; c.setLineDash([.6, .7]); c.stroke(); c.setLineDash([]) }
 }
-const ACTIVO = '#ffd21f', RESERVADA = '#9aa3a8', CAMINO = '#1f6fc4';   // RESERVADA: una aguja por la que va a pasar un tren que va solo
+const ACTIVO = '#ffd21f', RESERVADA = '#9aa3a8', CAMINO = '#1f6fc4', CERRADO = '#e8502a';   // RESERVADA: una aguja por la que va a pasar un tren que va solo
 /** Por dónde va a ir cada tren que va solo, hasta donde pare o dé la vuelta. */
 function caminos(c, grueso) {
   c.strokeStyle = CAMINO; c.lineWidth = grueso; c.lineCap = 'butt'; c.lineJoin = 'round';
@@ -739,6 +759,19 @@ function andenes(c, z) {
   if (z > 2) for (const e of E.estaciones) (GENTE[e.id] ?? []).slice(0, seVen(e.esperan)).forEach(([, x, n], i) => { c.fillStyle = '#0004'; c.beginPath(); c.arc(x + .15, .2 - n, .5, 0, 7); c.fill(); c.fillStyle = ROPA[i % ROPA.length]; c.beginPath(); c.arc(x, -n, .48, 0, 7); c.fill() });
 }
 const TUNEL = m => `${Math.round(m).toLocaleString('es')} m de túnel`;
+/** Cómo sube o baja la vía que se está tendiendo, de donde se empezó a donde se va, y su perfil. Nada si es llana. */
+function cuestaDe({ perfil, largo, lineas }, de) {
+  if (!perfil || perfil.length < 2) return null; const [x, y] = enMetros(...de), l = lineas[lineas.length - 1], lejos = (a, b) => Math.hypot(a - x, b - y); if (lejos(lineas[0][0], lineas[0][1]) > lejos(l[l.length - 2], l[l.length - 1])) perfil = [...perfil].reverse();
+  const n = perfil.length - 1, max = Math.round(Math.max(...perfil.slice(1).map((v, i) => Math.abs(v - perfil[i]))) / largo * n * 1000), sube = Math.round(perfil[n] - perfil[0]); if (max < 2) return null;
+  return { perfil, texto: `${sube ? `${sube > 0 ? 'sube' : 'baja'} ${Math.abs(sube)} m` : 'sube y baja'}, con cuestas de ${max} milésimas` };
+}
+/** Lo que hay que saber de la vía que se está tendiendo, encima de donde acaba, en píxeles de la pantalla. */
+function rotuloDeObra(c, x, y) {
+  const p = obra.plan; if (p.error || obra.que === 'quitar' || obra.que === 'electrificar') return; const q = p.cuesta ??= cuestaDe(p, obra.de) ?? { texto: '' }, l = [q.texto && q.texto[0].toUpperCase() + q.texto.slice(1), p.tunel && TUNEL(p.tunel)].filter(Boolean), f = '700 16px Barlow,sans-serif'; if (!l.length) return;
+  c.font = f; const W = Math.max(...l.map(t => c.measureText(t).width)) / 2 + 8; x = Math.max(W, Math.min(ancho() - W, x)); l.forEach((t, i) => rotulo(c, t, x, y - 34 - i * 20, f)); if (!q.perfil) return;
+  const w = 150, h = 26, X = x - w / 2, Y = y - 58 - (l.length - 1) * 20, a = Math.min(...q.perfil), k = Math.min(h / Math.max(1, Math.max(...q.perfil) - a), 3), n = q.perfil.length - 1, alReves = obra.a[0] < obra.de[0]; c.beginPath(); q.perfil.forEach((v, i) => c.lineTo(X + w * (alReves ? 1 - i / n : i / n), Y - 4 - (v - a) * k)); c.lineJoin = 'round'; c.strokeStyle = '#ffffffd9'; c.lineWidth = 7; c.stroke();
+  c.save(); c.strokeStyle = '#25282a'; c.lineWidth = 2.5; c.stroke(); c.lineTo(alReves ? X : X + w, Y); c.lineTo(alReves ? X + w : X, Y); c.closePath(); c.fillStyle = '#25282a33'; c.fill(); c.restore();
+}
 function pintar() {
   const dpr = Math.min(2, devicePixelRatio || 1), w = ancho(), h = alto(), cv = ctx.canvas;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
@@ -764,6 +797,8 @@ function pintar() {
   for (const v of tramos) if (v.hilo) { for (const g of RAYAS) if (g.via === v) catenaria(c, g, z); if (v.salida) catenaria(c, RAYAS[RAYAS.length - 1], z) }
   if (!obra) caminos(c, Math.max(.9, 3 / z)); tuneles(c, z);
   for (const [x, y] of TOPERAS) { c.fillStyle = '#a81a18'; c.fillRect(x - .7, y - 1.6, 1.4, 3.2); c.fillStyle = '#fff'; c.fillRect(x - .7, y - .5, 1.4, 1) }
+  // Los cruces que están cerrados, porque hay algo encima o porque va a pasar un tren que va solo.
+  vias.cruces.forEach(([x, y], i) => { if (!E.cruces[i] || z < .35) return; c.beginPath(); c.arc(x, y, Math.max(4, 7 / z), 0, 7); c.strokeStyle = '#25282a'; c.lineWidth = Math.max(1.3, 4 / z); c.stroke(); c.strokeStyle = CERRADO; c.lineWidth = Math.max(.8, 2.4 / z); c.stroke() });
   // hacia dónde lleva cada desvío
   for (const k in DESVIOS) {
     if (z < 1) break; const R = Math.max(1.1, Math.min(2, 8 / z)), { x, y, recta, desviada, marca: [mx, my] } = DESVIOS[k], [id, ext] = E.agujas[k] ? desviada : recta, g = GEO[id], en = s => punto(g, ext === 'A' ? s : g.l - s);
@@ -780,7 +815,7 @@ function pintar() {
   E.vehiculos.forEach((v, i) => { if (!pos[i]) return; c.globalAlpha = pos[i].bajo ? .6 : 1; dibujarVehiculo(c, v, pos[i], { sirve: op.marcas ? v.sirve : 0, activa: v.id === E.conducida, z }); c.globalAlpha = 1 });
   if (ido) { const q = J.ExtremosIda(.5 * 9 * ido.t ** 2); ido.v.forEach((v, i) => dibujarVehiculo(c, v, q.slice(i * 4, i * 4 + 4), { z })) }
   if (obra?.plan) { const { error, lineas } = obra.plan; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = Math.max(2.4, 4 / z); for (const l of lineas ?? []) { c.beginPath(); trozos(l).forEach(([a, b, x, y], i) => { if (!i) c.moveTo(a, b); c.lineTo(x, y) }); c.stroke() } if (error) { const [x, y] = enMetros(...obra.a); c.font = `700 ${14 / z}px Barlow,sans-serif`; c.textAlign = 'center'; c.lineWidth = 5 / z; c.strokeStyle = '#a81a18'; c.strokeText(error, x, y - 26 / z); c.fillStyle = '#fff'; c.fillText(error, x, y - 26 / z) } }
-  if (obra?.plan?.tunel && !obra.plan.error && obra.que !== 'quitar') { const [x, y] = enMetros(...obra.a); c.lineJoin = 'round'; c.textAlign = 'center'; c.font = `700 ${15 / z}px Barlow,sans-serif`; c.lineWidth = 5 / z; c.strokeStyle = '#fff'; c.strokeText(TUNEL(obra.plan.tunel), x, y - 26 / z); c.fillStyle = '#25282a'; c.fillText(TUNEL(obra.plan.tunel), x, y - 26 / z) }
+  if (obra?.plan?.lineas) { const [x, y] = enMetros(...obra.a); c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0); rotuloDeObra(c, (x - cam.x) * z + w / 2, (y - cam.y) * z + h / 2); c.restore() }
   if (vel < .01 && !obra) for (const [x, y] of enganches()) { c.beginPath(); c.arc(x, y, Math.max(.6, 4.5 / z), 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#25282a'; c.lineWidth = 1.5 / z; c.stroke() }
   if (cursor && !dedos.size && !obra) ficha(...cursor);
   mapa();
@@ -820,9 +855,9 @@ function encima() {
   if (vel < .01 && !obra) for (const [x, y] of enganches()) { const p = P3(x, y, 1.1); if (!dentro(p) || p[2] > 300) continue; c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#25282a'; c.lineWidth = 1.5; c.stroke() }
   if (obra?.plan) {
     const { error, lineas, huella, anden } = obra.plan; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = error ? '#d11f1cdd' : obra.que === 'quitar' ? '#e87722dd' : '#1d9b4bdd'; c.lineWidth = Math.max(4, 2.4 * escala());
-    for (const [ax, ay, bx, by] of (lineas ?? []).flatMap(trozos)) { const a = P3(ax, ay), b = P3(bx, by); if (a && b) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke() } }
+    for (const [ax, ay, bx, by] of (lineas ?? []).flatMap(trozos)) { const n = CUESTAS ? Math.ceil(Math.hypot(bx - ax, by - ay) / 27) : 1; let a = P3(ax, ay); for (let i = 1; i <= n; i++) { const b = P3(ax + (bx - ax) * i / n, ay + (by - ay) * i / n); if (a && b) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke() } a = b } }
     c.lineWidth = 2; for (const [x0, y0, x1, y1] of [...huella ?? [], ...anden ? [anden] : []]) { const e = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => E3.aPantalla(x, y)); if (e.every(q => q)) { c.beginPath(); e.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.stroke() } }
-    if (obra.plan.tunel && !error && obra.que !== 'quitar') { const p = P3(...enMetros(...obra.a)); if (p) rotulo(c, TUNEL(obra.plan.tunel), p[0], p[1] - 34, '700 16px Barlow,sans-serif') }
+    if (lineas) { const p = P3(...enMetros(...obra.a)); if (p) rotuloDeObra(c, p[0], p[1]) }
     if (error) { const p = P3(...enMetros(...obra.a)); if (p) { c.font = '700 15px Barlow,sans-serif'; c.textAlign = 'center'; const l = c.measureText(error).width / 2 + 10, x = Math.max(l, Math.min(w - l, p[0])); c.lineWidth = 6; c.strokeStyle = '#a81a18'; c.strokeText(error, x, p[1] - 34); c.fillStyle = '#fff'; c.fillText(error, x, p[1] - 34) } }
   }
   if (cursor && !dedos.size && !obra) ficha(...cursor);

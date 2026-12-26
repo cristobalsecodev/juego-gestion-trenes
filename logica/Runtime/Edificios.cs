@@ -46,8 +46,6 @@ namespace Trenes.Logica
         /// <summary>Lo más lejos que puede quedar el tren del final de la vía para que una rampa lo alcance.</summary>
         const double AlcanceRampaM = 3;
         const double PasoM = 0.5, MargenParadaM = 0.3;
-        /// <summary>A un andén se llega más deprisa que a un cargadero: hay que empezar a frenar antes.</summary>
-        internal const double AntesDelAndenM = 400;
 
         readonly List<Faena> faenas = new List<Faena>();
         readonly List<(Trazado.Objeto cochera, Vehiculo locomotora)> guardadas = new List<(Trazado.Objeto, Vehiculo)>();
@@ -210,7 +208,7 @@ namespace Trenes.Logica
             var sitios = Cargaderos.Where(o => !Trazado.Ficha(o).AlFinal).ToList(); var puentes = Trazado.Objetos.Where(o => Trazado.Ficha(o).RadioM.HasValue).ToList();
             if (en != null) { bool Aqui(Trazado.Objeto o) => Corte.MetrosHasta(new[] { new Paso(en, true) }, 0, o.X, o.Fila).HasValue; sitios = sitios.Where(Aqui).ToList(); puentes = puentes.Where(Aqui).ToList(); }
             var andenes = Patio.CorteDe(marcha.Locomotora).Vehiculos.Any(v => v.Plazas > 0) ? Estaciones.Where(e => e.Sirve && (en == null || e.Via == en)).ToList() : new List<Estacion>();
-            if (sitios.Count + puentes.Count + andenes.Count == 0) return null; if (andenes.Count > 0) hastaM = Math.Max(hastaM, AntesDelAndenM);
+            if (sitios.Count + puentes.Count + andenes.Count == 0) return null;
             var (tren, camino) = Patio.PorDelante(marcha, hastaM); double? mejor = null;
             void Apuntar(double d) { if (d > MargenParadaM && d <= hastaM && !(mejor < d)) mejor = d; }
             foreach (var o in sitios)

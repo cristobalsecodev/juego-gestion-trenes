@@ -56,6 +56,28 @@ namespace Trenes.Logica
         /// <summary>La locomotora que va a pasar sola por un desvío o por una vía, y que por eso no se pueden tocar. Null si ninguna.</summary>
         public Vehiculo ReservadoPor(Nodo n) => marchas.FirstOrDefault(m => m.Reserva(n))?.Locomotora;
         public Vehiculo ReservadoPor(Tramo t) => marchas.FirstOrDefault(m => m.Reserva(t))?.Locomotora;
+        public Vehiculo ReservadoPor(Cruce x) => marchas.FirstOrDefault(m => m.Reserva(x))?.Locomotora;
+        /// <summary>Si hay algo encima de un cruce, por cualquiera de las dos vías.</summary>
+        public bool Ocupado(Cruce x) => cortes.Any(x.Pisa);
+        /// <summary>Si un tren va a dejar libre un cruce sin que nadie tenga que hacer nada: va solo, tiene su camino reservado y no acaba encima.</summary>
+        internal bool DePaso(Corte c, Cruce x) => Sola(c) is Marcha m && (m.CrucesDespues.Contains(x) || m.PorPasar.Any(q => q.Cruce == x)) && !m.PorPasar.Any(q => q.Cruce == x && q.SeQueda);
+        /// <summary>
+        /// Un tren que va solo se queda con unos cruces, si puede ser con todos. Si no, dice quién lo impide (null si son vagones sueltos) y si se va a quitar
+        /// solo. «Luego» son los que le harán falta después.
+        /// </summary>
+        internal (bool suyos, Vehiculo quien, bool dePaso) PedirCruces(Marcha m, List<Pasada> grupo, IEnumerable<Cruce> luego)
+        {
+            var tren = CorteDe(m.Locomotora); var mios = luego.Concat(grupo.Select(q => q.Cruce)).Distinct().ToList(); (bool, Vehiculo, bool)? espera = null;
+            foreach (var x in mios)
+            {
+                if (marchas.FirstOrDefault(o => o != m && o.Reserva(x)) is Marcha otra) { if (otra.PorPasar.Any(q => q.Cruce == x && q.SeQueda)) return (false, otra.Locomotora, false); espera = (false, otra.Locomotora, true); continue; }
+                // Si ya lo pisa él, no hay nada que esperar: tiene que quitarse.
+                if (x.Pisa(tren) || !(cortes.FirstOrDefault(c => c != tren && x.Pisa(c)) is Corte encima)) continue;
+                var quien = encima.lista.FirstOrDefault(v => Sola(encima)?.Locomotora == v) ?? encima.lista.FirstOrDefault(v => v == Conducida) ?? encima.lista.FirstOrDefault(v => v.EsLocomotora); if (!DePaso(encima, x)) return (false, quien, false); espera = (false, quien, true);
+            }
+            if (espera is var (a, b, c1)) return (a, b, c1);
+            foreach (var q in grupo) q.Suyo = true; m.CrucesDespues.UnionWith(luego); return (true, null, false);
+        }
 
         /// <summary>Cómo llamar a una locomotora. Si hay otra igual en las vías, lleva también su número, para saber de cuál se habla.</summary>
         public string NombreDe(Vehiculo l) => Vehiculos.Any(o => o != l && o.EsLocomotora && o.Locomotora.Nombre == l.Locomotora.Nombre) ? $"{l.Locomotora.Nombre} n.º {l.Id.TrimStart('v')}" : l.Locomotora.Nombre;
@@ -84,8 +106,17 @@ namespace Trenes.Logica
         /// <summary>Al cambiar las vías, siguen los mismos trenes con los mismos mandos.</summary>
         internal void Traer(Patio antes) { marchas.AddRange(antes.marchas); actual = antes.actual; }
 
+        /// <summary>Con otras vías puede haber cruces nuevos en el camino de un tren que va solo. Los que ya tenía reservados los conserva.</summary>
+        internal void RehacerCruces(Marcha m)
+        {
+            var antes = m.PorPasar.Where(q => q.Suyo).ToList(); bool luego = m.CrucesDespues.Count > 0; m.Cruces.Clear(); m.CrucesDespues.Clear(); if (luego) m.CrucesDespues.UnionWith(m.Despues.SelectMany(t => t.Cruces).Select(x => x.cruce)); if (m.Viaje?.etapa == null || m.Camino.Count == 0) return;
+            var c = DeCabeza(m, m.Sentido); int i = m.Camino.FindIndex(p => p.Tramo == c.camino[0].Tramo && p.Directo == c.camino[0].Directo); if (i < 0) return; var e = m.Viaje.etapa; double falta = e.MetrosM - (m.RecorridoM - m.Viaje.desdeM);
+            foreach (var (x, entra, libre) in Cruce.EnCamino(m.Camino.Skip(i), c.InicioM, c.LongitudM, falta)) m.Cruces.Add(new Pasada { Cruce = x, EntraM = m.RecorridoM + entra, LibreM = m.RecorridoM + libre, SeQueda = e.Ultima && libre > falta, Suyo = antes.Any(q => Math.Abs(q.EntraM - m.RecorridoM - entra) < 1) });
+        }
+
         public bool Libre(string tramo, double desdeM, double hastaM) =>
-            !cortes.SelectMany(c => c.Ocupacion()).Any(o => o.tramo.Id == tramo && o.desde < hastaM - Corte.Eps && o.hasta > desdeM + Corte.Eps);
+            !cortes.SelectMany(c => c.Ocupacion()).Any(o => o.tramo.Id == tramo && o.desde < hastaM - Corte.Eps && o.hasta > desdeM + Corte.Eps)
+            && !Red.Tramos[tramo].Cruces.Any(x => x.metros - x.cruce.MargenM < hastaM && x.metros + x.cruce.MargenM > desdeM && cortes.Any(c => x.cruce.Pisa(c, !x.otra)));
 
         public Corte CorteDe(Vehiculo v) => cortes.First(c => c.lista.Contains(v));
         public IEnumerable<Vehiculo> Vehiculos => cortes.SelectMany(c => c.lista);
@@ -147,11 +178,47 @@ namespace Trenes.Logica
                     double dt = Math.Min(t, paso), masa = c.MasaT, v = m.VelocidadMs; var l = m.Locomotora.Locomotora;
                     double empuje = m.Regulador * Fisica.EsfuerzoN(l, v);
                     double resistencia = masa * (v > 0 ? Fisica.ResistenciaRodarNt : Fisica.ResistenciaArranqueNt) + m.Freno * Fisica.FrenadaMax * masa * 1000;
-                    double tope = Math.Min(Red.Definicion.VelocidadMaxKmh, l.VelocidadMaxKmh) / 3.6;
-                    m.VelocidadMs = Math.Max(0, Math.Min(tope, v + (empuje - resistencia) / (masa * 1000) * dt));
+                    double tope = Math.Max(Tope(m, Fisica.FrenadaMax, v + 0.1), v - Fisica.FrenadaDeApuro * dt);
+                    m.VelocidadMs = Math.Max(0, Math.Min(tope, v + EnCuesta(m, (empuje - resistencia) / (masa * 1000), v) * dt));
                     if (m.VelocidadMs > 0) Desplazar(m, m.Sentido * m.VelocidadMs * dt, eventos);
                 }
             return eventos;
+        }
+
+        // Lo que cambia la velocidad con la cuesta, sabiendo lo que cambiaría en llano. Al frenar, los frenos de todo el tren ya cuentan con ella: se para
+        // en los mismos metros. Y subiendo, un tren que arranca en llano no se queda nunca parado: como poco, coge poco a poco la velocidad mínima.
+        double EnCuesta(Marcha m, double enLlano, double v)
+        {
+            if (m.Freno > 0) return enLlano; double sube = CuestaDe(m) * Fisica.G, r = enLlano - sube;
+            return sube > 0 && m.Regulador > 0 && enLlano > 0 && v < Fisica.VelocidadMinRampaKmh / 3.6 ? Math.Max(r, enLlano * 0.35) : r;
+        }
+        /// <summary>La cuesta que tiene un tren hacia donde va, en metros que sube por cada metro. Negativa si baja.</summary>
+        internal double CuestaDe(Marcha m) { double p = CorteDe(m.Locomotora).Pendiente(); return m.Locomotora.Girado == (m.Sentido > 0) ? -p : p; }
+        /// <summary>La del tren que se conduce, en milésimas.</summary>
+        public double CuestaMilesimas => Conducida == null ? 0 : CuestaDe(actual) * 1000;
+
+        /// <summary>
+        /// Lo más deprisa que puede ir ahora un tren, en m/s. En cualquier vía, lo que permitan ellas y el más lento de sus vehículos.
+        /// Cuando está entero en una recta larga puede ir a más, lo justo para que al frenar así llegue bien a donde se acaba. Las curvas
+        /// se respetan siempre, también a mano y sin ayuda. «Pedida» es a la que se quiere ir: si no es más que la de todas las vías, no hay que mirar la recta.
+        /// </summary>
+        internal double Tope(Marcha m, double frenadaMs2, double pedidaMs)
+        {
+            var c = CorteDe(m.Locomotora); double suya = c.lista.Min(v => v.VelocidadMaxKmh) / 3.6, normal = Red.Definicion.VelocidadMaxKmh / 3.6, recta = Math.Min(suya, Red.Definicion.VelocidadRectaKmh / 3.6);
+            if (recta <= normal || pedidaMs <= normal) return Math.Min(suya, normal);
+            if (!c.Ocupacion().All(o => o.tramo.Rectas.Any(r => r.desde <= o.desde + Corte.Eps && r.hasta >= o.hasta - Corte.Eps))) return normal;
+            double hasta = (recta * recta - normal * normal) / (2 * frenadaMs2); var (tren, camino) = PorDelante(m, hasta); double s = -tren.InicioM - tren.LongitudM;      // de la cabeza al principio de cada tramo
+            foreach (var p in camino)
+            {
+                if (s > hasta) break; double l = p.Tramo.LongitudM, desde = Math.Max(0, -s);
+                if (desde < l - Corte.Eps)
+                {
+                    double sigue = desde; foreach (var r in p.Tramo.Rectas) { double a = p.Directo ? r.desde : l - r.hasta, b = p.Directo ? r.hasta : l - r.desde; if (a <= desde + Corte.Eps && b > sigue) sigue = b; }
+                    if (sigue < l - Corte.Eps) return Math.Min(recta, Math.Sqrt(normal * normal + 2 * frenadaMs2 * Math.Max(0, s + sigue)));
+                }
+                s += l;
+            }
+            return recta;
         }
 
         /// <summary>
@@ -180,7 +247,7 @@ namespace Trenes.Logica
                     if (m.PararAlEnganchar) { m.Parar(); break; }
                     continue;
                 }
-                eventos.Add(new Evento(obs.motivo == Motivo.Topera && v > EngancheSuaveKmh ? TipoEvento.ChoqueTopera : TipoEvento.Parada, obs.motivo, v));
+                eventos.Add(new Evento((obs.motivo == Motivo.Topera || obs.motivo == Motivo.Cruce) && v > EngancheSuaveKmh ? TipoEvento.ChoqueTopera : TipoEvento.Parada, obs.motivo, v));
                 m.Parar(); break;
             }
             m.RecorridoM += Math.Abs(metros) - falta; return Math.Abs(metros) - falta;
@@ -194,7 +261,7 @@ namespace Trenes.Logica
         }
         internal (double metros, Motivo motivo) Visibilidad(Marcha m, double hastaM) { var o = Obstaculo(m, DeCabeza(m, m.Sentido), hastaM); return (Math.Min(o.distancia, hastaM), o.motivo); }
 
-        /// <summary>Lo que le falta a un tren para entrar en una vía que otro tiene reservada, y quién. Las que ya pisa no cuentan.</summary>
+        /// <summary>Lo que le falta a un tren para entrar en una vía o en un cruce que otro tiene reservado, y quién. Lo que ya pisa no cuenta.</summary>
         internal (double? metros, Marcha quien) HastaLoReservado(Marcha m, double hastaM)
         {
             if (!marchas.Any(o => o != m && o.Viaje != null)) return (null, null);
@@ -203,6 +270,7 @@ namespace Trenes.Logica
             {
                 if (s > hastaM) break;
                 if (s >= -Corte.Eps && marchas.FirstOrDefault(o => o != m && o.Reserva(p.Tramo)) is Marcha otra) return (Math.Max(0, s), otra);
+                foreach (var (x, metros, _) in p.Cruces) { double h = s + metros - x.MargenM; if (h >= -1e-3 && h <= hastaM && marchas.FirstOrDefault(o => o != m && o.Reserva(x)) is Marcha cruza) return (Math.Max(0, h), cruza); }
                 s += p.Tramo.LongitudM;
             }
             // Si no puede seguir por una aguja que el otro necesita así, tampoco se acerca.
@@ -261,10 +329,13 @@ namespace Trenes.Logica
                         double x = p.Directo ? desde : l - hasta1;
                         if (x >= dentro - 1e-3 && x < cerca) { cerca = x; otro = o; }
                     }
+                // Un cruce con algo encima por la otra vía. Si ya está dentro, que salga.
+                double cruce = double.MaxValue; foreach (var (x, metros, otra) in p.Cruces) { double d = recorrido - dentro + metros - x.MargenM; if (d >= -1e-3 && d < cruce && cortes.Any(o => o != c && x.Pisa(o, !otra))) cruce = d; }
+                if (cruce < (otro == null ? double.MaxValue : recorrido + cerca - dentro)) return Fin(cruce, Motivo.Cruce, null, p);
                 if (otro != null) return Fin(recorrido + cerca - dentro, Motivo.Vehiculos, otro, p);
                 if (!Red.Siguiente(p, out var sig, out var motivo)) return Fin(recorrido + l - dentro, motivo, null, p);
                 recorrido += l - dentro;
-                if (recorrido > hasta || !visto.Add((p.Tramo, p.Directo))) return Fin(double.MaxValue, Motivo.Ninguno, null, p);
+                if (recorrido > hasta + Cruce.CierraM || !visto.Add((p.Tramo, p.Directo))) return Fin(double.MaxValue, Motivo.Ninguno, null, p);
                 p = sig; dentro = 0;
             }
         }
@@ -279,7 +350,9 @@ namespace Trenes.Logica
             {
                 var p = cabeza ? c.camino[c.camino.Count - 1] : c.camino[0].Inverso; var visto = new HashSet<(Tramo, bool)> { (p.Tramo, p.Directo) }; Motivo m;
                 var propio = c.Ocupacion().First(o => o.tramo == p.Tramo);
+                bool Cruza(double desde) => p.Cruces.Any(x => x.metros - x.cruce.MargenM >= desde - 1e-3 && cortes.Any(o => o != c && x.cruce.Pisa(o, !x.otra)));
                 if (cortes.Any(o => o != c && o.Ocupacion().Any(x => x.tramo == p.Tramo && (p.Directo ? x.desde >= propio.hasta - 1e-3 : x.hasta <= propio.desde + 1e-3)))) m = Motivo.Vehiculos;
+                else if (Cruza(p.Directo ? propio.hasta : p.Tramo.LongitudM - propio.desde)) m = Motivo.Cruce;
                 else
                     while (true)
                     {
@@ -287,6 +360,7 @@ namespace Trenes.Logica
                         p = sig;
                         if (!visto.Add((p.Tramo, p.Directo))) { m = Motivo.Topera; break; }
                         if (cortes.Any(o => o != c && o.Ocupacion().Any(x => x.tramo == p.Tramo))) { m = Motivo.Vehiculos; break; }
+                        if (Cruza(0)) { m = Motivo.Cruce; break; }
                         if (!p.Tramo.Electrificado && c.lista.Any(v => v.EsLocomotora && v.Locomotora.EsElectrica)) { m = Motivo.SinCatenaria; break; }
                     }
                 if (m == Motivo.FinDeLinea) { deCabeza = cabeza; return Motivo.Ninguno; }
@@ -304,6 +378,7 @@ namespace Trenes.Logica
             return (camino, inicio, deCabeza);
         }
 
+        internal double HastaSinHilo(Marcha m) => DistanciaSinCatenaria(DeCabeza(m, m.Sentido), m.Locomotora);
         // Una eléctrica no pasa de donde acaba el hilo. Los vagones que lleva delante sí.
         double DistanciaSinCatenaria(Corte c, Vehiculo loco)
         {

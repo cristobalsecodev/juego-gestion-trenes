@@ -13,6 +13,11 @@ namespace Trenes.Logica
         public double AlturaM;
         /// <summary>Lo que se estira a lo ancho y a lo largo.</summary>
         public double Ancho = 1, Largo = 1;
+        /// <summary>
+        /// Si es un cruce, las dos vías de verdad: por dónde va cada una de metro en metro, con el punto en el que se cortan en medio. La
+        /// segunda pasa hacia la derecha de la primera. El modelo está hecho para dos rectas y hay que ajustarlo a ellas.
+        /// </summary>
+        public IReadOnlyList<Postura> Una, Otra;
         /// <summary>El desvío al que pertenece, si sus agujas se mueven con él.</summary>
         public string Desvio;
         /// <summary>El edificio, si lo es.</summary>
@@ -21,7 +26,7 @@ namespace Trenes.Logica
 
     /// <summary>
     /// Convierte la cuadrícula en piezas 3D: qué desvío, curva o travesía va en cada punto, los módulos rectos que llenan
-    /// lo demás, la catenaria y los edificios. Cómo encajan está en docs/contrato_modelos.md.
+    /// lo demás, los cruces, la catenaria y los edificios. Cómo encajan está en docs/contrato_modelos.md.
     /// </summary>
     public static class Montaje
     {
@@ -70,7 +75,7 @@ namespace Trenes.Logica
         public static List<PiezaMontada> Via(Trazado original)
         {
             var t = original.ConLinea(CeldasDeLinea); var uniones = t.Uniones(); var r = new List<PiezaMontada>();
-            var desvios = original.Compilar().Nodos.Where(n => n.Tipo == TipoNodo.Desvio).ToDictionary(n => (n.X, n.Fila), n => n.Id);
+            var patio = original.Compilar(); var desvios = patio.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).ToDictionary(n => (n.X, n.Fila), n => n.Id);
             string Traviesa(Pieza p) => t.Electrificada(p) ? "Hormigon" : "Madera";
             string De(Trazado.Punta p) => Traviesa(p.Pieza);
             string Mano(double giro) => giro > 0 ? "D" : "I";
@@ -105,6 +110,7 @@ namespace Trenes.Logica
                 if (n == 3) return (sale ? u.Derecha : u.Izquierda).Count == 1 ? PuntaM : TalonM * ((sale ? u.Izquierda : u.Derecha)[0].Baja == p.Baja ? 1 : Diagonal);
                 return n == 2 && u.Izquierda[0].Baja != u.Derecha[0].Baja ? Eje.TangenteM : 0;
             }
+            var tiradas = new List<Tirada>();
             foreach (var c in t.Cadenas(uniones, false).Where(c => c[0].Curva == null))
                 for (int i = 0; i < c.Count;)
                 {
@@ -115,7 +121,11 @@ namespace Trenes.Logica
                     var inicio = EnPunto(c[i].X, c[i].Fila, rumbo);
                     if (Suelto(uniones, c[i].Inicio)) desde -= Final(original, c[i].X, c[i].Fila, inicio.Mover(0, 0, 180), Poner);
                     if (Suelto(uniones, c[j].Fin) && !(c[j].FinFila == t.Salida.Fila && c[j].FinX > t.Salida.X)) hasta += Final(original, c[j].FinX, c[j].FinFila, EnPunto(c[j].FinX, c[j].FinFila, rumbo), Poner);
-                    foreach (var (m, l, cual) in Modulos(hasta - desde)) Poner($"Via_{Traviesa(c[Math.Max(i, Math.Min(j, i + (int)((desde + m) / c[i].LargoM)))])}_{cual}", inicio.Mover(0, desde + m)).Largo = l;
+                    int a = i, b = j;
+                    tiradas.Add(new Tirada(desde, hasta, s => inicio.Mover(0, s), p => Recta(inicio, p) is double s && s > desde && s < hasta ? s : (double?)null, (s0, s1) =>
+                    {
+                        foreach (var (m, l, cual) in Modulos(s1 - s0)) Poner($"Via_{Traviesa(c[Math.Max(a, Math.Min(b, a + (int)((s0 + m) / c[a].LargoM)))])}_{cual}", inicio.Mover(0, s0 + m)).Largo = l;
+                    }));
                     i = j + 1;
                 }
 
@@ -130,24 +140,79 @@ namespace Trenes.Logica
                     var yo = u.Todas.First(q => q.Pieza.Equals(p) && q.Fin == fin); bool aIzquierda = u.Izquierda.Any(q => q.Pieza.Equals(p) && q.Fin == fin);
                     return (aIzquierda ? u.Izquierda : u.Derecha).Count == 1 ? PuntaM : TalonM * ((aIzquierda ? u.Derecha : u.Izquierda)[0].Baja == yo.Baja ? 1 : Diagonal);
                 }
-                for (int i = 0; i < c.Trechos.Count; i++)
+                double principio = Hueco(p.Inicio, false), final = c.LargoM - Hueco(p.Fin, true);
+                Postura En(double s) { int i = Math.Max(0, c.Trechos.FindLastIndex(z => z.DesdeM <= s)); return c.Trechos[i].En(s - c.Trechos[i].DesdeM); }
+                double? Donde(Postura q)
                 {
-                    var z = c.Trechos[i];
-                    if (z.Giro == 0)
-                    {
-                        double desde = i == 0 ? Hueco(p.Inicio, false) : 0, hasta = z.LargoM - (i == c.Trechos.Count - 1 ? Hueco(p.Fin, true) : 0);
-                        foreach (var (m, l, cual) in Modulos(hasta - desde)) Poner($"Via_{traviesa}_{cual}", z.Inicio.Mover(0, desde + m)).Largo = l;
-                    }
-                    else if (Math.Abs(Math.Abs(z.Giro) - Eje.GiroGrados) < 1e-4) Poner($"Curva_{traviesa}_R190_{Mano(z.Giro)}", z.Inicio);
-                    else
-                    {
-                        double arco = Eje.RadioM * Math.Abs(z.Giro) * Math.PI / 180; if (arco < 0.02) continue; int n = Math.Max(1, (int)Math.Round(arco / ModuloCortoM));
-                        Postura En(int k) { double a = z.Giro * k / n, g = Math.Abs(a) * Math.PI / 180; return z.Inicio.Mover(Math.Sign(z.Giro) * Eje.RadioM * (1 - Math.Cos(g)), Eje.RadioM * Math.Sin(g), a); }
-                        for (int k = 0; k < n; k++) { var a = En(k); var b = En(k + 1); Poner($"Via_{traviesa}_1_2", Postura.Entre((a.X, a.Z), (b.X, b.Z), 0)).Largo = arco / n / ModuloCortoM; }
-                    }
+                    foreach (var z in c.Trechos) if (z.Donde(q) is double s && z.DesdeM + s > principio && z.DesdeM + s < final) return z.DesdeM + s;
+                    return null;
                 }
+                tiradas.Add(new Tirada(principio, final, En, Donde, (s0, s1) =>
+                {
+                    for (int i = 0; i < c.Trechos.Count; i++)
+                    {
+                        var z = c.Trechos[i]; double desde = i == 0 ? s0 : Math.Max(s0, z.DesdeM), hasta = i == c.Trechos.Count - 1 ? s1 : Math.Min(s1, z.DesdeM + z.LargoM); if (hasta - desde < 0.02) continue;
+                        if (z.Giro == 0) { foreach (var (m, l, cual) in Modulos(hasta - desde)) Poner($"Via_{traviesa}_{cual}", En(desde + m)).Largo = l; }
+                        else if (Math.Abs(Math.Abs(z.Giro) - Eje.GiroGrados) < 1e-4 && hasta - desde > z.LargoM - 0.01) Poner($"Curva_{traviesa}_R190_{Mano(z.Giro)}", z.Inicio);
+                        else
+                        {
+                            int n = Math.Max(1, (int)Math.Round((hasta - desde) / ModuloCortoM)); double paso = (hasta - desde) / n;
+                            for (int k = 0; k < n; k++) { var a = z.En(desde + paso * k - z.DesdeM); var b = z.En(desde + paso * (k + 1) - z.DesdeM); Poner($"Via_{traviesa}_1_2", Postura.Entre((a.X, a.Z), (b.X, b.Z), 0)).Largo = paso / ModuloCortoM; }
+                        }
+                    }
+                }));
             }
+
+            foreach (var x in patio.Cruces) if (Cruzar(x, tiradas) is PiezaMontada m) r.Add(m);
+            foreach (var q in tiradas) q.LlenarTodo();
             return r;
+        }
+
+        // Un trozo de vía que se llena con módulos: de dónde a dónde, por dónde va, y qué se deja libre porque lo ocupa un cruce.
+        sealed class Tirada
+        {
+            public readonly double Desde, Hasta; public readonly Func<double, Postura> En; public readonly Func<Postura, double?> Donde; readonly Action<double, double> llenar; readonly List<(double a, double b)> cortes = new List<(double, double)>();
+            public Tirada(double desde, double hasta, Func<double, Postura> en, Func<Postura, double?> donde, Action<double, double> llenar) { Desde = desde; Hasta = hasta; En = en; Donde = donde; this.llenar = llenar; }
+            public bool Cabe(double a, double b) => a > Desde - 0.02 && b < Hasta + 0.02 && cortes.All(c => a > c.b - 0.02 || b < c.a + 0.02);
+            public void Cortar(double a, double b) => cortes.Add((a, b));
+            public void LlenarTodo() { double s = Desde; foreach (var (a, b) in cortes.OrderBy(c => c.a)) { if (a - s > 0.02) llenar(s, a); s = b; } if (Hasta - s > 0.02) llenar(s, Hasta); }
+        }
+
+        // A qué distancia de una postura, siguiendo recto, está otra que lleva su misma dirección; null si no está en esa recta.
+        static double? Recta(Postura inicio, Postura p) { var (derecha, avance, giro) = inicio.Relativa(p); return Math.Abs(derecha) < 0.1 && (Math.Abs(giro) < 1 || Math.Abs(giro) > 179) ? avance : (double?)null; }
+
+        /// <summary>Los ángulos a los que está hecho el modelo del cruce, y hasta cuánto llega cada uno.</summary>
+        static readonly (int grados, double hasta)[] ModelosDeCruce = { (30, 37), (45, 52), (60, 70), (80, 90.1) };
+        /// <summary>Hasta dónde llega el modelo de un cruce, medido desde la otra vía: la mitad de lo que hay entre dos vías paralelas, para que dos cruces seguidos casen.</summary>
+        const double MediaM = Trazado.SeparacionM / 2;
+        const int MetrosDeCruce = 9;
+
+        // El modelo de un cruce, y el hueco que se le deja en las dos vías. Donde no cabe, por estar pegado a un desvío o a otro cruce, las vías se quedan una encima de la otra.
+        static PiezaMontada Cruzar(Cruce x, List<Tirada> tiradas)
+        {
+            if (x.AnguloGrados < Cruce.MenorConModelo) return null; var una = x.PorUna; var otra = x.PorOtra;
+            // La segunda tiene que pasar hacia la derecha de la primera, a menos de 90 grados.
+            double giro = Postura.Normal(otra.Rumbo - una.Rumbo); if (giro < 0) giro += 180; if (giro > 90 + 1e-9) (una, otra) = (otra, una);
+            Tirada A = tiradas.FirstOrDefault(t => t.Donde(una).HasValue), B = tiradas.FirstOrDefault(t => t.Donde(otra).HasValue); if (A == null || B == null) return null;
+            double a = A.Donde(una).Value, b = B.Donde(otra).Value; bool alReves = Postura.Normal(B.En(b).Rumbo - A.En(a).Rumbo) is var g && (g < 0 || g > 90 + 1e-6);
+            Postura PorA(double s) => A.En(a + s); Postura PorB(double s) => alReves ? B.En(b - s).Mover(0, 0, 180) : B.En(b + s);
+            double a0 = Hasta(PorA, PorB, -1), a1 = Hasta(PorA, PorB, 1), b0 = Hasta(PorB, PorA, -1), b1 = Hasta(PorB, PorA, 1); if (alReves) (b0, b1) = (b1, b0);
+            if (!A.Cabe(a - a0, a + a1) || !B.Cabe(b - b0, b + b1) || A == B && a - a0 < b + b1 && b - b0 < a + a1) return null;
+            A.Cortar(a - a0, a + a1); B.Cortar(b - b0, b + b1);
+            IReadOnlyList<Postura> Muestra(Func<double, Postura> por) => Enumerable.Range(-MetrosDeCruce, 2 * MetrosDeCruce + 1).Select(s => por(s)).ToList();
+            return new PiezaMontada { Modelo = Vias + "Cruce_" + ModelosDeCruce.First(m => x.AnguloGrados <= m.hasta).grados, Postura = PorA(0), Una = Muestra(PorA), Otra = Muestra(PorB) };
+        }
+
+        // Los metros que hay por una vía, desde el cruce y hacia un lado, hasta que la otra queda a MediaM.
+        static double Hasta(Func<double, Postura> por, Func<double, Postura> otra, int lado)
+        {
+            double seno = Math.Sin(Math.Abs(Postura.Normal(otra(0).Rumbo - por(0).Rumbo)) * Math.PI / 180), s = MediaM / seno, t = 0;
+            for (int i = 0; i < 6; i++)
+            {
+                var p = por(lado * s); for (int k = 0; k < 3; k++) t += otra(t).Relativa(p).avance;
+                s += (MediaM - Math.Abs(otra(t).Relativa(p).derecha)) / seno;
+            }
+            return s;
         }
 
         static bool Suelto(Dictionary<(int x, int fila), Trazado.Union> u, (int, int) p) => u[p].Total == 1;
@@ -202,20 +267,23 @@ namespace Trenes.Logica
                 var (px, pz) = Eje.Sitio(x, f); if (!t.Objetos.Any(o => o.X == x && o.Fila == f && t.Ficha(o).RadioM > 0)) return (px, pz);
                 return (px + (hilo.Any(p => p.X == x) ? 2.5 : -2.5), pz);
             }
+            // Una curva que cruza puede pasar justo por donde va un poste. Entonces va al otro lado o, si tampoco cabe, el hilo sigue hasta el siguiente.
+            var curvas = Segmentos(t.Piezas.Where(p => p.Curva != null)); bool Cabe(Postura p) => Libre(curvas, p);
             double Lado(int columna) => columna % 2 == 0 ? DescentradoM : -DescentradoM;   // en zigzag, hacia abajo y hacia arriba
 
             for (int k = 0; k < columnas.Count; k++)
             {
-                int x = columnas[k]; var con = new HashSet<double>(Filas(x, hilo)); var juntas = new List<double>(); string soporte = Lado(k) < 0 ? "Empuja" : "Tira";
+                int x = columnas[k]; var con = new HashSet<double>(Filas(x, hilo)); var juntas = new List<double>(); string soporte = Lado(k) < 0 ? "Empuja" : "Tira", contrario = Lado(k) < 0 ? "Tira" : "Empuja";
                 void Grupo()
                 {
                     if (juntas.Any(con.Contains))
                     {
                         var (px, pz) = Punto(x, juntas[0]); var aqui = new Postura(px, pz, 90);
-                        if (juntas.Count == 1) r.Add(new PiezaMontada { Modelo = Hilos + "Poste_Catenaria_" + soporte, Postura = aqui });
-                        else
+                        double ancho = (juntas[juntas.Count - 1] - juntas[0]) * Trazado.SeparacionM; bool derecha = Cabe(aqui.Mover(ancho + PosteM, 0)), izquierda = Cabe(aqui.Mover(-PosteM, 0));
+                        if (juntas.Count == 1) { if (derecha || izquierda) r.Add(new PiezaMontada { Modelo = Hilos + "Poste_Catenaria_" + (derecha ? soporte : contrario), Postura = derecha ? aqui : aqui.Mover(0, 0, 180) }); }
+                        else if (derecha && izquierda)
                         {
-                            double ancho = (juntas[juntas.Count - 1] - juntas[0]) * Trazado.SeparacionM; int n = new[] { 2, 3, 4, 6 }.First(m => m == 6 || (m - 1) * Trazado.SeparacionM >= ancho - 0.01);
+                            int n = new[] { 2, 3, 4, 6 }.First(m => m == 6 || (m - 1) * Trazado.SeparacionM >= ancho - 0.01);
                             double estira = (ancho + 2 * PosteM) / ((n - 1) * Trazado.SeparacionM + 2 * PosteM);
                             r.Add(new PiezaMontada { Modelo = Hilos + "Portico_" + n, Postura = aqui.Mover(PosteM * (estira - 1), 0), Ancho = estira });
                             foreach (double f in juntas.Where(con.Contains)) r.Add(new PiezaMontada { Modelo = Hilos + "Soporte_Portico_" + soporte, Postura = aqui.Mover((f - juntas[0]) * Trazado.SeparacionM, 0) });
@@ -237,6 +305,14 @@ namespace Trenes.Logica
             return r;
         }
 
+        static List<((double x, double y) a, (double x, double y) b)> Segmentos(IEnumerable<Pieza> piezas) => piezas.SelectMany(p => p.Esquinas.Zip(p.Esquinas.Skip(1), (a, b) => (a, b))).ToList();
+        // Si ahí cabe un poste sin quedar encima de una vía.
+        static bool Libre(List<((double x, double y) a, (double x, double y) b)> segmentos, Postura p) => !segmentos.Any(s =>
+        {
+            double dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, u = Math.Max(0, Math.Min(1, ((p.X - s.a.x) * dx + (-p.Z - s.a.y) * dy) / (dx * dx + dy * dy)));
+            return Math.Abs(p.X - s.a.x - u * dx) + Math.Abs(-p.Z - s.a.y - u * dy) < 2.4;
+        });
+
         /// <summary>Lo que puede medir un vano: en recta y en un arco de 190 m.</summary>
         const double VanoRectaM = 40.5, VanoArcoM = 25;
 
@@ -244,12 +320,7 @@ namespace Trenes.Logica
         static List<PiezaMontada> CatenariaDeCurvas(Trazado t, Dictionary<(int x, int fila), Trazado.Union> uniones)
         {
             var r = new List<PiezaMontada>(); var con = t.Curvas.Where(t.Electrificada).OrderBy(p => p.Curva.Clave, StringComparer.Ordinal).ToList(); if (con.Count == 0) return r;
-            var segmentos = t.Piezas.SelectMany(p => p.Esquinas.Zip(p.Esquinas.Skip(1), (a, b) => (a, b))).ToList();
-            bool Libre(Postura p) => !segmentos.Any(s =>
-            {
-                double dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, u = Math.Max(0, Math.Min(1, ((p.X - s.a.x) * dx + (-p.Z - s.a.y) * dy) / (dx * dx + dy * dy)));
-                return Math.Abs(p.X - s.a.x - u * dx) + Math.Abs(-p.Z - s.a.y - u * dy) < 2.4;
-            });
+            var segmentos = Segmentos(t.Piezas); bool Libre(Postura p) => Montaje.Libre(segmentos, p);
             var puestos = new HashSet<(int, int)>();        // los puntos donde se juntan dos curvas llevan un solo poste
             foreach (var pieza in con)
             {

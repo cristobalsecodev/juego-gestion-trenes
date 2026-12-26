@@ -21,6 +21,10 @@ namespace Trenes.Logica
         public bool Vacio => !EsLocomotora && !EsCoche && Mercancia == null;
         /// <summary>Un coche de viajeros de los que lleva una locomotora.</summary>
         public bool EsCoche => Vagon?.Plazas > 0;
+        /// <summary>Varios coches en una pieza, como un Talgo. Lo lleva una locomotora, pero no se forma con él ningún pedido.</summary>
+        public bool EsRama => Vagon != null && Vagon.EsRama;
+        /// <summary>Los coches de una unidad o de una rama; null en lo demás.</summary>
+        public IReadOnlyList<CocheDeUnidad> Coches => EsLocomotora ? Locomotora.Coches : Vagon.Coches;
         public int Plazas => EsLocomotora ? Locomotora.Plazas : Vagon.Plazas;
         /// <summary>Quién va dentro, en grupos con el mismo billete: ver Viajeros.cs.</summary>
         internal readonly List<Grupo> grupos = new List<Grupo>();
@@ -31,6 +35,8 @@ namespace Trenes.Logica
         public bool EsLocomotora => Locomotora != null;
         public string FichaId => EsLocomotora ? Locomotora.Id : Vagon.Id;
         public double LongitudM => EsLocomotora ? Locomotora.LongitudM : Vagon.LongitudM;
+        /// <summary>Lo más deprisa que puede ir. Un tren no pasa de la del más lento de los suyos.</summary>
+        public double VelocidadMaxKmh => EsLocomotora ? Locomotora.VelocidadMaxKmh : Vagon.VelocidadMaxKmh;
         public double MasaT => EsLocomotora ? Locomotora.MasaT : Vagon.TaraT + MasaCargaT;
 
         public static Vehiculo Nueva(string id, FichaLocomotora ficha, bool deManiobras, bool girado = false) =>

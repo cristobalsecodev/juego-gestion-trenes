@@ -19,14 +19,16 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
 | `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
+| `Runtime/Cuestas.cs` | El suelo que sube y baja: a qué altura está cada punto del mapa y, con eso, cada vía |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
+| `Runtime/Cruce.cs` | Dónde se cruzan dos vías, con qué ángulo y qué vehículos están encima |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
 | `Runtime/Patio.cs` | Conducir, cambiar agujas, enganchar, desenganchar y chocar |
 | `Runtime/Marcha.cs` | Los mandos de cada locomotora que se mueve y el camino que tiene reservado |
 | `Runtime/Rutas.cs` | Qué agujas llevan a una vía, y si hay que ir y volver |
 | `Runtime/Viaje.cs` | Cómo llega un tren solo a una vía, mirando si cabe donde tiene que dar la vuelta |
 | `Runtime/Recorrido.cs` | Las paradas que un tren repite, y lo que lleva hecho |
-| `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta |
+| `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta. También quién pasa antes por un cruce |
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos, de mercancías y de viajeros: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
@@ -46,7 +48,7 @@ var catalogo = Catalogo.DesdeCarpeta("datos");
 var trazado = Trazado.DesdeJson(File.ReadAllText("datos/patios/patio_2.json"), catalogo.Construcciones);
 var partida = Partida.Nueva(catalogo, trazado, semilla: 1);
 
-// O en un mundo inventado, con las zonas de datos/mundo.json:
+// O en un mundo inventado, con las zonas de datos/mundo.json. "pueblo" se puede repetir: dos veces en uno mediano y tres en uno grande:
 var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, escarpado: 40);
 var otra = Partida.Nueva(catalogo, conZonas, semilla: 1, mundo: mundo);
 
@@ -64,7 +66,7 @@ var obra = partida.Trazado.Tender(12, 4, 27, 5, electrificada: false);   // punt
 if (obra.Error == null) partida.Construir(obra.Resultado);               // cambia partida.Patio por otro
 ```
 
-Para que un tren vaya solo. Se puede repetir con otros sin esperar a que acabe:
+Para que un tren vaya solo. Se puede repetir con otros sin esperar a que acabe. La velocidad es la que se le pide: si las vías o sus vehículos dan para menos, va a menos (`Tramo.Rectas` y `DefinicionPatio.VelocidadRectaKmh`):
 
 ```csharp
 var conductor = new Conductor { VelocidadKmh = 30 };
@@ -91,10 +93,18 @@ partida.PedirVagones("carbon", 4);                                          // v
 while (partida.Noticia() is string que) { }                                 // lo que ha pasado en las zonas, para contarlo
 ```
 
+En un mundo escarpado las vías suben y bajan. Todo lo que sale para dibujar va como si el terreno fuera llano; lo que hay que subirlo lo dice `Relieve.Suelo`:
+
+```csharp
+double alto = mundo.Relieve?.Suelo(x, y) ?? 0;                              // metros sobre la playa; null si el mapa es llano
+float[] perfil = partida.Trazado.Perfil(obra.Piezas);                       // la altura de una vía, a trozos iguales; null si es llana
+double cuesta = partida.Patio.CuestaMilesimas;                              // la del tren que se conduce, positiva si sube
+```
+
 Para dibujar:
 
 ```csharp
-foreach (var pieza in Montaje.Todo(partida.Trazado)) { }              // modelo, sitio, giro y cuánto se estira
+foreach (var pieza in Montaje.Todo(partida.Trazado)) { }              // modelo, sitio, giro y cuánto se estira. Un cruce trae además por dónde van sus dos vías (Una y Otra)
 foreach (var corte in partida.Patio.Cortes)
     foreach (var (vehiculo, cuerpos) in partida.Posturas(corte)) { }   // cada modelo y sus bogies
 var cargas = Colocacion.Cargas(vagon, catalogo);                      // respecto al nodo Carga del vagón
@@ -110,13 +120,13 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar. Y otra pone tres trenes a repetir viaje por vías que se cruzan, y comprueba que esperan y que ninguno se atasca.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 
 ## Pendiente
 
 - Los edificios que dan agua, arena y combustible a las locomotoras ocupan sitio, pero no hacen nada.
-- Faltan las unidades y los coches articulados, que comparten bogie: AVE, Talgo, Civia y 449. Una unidad cuenta como un solo vehículo.
+- Una unidad cuenta como un solo vehículo, y una rama que no se separa, como el Talgo Pendular, también (`Catalogo.Ramas`). No se pueden acoplar dos unidades.
 - Los contenedores cuentan a tres cuartos de su masa máxima, y las densidades de `datos/mercancias.json` son aproximadas.
 - El vapor corre y frena como las demás: sin agua ni carbón.

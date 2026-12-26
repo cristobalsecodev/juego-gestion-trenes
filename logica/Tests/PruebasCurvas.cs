@@ -94,6 +94,14 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
+        public void No_se_pone_una_recta_encima_de_por_donde_sale_una_curva()
+        {
+            // La curva sale hacia la izquierda de una vía que acaba en -30: ahí no se puede alargar la recta por el mismo lado.
+            var t = Bien(Ancho().Tender(-30, -40, -16, -40, false)); t = Bien(t.Unir(-30, -40, -50, -80, false)); Assert.That(t.Curvas.Single().Curva.Hacia, Is.EqualTo(-1));
+            Assert.That(t.Tender(-44, -40, -30, -40, false).Error, Does.Contain("juntas")); Bien(t.Tender(-16, -40, -10, -40, false)).Compilar();
+        }
+
+        [Test]
         public void Los_edificios_no_se_ponen_encima()
         {
             var t = ConZona(); var m = t.Curvas.Single().Curva.Muestras; var medio = m[m.Length / 2].sitio;

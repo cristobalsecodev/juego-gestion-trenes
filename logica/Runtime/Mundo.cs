@@ -12,6 +12,8 @@ namespace Trenes.Logica
         public int X, Fila, HastaX, HastaFila;
         /// <summary>Con media vuelta: lo que en la ficha está arriba queda abajo.</summary>
         public bool Girada;
+        /// <summary>Cuál de las formas de su tipo tiene: 0 la primera. Así, los pueblos de un mapa no salen iguales.</summary>
+        public int Forma;
         public bool Contiene(int x, int fila) => x >= X && x <= HastaX && fila >= Fila && fila <= HastaFila;
     }
 
@@ -32,8 +34,8 @@ namespace Trenes.Logica
         // Lo que se separan dos zonas, y lo que se deja libre alrededor de la playa, en celdas y filas.
         const int HuecoX = 6, HuecoFilas = 20, MargenX = 3, MargenFilas = 3, LadosPlaya = 14, AlrededorPlaya = 16;
         const int Candidatos = 16, Vueltas = 60;
-        /// <summary>En el mapa se va más lejos que en una playa, y también más deprisa.</summary>
-        const double VelocidadMaxKmh = 60;
+        /// <summary>Al repartir las zonas, lo que hay entre dos pueblos cuenta como si fuera tantas veces menos: así quedan lejos, y entre ellos hay viaje.</summary>
+        const double PueblosLejos = 2;
 
         public Zona ZonaEn(int x, int fila) => Zonas.FirstOrDefault(z => z.Contiene(x, fila));
 
@@ -46,10 +48,12 @@ namespace Trenes.Logica
         /// <summary>
         /// Lo que le hace falta a cada zona, de lo que dan las demás. Primero, lo principal de cada una; después se busca quien quiera
         /// lo que todavía no quiere nadie, empezando por lo más difícil de colocar, y al final se completa. Así, lo que da cualquier zona le sirve a otra, si puede ser.
+        /// Si hay varias del mismo tipo, cada una empieza por una cosa distinta.
         /// </summary>
         public Dictionary<Zona, List<Peticion>> Necesidades(Catalogo cat)
         {
             var puede = Zonas.ToDictionary(z => z, z => cat.Mundo.Zona(z.Tipo).Pide.Where(p => Zonas.Any(o => o != z && cat.Mundo.Zona(o.Tipo).Mercancias.Contains(p.Mercancia))).ToList());
+            foreach (var iguales in Zonas.GroupBy(z => z.Tipo)) foreach (var (z, i) in iguales.Select((z, i) => (z, i))) if (puede[z].Count > 0) puede[z] = puede[z].Skip(i % puede[z].Count).Concat(puede[z].Take(i % puede[z].Count)).ToList();
             var r = Zonas.ToDictionary(z => z, z => puede[z].Take(1).ToList());
             foreach (string m in Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Mercancias).Distinct().Where(m => !r.Values.Any(l => l.Any(p => p.Mercancia == m))).OrderBy(m => puede.Values.Count(l => l.Any(p => p.Mercancia == m))).ToList())
                 if (Zonas.Where(z => r[z].Count < NecesitaMaximo && puede[z].Any(p => p.Mercancia == m)).OrderBy(z => r[z].Count).ThenBy(z => puede[z].FindIndex(p => p.Mercancia == m)).FirstOrDefault() is Zona quien) r[quien].Add(puede[quien].First(p => p.Mercancia == m));
@@ -60,12 +64,13 @@ namespace Trenes.Logica
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
         /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
-        /// cuántos montes hay por medio y lo altos que son. No cambia dónde caen las zonas.
+        /// cuántos montes hay por medio, lo altos que son y lo empinadas que son las cuestas. No cambia dónde caen las zonas. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
         /// </summary>
         public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, int escarpado = 0)
         {
-            var fichas = zonas.Distinct().Select(cat.Mundo.Zona).ToList(); var t = cat.Mundo.Tamanos.First(x => x.Id == tamano);
+            var fichas = zonas.GroupBy(z => z).SelectMany(g => Enumerable.Repeat(cat.Mundo.Zona(g.Key), cat.Mundo.Zona(g.Key).Viajeros ? g.Count() : 1)).ToList(); var t = cat.Mundo.Tamanos.First(x => x.Id == tamano);
             if (fichas.Count > t.Zonas) throw new ArgumentException($"En un mapa {t.Nombre.ToLowerInvariant()} caben {t.Zonas} zonas");
+            if (fichas.Count(f => f.Viajeros) > t.Pueblos) throw new ArgumentException($"En un mapa {t.Nombre.ToLowerInvariant()} caben {t.Pueblos} pueblos");
             var azar = new Azar(semilla); int ancho = cat.Mundo.Celdas, alto = cat.Mundo.Filas;
             // La salida se queda a la derecha. La playa cae más arriba o más abajo según el mapa.
             int derecha = playa.Limites.XMax, arriba = -(int)(t.Filas * (0.42 + 0.01 * azar.Entre(0, 16)));
@@ -89,16 +94,16 @@ namespace Trenes.Logica
                         int y = !f.Costa ? azar.Entre(limites.FilaMin + MargenFilas, limites.FilaMax - MargenFilas - alto) : girada ? limites.FilaMin : limites.FilaMax - alto;
                         if (x < ocupado.x1 && x + ancho > ocupado.x0 && y < ocupado.y1 && y + alto > ocupado.y0) continue;
                         if (m.Zonas.Any(z => x < z.HastaX + HuecoX && x + ancho > z.X - HuecoX && y < z.HastaFila + HuecoFilas && y + alto > z.Fila - HuecoFilas)) continue;
-                        buenos++; double d = m.Zonas.Select(z => Metros(z.X - x, z.Fila - y)).DefaultIfEmpty(0).Min();
-                        if (d > lejos) { lejos = d; mejor = new Zona { Tipo = f.Id, X = x, Fila = y, HastaX = x + ancho, HastaFila = y + alto, Girada = girada }; }
+                        buenos++; double d = m.Zonas.Select(z => Metros(z.X - x, z.Fila - y) / (f.Viajeros && z.Tipo == f.Id ? PueblosLejos : 1)).DefaultIfEmpty(0).Min();
+                        if (d > lejos) { lejos = d; mejor = new Zona { Tipo = f.Id, X = x, Fila = y, HastaX = x + ancho, HastaFila = y + alto, Girada = girada, Forma = m.Zonas.Count(z => z.Tipo == f.Id) }; }
                     }
                     if (mejor == null) break;
                     mejor.Nombre = string.Format(f.Rotulo, lugares[m.Zonas.Count]); m.Zonas.Add(mejor);
                 }
                 if (m.Zonas.Count != fichas.Count) continue;
                 var punta = piezas.Where(p => p.Fila == playa.Salida.Fila && p.FinFila == p.Fila).OrderBy(p => p.X).First();
-                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla);
-                return (m, playa.EnMundo(limites, VelocidadMaxKmh, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
+                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla, z => cat.Mundo.Zona(z.Tipo).Alta);
+                return (m, playa.EnMundo(limites, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
             }
             throw new InvalidOperationException("No se ha encontrado sitio para las zonas");
         }
@@ -107,7 +112,7 @@ namespace Trenes.Logica
 
         static IEnumerable<Trazado.Objeto> Levantar(Zona z, FichaZona f, Azar azar)
         {
-            foreach (var o in f.Objetos)
+            foreach (var o in f.De(z).Objetos)
                 foreach (int fila in o.Filas)
                 {
                     if (o.Faltan > 0 && azar.Entre(1, 100) <= o.Faltan * 100) continue;
@@ -123,7 +128,7 @@ namespace Trenes.Logica
         /// <summary>Un modelo suelto, en metros del plano. El rumbo es el de <see cref="Colocado"/>.</summary>
         public sealed class Adorno { public string Modelo; public double DerechaM, AbajoM, Rumbo; }
 
-        public IEnumerable<Suelo> Suelos(Catalogo cat) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).Suelos.Select(s => z.Girada
+        public IEnumerable<Suelo> Suelos(Catalogo cat) => Zonas.SelectMany(z => cat.Mundo.Zona(z.Tipo).De(z).Suelos.Select(s => z.Girada
             ? new Suelo { Tipo = s.Tipo, X = z.HastaX - s.HastaX, Fila = z.HastaFila - s.HastaFila, HastaX = z.HastaX - s.X, HastaFila = z.HastaFila - s.Fila }
             : new Suelo { Tipo = s.Tipo, X = z.X + s.X, Fila = z.Fila + s.Fila, HastaX = z.X + s.HastaX, HastaFila = z.Fila + s.HastaFila }));
 
@@ -157,25 +162,35 @@ namespace Trenes.Logica
     {
         public string Id, Nombre;
         public int Celdas, Filas;
-        /// <summary>Las que caben como mucho.</summary>
-        public int Zonas;
+        /// <summary>Las que caben como mucho, y cuántas de ellas pueden ser pueblos.</summary>
+        public int Zonas, Pueblos = 1;
     }
 
     /// <summary>Un tipo de zona. Los sitios se cuentan desde su esquina de arriba a la izquierda; las de costa tienen el mar abajo.</summary>
-    public sealed class FichaZona
+    public sealed class FichaZona : FormaDeZona
     {
         public string Id, Nombre;
         /// <summary>Cómo se llama en el mapa: «Mina de {0}».</summary>
         public string Rotulo;
         public List<string> Mercancias = new List<string>();
         public bool Costa;
+        /// <summary>Está en lo alto: hasta ella se sube, y de ella se baja cargado.</summary>
+        public bool Alta;
         /// <summary>Aquí vive gente, que viaja en los trenes de viajeros. Ver Viajeros.cs.</summary>
         public bool Viajeros;
         /// <summary>Lo que puede pedir, si alguna otra zona lo da. Primero, lo que más falta le hace.</summary>
         public List<Peticion> Pide = new List<Peticion>();
+        public List<AdornoDeZona> Adornos = new List<AdornoDeZona>();
+        /// <summary>Las formas de la segunda, la tercera… que haya en un mapa. La primera es la suya.</summary>
+        public List<FormaDeZona> OtrasFormas = new List<FormaDeZona>();
+        public FormaDeZona De(Zona z) => z.Forma == 0 || OtrasFormas.Count == 0 ? this : OtrasFormas[(z.Forma - 1) % OtrasFormas.Count];
+    }
+
+    /// <summary>Lo que hay en una zona: el suelo y los edificios.</summary>
+    public class FormaDeZona
+    {
         public List<Mundo.Suelo> Suelos = new List<Mundo.Suelo>();
         public List<ObjetoDeZona> Objetos = new List<ObjetoDeZona>();
-        public List<AdornoDeZona> Adornos = new List<AdornoDeZona>();
     }
 
     /// <summary>Una mercancía que le hace falta a una zona, y para qué: «los hornos», «apuntalar las galerías».</summary>
