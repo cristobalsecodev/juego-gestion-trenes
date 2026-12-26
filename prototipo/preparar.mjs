@@ -38,6 +38,8 @@ const LISTA = Object.values(Object.fromEntries([
   // Las fábricas y las casas de las zonas no se miran tan de cerca como lo que está junto a la vía.
   ...leer('datos/construcciones.json').map(c => [c.modelo, /industrias|ciudad/.test(c.modelo) ? [1, 2] : [0, 1, 2]]),
   ...[...new Set(leer('datos/mundo.json').zonas.flatMap(z => (z.adornos ?? []).map(a => a.modelo)))].map(m => [m, [1, 2]]),
+  // El río, y los puentes para pasarlo.
+  ['modelos/agua/rios/Rio', [1, 2]], ['modelos/escenario/estacion/Puente_Celosia_1', [0, 1, 2]], ...['estacion/Estribo_1', 'estacion/Pila_1', 'estacion/Viaducto_1', 'obras/Viaducto_Alto_1'].map(m => ['modelos/escenario/' + m, [1, 2]]),
   ...fichas('locomotoras').filter(f => f.modelo_cabina).map(f => [f.modelo_cabina, [CABINA]]),
 ].map(x => [x[0], x])));      // sin repetir
 const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel
@@ -79,9 +81,9 @@ await build({
   stdin: { contents: `export * from 'three'; export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'meshoptimizer/decoder';`, resolveDir: AQUI },
   bundle: true, format: 'esm', minify: true, legalComments: 'eof', outfile: path.join(AQUI, 'wwwroot/lib/tres.js'),
 });
-// Las casas llevan además letreros y un poco de vegetación.
-for (const [T, cuales] of [['modelos/escenario/texturas/', /./], ['modelos/ciudad/texturas/', /^Letreros_/], ['modelos/naturaleza/texturas/', /^Naturaleza_/], ['modelos/vida/texturas/', /./]])
-  for (const f of fs.readdirSync(path.join(RAIZ, T)).filter(f => cuales.test(f))) await sharp(path.join(RAIZ, T, f)).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
+// Las casas llevan además letreros y un poco de vegetación. El suelo del río se ve siempre desde algo de altura.
+for (const [T, cuales, lado] of [['modelos/escenario/texturas/', /./], ['modelos/ciudad/texturas/', /^Letreros_/], ['modelos/naturaleza/texturas/', /^Naturaleza_/], ['modelos/vida/texturas/', /./], ['modelos/naturaleza/suelos/', /^Suelo_(Rio|Granito|Rambla|Tierra)_(Color|Normal)/, 512]])
+  for (const f of fs.readdirSync(path.join(RAIZ, T)).filter(f => cuales.test(f))) await sharp(path.join(RAIZ, T, f)).resize(lado).webp({ quality: 82 }).toFile(path.join(DESTINO, f.replace('.jpg', '.webp')));
 const viejo = ([r, n]) => { const d = path.join(DESTINO, path.basename(r) + '.json'); return process.argv.includes('--todo') || !fs.existsSync(d) || Math.max(fs.statSync(YO).mtimeMs, ...n.map(l => fs.statSync(fichero(r, l)).mtimeMs)) > fs.statSync(d).mtimeMs };
 const faltan = LISTA.filter(viejo), k = Math.min(8, availableParallelism()), partes = Array.from({ length: k }, (_, i) => faltan.filter((_, j) => j % k === i)).filter(p => p.length);
 await Promise.all(partes.map(p => new Promise((bien, mal) => spawn(process.execPath, [YO, '--unos', JSON.stringify(p)], { stdio: 'inherit' }).on('exit', c => c ? mal(new Error('No se ha podido preparar un modelo')) : bien()))));

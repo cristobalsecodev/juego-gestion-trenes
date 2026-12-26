@@ -102,6 +102,19 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 - **Se ve antes de construir.** En el plano, cada línea fina son 5 metros más de altura, y al lado del nombre de cada zona pone cuánto está por encima de la playa. Al tender una vía sale lo que sube, su cuesta más dura y un dibujo de su perfil. Al conducir, la cuesta que lleva el tren sale junto a la velocidad: «↗ 12‰».
 - Las partidas que ya estaban empezadas siguen siendo llanas.
 
+### Ríos y puentes
+
+**Decidido:** hay ríos y se cruzan por puentes. **Propuesto** cómo:
+
+- **Un río por mapa, y se puede quitar.** Al elegir el mundo se pone «Con un río» o «Sin río». Cruza el mapa de lado a lado, baja siempre y, si hay puerto, acaba en el mar. Pasa entre la playa de vías y alguna zona, así que para llegar a ella hay que cruzarlo. En un mapa pequeño a veces solo cabe por un lado, y alguna vez no cabe: entonces el juego lo dice.
+- **El puente sale solo, como el túnel.** Se tiende la vía por encima del río y ya está: no se elige ni cuesta nada. Al trazarla se ve cuántos metros irán por el puente.
+- **Encima se puede hacer lo mismo que en tierra:** curvas, desvíos, cruces, catenaria y varias vías juntas. Los trenes no van más despacio.
+- **De hierro o de piedra, según el sitio.** Una vía recta y sola sobre un valle poco hondo va por un puente de hierro. Las demás van por arcos de piedra, más altos cuanto más hondo es el valle.
+- **El valle depende de la barra del terreno.** En llano, el agua va casi a ras de suelo. En lo más escarpado, el valle puede tener más de 20 metros de hondo. Cerca del mar siempre es bajo.
+- La playa de vías, las zonas y la línea general quedan fuera del río. Dentro de él no se pueden poner edificios, y un andén acaba antes de llegar.
+- El río se ve en el plano, en el mapa pequeño y en la muestra de antes de empezar.
+- Las partidas que ya estaban empezadas siguen sin río.
+
 ## La playa de vías
 
 Así empieza:
@@ -372,6 +385,6 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 - **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
-- **Ríos y puentes:** el suelo sube y baja, pero no hay nada que cruzar por encima. Tampoco puede pasar una vía por encima de otra.
+- **Una vía por encima de otra:** hay puentes sobre el río, pero dos vías que se encuentran solo se pueden cruzar a la misma altura.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
