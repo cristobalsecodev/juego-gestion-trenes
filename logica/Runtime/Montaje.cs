@@ -71,7 +71,7 @@ namespace Trenes.Logica
         public static List<PiezaMontada> Todo(Trazado t) => Via(t).Concat(Catenaria(t)).Concat(Objetos(t)).Concat(PuentesMetalicos(t)).ToList();
 
         public static List<PiezaMontada> Objetos(Trazado t) =>
-            t.Objetos.SelectMany(o => new[] { new PiezaMontada { Modelo = t.Ficha(o).Modelo, Postura = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90), Objeto = o } }.Concat(Anden(t, o))).ToList();
+            t.Objetos.SelectMany(o => new[] { new PiezaMontada { Modelo = t.Ficha(o).Modelo, Postura = Mira(o), Objeto = o } }.Concat(Anden(t, o))).ToList();
 
         /// <summary>Las que pueden estar esperando en un andén, de pie. Más de estas no se dibujan.</summary>
         public const int PersonasMaximas = 16;
@@ -79,7 +79,7 @@ namespace Trenes.Logica
         /// <summary>Dónde se pone cada persona que espera en una estación, por orden: con menos gente están las primeras, y no se mueven de su sitio.</summary>
         public static List<PiezaMontada> Personas(Trazado t, Trazado.Objeto o)
         {
-            var r = new List<PiezaMontada>(); if (!(t.Anden(o) is var (desde, hasta))) return r; var origen = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90); double Parte(double x) => x - Math.Floor(x); double h = Parte((o.X * 13 + o.Fila * 7) * 0.137);
+            var r = new List<PiezaMontada>(); if (!(t.Anden(o) is var (desde, hasta))) return r; var origen = Mira(o); double Parte(double x) => x - Math.Floor(x); double h = Parte((o.X * 13 + o.Fila * 7) * 0.137);
             // Repartidas a lo largo sin que se junten, detrás de la línea del borde y delante de los bancos, y mirando a la vía más o menos.
             for (int i = 0; i < PersonasMaximas; i++) r.Add(new PiezaMontada { Modelo = "modelos/vida/personas/" + Gente[(i + (int)(h * Gente.Length)) % Gente.Length], AlturaM = AltoAndenM, Objeto = o,
                 Postura = origen.Mover(2.8 + 1.5 * Parte(h + i * 0.7549), desde + 2 + (hasta - desde - 4) * Parte(h + i * 0.618), 90 + 110 * (Parte(h + i * 0.4142) - 0.5)) });
@@ -91,14 +91,16 @@ namespace Trenes.Logica
         public const double AltoAndenM = 0.68;
         static IEnumerable<PiezaMontada> Anden(Trazado t, Trazado.Objeto o)
         {
-            if (!(t.Anden(o) is var (desde, hasta))) yield break; var origen = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90);
+            if (!(t.Anden(o) is var (desde, hasta))) yield break; var origen = Mira(o);
             PiezaMontada Pieza(string modelo, Postura p, double altura = 0) => new PiezaMontada { Modelo = modelo, Postura = p, AlturaM = altura, Objeto = o };
             yield return Pieza(Estacion + "Anden_Rampa", origen.Mover(0, desde)); yield return Pieza(Estacion + "Anden_Rampa_Fin", origen.Mover(0, hasta));
             for (double m = desde; m < hasta - 0.1; m += Trazado.ModuloAndenM) yield return Pieza(Estacion + "Anden_6", origen.Mover(0, m));
             foreach (var c in t.Ficha(o).Anden.Cosas) foreach (double m in c.AvancesM) if (m > desde + 1 && m < hasta - 1) yield return Pieza(c.Modelo, origen.Mover(c.DerechaM, m, c.Giro), c.AlturaM);
         }
 
-        static Postura EnPunto(int x, int fila, double rumbo) { var (px, pz) = Eje.Sitio(x, fila); return new Postura(px, pz, rumbo); }
+        static Postura EnPunto(int x, int fila, double rumbo) => Malla.Postura(x, fila, rumbo);
+        /// <summary>Dónde está un edificio, y hacia dónde mira.</summary>
+        public static Postura Mira(Trazado.Objeto o) => EnPunto(o.X, o.Fila, o.Girado ? 270 : 90);
         static double Rumbo(int baja) => 90 + baja * Eje.GiroGrados;
 
         // ---- vía
@@ -166,7 +168,7 @@ namespace Trenes.Logica
                 var c = p.Curva; string traviesa = Traviesa(p);
                 double Hueco((int, int) punto, bool fin)
                 {
-                    var u = uniones[punto]; if (u.Total == 1) return -Final(original, punto.Item1, punto.Item2, fin ? EnPunto(c.HastaX, c.HastaFila, c.Trechos[c.Trechos.Count - 1].Inicio.Rumbo) : EnPunto(c.X, c.Fila, c.Trechos[0].Inicio.Rumbo + 180), Poner);
+                    var u = uniones[punto]; if (u.Total == 1) return -Final(original, punto.Item1, punto.Item2, fin ? c.Trechos[c.Trechos.Count - 1].En(c.Trechos[c.Trechos.Count - 1].LargoM) : c.Trechos[0].Inicio.Mover(0, 0, 180), Poner);
                     if (u.Total == 2) return u.Izquierda[0].Baja != u.Derecha[0].Baja ? Eje.TangenteM : 0;
                     var yo = u.Todas.First(q => q.Pieza.Equals(p) && q.Fin == fin); bool aIzquierda = u.Izquierda.Any(q => q.Pieza.Equals(p) && q.Fin == fin);
                     return (aIzquierda ? u.Izquierda : u.Derecha).Count == 1 ? PuntaM : TalonM * ((aIzquierda ? u.Derecha : u.Izquierda)[0].Baja == yo.Baja ? 1 : Diagonal);
@@ -406,8 +408,15 @@ namespace Trenes.Logica
         /// </summary>
         public static List<PiezaMontada> Catenaria(Trazado original)
         {
-            var t = original.ConLinea(CeldasDeLinea); var uniones = t.Uniones(); var hilo = t.Piezas.Where(p => p.Curva == null && t.Electrificada(p)).ToList(); var vias = t.Piezas.Where(p => p.Curva == null).ToList();
-            var metalicos = Puentes(original).Where(p => p.Metalico).ToList(); var r = CatenariaDeCurvas(t, uniones, metalicos); if (hilo.Count == 0) return r;
+            var t = original.ConLinea(CeldasDeLinea); var uniones = t.Uniones(); var metalicos = Puentes(original).Where(p => p.Metalico).ToList(); var r = CatenariaDeCurvas(t, uniones, metalicos);
+            foreach (var g in t.Piezas.Where(p => p.Curva == null).GroupBy(p => Malla.De(p.X)).OrderBy(g => g.Key)) CatenariaDeRectas(r, t, uniones, metalicos, g.Key, g.ToList());
+            return r;
+        }
+
+        // La de las vías de una de las cuadrículas. Aquí las columnas y las filas son las suyas.
+        static void CatenariaDeRectas(List<PiezaMontada> r, Trazado t, Dictionary<(int x, int fila), Trazado.Union> uniones, List<PuenteMontado> metalicos, int malla, List<Pieza> vias)
+        {
+            var hilo = vias.Where(t.Electrificada).ToList(); if (hilo.Count == 0) return;
             var finales = new HashSet<int>();       // donde empieza o acaba el hilo de alguna vía
             bool Sigue(Trazado.Punta p) => !p.DeCurva && t.Electrificada(p.Pieza);
             foreach (var p in hilo) { if (!uniones[p.Inicio].Izquierda.Any(Sigue)) finales.Add(p.X); if (!uniones[p.Fin].Derecha.Any(Sigue)) finales.Add(p.FinX); }
@@ -417,13 +426,12 @@ namespace Trenes.Logica
             // Filas de las vías que cruzan una columna. En una diagonal, la fila tiene decimales.
             List<double> Filas(int x, IEnumerable<Pieza> cuales) => cuales.Where(p => p.X <= x && p.FinX >= x).Select(p => p.Fila + p.Baja * (double)(x - p.X) / (p.FinX - p.X)).Select(f => Math.Round(f, 4)).Distinct().OrderBy(f => f).ToList();
             // El último poste se retira un poco si allí hay un foso.
-            (double x, double z) Punto(int x, double f)
+            Postura Punto(int x, double f)
             {
-                var (px, pz) = Eje.Sitio(x, f); if (!t.Objetos.Any(o => o.X == x && o.Fila == f && t.Ficha(o).RadioM > 0)) return (px, pz);
-                return (px + (hilo.Any(p => p.X == x) ? 2.5 : -2.5), pz);
+                var p = Malla.Postura(x, f, 90); return t.Objetos.Any(o => o.X == x && o.Fila == f && t.Ficha(o).RadioM > 0) ? p.Mover(0, hilo.Any(h => h.X == x) ? 2.5 : -2.5) : p;
             }
-            // Una curva que cruza puede pasar justo por donde va un poste. Entonces va al otro lado o, si tampoco cabe, el hilo sigue hasta el siguiente.
-            var curvas = Trozos(t, t.Piezas.Where(p => p.Curva != null)); bool Cabe(Postura p) => Libre(curvas, p, 0) && !EnMetalico(metalicos, p);
+            // Una curva que cruza, o una recta de otra dirección, puede pasar justo por donde va un poste. Entonces va al otro lado o, si tampoco cabe, el hilo sigue hasta el siguiente.
+            var curvas = Trozos(t, t.Piezas.Where(p => p.Curva != null || Malla.De(p.X) != malla)); bool Cabe(Postura p) => Libre(curvas, p, 0) && !EnMetalico(metalicos, p);
             double Lado(int columna) => columna % 2 == 0 ? DescentradoM : -DescentradoM;   // en zigzag, hacia abajo y hacia arriba
 
             for (int k = 0; k < columnas.Count; k++)
@@ -433,7 +441,7 @@ namespace Trenes.Logica
                 {
                     if (juntas.Any(con.Contains))
                     {
-                        var (px, pz) = Punto(x, juntas[0]); var aqui = new Postura(px, pz, 90);
+                        var aqui = Punto(x, juntas[0]);
                         double ancho = (juntas[juntas.Count - 1] - juntas[0]) * Trazado.SeparacionM; bool derecha = Cabe(aqui.Mover(ancho + PosteM, 0)), izquierda = Cabe(aqui.Mover(-PosteM, 0));
                         if (juntas.Count == 1) { if (derecha || izquierda) r.Add(new PiezaMontada { Modelo = Hilos + "Poste_Catenaria_" + (derecha ? soporte : contrario), Postura = derecha ? aqui : aqui.Mover(0, 0, 180) }); }
                         else if (derecha && izquierda)
@@ -452,12 +460,10 @@ namespace Trenes.Logica
                 foreach (double f in con)       // los cables, rectos hasta la columna siguiente
                     foreach (double g in Llegadas(t, hilo, x, f, columnas[k + 1]))
                     {
-                        var (ax, az) = Punto(x, f); var (bx, bz) = Punto(columnas[k + 1], g);
-                        var a = new Postura(ax, az, 90).Mover(Lado(k), 0); var b = new Postura(bx, bz, 90).Mover(Lado(k + 1), 0); double d = Math.Sqrt(Math.Pow(b.X - a.X, 2) + Math.Pow(b.Z - a.Z, 2)); int vano = d < 38 ? 30 : 50;
+                        var a = Punto(x, f).Mover(Lado(k), 0); var b = Punto(columnas[k + 1], g).Mover(Lado(k + 1), 0); double d = Math.Sqrt(Math.Pow(b.X - a.X, 2) + Math.Pow(b.Z - a.Z, 2)); int vano = d < 38 ? 30 : 50;
                         r.Add(new PiezaMontada { Modelo = Hilos + "Vano_" + vano, Postura = new Postura(a.X, a.Z, Postura.Entre((a.X, a.Z), (b.X, b.Z)).Rumbo), AlturaM = HiloM, Largo = d / vano });
                     }
             }
-            return r;
         }
 
         static List<((double x, double y) a, (double x, double y) b)> Segmentos(IEnumerable<Pieza> piezas) => piezas.SelectMany(p => p.Esquinas.Zip(p.Esquinas.Skip(1), (a, b) => (a, b))).ToList();

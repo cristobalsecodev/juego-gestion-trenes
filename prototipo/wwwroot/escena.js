@@ -8,6 +8,7 @@ import { levantarMontes } from './relieve.js';
 import { ajustarCruce } from './cruces.js';
 import { levantarRio, mascaraDeRio, doblarPuente } from './rios.js';
 import { levantarVia } from './alzadas.js';
+import { rellenar, estaEn } from './malla.js';
 
 const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
 const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
@@ -229,7 +230,7 @@ export function crearEscena(lienzo) {
       if (x.grados) { if (x.grados > 90) x.base = (x.base + 180) % 360; x.grados = 0; girarPuente(x); sucio = true }
       if (x.activa) { x.activa = false; for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], 0); if (x.chorro) x.chorro.visible = false; sucio = true }
       if (x.nombre === 'Cochera') {      // se abre al acercarse un vehículo
-        const c = V3.set(2.25, 0, 14).applyMatrix4(x.raiz.matrixWorld), cx = c.x, cz = c.z; let cerca = false; for (const v of flota.values()) { const s = v.cuerpos?.[0]?.raiz.position; if (s && Math.hypot(s.x - cx, (s.z - cz) * 2) < 48) { cerca = true; break } }
+        let cerca = false; for (const v of flota.values()) { const s = v.cuerpos?.[0]?.raiz.position; if (s && x.raiz.worldToLocal(V3.copy(s)) && Math.hypot(V3.z - 14, (V3.x - 2.25) * 2) < 48) { cerca = true; break } }
         const u = entre(x.puertas + (cerca ? dt : -dt) / 3, 0, 1); if (u !== x.puertas || x.nuevas !== true) { x.nuevas = true; x.puertas = u; for (const l of x.niveles) if (l) alPunto(l.claves.Puertas_abrir ?? [], suave(u)); sucio = true }
       }
     }
@@ -241,7 +242,7 @@ export function crearEscena(lienzo) {
    */
   function puertas(v, u, anden, largo) {
     for (const c of v.cuerpos ?? []) {
-      if (!c.m || (anden && Math.abs(c.raiz.position.x - anden[0]) > largo / 2 + 5)) continue; const lado = !anden ? null : c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])).x < 0 ? 'der' : 'izq';
+      if (!c.m) continue; if (anden) c.raiz.worldToLocal(V3.set(anden[0], 0, anden[1])); if (anden && Math.abs(V3.z) > largo / 2 + 5) continue; const lado = !anden ? null : V3.x < 0 ? 'der' : 'izq';
       for (const n of c.niveles) if (n) { n.puertas ??= Object.fromEntries(['izq', 'der'].map(l => [l, c.m.clips.filter(k => k.name.startsWith('Puertas_' + l)).flatMap(k => claves(c.m, n.o, new RegExp('^' + k.name + '$')))])); for (const l of lado ? [lado] : ['izq', 'der']) alPunto(n.puertas[l], u) }
     }
     sucio = true;
@@ -276,10 +277,10 @@ export function crearEscena(lienzo) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); c.lineCap = 'round'; c.lineJoin = 'round';
     for (const [ancho, tono] of [[25, '#555'], [22, '#aaa'], [19, '#fff']]) {
       c.strokeStyle = c.fillStyle = tono; c.lineWidth = ancho; c.beginPath(); for (const [a, b, d, e] of vias) { c.moveTo(a, b); c.lineTo(d, e) } c.stroke();
-      const m = (ancho - 13) / 2; for (const [a, b, d, e] of huellas) c.fillRect(a - m, b - m, d - a + 2 * m, e - b + 2 * m);
+      const m = (ancho - 13) / 2; for (const h of huellas) rellenar(c, h, m);
     }
     if (rio) { c.fillStyle = '#000'; c.fill(rio.franja(p => p.w + .4)) } mascara.needsUpdate = true;
-    const todas = [...huellas, ...otras], porTodas = [...vias, ...altas], lejos = (x, z) => todas.every(([a, b, d, e]) => x < a - 7 || x > d + 7 || z < b - 7 || z > e + 7) && porTodas.every(([a, b, d, e]) => { const dx = d - a, dz = e - b, u = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - u * dx, z - b - u * dz) > 14 });
+    const todas = [...huellas, ...otras], porTodas = [...vias, ...altas], lejos = (x, z) => todas.every(h => !estaEn(h, x, z, 7)) && porTodas.every(([a, b, d, e]) => { const dx = d - a, dz = e - b, u = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - u * dx, z - b - u * dz) > 14 });
     arboles.forEach((o, i) => { const si = !o.nunca && (!o.dentro || lejos(o.x, o.z)); troncos.setMatrixAt(i, si ? o.tronco : NADA); o.copas.forEach((m, k) => copas.setMatrixAt(i * 6 + k, si ? m : NADA)) });
     if (copasPino) { pinos.forEach((o, i) => copasPino.setMatrixAt(i, lejos(o.x, o.z) ? o.m : NADA)); copasPino.instanceMatrix.needsUpdate = true }
     troncos.instanceMatrix.needsUpdate = copas.instanceMatrix.needsUpdate = true; sucio = true;

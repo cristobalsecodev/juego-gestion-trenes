@@ -151,12 +151,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>Si en ese rectángulo hay algo más que llano.</summary>
-        internal bool HayMonte(double x0, double y0, double x1, double y1)
-        {
-            if (Montes.Count == 0) return false; int n = 1 + (int)((x1 - x0) / 7), m = 1 + (int)((y1 - y0) / 7);
-            for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) if (Altura(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / m) > LlanoM) return true;
-            return false;
-        }
+        internal bool HayMonte(Rectangulo r) => Montes.Count > 0 && r.Puntos(7).Any(p => Altura(p.x, p.y) > LlanoM);
 
         // ---- inventarlo
 

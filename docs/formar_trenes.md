@@ -240,6 +240,18 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 - **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
 
+### En cualquier dirección
+
+**Decidido:** una playa y sus edificios se pueden poner a lo largo del mapa, en vertical o en diagonal. **Propuesto** cómo:
+
+- **De 15 en 15 grados,** que son doce direcciones. En cada una hay la misma cuadrícula, girada, así que los desvíos, los cargaderos, la catenaria y el puente giratorio funcionan igual en todas.
+- **La dirección la pone el dedo.** Una vía suelta toma la más parecida a la que se arrastra. Si empieza o acaba en otra vía, sigue la de ella, y al lado de una que va casi igual queda en paralelo. Los puntos del suelo se giran para enseñarla.
+- **Dos vías de direcciones distintas se unen con una curva.** También se pueden cruzar si se llevan 30° o más y no hay un desvío a menos de 15 m.
+- **La curva que acaba donde no hay nada** elige su final según hacia dónde va. «Girar el final» lo cambia de 15 en 15 grados.
+- **Un edificio al lado de una vía se pone en la dirección de ella.** Lejos de las vías, se gira con «Girar 15°».
+- Las flechas mueven el tren a la izquierda o a la derecha de la pantalla, como siempre. En una vía vertical, la derecha es hacia arriba.
+- Lo que trae el mapa al empezar sigue yendo a lo largo: la playa de maniobras, las zonas y las estaciones de los pueblos.
+
 ### Curvas
 
 Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto** todo:
@@ -250,7 +262,7 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca, o pasar por encima de ellas. La línea general, no. Ver [Cruces](#cruces) y [Pasos elevados](#pasos-elevados).
 - Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
 - Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
-- Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
+- Sus extremos pueden mirar a cualquiera de las [doce direcciones](#en-cualquier-dirección), y así se llega a una playa en diagonal.
 
 ### Cruces
 
@@ -397,6 +409,5 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 ## Abierto
 
-- **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

@@ -71,7 +71,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>El sitio de un punto de la cuadrícula. Las filas crecen hacia abajo, y Z hacia arriba.</summary>
-        public static (double x, double z) Sitio(double x, double fila) => (x * Trazado.CeldaM, -fila * Trazado.SeparacionM);
+        public static (double x, double z) Sitio(double x, double fila) { var (a, b) = Malla.Metros(x, fila); return (a, -b); }
 
         double Rumbo(int i) => Math.Atan2(puntos[i + 1].x - puntos[i].x, puntos[i + 1].z - puntos[i].z) * 180 / Math.PI;
 

@@ -15,6 +15,7 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | `wwwroot/suelo.js` | El suelo que sube y baja en 3D, y que todo suba y baje con él |
 | `wwwroot/clima.js` | Lluvia, nieve y tormenta de arena |
 | `wwwroot/dibujo.js` | Cada vehículo en el plano |
+| `wwwroot/malla.js` | Las doce direcciones en las que se construye: pasa de la cuadrícula a metros y dibuja lo que va girado |
 | `wwwroot/cruces.js` | Ajusta el modelo de un cruce a sus dos vías |
 | `wwwroot/alzadas.js` | Los pasos elevados en 3D: levanta la vía, dobla el viaducto y hace el terraplén |
 | `wwwroot/sonido.js` | Sonidos hechos por el navegador, sin grabaciones |

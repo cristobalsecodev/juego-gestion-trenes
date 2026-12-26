@@ -16,7 +16,8 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 |---|---|
 | `Runtime/Catalogo.cs` | Lee las fichas de `datos/` |
 | `Runtime/Vehiculo.cs` | Un vagón, un coche, una unidad o una locomotora de la partida, y qué cabe en cada vagón |
-| `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
+| `Runtime/Trazado.cs` | La forma de las vías en sus cuadrículas y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
+| `Runtime/Malla.cs` | Las doce cuadrículas del terreno, iguales y giradas de 15 en 15 grados. Cuál es va dentro de la X de cada punto |
 | `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Rio.cs` | El río: por dónde pasa, qué hondo es su valle y qué parte de una vía va por un puente |

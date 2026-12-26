@@ -67,7 +67,7 @@ namespace Trenes.Prototipo
         public static string Boceto(string zonas, string tamano, int semilla, int escarpado, bool conRio, bool conPlaya)
         {
             boceto = Mundo.Inventar(catalogo, Leer(conPlaya ? patio : soloLinea), zonas.Split(',', StringSplitOptions.RemoveEmptyEntries), tamano, (ulong)semilla, escarpado, conRio); var t = boceto.trazado;
-            return Json.Escribir(new { celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, mundo = Paisaje(boceto.mundo, t), lineas = t.Piezas.Select(Linea), huellas = t.Objetos.SelectMany(o => t.Huella(o)).Select(h => new[] { h.x0, h.y0, h.x1, h.y1 }) });
+            return Json.Escribir(new { celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, mundo = Paisaje(boceto.mundo, t), lineas = t.Piezas.Select(Linea), huellas = t.Objetos.SelectMany(o => t.Huella(o)).Select(Lados) });
         }
         /// <summary>Empieza a jugar en el mundo del último boceto.</summary>
         [JSExport] public static void NuevaEnMundo(int semilla) => Empezar(Partida.Nueva(catalogo, boceto.trazado, (ulong)semilla, mundo: boceto.mundo));
@@ -335,8 +335,8 @@ namespace Trenes.Prototipo
         // ---- obras
 
         /// <summary>
-        /// Tender, quitar o electrificar. Con «hacer» en falso solo dice cómo quedaría. Las coordenadas son puntos de la
-        /// cuadrícula. Entre las formas que puede tener una curva, «variante» elige cuál; y «encima», que pase por encima de las vías que cruce.
+        /// Tender, quitar o electrificar. Con «hacer» en falso solo dice cómo quedaría. Las coordenadas son puntos de alguna
+        /// de las cuadrículas de <see cref="Malla"/>. Entre las formas que puede tener una curva, «variante» elige cuál; y «encima», que pase por encima de las vías que cruce.
         /// </summary>
         [JSExport]
         public static string Obra(string que, int x0, int fila0, int x1, int fila1, bool hilo, int variante, bool encima, bool hacer)
@@ -373,8 +373,10 @@ namespace Trenes.Prototipo
         /// <summary>Los edificios que se pueden poner.</summary>
         [JSExport] public static string Construcciones() => Json.Escribir(catalogo.Construcciones.Values.Select(c => new { id = c.Id, nombre = c.Nombre, grupo = c.Grupo, modelo = c.Modelo, anden = c.Anden != null, habitantes = c.Habitantes, carga = c.Carga?.Mercancias.Select(m => catalogo.NombreMercancia(m)) }));
 
-        static double[] Suelo(Trazado t, Trazado.Objeto o) => t?.SueloDeAnden(o) is var (x0, y0, x1, y1) ? new[] { x0, y0, x1, y1 } : null;
-        static object Huella(Trazado t, Trazado.Objeto o) => t.Huella(o).Select(h => new[] { h.x0, h.y0, h.x1, h.y1 });
+        /// <summary>Un rectángulo del suelo: sus cuatro metros y, si está girado, cuánto, en radianes.</summary>
+        static double[] Lados(Rectangulo r) => r.malla == 0 ? new[] { r.x0, r.y0, r.x1, r.y1 } : new[] { r.x0, r.y0, r.x1, r.y1, Malla.Grados(r.malla) * Math.PI / 180 };
+        static double[] Suelo(Trazado t, Trazado.Objeto o) => t?.SueloDeAnden(o) is Rectangulo r ? Lados(r) : null;
+        static object Huella(Trazado t, Trazado.Objeto o) => t.Huella(o).Select(Lados);
 
         /// <summary>Poner un edificio. Con «hacer» en falso solo dice si cabe y qué ocuparía.</summary>
         [JSExport]

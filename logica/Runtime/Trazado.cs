@@ -5,7 +5,7 @@ using System.Linq;
 namespace Trenes.Logica
 {
     /// <summary>
-    /// Un trozo de vía. Los de la cuadrícula van siempre de izquierda a derecha: rectos, o en diagonal a la fila de al lado.
+    /// Un trozo de vía. Los de la cuadrícula van siempre hacia delante en ella: rectos, o en diagonal a la fila de al lado.
     /// Los que son una <see cref="Curva"/> van de un punto a otro cualquiera.
     /// </summary>
     public readonly struct Pieza : IEquatable<Pieza>
@@ -24,11 +24,11 @@ namespace Trenes.Logica
         internal (int, int) Inicio => (X, Fila);
         internal (int, int) Fin => (FinX, FinFila);
         /// <summary>Por dónde pasa, en metros a la derecha y hacia abajo en el plano. En las esquinas de en medio va un arco.</summary>
-        public IReadOnlyList<(double x, double y)> Esquinas => Curva != null ? Curva.Esquinas : new[] { (X * Trazado.CeldaM, Fila * Trazado.SeparacionM), (FinX * Trazado.CeldaM, FinFila * Trazado.SeparacionM) };
+        public IReadOnlyList<(double x, double y)> Esquinas => Curva != null ? Curva.Esquinas : new[] { Malla.Metros(X, Fila), Malla.Metros(FinX, FinFila) };
         /// <summary>El punto que está a esos metros de su inicio.</summary>
         internal (double x, double y) En(double metros) { var (a, b, u) = Lado(metros); return (a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u); }
         /// <summary>Si ahí se va hacia la derecha del plano al recorrerla de su inicio a su fin. Si va justo de abajo arriba, también.</summary>
-        internal bool ALaDerecha(double metros) { if (Curva == null) return true; var (a, b, _) = Lado(metros); double dx = b.x - a.x; return Math.Abs(dx) > 1e-6 ? dx > 0 : b.y < a.y; }
+        internal bool ALaDerecha(double metros) { if (Curva == null && Malla.De(X) == 0) return true; var (a, b, _) = Lado(metros); double dx = b.x - a.x; return Math.Abs(dx) > 1e-6 ? dx > 0 : b.y < a.y; }
         ((double x, double y) a, (double x, double y) b, double u) Lado(double metros)
         {
             var e = Esquinas;
@@ -46,8 +46,8 @@ namespace Trenes.Logica
 
     /// <summary>
     /// La forma de una playa de vías, que el jugador puede cambiar. Es una cuadrícula que sale de las piezas 3D:
-    /// con tangente 1:9, dos vías a 4,50 m se unen en 40,5 m, que son tres celdas. Para ir lejos o dar la vuelta están las curvas,
-    /// que solo empiezan y acaban en la cuadrícula.
+    /// con tangente 1:9, dos vías a 4,50 m se unen en 40,5 m, que son tres celdas. Puede ir en doce direcciones: las de <see cref="Malla"/>.
+    /// Para ir lejos, dar la vuelta o cambiar de dirección están las curvas, que solo empiezan y acaban en la cuadrícula.
     /// De ella se sacan los tramos y los desvíos que usan las reglas: <see cref="Compilar"/>.
     /// </summary>
     public sealed class Trazado
@@ -61,6 +61,7 @@ namespace Trenes.Logica
         /// <summary>Lo que mide, como poco, una recta larga. En una más corta no da tiempo a correr: solo se notaría el frenazo.</summary>
         const double RectaLargaM = 500;
 
+        const string OtraDireccion = "Esas dos vías no llevan la misma dirección: únelas con una curva";
         const string DosFinales = "Dos vías no pueden acabar en el mismo punto";
         // Lo que ocupa cada pieza a cada lado de su punto de la cuadrícula.
         const double PuntaM = 14.25, TalonM = 20.25, CruceM = 20.25, CurvaM = 10.5, HolguraM = 0.15;
@@ -75,7 +76,7 @@ namespace Trenes.Logica
             public int? Nivel; }
         public sealed class NombreDesvio { public string Id; public int X, Fila; }
         /// <summary>
-        /// Un edificio o una instalación. Mira hacia la derecha del plano o, si está girado, hacia la izquierda; lo que va
+        /// Un edificio o una instalación. Mira hacia delante en su cuadrícula o, si está girado, hacia atrás; lo que va
         /// junto a una vía queda debajo de ella y, girado, encima.
         /// </summary>
         public sealed class Objeto { public string Tipo; public int X, Fila; public bool Girado; }
@@ -125,11 +126,12 @@ namespace Trenes.Logica
             var f = Json.Leer<Fichero>(json);
             if (f?.Terreno == null || f.Salida == null || f.Maniobras == null || f.Trazos == null) throw new FormatException("Al trazado le faltan datos");
             var t = new Trazado { Id = f.Id, Nombre = f.Nombre, VelocidadMaxKmh = f.VelocidadMaxKmh, Limites = f.Terreno, Salida = f.Salida, Maniobras = f.Maniobras, vias = f.Vias ?? new List<NombreVia>(), desvios = f.Desvios ?? new List<NombreDesvio>(), objetos = f.Objetos ?? new List<Objeto>(), construcciones = construcciones };
-            foreach (var o in t.objetos) if (construcciones == null || !construcciones.ContainsKey(o.Tipo)) throw new FormatException($"No se conoce la construcción {o.Tipo}");
+            foreach (var o in t.objetos) if (Malla.De(o.X) is var m && (m < 0 || m >= Malla.Cuantas)) throw new FormatException($"No hay ningún punto {o.X},{o.Fila}"); else if (construcciones == null || !construcciones.ContainsKey(o.Tipo)) throw new FormatException($"No se conoce la construcción {o.Tipo}");
             foreach (var z in f.Trazos)
             {
                 int dx = z.HastaX - z.X, df = z.HastaFila - z.Fila, baja = Math.Sign(df);
                 if (dx <= 0 || (df != 0 && dx != Math.Abs(df) * CeldasPorFila)) throw new FormatException($"Trazo imposible desde {z.X},{z.Fila}");
+                if (Malla.De(z.X) is var m && (m < 0 || m >= Malla.Cuantas || m != Malla.De(z.HastaX))) throw new FormatException($"No hay ningún punto {z.X},{z.Fila}");
                 for (var p = new Pieza(z.X, z.Fila, baja); p.X < z.HastaX; p = new Pieza(p.FinX, p.FinFila, baja)) t.piezas[p] = z.Electrificado;
             }
             foreach (var c in f.Curvas ?? new List<CurvaGuardada>())
@@ -180,7 +182,7 @@ namespace Trenes.Logica
         /// </summary>
         public Cambio Tender(int x0, int fila0, int x1, int fila1, bool electrificada)
         {
-            Cambio primero = null;
+            Cambio primero = null; if (Malla.De(x0) != Malla.De(x1)) return new Cambio { Error = OtraDireccion };
             foreach (bool diagonalAntes in new[] { true, false })
             {
                 var c = new Cambio { Piezas = Camino(x0, fila0, x1, fila1, diagonalAntes) };
@@ -202,6 +204,7 @@ namespace Trenes.Logica
         /// <summary>Quita la vía que haya de un punto a otro.</summary>
         public Cambio Levantar(int x0, int fila0, int x1, int fila1)
         {
+            if (Malla.De(x0) != Malla.De(x1)) return new Cambio { Error = "Ahí no hay vía" };
             var a = Camino(x0, fila0, x1, fila1, true).Where(Tiene).ToList(); var b = Camino(x0, fila0, x1, fila1, false).Where(Tiene).ToList();
             return Levantar(a.Count >= b.Count ? a : b);
         }
@@ -264,7 +267,7 @@ namespace Trenes.Logica
             foreach (bool g in new[] { girado, !girado })
             {
                 var c = new Cambio { Objeto = new Objeto { Tipo = tipo, X = x, Fila = fila, Girado = g } }; var t = Copia();
-                if (x < Limites.XMin || x > Limites.XMax || fila < Limites.FilaMin || fila > Limites.FilaMax) c.Error = "Se sale del terreno";
+                if (Malla.EnLaPrimera(x, fila) is var (cx, cf) && (cx < Limites.XMin || cx > Limites.XMax || cf < Limites.FilaMin || cf > Limites.FilaMax)) c.Error = "Se sale del terreno";
                 else { t.objetos.Add(c.Objeto); c.Error = t.ErrorDeObjeto(c.Objeto); }
                 if (c.Error == null) { c.Resultado = t; return c; }
                 primero = primero ?? c;
@@ -338,8 +341,9 @@ namespace Trenes.Logica
             return t;
         }
 
-        // Una curva puede acabar donde empieza la parte protegida, pero no tocarla más allá ni cruzarla.
-        bool EnLinea(Pieza p) => p.Curva != null ? p.Curva.Muestras.Any(m => m.sitio.X > Salida.ProtegidaDesdeX * CeldaM + 0.1 && Math.Abs(m.sitio.Z + Salida.Fila * SeparacionM) < EntreViasM) : (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
+        // Una curva puede acabar donde empieza la parte protegida, pero no tocarla más allá ni cruzarla. Una vía de otra dirección, tampoco.
+        bool EnLinea(Pieza p) => Malla.De(p.X) != 0 && p.Curva == null ? new Rectangulo(0, Salida.ProtegidaDesdeX * CeldaM, Salida.Fila * SeparacionM, Math.Max(Salida.X, Limites.XMax) * CeldaM, Salida.Fila * SeparacionM).Distancia(p.Esquinas[0], p.Esquinas[1]) < EntreViasM
+            : p.Curva != null ? p.Curva.Muestras.Any(m => m.sitio.X > Salida.ProtegidaDesdeX * CeldaM + 0.1 && Math.Abs(m.sitio.Z + Salida.Fila * SeparacionM) < EntreViasM) : (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
 
         static List<Pieza> Camino(int x0, int fila0, int x1, int fila1, bool diagonalAntes)
         {
@@ -385,7 +389,7 @@ namespace Trenes.Logica
         public string Error()
         {
             foreach (var p in piezas.Keys)
-                if (p.Curva != null) { if (p.Esquinas.Any(e => e.x < Limites.XMin * CeldaM - 0.1 || e.x > Limites.XMax * CeldaM + 0.1 || e.y < Limites.FilaMin * SeparacionM - 0.1 || e.y > Limites.FilaMax * SeparacionM + 0.1)) return "Se sale del terreno"; }
+                if (p.Curva != null || Malla.De(p.X) != 0) { if (p.Esquinas.Any(e => e.x < Limites.XMin * CeldaM - 0.1 || e.x > Limites.XMax * CeldaM + 0.1 || e.y < Limites.FilaMin * SeparacionM - 0.1 || e.y > Limites.FilaMax * SeparacionM + 0.1)) return "Se sale del terreno"; }
                 else if (p.X < Limites.XMin || p.FinX > Limites.XMax || Math.Min(p.Fila, p.FinFila) < Limites.FilaMin || Math.Max(p.Fila, p.FinFila) > Limites.FilaMax) return "Se sale del terreno";
             var uniones = Uniones();
             foreach (var u in uniones.Values)
@@ -431,6 +435,7 @@ namespace Trenes.Logica
                 }
             }
             foreach (var c in Curvas) { string e = ErrorDeCurva(c.Curva, uniones); if (e != null) return e; }
+            if (cuadricula.Any(p => Malla.De(p.X) != 0) && ErrorEntreMallas(uniones) is string mal) return mal;
             foreach (var o in objetos) { string e = ErrorDeObjeto(o); if (e != null) return e; }
             if (niveles.Values.Any(n => n > Alzado.NivelMaximo)) return "No caben más vías una encima de otra";
             return Alzado.Error;
@@ -443,6 +448,34 @@ namespace Trenes.Logica
         /// <summary>Con un ángulo menor, dos vías no se cruzan: se rozan. Es el seno de unos 24 grados.</summary>
         const double SenoDeCruce = 0.4;
         const string Juntas = "Dos vías quedan demasiado juntas";
+
+        const string CruceEnDesvio = "No se puede cruzar tan cerca de un desvío";
+        static bool HayDesvio(Dictionary<(int x, int fila), Union> uniones, double x, double y, params (int, int)[] menos) =>
+            uniones.Any(u => u.Value.Total > 2 && !menos.Contains(u.Key) && Malla.Metros(u.Key.x, u.Key.fila) is var (a, b) && Math.Abs(a - x) < DesvioDeCruceM && Math.Abs(b - y) < DesvioDeCruceM);
+
+        // Dos rectas de distinta dirección se pueden cruzar, si no es de refilón, pero ninguna puede acabar pegada a la otra.
+        string ErrorEntreMallas(Dictionary<(int x, int fila), Union> uniones)
+        {
+            var rectas = Rectas();
+            for (int i = 0; i < rectas.Count; i++)
+                for (int k = 0; k < i; k++)
+                {
+                    var (a, b, m) = rectas[i]; var (c, d, n) = rectas[k]; if (m == n) continue;
+                    if (Math.Max(a.x, b.x) + EntreViasM < Math.Min(c.x, d.x) || Math.Max(c.x, d.x) + EntreViasM < Math.Min(a.x, b.x) || Math.Max(a.y, b.y) + EntreViasM < Math.Min(c.y, d.y) || Math.Max(c.y, d.y) + EntreViasM < Math.Min(a.y, b.y)) continue;
+                    if (Lejos(a, c, d) < EntreViasM || Lejos(b, c, d) < EntreViasM || Lejos(c, a, b) < EntreViasM || Lejos(d, a, b) < EntreViasM) return Juntas;
+                    foreach (var (s, _, seno) in Cruce.Cortes(new[] { a, b }, new[] { c, d }, false))
+                    {
+                        if (seno < SenoDeCruce) return Juntas; double u = s / Math.Sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+                        if (HayDesvio(uniones, a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u)) return CruceEnDesvio;
+                    }
+                }
+            return null;
+        }
+        // De un punto a un segmento.
+        static double Lejos((double x, double y) p, (double x, double y) a, (double x, double y) b)
+        {
+            double dx = b.x - a.x, dy = b.y - a.y, u = Math.Max(0, Math.Min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))), ex = p.x - a.x - u * dx, ey = p.y - a.y - u * dy; return Math.Sqrt(ex * ex + ey * ey);
+        }
 
         // Las curvas se pueden cruzar con cualquier vía, pero no ir pegadas a ella.
         string ErrorDeCurva(Curva c, Dictionary<(int x, int fila), Union> uniones)
@@ -468,11 +501,13 @@ namespace Trenes.Logica
                     if (k == 0 || k == n - 1) { if (d > 0.01) return Juntas; continue; }
                     if ((m[k].s < SaliendoM && d >= A(k - 1).d - 1e-3) || (c.LargoM - m[k].s < SaliendoM && d >= A(k + 1).d - 1e-3)) continue;
                     if (seno < SenoDeCruce) return Juntas;
-                    if (nivel == mio && uniones.Any(u => u.Value.Total > 2 && u.Key != (c.X, c.Fila) && u.Key != (c.HastaX, c.HastaFila) && Math.Abs(u.Key.x * CeldaM - m[k].sitio.X) < DesvioDeCruceM && Math.Abs(u.Key.fila * SeparacionM + m[k].sitio.Z) < DesvioDeCruceM)) return "No se puede cruzar tan cerca de un desvío";
+                    if (nivel == mio && HayDesvio(uniones, m[k].sitio.X, -m[k].sitio.Z, (c.X, c.Fila), (c.HastaX, c.HastaFila))) return CruceEnDesvio;
                 }
             }
             foreach (var u in uniones.Where(u => u.Value.Total == 1 && u.Key != (c.X, c.Fila) && u.Key != (c.HastaX, c.HastaFila)))
-                if (m.Any(p => Math.Abs(p.sitio.X - u.Key.x * CeldaM) < EntreViasM && Math.Abs(p.sitio.Z + u.Key.fila * SeparacionM) < EntreViasM)) return Juntas;
+            {
+                var (x, y) = Malla.Metros(u.Key.x, u.Key.fila); if (m.Any(p => Math.Abs(p.sitio.X - x) < EntreViasM && Math.Abs(p.sitio.Z + y) < EntreViasM)) return Juntas;
+            }
             return null;
         }
 
@@ -480,9 +515,14 @@ namespace Trenes.Logica
         List<(IReadOnlyList<(double x, double y)> esquinas, int nivel)> Lineas(Curva menos)
         {
             var r = Curvas.Where(p => !p.Curva.Equals(menos)).Select(p => (p.Esquinas, Nivel(p))).ToList();
+            r.AddRange(Rectas().Select(q => ((IReadOnlyList<(double, double)>)new[] { q.a, q.b }, 0))); return r;
+        }
+        List<((double x, double y) a, (double x, double y) b, int malla)> Rectas()
+        {
+            var r = new List<((double x, double y), (double x, double y), int)>();
             foreach (var recta in piezas.Keys.Where(p => p.Curva == null).GroupBy(p => (p.Baja, p.Fila * CeldasPorFila - p.Baja * p.X)))
             {
-                (int x, int fila)? de = null, a = null; void Cerrar() { if (de.HasValue) r.Add((new[] { (de.Value.x * CeldaM, de.Value.fila * SeparacionM), (a.Value.x * CeldaM, a.Value.fila * SeparacionM) }, 0)); }
+                (int x, int fila)? de = null, a = null; void Cerrar() { if (de.HasValue) r.Add((Malla.Metros(de.Value.x, de.Value.fila), Malla.Metros(a.Value.x, a.Value.fila), Malla.De(de.Value.x))); }
                 foreach (var p in recta.OrderBy(p => p.X)) { if (a?.x != p.X) { Cerrar(); de = p.Inicio; } a = p.Fin; }
                 Cerrar();
             }
@@ -535,13 +575,13 @@ namespace Trenes.Logica
 
         string ErrorDeObjeto(Objeto o)
         {
-            var f = construcciones[o.Tipo]; var (cx, cy) = (o.X * CeldaM, o.Fila * SeparacionM); var mia = Huella(o).ToList();
-            foreach (var (x0, y0, x1, y1) in mia)
+            var f = construcciones[o.Tipo]; var (cx, cy) = Malla.Metros(o.X, o.Fila); var mia = Huella(o).ToList(); var cajas = mia.Select(r => r.Caja).ToList();
+            foreach (var (x0, y0, x1, y1) in cajas)
                 if (x0 < Limites.XMin * CeldaM - AlrededorM || x1 > Limites.XMax * CeldaM + AlrededorM || y0 < Limites.FilaMin * SeparacionM - AlrededorM || y1 > Limites.FilaMax * SeparacionM + AlrededorM) return $"{f.Nombre}: se sale del terreno";
-            if (Relieve != null && mia.Any(r => Relieve.HayMonte(r.x0, r.y0, r.x1, r.y1))) return $"{f.Nombre}: ahí hay un monte";
-            if (Relieve?.Rio != null && mia.Any(r => Relieve.Rio.Toca(r.x0, r.y0, r.x1, r.y1))) return $"{f.Nombre}: por ahí pasa el río";
+            if (Relieve != null && mia.Any(r => Relieve.HayMonte(r))) return $"{f.Nombre}: ahí hay un monte";
+            if (Relieve?.Rio != null && mia.Any(r => Relieve.Rio.Toca(r))) return $"{f.Nombre}: por ahí pasa el río";
             // Lo que está lejos se descarta antes de medir: hay miles de piezas.
-            double lejos = f.RadioM.HasValue ? CeldaM : GaliboM, ix = mia.Min(r => r.x0) - lejos, dx = mia.Max(r => r.x1) + lejos, iy = mia.Min(r => r.y0) - lejos, dy = mia.Max(r => r.y1) + lejos;
+            double lejos = f.RadioM.HasValue ? CeldaM : GaliboM, ix = cajas.Min(r => r.x0) - lejos, dx = cajas.Max(r => r.x1) + lejos, iy = cajas.Min(r => r.y0) - lejos, dy = cajas.Max(r => r.y1) + lejos;
             foreach (var p in piezas.Keys)
             {
                 var e = p.Esquinas;
@@ -549,20 +589,20 @@ namespace Trenes.Logica
                 {
                     double ax = e[i].x, ay = e[i].y, bx = e[i + 1].x, by = e[i + 1].y; if (Math.Max(ax, bx) < ix || Math.Min(ax, bx) > dx || Math.Max(ay, by) < iy || Math.Min(ay, by) > dy) continue;
                     // En el puente giratorio las vías acaban en el borde: a una celda del centro.
-                    if (f.RadioM.HasValue ? Distancia(cx, cy, cx, cy, ax, ay, bx, by) < CeldaM - 0.01 : mia.Any(r => Distancia(r.x0, r.y0, r.x1, r.y1, ax, ay, bx, by) < GaliboM)) return $"{f.Nombre}: pasa una vía por en medio";
+                    if (f.RadioM.HasValue ? Lejos((cx, cy), e[i], e[i + 1]) < CeldaM - 0.01 : mia.Any(r => r.Distancia(e[i], e[i + 1]) < GaliboM)) return $"{f.Nombre}: pasa una vía por en medio";
                 }
             }
             foreach (var otro in objetos)
-                if (otro != o && Huella(otro).Any(b => mia.Any(a => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1))) return $"{f.Nombre}: choca con {construcciones[otro.Tipo].Nombre}";
+                if (otro != o && Huella(otro).Any(b => mia.Any(a => a.Pisa(b)))) return $"{f.Nombre}: choca con {construcciones[otro.Tipo].Nombre}";
             return null;
         }
 
-        /// <summary>Lo que ocupa en el suelo, en rectángulos: metros hacia la derecha y hacia abajo en el plano.</summary>
-        public IEnumerable<(double x0, double y0, double x1, double y1)> Huella(Objeto o)
+        /// <summary>Lo que ocupa en el suelo.</summary>
+        public IEnumerable<Rectangulo> Huella(Objeto o)
         {
-            var f = construcciones[o.Tipo]; double x = o.X * CeldaM, y = o.Fila * SeparacionM;
-            if (f.RadioM.HasValue) { double r = f.RadioM.Value; yield return (x - r, y - r, x + r, y + r); }
-            foreach (var h in f.HuellaM) yield return o.Girado ? (x - h[3], y - h[2], x - h[1], y - h[0]) : (x + h[1], y + h[0], x + h[3], y + h[2]);
+            var f = construcciones[o.Tipo]; int m = Malla.De(o.X); double x = Malla.Dentro(o.X) * CeldaM, y = o.Fila * SeparacionM;
+            if (f.RadioM.HasValue) { double r = f.RadioM.Value; yield return new Rectangulo(m, x - r, y - r, x + r, y + r); }
+            foreach (var h in f.HuellaM) yield return o.Girado ? new Rectangulo(m, x - h[3], y - h[2], x - h[1], y - h[0]) : new Rectangulo(m, x + h[1], y + h[0], x + h[3], y + h[2]);
         }
 
         // ---- andenes
@@ -574,52 +614,52 @@ namespace Trenes.Logica
         /// <summary>De dónde a dónde llega el andén de una estación, sin las rampas: metros desde su origen, hacia donde mira. Null si no tiene o no le queda sitio.</summary>
         public (double desde, double hasta)? Anden(Objeto o) { if (!andenes.TryGetValue(o, out var a)) andenes.Add(o, a = MedirAnden(o)); return a; }
 
-        /// <summary>Lo que ocupa en el suelo, con las rampas, en metros del plano. Null si no hay andén.</summary>
-        public (double x0, double y0, double x1, double y1)? SueloDeAnden(Objeto o)
+        /// <summary>Lo que ocupa en el suelo, con las rampas. Null si no hay andén.</summary>
+        public Rectangulo? SueloDeAnden(Objeto o)
         {
-            if (!(Anden(o) is var (desde, hasta))) return null; double x = o.X * CeldaM, y = o.Fila * SeparacionM; desde -= RampaAndenM; hasta += RampaAndenM;
-            return o.Girado ? (x - hasta, y - FondoAndenM, x - desde, y - BordeAndenM) : (x + desde, y + BordeAndenM, x + hasta, y + FondoAndenM);
+            if (!(Anden(o) is var (desde, hasta))) return null; int m = Malla.De(o.X); double x = Malla.Dentro(o.X) * CeldaM, y = o.Fila * SeparacionM; desde -= RampaAndenM; hasta += RampaAndenM;
+            return o.Girado ? new Rectangulo(m, x - hasta, y - FondoAndenM, x - desde, y - BordeAndenM) : new Rectangulo(m, x + desde, y + BordeAndenM, x + hasta, y + FondoAndenM);
         }
 
         (double, double)? MedirAnden(Objeto o)
         {
-            var f = construcciones[o.Tipo].Anden; if (f == null) return null; int s = o.Girado ? -1 : 1; double cx = o.X * CeldaM, cy = o.Fila * SeparacionM, desde = -f.LargoM / 2 - RampaAndenM, hasta = -desde; bool tapado = false;
+            var f = construcciones[o.Tipo].Anden; if (f == null) return null; int s = o.Girado ? -1 : 1, malla = Malla.De(o.X); double cx = Malla.Dentro(o.X) * CeldaM, cy = o.Fila * SeparacionM, desde = -f.LargoM / 2 - RampaAndenM, hasta = -desde; bool tapado = false;
             void Corta(double a, double b) { if (a <= 0 && b >= 0) tapado = true; else if (a > 0) hasta = Math.Min(hasta, a); else desde = Math.Max(desde, b); }
-            void Rectangulo((double x0, double y0, double x1, double y1) r)
+            void Estorba(Rectangulo r)
             {
+                if (r.malla != malla)
+                {
+                    // Girado respecto al andén: lo que ocupa de su franja es lo que ocupan sus cuatro lados.
+                    var l = r.Esquinas.Select(p => Malla.DelPlano(malla, p.x, p.y)).ToList(); double de = double.MaxValue, a1 = double.MinValue;
+                    for (int i = 0; i < 4; i++) if (EnLaFranja(l[i], l[(i + 1) % 4], BordeAndenM, FondoAndenM) is var (u, v)) { de = Math.Min(de, u); a1 = Math.Max(a1, v); }
+                    if (de <= a1) Corta(de, a1); return;
+                }
                 double a = s * (r.y0 - cy), b = s * (r.y1 - cy); if (Math.Max(a, b) <= BordeAndenM || Math.Min(a, b) >= FondoAndenM) return;
                 a = s * (r.x0 - cx); b = s * (r.x1 - cx); Corta(Math.Min(a, b), Math.Max(a, b));
             }
-            const double Cerca = BordeAndenM - GaliboM, Lejos = FondoAndenM + GaliboM;
+            // De dónde a dónde va, a lo largo del andén, el trozo de un segmento que pasa entre dos distancias a la vía. Null si no pasa.
+            (double, double)? EnLaFranja((double x, double y) p, (double x, double y) q, double cerca, double lejos)
+            {
+                double a = s * (p.y - cy), b = s * (q.y - cy); if (Math.Max(a, b) <= cerca || Math.Min(a, b) >= lejos) return null;
+                double m = s * (p.x - cx), n = s * (q.x - cx); double Donde(double d) => Math.Abs(b - a) < 1e-9 ? m : m + (n - m) * Math.Max(0, Math.Min(1, (d - a) / (b - a)));
+                var (u, v) = Math.Abs(b - a) < 1e-9 ? (m, n) : (Donde(cerca), Donde(lejos)); return (Math.Min(u, v), Math.Max(u, v));
+            }
             foreach (var p in piezas.Keys)
             {
                 var e = p.Esquinas;
                 for (int i = 0; i + 1 < e.Count; i++)
-                {
-                    double a = s * (e[i].y - cy), b = s * (e[i + 1].y - cy); if (Math.Max(a, b) <= Cerca || Math.Min(a, b) >= Lejos) continue;
-                    double m = s * (e[i].x - cx), n = s * (e[i + 1].x - cx); double Donde(double d) => Math.Abs(b - a) < 1e-9 ? m : m + (n - m) * Math.Max(0, Math.Min(1, (d - a) / (b - a)));
-                    // El trozo del segmento que pasa por donde iría el andén.
-                    var (u, v) = Math.Abs(b - a) < 1e-9 ? (m, n) : (Donde(Cerca), Donde(Lejos)); Corta(Math.Min(u, v) - GaliboM, Math.Max(u, v) + GaliboM);
-                }
+                    if (EnLaFranja(Malla.DelPlano(malla, e[i].x, e[i].y), Malla.DelPlano(malla, e[i + 1].x, e[i + 1].y), BordeAndenM - GaliboM, FondoAndenM + GaliboM) is var (u, v)) Corta(u - GaliboM, v + GaliboM);
             }
-            foreach (var otro in objetos) if (otro != o) foreach (var r in Huella(otro)) Rectangulo(r);
-            foreach (var otro in objetos.TakeWhile(x => x != o)) if (SueloDeAnden(otro) is var (x0, y0, x1, y1)) Rectangulo((x0, y0, x1, y1));      // de dos estaciones seguidas, primero la que se puso antes
+            foreach (var otro in objetos) if (otro != o) foreach (var r in Huella(otro)) Estorba(r);
+            foreach (var otro in objetos.TakeWhile(x => x != o)) if (SueloDeAnden(otro) is Rectangulo suelo) Estorba(suelo);      // de dos estaciones seguidas, primero la que se puso antes
             if (tapado) return null;
             double Modulos(double m) => ModuloAndenM * Math.Max(0, Math.Floor((m - RampaAndenM) / ModuloAndenM + 1e-6)); double atras = -Modulos(-desde), delante = Modulos(hasta);
             if (Relieve != null)
             {
-                bool Monte(double a, double b) { double p = cx + s * a, q = cx + s * b, y0 = cy + s * BordeAndenM, y1 = cy + s * FondoAndenM; (p, q, y0, y1) = (Math.Min(p, q), Math.Max(p, q), Math.Min(y0, y1), Math.Max(y0, y1)); return Relieve.HayMonte(p, y0, q, y1) || (Relieve.Rio != null && Relieve.Rio.Toca(p, y0, q, y1)); }
+                bool Monte(double a, double b) { double p = cx + s * a, q = cx + s * b, y0 = cy + s * BordeAndenM, y1 = cy + s * FondoAndenM; (p, q, y0, y1) = (Math.Min(p, q), Math.Max(p, q), Math.Min(y0, y1), Math.Max(y0, y1)); var r = new Rectangulo(malla, p, y0, q, y1); return Relieve.HayMonte(r) || (Relieve.Rio != null && Relieve.Rio.Toca(r)); }
                 while (delante > 0 && Monte(0, delante + RampaAndenM)) delante -= ModuloAndenM; while (atras < 0 && Monte(atras - RampaAndenM, 0)) atras += ModuloAndenM;
             }
             return delante - atras < 2 * ModuloAndenM ? ((double, double)?)null : (atras, delante);
-        }
-
-        // De un rectángulo a un segmento. La distancia es convexa: basta con ir cerrando el tramo.
-        static double Distancia(double x0, double y0, double x1, double y1, double ax, double ay, double bx, double by)
-        {
-            double D(double u) { double x = ax + (bx - ax) * u, y = ay + (by - ay) * u, dx = Math.Max(0, Math.Max(x0 - x, x - x1)), dy = Math.Max(0, Math.Max(y0 - y, y - y1)); return Math.Sqrt(dx * dx + dy * dy); }
-            double a = 0, b = 1; for (int i = 0; i < 40; i++) { double p = a + (b - a) / 3, q = b - (b - a) / 3; if (D(p) <= D(q)) b = q; else a = p; }
-            return D((a + b) / 2);
         }
 
         /// <summary>
@@ -720,7 +760,7 @@ namespace Trenes.Logica
 
         // ---- sacar los tramos y los desvíos
 
-        /// <summary>Lo que usan las reglas. El extremo A de un tramo es el de la izquierda y, si es una curva, donde se empezó a dibujar.</summary>
+        /// <summary>Lo que usan las reglas. El extremo A de un tramo es el de atrás en su cuadrícula, que si no está girada es el de la izquierda, y si es una curva, donde se empezó a dibujar.</summary>
         public DefinicionPatio Compilar()
         {
             if (bordes.Count == 0 && ConPuentes() is Trazado con && con != this && con.bordes.Count > 0) return con.Compilar();

@@ -130,7 +130,7 @@ namespace Trenes.Logica.Pruebas
         {
             var p = ConRio(4); Assert.That(p.Trazado.PonerObjeto("silo_grano", -40, 40, false).Error, Does.Contain("río")); Hacer(p, p.Trazado.PonerObjeto("silo_grano", -46, 40, false)); Assert.That(p.Trazado.PonerObjeto("silo_grano", -40, 40, false).Error, Does.Contain("río"), "también después de construir");
             // El andén se queda en la orilla.
-            Hacer(p, p.Trazado.Tender(-80, -60, 0, -60, true)); var estacion = Cat.Construcciones.Values.First(x => x.Anden != null).Id; var c = p.Trazado.PonerObjeto(estacion, -43, -60, false); Assert.That(c.Error, Is.Null); var (x0, y0, x1, y1) = c.Resultado.SueloDeAnden(c.Objeto).Value; Assert.That(p.Mundo.Relieve.Rio.Toca(x0, y0, x1, y1), Is.False);
+            Hacer(p, p.Trazado.Tender(-80, -60, 0, -60, true)); var estacion = Cat.Construcciones.Values.First(x => x.Anden != null).Id; var c = p.Trazado.PonerObjeto(estacion, -43, -60, false); Assert.That(c.Error, Is.Null); var (x0, y0, x1, y1) = c.Resultado.SueloDeAnden(c.Objeto).Value; Assert.That(p.Mundo.Relieve.Rio.Toca(new Rectangulo(0, x0, y0, x1, y1)), Is.False);
             var seco = Bien(Bien(Datos.Trazado(2).ConTerreno(p.Trazado.Limites).Tender(-80, -60, 0, -60, true)).PonerObjeto(estacion, -43, -60, false)); var ancho = seco.SueloDeAnden(seco.Objetos[seco.Objetos.Count - 1]).Value; Assert.That(ancho.x1, Is.GreaterThan(x1));
         }
 

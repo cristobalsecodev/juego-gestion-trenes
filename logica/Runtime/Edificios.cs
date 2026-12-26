@@ -280,8 +280,8 @@ namespace Trenes.Logica
             {
                 if (Giro?.Tren == c)
                 {
-                    var (cx, cz) = Eje.Sitio(Giro.Puente.X, Giro.Puente.Fila); var centro = new Postura(cx, cz, 0);
-                    foreach (var q in x.cuerpos) { var (de, av, gi) = centro.Relativa(q.Postura); q.Postura = new Postura(cx, cz, Giro.Grados).Mover(de, av, gi); }
+                    var centro = Malla.Postura(Giro.Puente.X, Giro.Puente.Fila, 0);
+                    foreach (var q in x.cuerpos) { var (de, av, gi) = centro.Relativa(q.Postura); q.Postura = centro.Mover(0, 0, Giro.Grados).Mover(de, av, gi); }
                 }
                 yield return x;
             }
@@ -289,25 +289,25 @@ namespace Trenes.Logica
 
         // ---- cochera
 
-        // Los puntos de la cuadrícula que quedan dentro de una cochera: de la puerta al fondo, en sus dos vías.
-        static bool Dentro(FichaConstruccion f, Trazado.Objeto o, double x, double fila)
+        // Los sitios que quedan dentro de una cochera: de la puerta al fondo, en sus dos vías.
+        static bool Dentro(FichaConstruccion f, Trazado.Objeto o, (double x, double y) sitio)
         {
-            double m = (x - o.X) * Trazado.CeldaM * (o.Girado ? -1 : 1), lado = (fila - o.Fila) * (o.Girado ? -1 : 1);
-            return m >= -1 && m <= f.DentroM && (Math.Abs(lado) < 0.01 || Math.Abs(lado - 1) < 0.01);
+            var (lado, m, _) = Montaje.Mira(o).Relativa(new Postura(sitio.x, -sitio.y, 0));
+            return m >= -1 && m <= f.DentroM && (Math.Abs(lado) < 0.05 || Math.Abs(lado - Trazado.SeparacionM) < 0.05);
         }
 
-        static (double x, double fila) EnCuadricula(Tramo t, double metros)
+        static (double x, double y) EnElPlano(Tramo t, double metros)
         {
-            foreach (var z in t.Piezas) { if (metros <= z.LargoM + Corte.Eps) { var (x, y) = z.En(metros); return (x / Trazado.CeldaM, y / Trazado.SeparacionM); } metros -= z.LargoM; }
-            var u = t.Piezas[t.Piezas.Count - 1]; return (u.FinX, u.FinFila);
+            foreach (var z in t.Piezas) { if (metros <= z.LargoM + Corte.Eps) return z.En(metros); metros -= z.LargoM; }
+            var u = t.Piezas[t.Piezas.Count - 1]; return Malla.Metros(u.FinX, u.FinFila);
         }
 
         /// <summary>La cochera en la que está entero el tren que se conduce, o null.</summary>
         public Trazado.Objeto CocheraDelTren()
         {
             if (Patio.Conducida == null) return null;
-            var puntas = Patio.CorteDe(Patio.Conducida).Ocupacion().SelectMany(o => new[] { EnCuadricula(o.tramo, o.desde), EnCuadricula(o.tramo, o.hasta) }).ToList();
-            return Trazado.Objetos.FirstOrDefault(o => Trazado.Ficha(o).DentroM.HasValue && puntas.All(p => Dentro(Trazado.Ficha(o), o, p.x, p.fila)));
+            var puntas = Patio.CorteDe(Patio.Conducida).Ocupacion().SelectMany(o => new[] { EnElPlano(o.tramo, o.desde), EnElPlano(o.tramo, o.hasta) }).ToList();
+            return Trazado.Objetos.FirstOrDefault(o => Trazado.Ficha(o).DentroM.HasValue && puntas.All(p => Dentro(Trazado.Ficha(o), o, p)));
         }
 
         /// <summary>Guarda la locomotora que se conduce, y se pasa a la de maniobras. Deja libre la vía. Devuelve por qué no puede, o null.</summary>
@@ -332,9 +332,9 @@ namespace Trenes.Logica
                 {
                     if ((alFinal ? t.NodoB : t.NodoA).Tipo != TipoNodo.Topera) continue;
                     double desde = alFinal ? t.LongitudM - locomotora.LongitudM : 0, hasta = desde + locomotora.LongitudM; if (desde < 0 || hasta > t.LongitudM) continue;
-                    var (x0, f0) = EnCuadricula(t, desde); var (x1, f1) = EnCuadricula(t, hasta);
-                    if (!Dentro(f, o, x0, f0) || !Dentro(f, o, x1, f1) || !Patio.Libre(t.Id, desde, hasta)) continue;
-                    guardadas.RemoveAt(i); locomotora.Girado = new Paso(t, true).ALaDerecha(desde) != o.Girado;       // con el extremo 1 hacia la puerta
+                    var a = EnElPlano(t, desde); var b = EnElPlano(t, hasta);
+                    if (!Dentro(f, o, a) || !Dentro(f, o, b) || !Patio.Libre(t.Id, desde, hasta)) continue;
+                    guardadas.RemoveAt(i); locomotora.Girado = Math.Abs(Postura.Normal(Postura.Entre((a.x, -a.y), (b.x, -b.y)).Rumbo - Montaje.Mira(o).Rumbo)) < 90;       // con el extremo 1 hacia la puerta
                     Patio.Colocar(new[] { locomotora }, t.Id, desde); Patio.Conducir(locomotora); return null;
                 }
             return "No hay sitio dentro de la cochera: deja libre una de sus vías";
