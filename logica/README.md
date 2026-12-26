@@ -64,7 +64,7 @@ var obra = partida.Trazado.Tender(12, 4, 27, 5, electrificada: false);   // punt
 if (obra.Error == null) partida.Construir(obra.Resultado);               // cambia partida.Patio por otro
 ```
 
-Para que un tren vaya solo. Se puede repetir con otros sin esperar a que acabe:
+Para que un tren vaya solo. Se puede repetir con otros sin esperar a que acabe. La velocidad es la que se le pide: si las vías o sus vehículos dan para menos, va a menos (`Tramo.Rectas` y `DefinicionPatio.VelocidadRectaKmh`):
 
 ```csharp
 var conductor = new Conductor { VelocidadKmh = 30 };

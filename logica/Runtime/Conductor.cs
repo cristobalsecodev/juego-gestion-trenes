@@ -11,11 +11,13 @@ namespace Trenes.Logica
     /// </summary>
     public sealed class Conductor
     {
-        const double FrenadaMs2 = 0.35, LlegadaKmh = 3.5, MargenSitioM = 0.05;
+        /// <summary>Con lo que se frena, en m/s². Yendo a más de 60 km/h, algo más fuerte: si no, una recta no daría para correr.</summary>
+        const double FrenadaMs2 = 0.35, FrenadaRapidaMs2 = 0.5, RapidoMs = 60 / 3.6;
+        const double LlegadaKmh = 3.5, MargenSitioM = 0.05;
         /// <summary>Un viaje nunca necesita tantos cambios de sentido, y un tren que puede arrancar no tarda tanto.</summary>
         const int EtapasMaximas = 20;
         const double AtascadoS = 6;
-        /// <summary>Lo que se deja antes de una vía reservada, para no estorbar en el desvío. Y cada cuánto mira un tren que espera si ya puede salir.</summary>
+        /// <summary>Lo que se mira por delante como poco: más deprisa, más lejos. Lo que se deja antes de una vía reservada, para no estorbar en el desvío. Y cada cuánto mira un tren que espera si ya puede salir.</summary>
         const double HorizonteM = 330, AntesDeReservadaM = 25, MirarS = 1;
         /// <summary>Las veces que un tren se aparta en un viaje, y lo que se queda quieto después, para que pase el otro.</summary>
         const int ApartesMaximos = 3; const double DejarPasarS = 3;
@@ -63,17 +65,17 @@ namespace Trenes.Logica
             if (Hacia != 0)
             {
                 int s = Elegido(p);
-                if (m.Sentido == s || Patio.CambiarSentido(m, s)) objetivo = VelocidadKmh / 3.6;
+                if (m.Sentido == s || Patio.CambiarSentido(m, s)) objetivo = Pedida(p, m, VelocidadKmh);
                 if (Ayuda && objetivo > 0)
                 {
-                    var (metros, motivo) = p.Visibilidad(m, 200);
+                    var (metros, motivo) = p.Visibilidad(m, Vista(m, 200));
                     if (motivo != Motivo.Ninguno) objetivo = Math.Min(objetivo, Acercandose(metros - 1, LlegadaKmh));
                     // Donde va a pasar un tren solo no se entra: se espera antes del desvío.
-                    var (hasta, quien) = p.HastaLoReservado(m, HorizonteM);
+                    var (hasta, quien) = p.HastaLoReservado(m, Vista(m, HorizonteM));
                     if (hasta is double h) { if (HayQueFrenar(m, h - AntesDeReservadaM)) { objetivo = 0; Cede = quien.Locomotora; } else objetivo = Math.Min(objetivo, Acercandose(h - AntesDeReservadaM, 1)); }
                 }
             }
-            if (Ayuda && Hacia != 0 && objetivo > 0 && partida.HastaElSitio(60) is double sitio)
+            if (Ayuda && Hacia != 0 && objetivo > 0 && partida.HastaElSitio(Vista(m, 60)) is double sitio)
             {
                 // Se para solo donde hay que cargar. Para seguir, se vuelve a pulsar.
                 if (HayQueFrenar(m, sitio)) { Hacia = 0; objetivo = 0; EnSitio = true; }
@@ -83,7 +85,13 @@ namespace Trenes.Logica
         }
 
         // La velocidad para llegar frenando con suavidad a algo que está a esos metros, sin bajar de una mínima.
-        static double Acercandose(double metros, double minimaKmh) => Math.Max(minimaKmh / 3.6, Math.Sqrt(2 * FrenadaMs2 * Math.Max(0, metros)));
+        static double Acercandose(double metros, double minimaKmh) => Math.Max(minimaKmh / 3.6, metros <= ParaPararM(RapidoMs) ? Math.Sqrt(2 * FrenadaMs2 * Math.Max(0, metros)) : Math.Sqrt(RapidoMs * RapidoMs + 2 * FrenadaRapidaMs2 * (metros - ParaPararM(RapidoMs))));
+        // Los metros que hacen falta para llegar así a cero.
+        static double ParaPararM(double v) => v <= RapidoMs ? v * v / (2 * FrenadaMs2) : ParaPararM(RapidoMs) + (v * v - RapidoMs * RapidoMs) / (2 * FrenadaRapidaMs2);
+        // Hasta dónde hay que mirar para poder parar así. Con holgura, para no perder de vista algo al ir frenando.
+        static double Vista(Marcha m, double comoPocoM) => Math.Max(comoPocoM, 10 + 1.3 * ParaPararM(m.VelocidadMs));
+        // La velocidad que se le ha pedido, o la que le dejan las vías que tiene delante.
+        static double Pedida(Patio p, Marcha m, double kmh) => Math.Min(kmh / 3.6, p.Tope(m, FrenadaRapidaMs2, kmh / 3.6));
         static bool HayQueFrenar(Marcha m, double metros) => metros < MargenSitioM + m.VelocidadMs * m.VelocidadMs / (2 * Fisica.FrenadaMax * 0.85);
         static void Mandos(Marcha m, double objetivo)
         {
@@ -303,10 +311,10 @@ namespace Trenes.Logica
             while (m.Camino.Count > 1 && !tren.Camino.Any(x => x.Tramo == m.Camino[0].Tramo)) m.Camino.RemoveAt(0);
             double falta = v.etapa.MetrosM - (m.RecorridoM - v.desdeM), minima = 1, fin = falta; bool enganchado = tren.Vehiculos.Count > v.vehiculos;
             // Si en la vía de destino hay un cargadero que le sirve, se para en él.
-            if (v.etapa.Ultima && v.aparte == null && !v.Trabajando && (v.ConTrabajo ? partida.HastaElTrabajo(m, v.EnCargadero ? 60 : Partida.AntesDelAndenM, v) : v.Luego != AlLlegar.Enganchar && v.Recorrido == null ? partida.HastaElSitio(m, 60, v.Via) : null) is double sitio) falta = Math.Min(falta, sitio);
+            if (v.etapa.Ultima && v.aparte == null && !v.Trabajando && (v.ConTrabajo ? partida.HastaElTrabajo(m, Vista(m, 60), v) : v.Luego != AlLlegar.Enganchar && v.Recorrido == null ? partida.HastaElSitio(m, Vista(m, 60), v.Via) : null) is double sitio) falta = Math.Min(falta, sitio);
             if (v.etapa.Ultima && v.aparte == null && v.Luego == AlLlegar.Enganchar) { minima = LlegadaKmh; falta -= 1.5; }
             // El camino es suyo, pero el jugador puede meter algo sin querer, o cambiar una aguja. Se para antes y busca otra vez.
-            if (!v.frenando && !enganchado && m.VelocidadMs > 0 && p.Visibilidad(m, Math.Min(HorizonteM, fin)) is var (libre, que) && (que == Motivo.Vehiculos || que == Motivo.AgujaEnContra) && libre < fin - 3)
+            if (!v.frenando && !enganchado && m.VelocidadMs > 0 && p.Visibilidad(m, Math.Min(Vista(m, HorizonteM), fin)) is var (libre, que) && (que == Motivo.Vehiculos || que == Motivo.AgujaEnContra) && libre < fin - 3)
             {
                 if (HayQueFrenar(m, libre - 5)) { v.etapa = null; v.mirarS = 0; Mandos(m, 0); return; }
                 falta = Math.Min(falta, libre - 5);
@@ -320,7 +328,7 @@ namespace Trenes.Logica
                 v.mirarS = v.etapa.Ultima ? DejarPasarS : 0; if (v.etapa.Ultima) { v.aparte = null; m.SoltarCamino(); } v.etapa = null;
                 return;
             }
-            Mandos(m, Math.Min(v.VelocidadKmh / 3.6, Acercandose(falta, minima)));
+            Mandos(m, Math.Min(Pedida(p, m, v.VelocidadKmh), Acercandose(falta, minima)));
             v.paradoS = m.VelocidadMs > 0 ? 0 : v.paradoS + segundos;
             if (v.paradoS > 1) m.Regulador = 1;                 // con mucho peso, el regulador a medias no basta para arrancar
             if (v.paradoS > AtascadoS) { m.Regulador = 0; Acabar(m, $"La {quien} no puede seguir: pesa demasiado lo que lleva o algo le corta el paso", true); }

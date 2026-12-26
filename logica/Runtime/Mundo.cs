@@ -32,8 +32,6 @@ namespace Trenes.Logica
         // Lo que se separan dos zonas, y lo que se deja libre alrededor de la playa, en celdas y filas.
         const int HuecoX = 6, HuecoFilas = 20, MargenX = 3, MargenFilas = 3, LadosPlaya = 14, AlrededorPlaya = 16;
         const int Candidatos = 16, Vueltas = 60;
-        /// <summary>En el mapa se va más lejos que en una playa, y también más deprisa.</summary>
-        const double VelocidadMaxKmh = 60;
 
         public Zona ZonaEn(int x, int fila) => Zonas.FirstOrDefault(z => z.Contiene(x, fila));
 
@@ -98,7 +96,7 @@ namespace Trenes.Logica
                 if (m.Zonas.Count != fichas.Count) continue;
                 var punta = piezas.Where(p => p.Fila == playa.Salida.Fila && p.FinFila == p.Fila).OrderBy(p => p.X).First();
                 m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla);
-                return (m, playa.EnMundo(limites, VelocidadMaxKmh, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
+                return (m, playa.EnMundo(limites, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
             }
             throw new InvalidOperationException("No se ha encontrado sitio para las zonas");
         }

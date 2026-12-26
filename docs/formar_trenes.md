@@ -69,7 +69,8 @@ Lo que pide cada una está contado en [Lo que piden las zonas](#lo-que-piden-las
 - Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
 - **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará y qué se puede vaciar. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
 - Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
-- Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren. Se puede ir a 60 km/h, porque hay más distancia.
+- Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren.
+- Se va más deprisa que en la playa: ver [Velocidad](#velocidad).
 - Los edificios de las zonas se pueden quitar, y también poner otros.
 - Se puede jugar sin zonas, como hasta ahora. Las partidas ya empezadas siguen igual.
 
@@ -115,7 +116,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 - Para cargar o vaciar, va poniendo cada vagón en su sitio, uno detrás de otro. Si a alguno no llega porque falta vía para moverse, lo dice.
 - Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
-- Va a la velocidad elegida y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
+- Va a la velocidad elegida, que en un mundo es la que pueda si no se le dice otra, y engancha despacio, así que no da golpes. Se puede parar cuando se quiera, y al pulsar una flecha se vuelve a conducir a mano.
 - Ir solo no cambia los puntos.
 
 ### Repetir viajes
@@ -189,7 +190,7 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 
 La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Una unidad no se parte; de una locomotora sí se sueltan los coches. El Talgo se engancha y se suelta entero, porque sus coches comparten las ruedas, y por eso no sirve para los pedidos de viajeros.
 
-Los rápidos van a la misma velocidad que los demás: el límite es el de las vías, 60 km/h en un mundo y 30 en la playa. Un tren de 200 m cabe en la línea y en casi todas las vías de la playa.
+Los rápidos corren más que los demás en las rectas largas: ver [Velocidad](#velocidad). Un tren de 200 m cabe en la línea y en casi todas las vías de la playa.
 
 ## Construir vías
 
@@ -274,8 +275,29 @@ Propuestas todas, salvo las de las agujas, que están decididas. La intención e
 | Aguja con vehículos encima | No se mueve |
 | Vagón parado cerca de un desvío | No molesta a la vía de al lado. En 3D dos vagones podrían llegar a rozarse; se acepta |
 | Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero y la línea |
-| Velocidad | 30 km/h como mucho dentro de la playa |
+| Velocidad | 30 km/h como mucho si se juega sin zonas. En un mundo, más: ver [Velocidad](#velocidad) |
 | Peso | Un tren pesado tarda más en arrancar y en frenar |
+
+## Velocidad
+
+**Decidido:** en un mundo, los trenes rápidos pasan de 60 km/h en las rectas largas, y en las curvas siguen a 60.
+
+**Propuesto** cómo:
+
+- **Una recta es larga desde 500 m.** Da igual que tenga desvíos por en medio, si el tren sigue recto. También vale lo que va recto dentro de una vía con curvas.
+- **Cada tren corre lo que pueda el más lento de sus vehículos,** hasta 160 km/h. Los de mercancías también: sus vagones aguantan 80, 100 o 120.
+- **Frena solo antes de la curva,** y no vuelve a correr hasta que ha salido entero de ella. Pasa siempre, también a mano y con la ayuda quitada. Si se mueve una aguja justo delante de un tren que va deprisa, da un frenazo, pero no descarrila.
+- **Mira más lejos cuanto más corre,** así que llega despacio a un vagón, a un andén o a una vía por la que va a pasar otro.
+- El último botón de velocidad es lo que puede el tren que se lleva. Al mandar uno solo se elige entre 30, 60 y «Lo que pueda».
+- Las partidas ya empezadas con zonas también lo tienen. Sin zonas, el límite sigue siendo de 30 km/h.
+
+Saliendo parado y con una curva al final, se llega más o menos a esto:
+
+| Recta | AVE 103 | Talgo Pendular | «Camello» |
+|---|---|---|---|
+| 1 km | 96 km/h | 93 km/h | 70 km/h |
+| 2 km | 126 km/h | 118 km/h | 85 km/h |
+| 3,4 km | 156 km/h | 143 km/h | 102 km/h |
 
 ## Pedidos
 

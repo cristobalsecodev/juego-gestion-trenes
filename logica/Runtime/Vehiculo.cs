@@ -35,6 +35,8 @@ namespace Trenes.Logica
         public bool EsLocomotora => Locomotora != null;
         public string FichaId => EsLocomotora ? Locomotora.Id : Vagon.Id;
         public double LongitudM => EsLocomotora ? Locomotora.LongitudM : Vagon.LongitudM;
+        /// <summary>Lo más deprisa que puede ir. Un tren no pasa de la del más lento de los suyos.</summary>
+        public double VelocidadMaxKmh => EsLocomotora ? Locomotora.VelocidadMaxKmh : Vagon.VelocidadMaxKmh;
         public double MasaT => EsLocomotora ? Locomotora.MasaT : Vagon.TaraT + MasaCargaT;
 
         public static Vehiculo Nueva(string id, FichaLocomotora ficha, bool deManiobras, bool girado = false) =>

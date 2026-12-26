@@ -147,11 +147,35 @@ namespace Trenes.Logica
                     double dt = Math.Min(t, paso), masa = c.MasaT, v = m.VelocidadMs; var l = m.Locomotora.Locomotora;
                     double empuje = m.Regulador * Fisica.EsfuerzoN(l, v);
                     double resistencia = masa * (v > 0 ? Fisica.ResistenciaRodarNt : Fisica.ResistenciaArranqueNt) + m.Freno * Fisica.FrenadaMax * masa * 1000;
-                    double tope = Math.Min(Red.Definicion.VelocidadMaxKmh, l.VelocidadMaxKmh) / 3.6;
+                    double tope = Math.Max(Tope(m, Fisica.FrenadaMax, v + 0.1), v - Fisica.FrenadaDeApuro * dt);
                     m.VelocidadMs = Math.Max(0, Math.Min(tope, v + (empuje - resistencia) / (masa * 1000) * dt));
                     if (m.VelocidadMs > 0) Desplazar(m, m.Sentido * m.VelocidadMs * dt, eventos);
                 }
             return eventos;
+        }
+
+        /// <summary>
+        /// Lo más deprisa que puede ir ahora un tren, en m/s. En cualquier vía, lo que permitan ellas y el más lento de sus vehículos.
+        /// Cuando está entero en una recta larga puede ir a más, lo justo para que al frenar así llegue bien a donde se acaba. Las curvas
+        /// se respetan siempre, también a mano y sin ayuda. «Pedida» es a la que se quiere ir: si no es más que la de todas las vías, no hay que mirar la recta.
+        /// </summary>
+        internal double Tope(Marcha m, double frenadaMs2, double pedidaMs)
+        {
+            var c = CorteDe(m.Locomotora); double suya = c.lista.Min(v => v.VelocidadMaxKmh) / 3.6, normal = Red.Definicion.VelocidadMaxKmh / 3.6, recta = Math.Min(suya, Red.Definicion.VelocidadRectaKmh / 3.6);
+            if (recta <= normal || pedidaMs <= normal) return Math.Min(suya, normal);
+            if (!c.Ocupacion().All(o => o.tramo.Rectas.Any(r => r.desde <= o.desde + Corte.Eps && r.hasta >= o.hasta - Corte.Eps))) return normal;
+            double hasta = (recta * recta - normal * normal) / (2 * frenadaMs2); var (tren, camino) = PorDelante(m, hasta); double s = -tren.InicioM - tren.LongitudM;      // de la cabeza al principio de cada tramo
+            foreach (var p in camino)
+            {
+                if (s > hasta) break; double l = p.Tramo.LongitudM, desde = Math.Max(0, -s);
+                if (desde < l - Corte.Eps)
+                {
+                    double sigue = desde; foreach (var r in p.Tramo.Rectas) { double a = p.Directo ? r.desde : l - r.hasta, b = p.Directo ? r.hasta : l - r.desde; if (a <= desde + Corte.Eps && b > sigue) sigue = b; }
+                    if (sigue < l - Corte.Eps) return Math.Min(recta, Math.Sqrt(normal * normal + 2 * frenadaMs2 * Math.Max(0, s + sigue)));
+                }
+                s += l;
+            }
+            return recta;
         }
 
         /// <summary>

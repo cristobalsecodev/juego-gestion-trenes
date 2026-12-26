@@ -14,6 +14,8 @@ namespace Trenes.Logica
         public bool Electrificado;
         /// <summary>Las piezas que lo forman, de A a B. Una curva va siempre sola en su tramo.</summary>
         public IReadOnlyList<Pieza> Piezas = Array.Empty<Pieza>();
+        /// <summary>Lo que es parte de una recta larga, en metros desde A. Ahí se puede ir a <see cref="DefinicionPatio.VelocidadRectaKmh"/>.</summary>
+        public List<(double desde, double hasta)> Rectas = new List<(double, double)>();
         internal Nodo NodoA, NodoB;
     }
 
@@ -55,6 +57,8 @@ namespace Trenes.Logica
     {
         public string Id, Nombre;
         public double VelocidadMaxKmh = 30;
+        /// <summary>A la que se puede ir en las rectas largas, si es más.</summary>
+        public double VelocidadRectaKmh;
         public List<Tramo> Tramos = new List<Tramo>();
         public List<Nodo> Nodos = new List<Nodo>();
     }

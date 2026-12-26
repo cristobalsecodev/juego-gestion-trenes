@@ -17,7 +17,7 @@ const trozos = l => { const r = []; for (let i = 0; i + 3 < l.length; i += 2) r.
 function trazar() {
   vias = JSON.parse(J.Vias()); tramos = vias.tramos; CELDA = vias.celda; PASO = vias.fila;
   const t = vias.terreno; T = { x0: t.x_min * CELDA, x1: t.x_max * CELDA, y0: t.fila_min * PASO, y1: t.fila_max * PASO };
-  { const k = JSON.stringify([t, vias.mundo]); if (k !== paisajeDe) { paisajeDe = k; RELIEVE = leerRelieve(J.Relieve(false), CELDA); BOSQUE = [...plantar(vias.mundo), ...arbolesDeMonte(RELIEVE)]; hacerSuelo(); if (rapidez > vias.velocidad) rapidez = 30; pintaVel() } }
+  { const k = JSON.stringify([t, vias.mundo]); if (k !== paisajeDe) { paisajeDe = k; RELIEVE = leerRelieve(J.Relieve(false), CELDA); BOSQUE = [...plantar(vias.mundo), ...arbolesDeMonte(RELIEVE)]; hacerSuelo(); if (rapidez > vias.recta) rapidez = 30; pintaVel() } }
   GEO = {};
   for (const v of tramos) {   // las esquinas, y a cuántos metros del principio está cada una
     const pts = [v.piezas[0].linea.slice(0, 2)], d = [0]; let s = 0, antes = null;
@@ -152,7 +152,9 @@ function mandar() {
   ordenar(E.conducida); pintarOrden();
 }
 /** Empieza una orden para una locomotora. Si ya tenía un recorrido, se puede cambiar. */
-function ordenar(id) { const r = recorridoDe(id); orden = { loco: id, via: null, estacion: null, luego: 'Parar', merc: '', repite: r ? '1' : '', paradas: r ? r.paradas.map(p => ({ ...p })) : [] } }
+function ordenar(id) { const r = recorridoDe(id); orden = { loco: id, via: null, estacion: null, luego: 'Parar', merc: '', va: corren() ? vias.recta : rapidez, repite: r ? '1' : '', paradas: r ? r.paradas.map(p => ({ ...p })) : [] } }
+/** En un mundo, en las rectas largas se corre más. */
+const corren = () => vias.recta > vias.velocidad;
 function pintarOrden() {
   const vagones = n => n ? n === 1 ? '1 vagón' : n + ' vagones' : '', locos = E.vehiculos.filter(v => v.loco), boton = (k, v, si, t, p) => `<button data-o="${k}" data-x="${v}" aria-pressed="${si}">${esc(t)}${p ? `<small>${esc(p)}</small>` : ''}</button>`;
   const cabe = E.sitios[orden.loco].plazas, sinCoches = cabe && !E.sitios[orden.loco].coches, paran = E.estaciones.filter(e => e.sirve);
@@ -168,6 +170,7 @@ function pintarOrden() {
   <p>${orden.repite ? cabe ? 'O a una vía' : cuantas ? 'Otra parada: a qué vía' : 'Primera parada: a qué vía' : cabe ? 'O a qué vía' : 'A qué vía'}</p><div class="fila orden">${tramos.filter(v => v.nombre).sort(porNombre).map(v => boton('via', v.id, orden.via === v.id, v.nombre, [vagones(E.ocupadas[v.id]), hace(v)].filter(Boolean).join(', '))).join('')}</div>
   ${orden.estacion ? '<p class="nota">Al llegar abre las puertas: bajan los que van allí y suben los que esperan.</p>' : ''}<div ${orden.estacion ? 'hidden' : ''}><p>Al llegar</p><div class="fila orden">${Object.entries(LUEGO).filter(([k]) => k !== 'Viajeros' && hay[k] !== 0 && !(sinCoches && (k === 'Enganchar' || k === 'Soltar'))).map(([k, t]) => boton('luego', k, orden.luego === k, k === 'Soltar' && cabe ? 'Soltar los coches' : t)).join('')}</div></div>
   ${que.length ? `<p>Qué carga</p><div class="fila orden">${boton('merc', '', !orden.merc, orden.repite ? 'Lo que luego pueda vaciar' : 'Lo que quepa')}${que.map(q => { const k = q.mercancia + '|' + (q.subtipo ?? ''); return boton('merc', k, orden.merc === k, q.nombre) }).join('')}</div>` : ''}
+  ${corren() ? `<p>A qué velocidad</p><div class="fila orden">${[30, ...E.sitios[orden.loco].corre > vias.velocidad ? [vias.velocidad] : []].map(v => boton('va', v, +orden.va === v, v + ' km/h')).join('')}${boton('va', vias.recta, +orden.va === vias.recta, 'Lo que pueda', `hasta ${E.sitios[orden.loco].corre} km/h${E.sitios[orden.loco].corre > vias.velocidad ? ' en las rectas largas' : ''}`)}</div>` : ''}
   <p id="porque" class="porque" role="status"></p><div class="fila">${orden.repite ? `<button class="${cuantas < 2 ? 'p' : ''}" data-a="parada" ${orden.via ? '' : 'disabled'}>Añadir parada</button><button class="${cuantas < 2 ? '' : 'p'}" data-a="recorrido" ${cuantas < 2 ? 'disabled' : ''}>Que empiece</button>` : `<button class="p" data-a="enviar" ${orden.via || orden.estacion ? '' : 'disabled'}>Que vaya</button><button id="espere" data-a="esperar" hidden>Que espere a que se pueda</button>`}<button data-c>Volver</button></div>`);
 }
 /** Lo que se toca al dar una orden. En un recorrido, tocar una estación ya la añade: allí no hay nada más que elegir. */
@@ -183,13 +186,13 @@ function proponer() {
 function noPuede(mal) { const puede = mal[0] === '?'; sonar('mal'); $('porque').textContent = mal.slice(puede) + '.'; if ($('espere')) $('espere').hidden = !puede; $('porque').scrollIntoView({ block: 'nearest' }) }
 function enMarcha(como) { cerrar(); refrescar(); guardar(); sonar('silbato'); if (orden.loco === E.conducida) { seguir = true; $('seguir').ariaPressed = 'true' } else aviso(`La ${E.vehiculos.find(v => v.id === orden.loco).nombre} ${como}. Tú sigues con la ${loco().nombre}.`) }
 function enviar(esperar = false) {
-  const [m, s] = orden.merc.split('|'), mal = orden.estacion ? J.EnviarAEstacion(orden.loco, orden.estacion, esperar) : J.Enviar(orden.loco, orden.via, orden.luego, m, s ?? '', esperar); if (mal) noPuede(mal); else enMarcha(esperar ? 'saldrá en cuanto pueda' : 'va sola');
+  J.Marcha(0, +orden.va, op.ayuda); const [m, s] = orden.merc.split('|'), mal = orden.estacion ? J.EnviarAEstacion(orden.loco, orden.estacion, esperar) : J.Enviar(orden.loco, orden.via, orden.luego, m, s ?? '', esperar); if (mal) noPuede(mal); else enMarcha(esperar ? 'saldrá en cuanto pueda' : 'va sola');
 }
 function anadirParada() {
   const [mercancia, subtipo] = orden.merc.split('|'), q = mercancia && JSON.parse(J.EnVia(orden.via, '')).carga.find(q => q.mercancia === mercancia && (q.subtipo ?? '') === subtipo);
   orden.paradas.push({ via: orden.via, luego: orden.luego, mercancia: mercancia || null, subtipo: subtipo || null, carga: q?.nombre }); Object.assign(orden, { via: null, luego: 'Parar', merc: '' }); sonar('aguja'); pintarOrden();
 }
-function mandarRecorrido() { const mal = J.MandarRecorrido(orden.loco, JSON.stringify(orden.paradas.map(({ via, estacion, luego, mercancia, subtipo }) => estacion ? { estacion } : { via, luego, mercancia, subtipo }))); if (mal) noPuede(mal); else enMarcha('empieza su recorrido') }
+function mandarRecorrido() { J.Marcha(0, +orden.va, op.ayuda); const mal = J.MandarRecorrido(orden.loco, JSON.stringify(orden.paradas.map(({ via, estacion, luego, mercancia, subtipo }) => estacion ? { estacion } : { via, luego, mercancia, subtipo }))); if (mal) noPuede(mal); else enMarcha('empieza su recorrido') }
 function soltar(a, b) { if (J.Soltar(a, b)) { sonar('soltar'); aviso('Vagones sueltos.') } else aviso('Para soltar, el tren tiene que estar parado.', true); refrescar(); guardar() }
 function conducir(id) { if (J.Conducir(id)) { refrescar(); seguir = true; $('seguir').ariaPressed = 'true'; llevas() } else aviso('Primero para el tren.', true) }
 function otraLoco() {
@@ -615,7 +618,10 @@ $('zonas').onclick = () => listo && verZonas(); $('salida').onclick = () => list
 $('trenes').onclick = () => listo && (E.esperan.length ? verTrenes() : (J.PedirTren(), refrescar(), guardar(), verTrenes())); $('mandar').onclick = () => listo && mandar(); $('construir').onclick = () => listo && construir(true);
 $('vias').onclick = e => { const v = e.target.dataset.v; if (v && listo) ruta(v) };
 let velPintada = '';   // la del tren que va solo, si es el que se mira; si no, la que pide el jugador
-function pintaVel() { const k = E?.viaje?.velocidad ?? rapidez, h = [5, 15, 30, ...vias?.velocidad > 30 ? [vias.velocidad] : []].map(v => `<button data-k="${v}" aria-pressed="${v === k}" aria-label="${v} kilómetros por hora">${v}</button>`).join(''); if (h !== velPintada) $('velocidades').innerHTML = velPintada = h }
+function pintaVel() {
+  if (!vias) return; const corre = E?.sitios?.[E.conducida]?.corre ?? 0, hay = [5, 15, 30, ...vias.velocidad > 30 ? [vias.velocidad] : [], ...corre > vias.velocidad ? [vias.recta] : []], k = Math.min(E?.viaje?.velocidad ?? rapidez, hay[hay.length - 1]);   // la última es lo que pueda ese tren en las rectas largas
+  const h = hay.map(v => { const n = Math.min(v, Math.max(corre, vias.velocidad)); return `<button data-k="${v}" aria-pressed="${v === k}" aria-label="${n} kilómetros por hora${v > vias.velocidad ? ' en las rectas largas' : ''}">${n}</button>` }).join(''); if (h !== velPintada) $('velocidades').innerHTML = velPintada = h;
+}
 $('velocidades').onclick = e => { const k = +e.target.dataset.k; if (!k) return; if (E?.viaje) { J.VelocidadDelViaje(k); E.viaje.velocidad = k } else { rapidez = k; if (hacia) mover(hacia) } pintaVel() };
 addEventListener('keydown', e => {
   if (!$('dialogo').hidden) { if (e.key === 'Escape') cerrar(); else if (e.key === 'Enter' && e.target.id === 'nombre') nombrar(); return }

@@ -56,6 +56,11 @@ namespace Trenes.Logica
         public const int CeldasPorFila = 3;
         public static readonly double DiagonalM = Math.Sqrt(CeldasPorFila * CeldaM * CeldasPorFila * CeldaM + SeparacionM * SeparacionM);
 
+        /// <summary>En un mundo se va más lejos que en una playa, y también más deprisa: a esto en cualquier vía, y a esto otro en las rectas largas, los trenes que puedan.</summary>
+        const double EnMundoKmh = 60, EnRectaKmh = 160;
+        /// <summary>Lo que mide, como poco, una recta larga. En una más corta no da tiempo a correr: solo se notaría el frenazo.</summary>
+        const double RectaLargaM = 500;
+
         const string DosFinales = "Dos vías no pueden acabar en el mismo punto";
         // Lo que ocupa cada pieza a cada lado de su punto de la cuadrícula.
         const double PuntaM = 14.25, TalonM = 20.25, CruceM = 20.25, CurvaM = 10.5, HolguraM = 0.15;
@@ -85,6 +90,8 @@ namespace Trenes.Logica
         public string Id { get; private set; }
         public string Nombre { get; private set; }
         public double VelocidadMaxKmh { get; private set; }
+        /// <summary>A la que se puede ir en las rectas largas. No se guarda: así también vale para los mundos empezados antes de que las hubiera.</summary>
+        public double VelocidadRectaKmh => VelocidadMaxKmh < EnMundoKmh ? VelocidadMaxKmh : EnRectaKmh;
         public Terreno Limites { get; private set; }
         /// <summary>Los montes del mundo en el que está, o null si es llano. No se guarda con las vías, sino con el mundo.</summary>
         public Relieve Relieve { get; private set; }
@@ -279,9 +286,9 @@ namespace Trenes.Logica
         public double MetrosDeTunel(IReadOnlyList<Pieza> piezas) => Relieve == null || piezas.Count == 0 ? 0 : Relieve.Tuneles(piezas).Sum(x => x.hasta - x.desde);
 
         /// <summary>Lo mismo en un mapa de otro tamaño y con lo que hay en sus zonas, sin sus edificios que cargan vagones. Lo que no cabe se queda sin poner.</summary>
-        internal Trazado EnMundo(Terreno limites, double velocidadMaxKmh, IEnumerable<Objeto> nuevos)
+        internal Trazado EnMundo(Terreno limites, IEnumerable<Objeto> nuevos)
         {
-            var t = Copia(); t.Limites = limites; t.VelocidadMaxKmh = velocidadMaxKmh; t.objetos.RemoveAll(o => Ficha(o).Carga != null);
+            var t = Copia(); t.Limites = limites; t.VelocidadMaxKmh = EnMundoKmh; t.objetos.RemoveAll(o => Ficha(o).Carga != null);
             foreach (var o in nuevos) { t.objetos.Add(o); if (t.ErrorDeObjeto(o) != null) t.objetos.RemoveAt(t.objetos.Count - 1); }
             string error = t.Error(); if (error != null) throw new InvalidOperationException(error);
             return t;
@@ -668,7 +675,7 @@ namespace Trenes.Logica
         public DefinicionPatio Compilar()
         {
             if (bordes.Count == 0 && ConPuentes() is Trazado con && con != this && con.bordes.Count > 0) return con.Compilar();
-            var uniones = Uniones(); var d = new DefinicionPatio { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh };
+            var uniones = Uniones(); var d = new DefinicionPatio { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, VelocidadRectaKmh = VelocidadRectaKmh };
             var porInicio = new Dictionary<Pieza, Tramo>(); var porFin = new Dictionary<Pieza, Tramo>();
             foreach (var c in Cadenas(uniones, true))
             {
@@ -676,6 +683,7 @@ namespace Trenes.Logica
                 var t = new Tramo { Id = n?.Id ?? "t" + c[0], Nombre = n?.Nombre, LongitudM = c.Sum(p => p.LargoM), Electrificado = piezas[c[0]], Piezas = c };
                 d.Tramos.Add(t); porInicio.Add(c[0], t); porFin.Add(c[c.Count - 1], t);
             }
+            if (VelocidadRectaKmh > VelocidadMaxKmh) MarcarRectas(uniones, d.Tramos);
             string Con(Punta p) => p.Fin ? porFin[p.Pieza].Id + ".B" : porInicio[p.Pieza].Id + ".A";
             foreach (var par in uniones.OrderBy(u => u.Key.x).ThenBy(u => u.Key.fila))
             {
@@ -706,6 +714,46 @@ namespace Trenes.Logica
                 d.Nodos.Add(n);
             }
             return d;
+        }
+
+        // Una recta sigue mientras no cambia de inclinación, aunque pase por desvíos y sea parte de varias vías. También lo es lo que
+        // no gira de una curva. Donde se une a otra vía que lleva otra inclinación, lo del desvío ya no cuenta.
+        void MarcarRectas(Dictionary<(int x, int fila), Union> uniones, List<Tramo> tramos)
+        {
+            var trozos = new List<(Tramo tramo, double desde, double hasta)>(); var libre = new List<(bool desde, bool hasta)>(); var de = new Dictionary<(Pieza pieza, bool fin), int>();
+            foreach (var t in tramos)
+            {
+                double s = 0; void Trozo(double a, double b) { trozos.Add((t, a, b)); libre.Add((true, true)); }
+                foreach (var p in t.Piezas)
+                {
+                    if (p.Curva == null) { de[(p, false)] = de[(p, true)] = trozos.Count; Trozo(s, s + p.LargoM); }
+                    else
+                    {
+                        var l = p.Curva.Trechos;
+                        for (int i = 0; i < l.Count; i++)
+                        {
+                            if (l[i].Giro != 0) continue; double a = s + l[i].DesdeM, b = a + l[i].LargoM;
+                            if (i > 0 && l[i - 1].Giro == 0) trozos[trozos.Count - 1] = (t, trozos[trozos.Count - 1].desde, b); else Trozo(a, b);
+                            if (i == 0) de[(p, false)] = trozos.Count - 1; if (i == l.Count - 1) de[(p, true)] = trozos.Count - 1;
+                        }
+                    }
+                    s += p.LargoM;
+                }
+            }
+            var con = Enumerable.Range(0, trozos.Count).ToArray(); int Raiz(int i) { while (con[i] != i) i = con[i] = con[con[i]]; return i; }
+            void Seguida(Punta p) { int i = de[(p.Pieza, p.Fin)]; if (p.Fin) libre[i] = (libre[i].desde, false); else libre[i] = (false, libre[i].hasta); }
+            foreach (var u in uniones.Where(u => !bordes.Contains(u.Key)).Select(u => u.Value))
+                foreach (var a in u.Izquierda) foreach (var b in u.Derecha) if (a.Baja == b.Baja) { con[Raiz(de[(a.Pieza, a.Fin)])] = Raiz(de[(b.Pieza, b.Fin)]); Seguida(a); Seguida(b); }
+            foreach (var g in Enumerable.Range(0, trozos.Count).GroupBy(Raiz).Where(g => g.Sum(i => trozos[i].hasta - trozos[i].desde) >= RectaLargaM))
+            {
+                var juntos = new List<int[]>();     // de cada tramo, el primer trozo seguido y el último
+                foreach (int i in g) if (juntos.Count > 0 && juntos[juntos.Count - 1] is var u && trozos[u[1]].tramo == trozos[i].tramo && trozos[i].desde - trozos[u[1]].hasta < Corte.Eps) u[1] = i; else juntos.Add(new[] { i, i });
+                foreach (var u in juntos)
+                {
+                    double a = trozos[u[0]].desde + (libre[u[0]].desde ? TalonM : 0), b = trozos[u[1]].hasta - (libre[u[1]].hasta ? TalonM : 0);
+                    if (b > a) trozos[u[0]].tramo.Rectas.Add((a, b));
+                }
+            }
         }
     }
 }
