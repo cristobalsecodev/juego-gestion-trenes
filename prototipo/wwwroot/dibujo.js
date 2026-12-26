@@ -76,7 +76,21 @@ function vagon(c, v, l, r) {
       else if (v.tipo === 'portabobinas') q.forEach((k, i) => { const x = q.length > 1 ? -L * .4 + i * L * .8 / (q.length - 1) : 0, R = k.includes('28') ? 1.1 : .85; r(x - R, -w * .36, R * 2, w * .72, '#7f97a6', .3); r(x - R * .5, -w * .36, R * .5, w * .72, '#e5eef3', .2) });
       else if (v.subtipo === 'carro_combate') q.forEach((k, i) => { const x = q.length > 1 ? (i - (q.length - 1) / 2) * L / q.length : 0, g = Math.min(8, L / q.length - .6); r(x - g / 2, -w / 2 + .1, g, w - .2, '#39401f', .4); r(x - g / 2 + .2, -w * .32, g - .4, w * .64, col, .5); r(x - g * .22, -w * .25, g * .42, w * .5, '#73834a', .9); r(x + g * .15, -.2, g * .5, .4, '#39401f') });
       else if (v.subtipo === 'vehiculo_ligero') q.forEach((k, i) => { const g = Math.min(6.6, L / q.length - .5), x = q.length > 1 ? -L / 2 + (i + .5) * L / q.length : 0; r(x - g / 2, -w * .36, g * .68, w * .72, k.includes('aljibe') ? '#7c8a4a' : col, k.includes('aljibe') ? 1.4 : .3); r(x + g * .2, -w * .34, g * .3, w * .68, '#5c6b36', .5); r(x + g * .36, -w * .27, g * .06, w * .54, '#9ed0e6') });
+      else if (v.mercancia === 'paletizada') q.forEach((k, i) => bulto(k, (i - (q.length - 1) / 2) * L / q.length, Math.min(3.2, L / q.length - .4), w * .8, r, c));
       else { const f = [q[0]?.includes('tubos') ? 4 : q[0]?.includes('alambron') ? 2 : 5][0]; for (let i = 0; i < f; i++) r(-L / 2, -w * .4 + i * w * .8 / f, L, w * .8 / f - .22, i % 2 ? '#5f8296' : '#7d9fb2', q[0]?.includes('tubos') ? .5 : .1) }
     }
   }
+}
+
+// Un grupo de palés visto desde arriba: x es su centro, g lo que ocupa a lo largo y a lo que ocupa a lo ancho.
+function bulto(k, x, g, a, r, c) {
+  const rejilla = (n, m, f) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) f(x - g / 2 + (i + .5) * g / n, -a / 2 + (j + .5) * a / m, g / n - .12, a / m - .12, i * m + j) };
+  const punto = (px, py, R, col) => { c.fillStyle = col; c.beginPath(); c.arc(px, py, R, 0, 7); c.fill() }, cuadro = (col, rd = .1) => (px, py, l, h, i) => r(px - l / 2, py - h / 2, l, h, typeof col === 'string' ? col : col[i % col.length], rd);
+  if (k === 'bidones') { rejilla(2, 2, cuadro('#ab9166')); rejilla(4, 4, (px, py, l, h, i) => punto(px, py, Math.min(l, h) / 2, ['#2a5fa3', '#8d9294', '#b0362a', '#357a50'][(i >> 3) * 2 + (i % 4 >> 1)])) }
+  else if (k === 'depositos_1000') rejilla(3, 2, (px, py, l, h) => { cuadro('#8f9597')(px, py, l, h); cuadro('#e2e5df')(px, py, l - .16, h - .16); punto(px, py, .16, '#b0362a') });
+  else if (k === 'cajones_madera') { cuadro('#b99a66')(x - g * .24, 0, g * .48, a); cuadro('#a98955')(x + g * .26, -a * .26, g * .48, a * .48); cuadro('#c6a876')(x + g * .26, a * .26, g * .48, a * .48); r(x - g * .26, -a / 2, .1, a, '#0003') }
+  else if (k === 'palets_lona') rejilla(2, 2, (px, py, l, h, i) => { cuadro(['#33694a', '#2d5a9b', '#c4973a', '#949897'])(px, py, l, h, i); r(px - l * .25, py - h / 2, .1, h, '#c8641e'); r(px + l * .2, py - h / 2, .1, h, '#c8641e') });
+  else if (k === 'sacas') rejilla(3, 2, (px, py, l, h, i) => { cuadro('#dedbce', .3)(px, py, l, h); punto(px, py, .15, i % 2 ? '#a5402f' : '#2f5c93') });
+  else if (k === 'bobinas_cable') rejilla(2, 2, (px, py, l, h, i) => { cuadro(i % 3 ? '#b4531c' : '#2b2d2f')(px, py, l * .8, h); for (const s of [-1, 1]) r(px - l / 2, py + s * h / 2 - (s > 0 ? .16 : 0), l, .16, '#ab8f60') });
+  else rejilla(4, 2, cuadro(['#c39a68', '#d8d2c4']));
 }

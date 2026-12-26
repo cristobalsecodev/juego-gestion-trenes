@@ -6,6 +6,7 @@
 	"longitud_m": 3.22,
 	"anchura_m": 2.4,
 	"altura_m": 1.89,
+	"a_cubierto": true,
 	"modelo": "modelos/cargas/palets/Palets_cajas",
 	"notas": "Europalés de 1,2 x 0,8 m con cajas de cartón retractiladas. Masa supuesta: 750 kg por palé. Las marcas son inventadas."
 }

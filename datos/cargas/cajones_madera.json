@@ -1,0 +1,11 @@
+{
+	"id": "cajones_madera",
+	"nombre": "Cajones de madera con maquinaria",
+	"mercancia": "paletizada",
+	"masa_t": 6.0,
+	"longitud_m": 3.17,
+	"anchura_m": 2.34,
+	"altura_m": 1.72,
+	"modelo": "modelos/cargas/bultos/Cajones_madera",
+	"notas": "Cinco cajones de embalaje de distinto tamaño. Medidas y masa supuestas. La marca es inventada."
+}

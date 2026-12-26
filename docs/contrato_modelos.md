@@ -186,6 +186,8 @@ Lo que se pone sobre una plataforma es un modelo aparte, en `modelos/cargas/`, c
 - Un turismo tiene además `Pintura`, la chapa. **El color se cambia en su material**, `M_Pintura`: es el color base (`baseColorFactor`), que multiplica a una textura gris con las juntas. Cada coche necesita su copia del material o un `MaterialPropertyBlock`.
 - En un portaautomóviles, `pisos` da el tramo donde caben coches (`desde_m` y `hasta_m`), la altura de cada piso sobre `Carga` y, si la hay, la altura libre. Los coches se colocan por su longitud, con al menos `separacion_coches_m` entre ellos.
 - La mercancía en palés tiene `Mercancia` y `Palets`; LOD2 no lleva `Palets`.
+- `a_cubierto`, en la ficha, es que la carga se estropea con la lluvia: solo va en vagones cerrados.
+- `mezcla`, en `datos/mercancias.json`, es que en un mismo vagón pueden ir cargas distintas de esa mercancía. Sin ella se repite la misma.
 
 ## Datos técnicos
 

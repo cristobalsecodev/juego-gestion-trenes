@@ -2,7 +2,7 @@
 	"id": "renfe_m1",
 	"nombre": "Plataforma de dos ejes M1 (Ks)",
 	"tipo": "plataforma",
-	"mercancias": ["acero"],
+	"mercancias": ["acero", "paletizada"],
 	"tara_t": 13.0,
 	"carga_max_t": 27.0,
 	"velocidad_max_kmh": 100,

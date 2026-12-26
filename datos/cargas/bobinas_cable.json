@@ -1,0 +1,11 @@
+{
+	"id": "bobinas_cable",
+	"nombre": "Cuatro bobinas de cable",
+	"mercancia": "paletizada",
+	"masa_t": 5.6,
+	"longitud_m": 3.15,
+	"anchura_m": 2.3,
+	"altura_m": 1.55,
+	"modelo": "modelos/cargas/bultos/Bobinas_cable",
+	"notas": "Bobinas de madera de 1,55 m de diámetro, con el eje a través del vagón. Masa supuesta: 1,4 t cada una. La marca es inventada."
+}

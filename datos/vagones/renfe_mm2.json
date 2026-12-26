@@ -2,7 +2,7 @@
 	"id": "renfe_mm2",
 	"nombre": "Plataforma polivalente MM2 (Rs)",
 	"tipo": "plataforma",
-	"mercancias": ["acero"],
+	"mercancias": ["acero", "paletizada"],
 	"tara_t": 24.5,
 	"carga_max_t": 55.5,
 	"velocidad_max_kmh": 120,

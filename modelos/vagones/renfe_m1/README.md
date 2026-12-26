@@ -17,7 +17,7 @@ Más vistas en [`renders/`](renders).
 | `Renfe_M1_LOD2.glb` | 3 088 | Vista lejana |
 | `fuente/Renfe_M1.blend` | — | Los tres niveles, con las texturas dentro |
 
-Con la [carga de acero](../../cargas/acero/README.md) más pesada en triángulos sigue por debajo del tope de un vagón.
+Con la [carga de acero](../../cargas/acero/README.md) más pesada en triángulos sigue por debajo del tope de un vagón. Con [bultos](../../cargas/bultos/README.md) suma como mucho 53 712, 17 188 y 4 144.
 
 ## Piezas
 
@@ -27,7 +27,7 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md): `Caja`, `Deta
 - `Carga` es un nodo vacío a la altura del piso, 1,23 m.
 - Animación de LOD0: `Ruedas_avance` (una vuelta, en bucle).
 
-Admite 27 t. De las cargas de acero le valen `Tubos_12`, `Palanquilla_12` y `Alambron_24`.
+Admite 27 t. De las cargas de acero le valen `Tubos_12`, `Palanquilla_12` y `Alambron_24`. También lleva [bultos](../../cargas/bultos/README.md): tres o cuatro grupos en fila.
 
 ## Medidas
 

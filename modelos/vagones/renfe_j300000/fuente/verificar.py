@@ -17,7 +17,9 @@ for p in P:                                              # cerrada tapa el hueco
     h = hueco(); zs = [z for z in np.arange(1.0, 3.7, .01) if rayo((s*5, 0, z), (-s, 0, 0))[0].x*s < 0]; print(p, 'hueco', round(h[-1]-h[0]+.01, 2), 'x', round(zs[-1]-zs[0]+.01, 2)); assert h[-1]-h[0]+.02 >= f['ancho_puerta_m'] and zs[-1]-zs[0]+.02 >= f['alto_puerta_m'], 'hueco de la puerta'
     pl.posar(O[p], None, 1)
 ap = lambda x: min(rayo((x, y, 2.5), (0, 0, 1))[0].z for y in np.linspace(y0+.05, y1-.05, 60))
-for r in glob.glob(pl.co.RAIZ+'/../datos/cargas/palets_*.json'):
-    c = json.load(open(r)); e = [(y-c['longitud_m']/2, y+c['longitud_m']/2) for y in f['huecos_carga_m']]; assert e[0][0] > y0 and e[0][1] < e[1][0] and e[1][1] < y1 and c['anchura_m'] < f['ancho_util_m'] and c['masa_t']*len(e) <= f['carga_max_t'], f'no cabe {c["id"]}'
+for r in glob.glob(pl.co.RAIZ+'/../datos/cargas/*.json'):
+    c = json.load(open(r))
+    if c['mercancia'] != 'paletizada': continue
+    e = [(y-c['longitud_m']/2, y+c['longitud_m']/2) for y in f['huecos_carga_m']]; assert e[0][0] > y0 and e[0][1] < e[1][0] and e[1][1] < y1 and c['anchura_m'] < f['ancho_util_m'] and c['masa_t']*len(e) <= f['carga_max_t'], f'no cabe {c["id"]}'
     libre = min(ap(x) for x in (-c['anchura_m']/2, 0, c['anchura_m']/2))-f['altura_piso_m']-c['altura_m']; print(c['id'], 'holgura bajo el techo', round(libre, 2)); assert libre > .02, 'toca el techo'
 print('CORRECTO')

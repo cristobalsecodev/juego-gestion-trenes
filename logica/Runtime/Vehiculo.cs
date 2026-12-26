@@ -83,13 +83,14 @@ namespace Trenes.Logica
         /// <summary>Lo que cabe en ese vagón de una mercancía y, si se dice, de un subtipo. Null si no cabe nada.</summary>
         public static Contenido Elegir(FichaVagon v, string mercancia, string subtipo, Catalogo cat, Azar azar)
         {
-            var sueltas = cat.Cargas.Values.Where(c => c.Mercancia == mercancia && (subtipo == null || c.Subtipo == subtipo)).ToList();
-            if (sueltas.Count == 0) return subtipo != null ? null : new Contenido { Mercancia = mercancia, MasaT = MasaGranel(v, cat.Mercancias[mercancia]) };
+            var sueltas = cat.Cargas.Values.Where(c => c.Mercancia == mercancia && (subtipo == null || c.Subtipo == subtipo)).ToList(); bool suelta = sueltas.Count > 0;
+            if (v.Tipo != "cerrado") sueltas.RemoveAll(c => c.ACubierto);
+            if (!suelta) return subtipo != null ? null : new Contenido { Mercancia = mercancia, MasaT = MasaGranel(v, cat.Mercancias[mercancia]) };
 
             azar.Barajar(sueltas);
             foreach (var primera in sueltas)
             {
-                var puestas = Colocar(v, primera, sueltas, azar);
+                var puestas = Colocar(v, primera, sueltas, azar, cat.Mercancias[mercancia].Mezcla);
                 if (puestas.Count > 0) return new Contenido { Mercancia = mercancia, Subtipo = primera.Subtipo, MasaT = puestas.Sum(c => c.MasaEnVagonT), Cargas = puestas.Select(c => c.Id).ToList() };
             }
             return null;
@@ -110,10 +111,17 @@ namespace Trenes.Logica
             return usadas;
         }
 
-        static List<FichaCarga> Colocar(FichaVagon v, FichaCarga primera, List<FichaCarga> todas, Azar azar)
+        static List<FichaCarga> Colocar(FichaVagon v, FichaCarga primera, List<FichaCarga> todas, Azar azar, bool mezcla)
         {
             var r = new List<FichaCarga>();
             double Libre() => v.CargaMaxT - r.Sum(c => c.MasaEnVagonT) + 1e-9;
+            // La que va en el siguiente sitio: siempre la misma o, si la mercancía se mezcla, cualquiera que quepa. Null si no cabe.
+            FichaCarga Otra(double sitio)
+            {
+                bool Cabe(FichaCarga c) => c.LongitudM <= sitio && c.MasaEnVagonT <= Libre();
+                if (!mezcla || r.Count == 0) return Cabe(primera) ? primera : null;
+                var caben = todas.Where(Cabe).ToList(); return caben.Count == 0 ? null : azar.Elegir(caben);
+            }
 
             if (v.Cunas != null) r.AddRange(CunasPara(v, primera).Select(_ => primera));        // bobinas
             else if (v.Pisos != null)         // automóviles: en cada mitad y en cada piso, uno detrás de otro
@@ -138,12 +146,12 @@ namespace Trenes.Logica
             }
             else if (v.HuecosCargaM != null)  // palés: uno por hueco de la puerta
             {
-                foreach (var _ in v.HuecosCargaM) if (primera.MasaEnVagonT <= Libre()) r.Add(primera);
+                foreach (var _ in v.HuecosCargaM) if (Otra(double.MaxValue) is FichaCarga c) r.Add(c);
             }
-            else                              // lo demás, a lo largo del piso, repitiendo la misma carga
+            else                              // lo demás, a lo largo del piso, una detrás de otra
             {
                 double sitio = v.LargoUtilM ?? 0;
-                while (primera.LongitudM <= sitio && primera.MasaEnVagonT <= Libre()) { r.Add(primera); sitio -= primera.LongitudM + HuecoM; }
+                while (Otra(sitio) is FichaCarga c) { r.Add(c); sitio -= c.LongitudM + HuecoM; }
             }
             return r;
         }

@@ -1,0 +1,11 @@
+{
+	"id": "palets_lona",
+	"nombre": "Ocho palés tapados con lona",
+	"mercancia": "paletizada",
+	"masa_t": 6.0,
+	"longitud_m": 3.22,
+	"anchura_m": 2.48,
+	"altura_m": 1.76,
+	"modelo": "modelos/cargas/bultos/Palets_lona",
+	"notas": "Europalés de 1,2 x 0,8 m, tapados de dos en dos. Masa supuesta: 750 kg por palé."
+}

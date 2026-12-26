@@ -19,14 +19,14 @@ Más vistas en [`renders/`](renders).
 | `Renfe_J300000_LOD2.glb` | 2 180 | Vista lejana |
 | `fuente/Renfe_J300000.blend` | — | Los tres niveles, con las texturas dentro |
 
-Lleno de palés suma como mucho 37 532, 11 328 y 2 372.
+Lleno de palés suma como mucho 37 532, 11 616 y 2 724.
 
 ## Piezas
 
 Sigue el [contrato de modelos](../../../docs/contrato_modelos.md): `Caja`, `Detalles`, `Eje_1`, `Eje_2` y `Carga`. No tiene bogies. Además:
 
 - `Puertas_izq_1` y `Puertas_der_1` son las dos puertas, una por costado. Corren 1,82 m por fuera, hacia la derecha de quien las mira, y pueden estar abiertas las dos a la vez. En LOD2 van fijas dentro de `Caja`.
-- `Carga` es un nodo vacío a la altura del piso. Los [palés](../../cargas/palets/README.md) se cuelgan de él en las dos posiciones de `huecos_carga_m`, en la [ficha](../../../datos/vagones/renfe_j300000.json). No están centradas porque la plataforma ocupa el extremo 1. El interior está modelado.
+- `Carga` es un nodo vacío a la altura del piso. Los [palés](../../cargas/palets/README.md) y los [bultos](../../cargas/bultos/README.md) se cuelgan de él en las dos posiciones de `huecos_carga_m`, en la [ficha](../../../datos/vagones/renfe_j300000.json). No están centradas porque la plataforma ocupa el extremo 1. El interior está modelado.
 - En cada costado hay una ventana abierta, con la trampilla bajada, y otra cerrada. No se mueven.
 - Animaciones de LOD0: `Ruedas_avance` (una vuelta, en bucle), `Puertas_izq_1_abrir` y `Puertas_der_1_abrir`.
 

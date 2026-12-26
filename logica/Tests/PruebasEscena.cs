@@ -164,6 +164,21 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
+        public void Los_pales_se_mezclan_y_lo_que_se_moja_va_a_cubierto()
+        {
+            var cat = Datos.Catalogo; var azar = new Azar(4);
+            List<Vehiculo> Llenos(string vagon, string mercancia) => Enumerable.Range(0, 60).Select(_ => Cargador.Cargar("x", cat.Vagones[vagon], mercancia, cat, azar)).ToList();
+            foreach (var vagon in new[] { "renfe_m1", "renfe_mm2" })
+            {
+                var v = Llenos(vagon, "paletizada"); Assert.That(v.SelectMany(q => q.Cargas).Any(c => cat.Cargas[c].ACubierto), Is.False, vagon);
+                Assert.That(v.Count(q => q.Cargas.Distinct().Count() > 1), Is.GreaterThan(40), vagon); Assert.That(v.All(q => q.MasaCargaT <= q.Vagon.CargaMaxT), vagon);
+                Assert.That(Llenos(vagon, "acero").All(q => q.Cargas.Distinct().Count() == 1), "el acero no se mezcla");
+            }
+            // En un cerrado va cualquiera, también las cajas y los sacos.
+            var todas = cat.Cargas.Values.Where(c => c.Mercancia == "paletizada").Select(c => c.Id); Assert.That(Llenos("renfe_jj2", "paletizada").SelectMany(q => q.Cargas).Distinct(), Is.EquivalentTo(todas));
+        }
+
+        [Test]
         public void Los_edificios_se_ponen_donde_caben()
         {
             var t = Datos.Trazado(); var o = t.PonerObjeto("silo_grano", 14, 4, false); t = Bien(o); Assert.That(o.Objeto.Girado, Is.False);

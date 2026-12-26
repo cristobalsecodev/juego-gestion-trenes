@@ -157,6 +157,8 @@ namespace Trenes.Logica
         public double LongitudM, AlturaM;
         public double? MasaT, MasaMaxT;
         public int? Teu;
+        /// <summary>Se estropea con la lluvia: solo va en vagones cerrados.</summary>
+        public bool ACubierto;
 
         /// <summary>Un contenedor no tiene masa fija: se cuenta lleno a tres cuartos de su máximo.</summary>
         [JsonIgnore] public double MasaEnVagonT => MasaT ?? 0.75 * (MasaMaxT ?? 0);
@@ -167,6 +169,8 @@ namespace Trenes.Logica
     {
         public string Id, Nombre;
         [JsonProperty("densidad_t_m3")] public double? DensidadTM3;
+        /// <summary>En un mismo vagón pueden ir cargas sueltas distintas.</summary>
+        public bool Mezcla;
         public Dictionary<string, string> Subtipos = new Dictionary<string, string>();
     }
 

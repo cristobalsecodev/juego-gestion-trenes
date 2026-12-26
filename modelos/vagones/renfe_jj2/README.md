@@ -19,7 +19,7 @@ Más vistas en [`renders/`](renders).
 | `Renfe_JJ2_LOD2.glb` | 4 164 | Vista lejana |
 | `fuente/Renfe_JJ2.blend` | — | Los tres niveles, con las texturas dentro |
 
-Lleno de palés suma como mucho 69 746, 20 514 y 4 740.
+Lleno de palés suma como mucho 69 746, 21 378 y 5 796.
 
 ## Piezas
 
@@ -27,7 +27,7 @@ Sigue el [contrato de modelos](../../../docs/contrato_modelos.md): `Caja`, `Deta
 
 - `Puertas_izq_1`, `Puertas_izq_2`, `Puertas_der_1` y `Puertas_der_2` son las paredes. La 1 es la del extremo 1. En LOD2 van fijas dentro de `Caja`.
 - Cada una sale 16 cm y corre 9,86 m **hacia la otra mitad**, por delante de su vecina. **En cada costado solo puede haber una abierta**; si se abren las dos, se atraviesan.
-- `Carga` es un nodo vacío a la altura del piso. Los [palés](../../cargas/palets/README.md) se cuelgan de él en las seis posiciones de `huecos_carga_m`, en la [ficha](../../../datos/vagones/renfe_jj2.json). El interior está modelado.
+- `Carga` es un nodo vacío a la altura del piso. Los [palés](../../cargas/palets/README.md) y los [bultos](../../cargas/bultos/README.md) se cuelgan de él en las seis posiciones de `huecos_carga_m`, en la [ficha](../../../datos/vagones/renfe_jj2.json). El interior está modelado.
 - Animaciones de LOD0: `Ruedas_avance` (una vuelta, en bucle) y `<Pieza>_abrir` para cada pared.
 
 ## Medidas
