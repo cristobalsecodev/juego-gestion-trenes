@@ -360,7 +360,7 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 
 ## Reglas de las maniobras
 
-Propuestas todas, salvo las de las agujas, que están decididas. La intención es que sea realista, pero tranquilo: **nada descarrila ni se rompe**.
+Propuestas todas, salvo las de las agujas y la del tiempo, que están decididas. La intención es que sea realista, pero tranquilo: **nada descarrila ni se rompe**.
 
 | Situación | Qué pasa |
 |---|---|
@@ -373,6 +373,7 @@ Propuestas todas, salvo las de las agujas, que están decididas. La intención e
 | Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero y la línea |
 | Velocidad | 30 km/h como mucho si se juega sin zonas. En un mundo, más: ver [Velocidad](#velocidad) |
 | Peso | Un tren pesado tarda más en arrancar y en frenar, y más todavía en coger velocidad cuesta arriba: ver [Cuestas](#cuestas) |
+| Lluvia, nieve o tormenta de arena | Se ven y se oyen, pero los trenes arrancan y frenan igual. Por ahora no se busca tanto realismo |
 
 ## Velocidad
 
@@ -437,4 +438,3 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 ## Abierto
 
 - **Los demás edificios:** las casetas, los montones y las fábricas siguen siendo de adorno.
-- **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
