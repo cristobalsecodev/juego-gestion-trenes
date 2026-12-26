@@ -186,7 +186,8 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 - **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
 - **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
 - **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y cuántos pedidos ha completado. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
-- **No hay prisa ni castigo.** Una zona da siempre lo suyo, aunque no reciba nada, y si no se le hace caso se queda como está. No da estrellas.
+- **Una zona da siempre lo suyo,** aunque no reciba nada, y esto está decidido: la acería da acero aunque no le llegue carbón. Así nunca falta qué cargar.
+- **No hay prisa ni castigo.** Si no se le hace caso, una zona se queda como está. No da estrellas.
 - Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y las que empezaron cuando las zonas crecían conservan los edificios que salieron.
 
 Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mundo.json).
@@ -396,7 +397,6 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 ## Abierto
 
-- **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
