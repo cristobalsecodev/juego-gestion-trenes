@@ -80,6 +80,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [ČS7 (ЧС7) de los ferrocarriles rusos (la 014)](modelos/locomotoras/rzd_chs7/README.md) | Terminado. Rusa, checoslovaca de origen. Dos secciones, dos azules con franja blanca |
 | [2TE116 (2ТЭ116) de los ferrocarriles rusos (la 1406)](modelos/locomotoras/rzd_2te116/README.md) | Terminado. Rusa. Diésel de dos secciones, verde con rectángulos naranjas |
 | [VL80S (ВЛ80С) de los ferrocarriles rusos (la 206)](modelos/locomotoras/rzd_vl80/README.md) | Terminado. Rusa. Eléctrica de dos secciones, verde con franjas rojas |
+| [Serie 1163 de los ferrocarriles austriacos (1163 016-7)](modelos/locomotoras/obb_1163/README.md) | Terminado. Austriaca. Eléctrica de maniobras con la cabina en el centro, roja y gris |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |
