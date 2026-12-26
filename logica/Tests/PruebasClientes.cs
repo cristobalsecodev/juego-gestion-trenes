@@ -114,13 +114,26 @@ namespace Trenes.Logica.Pruebas
             Assert.That(Bien(q.Trazado.QuitarObjeto(q.Trazado.Objetos.Last())).Objetos.Count, Is.EqualTo(hay));
         }
 
+        /// <summary>Un torpedo pesa 300 t y no sale a la línea general: ni viene en los trenes que llegan ni se pide para otra ciudad.</summary>
+        [Test]
+        public void Los_torpedos_solo_vienen_si_se_piden()
+        {
+            Assert.That(Cat.Vagones["torpedo"].SoloAPeticion); Assert.That(Cat.Vagones.Values.Count(v => v.SoloAPeticion), Is.EqualTo(1));
+            for (ulong s = 1; s <= 4; s++)
+            {
+                var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(1), new[] { "altos_hornos", "aceria" }, "pequeno", s); var p = Partida.Nueva(Cat, t, s, mundo: m); var quien = new Maniobrista(p);
+                for (int i = 0; i < 16; i++) { Assert.That(p.Pedido.Lineas.Any(l => l.Mercancia == "arrabio"), Is.False); Assert.That(p.Esperan.SelectMany(e => e.Vehiculos).Concat(p.Patio.Vehiculos).Any(v => v.FichaId == "torpedo"), Is.False); quien.Formar(); }
+                while (!p.PedirVagones("arrabio", 4)) p.DarEntrada(p.Esperan.First().Numero); Assert.That(p.Esperan.Last().Vehiculos.Skip(1).All(v => v.FichaId == "torpedo"));
+            }
+        }
+
         [Test]
         public void Se_piden_vagones_vacios_para_cualquier_mercancia()
         {
             foreach (string m in Ficha.Zonas.SelectMany(z => z.Mercancias).Distinct())
             {
                 var p = Partida.Nueva(Cat, Datos.Trazado(2), 3); int esperan = p.Esperan.Count; Assert.That(p.PedirVagones(m, 6), m); Assert.That(p.Esperan.Count, Is.EqualTo(esperan + 1)); var t = p.Esperan.Last(); var l = t.Vehiculos[0].Locomotora; var w = t.Vehiculos.Skip(1).ToList();
-                Assert.That(l.EsElectrica || l.EsUnidad, Is.False, m); Assert.That(w.Count, Is.InRange(4, 6), m); Assert.That(w.All(v => v.Vacio && v.Vagon == w[0].Vagon && v.Vagon.Mercancias.Contains(m)), m); Assert.That(t.LongitudM, Is.LessThan(260)); Assert.That(t.DeViajeros, Is.False);
+                Assert.That(l.EsElectrica || l.EsUnidad, Is.False, m); Assert.That(w.Count, Is.InRange(w[0].Vagon.SoloAPeticion ? 2 : 4, 6), m); Assert.That(w.All(v => v.Vacio && v.Vagon == w[0].Vagon && v.Vagon.Mercancias.Contains(m)), m); Assert.That(t.LongitudM, Is.LessThan(260)); Assert.That(t.DeViajeros, Is.False);
                 Assert.That(Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima), Is.GreaterThanOrEqualTo(w.Count * (w[0].Vagon.TaraT + w[0].Vagon.CargaMaxT)), $"{m}: la {l.Nombre} no puede con {w.Count} {w[0].Vagon.Nombre}");
                 while (p.PedirVagones(m, 4)) ; Assert.That(p.Esperan.Count(x => !x.DeViajeros), Is.EqualTo(Partida.EsperaMaxima)); Assert.That(p.DarEntrada(t.Numero), Is.Null);
             }

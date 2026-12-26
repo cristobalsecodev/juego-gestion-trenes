@@ -1,6 +1,6 @@
 # Industrias
 
-De dónde sale y a dónde va cada mercancía. Con estas 18 industrias y un puerto, todos los vagones de mercancías tienen un origen y un destino. Cada una es un solo modelo que se pone a la derecha de su vía.
+De dónde sale y a dónde va cada mercancía. Con estas 19 industrias y un puerto, todos los vagones de mercancías tienen un origen y un destino. Cada una es un solo modelo que se pone a la derecha de su vía.
 
 ![Central térmica](renders/central_termica.jpg)
 
@@ -8,6 +8,7 @@ De dónde sale y a dónde va cada mercancía. Con estas 18 industrias y un puert
 |---|---|
 | ![Mina](renders/mina_carbon.jpg) Mina de carbón | ![Alto horno](renders/alto_horno.jpg) Alto horno |
 | ![Acería](renders/aceria.jpg) Acería: el tren entra en la nave | ![Chatarrería](renders/chatarreria.jpg) Chatarrería |
+| ![Mina de hierro](renders/mina_hierro.jpg) Mina de hierro | |
 | ![Cantera](renders/cantera.jpg) Cantera | ![Cementera](renders/cementera.jpg) Cementera |
 | ![Parque de madera](renders/parque_madera.jpg) Parque de madera | ![Aserradero](renders/aserradero.jpg) Aserradero |
 | ![Refinería](renders/refineria.jpg) Refinería | ![Parque de combustible](renders/parque_combustible.jpg) Parque de combustible |
@@ -21,11 +22,14 @@ De dónde sale y a dónde va cada mercancía. Con estas 18 industrias y un puert
 | Mercancía | Sale de | Llega a |
 |---|---|---|
 | Carbón | Mina de carbón | Acería y laminación, Alto horno, Fábrica de cemento, Central térmica de carbón |
+| Mineral de hierro | Mina de hierro a cielo abierto | Alto horno |
+| Arrabio | Alto horno | Acería y laminación |
+| Fruta | Cooperativa agrícola | Centro logístico |
 | Grano | Cooperativa agrícola | Fábrica de harinas |
 | Abono | Fábrica de abono | Cooperativa agrícola |
 | Madera | Parque de madera | Aserradero |
 | Chatarra | Chatarrería y desguace | Acería y laminación |
-| Balasto | Cantera y planta de áridos | Edificio en obras |
+| Balasto | Cantera y planta de áridos | Alto horno, Edificio en obras |
 | Cemento | Fábrica de cemento | Grúa de contenedores de puerto, Edificio en obras |
 | Ceniza | Central térmica de carbón | Fábrica de cemento |
 | Combustible | Refinería | Parque de combustible |
@@ -43,7 +47,8 @@ La paquetería va de un centro logístico a otro; los vehículos militares, de u
 
 - El origen está en el eje de la vía, como en los cargaderos. `huella_m` dice el suelo que ocupa cada una.
 - `puntos`, en la ficha, dice qué se carga o descarga en cada sitio. Cada punto es un nodo vacío del modelo (`Carga`, `Carga_2`…).
-- La mina, la cantera, la cementera, la cooperativa, la central, la refinería y la fábrica de abono cargan solas, desde una boca sobre la vía. Las demás llevan un muelle o necesitan la grúa que dice su ficha.
+- El arrabio del alto horno y la fruta de la cooperativa se cargan en un edificio aparte, `Cargadero_Arrabio` y `Nave_Mercancias`, que se pone en la misma vía, a continuación.
+- Las minas, la cantera, la cementera, la cooperativa, la central, la refinería y la fábrica de abono cargan solas, desde una boca sobre la vía. Las demás llevan un muelle o necesitan la grúa que dice su ficha.
 - Las bocas están entre 5,05 y 5,5 m de altura: **no valen en vías con catenaria**.
 - `Humo`, `Vapor` y `Llama` son nodos para el humo de las chimeneas, la nube de las torres y la antorcha.
 - `Torre_Refrigeracion` va suelta, junto a la central. `Muelle_Puerto` se repite cada 24 m y encima va `Grua_Puerto`.
@@ -69,6 +74,7 @@ Los números son triángulos.
 | `Grua_Puerto` | Grúa de contenedores de puerto | 6 654 | 3 446 | 2 212 |
 | `Harinera` | Fábrica de harinas | 25 490 | 16 486 | 4 980 |
 | `Mina_Carbon` | Mina de carbón | 17 064 | 12 587 | 3 832 |
+| `Mina_Hierro` | Mina de hierro a cielo abierto: la planta de la cantera, con otros colores | 11 969 | 7 697 | 3 668 |
 | `Muelle_Puerto` | Muelle de puerto, 24 m | 978 | 650 | 380 |
 | `Obra` | Edificio en obras | 15 377 | 8 807 | 4 330 |
 | `Parque_Combustible` | Parque de combustible | 13 356 | 5 512 | 1 162 |

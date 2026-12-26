@@ -15,7 +15,7 @@ def lin(c):
     if not isinstance(c, str): return tuple(c)
     c = COL.get(c, c); q = [int(c[i:i+2], 16)/255 for i in (1, 3, 5)]; return tuple(x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in q)
 # materiales lisos, sin textura: cristales y luces. Las luces estan apagadas; el juego cambia el material por su version encendida
-LISOS = {'M_Cristal': ((.05, .07, .08), .08, .45), 'M_Ventana': ((.035, .05, .06), .12, 1), 'M_Lampara': ((.75, .74, .68), .3, 1), 'M_Foco_rojo': ((.20, .008, .006), .12, 1), 'M_Foco_verde': ((.006, .12, .045), .12, 1), 'M_Foco_amarillo': ((.30, .15, .006), .12, 1), 'M_Foco_blanco': ((.35, .36, .34), .12, 1), 'M_Foco_azul': ((.01, .04, .22), .12, 1), 'M_Agua': ((.02, .05, .05), .05, 1)}
+LISOS = {'M_Cristal': ((.05, .07, .08), .08, .45), 'M_Ventana': ((.035, .05, .06), .12, 1), 'M_Lampara': ((.75, .74, .68), .3, 1), 'M_Foco_rojo': ((.20, .008, .006), .12, 1), 'M_Foco_verde': ((.006, .12, .045), .12, 1), 'M_Foco_amarillo': ((.30, .15, .006), .12, 1), 'M_Foco_blanco': ((.35, .36, .34), .12, 1), 'M_Foco_azul': ((.01, .04, .22), .12, 1), 'M_Agua': ((.02, .05, .05), .05, 1), 'M_Colada': ((1., .30, .03), .6, 1)}
 
 class Malla:
     def __init__(s, lv): s.lv = lv; s.v = []; s.f = []; s.uv = []; s.c = []; s.m = []; s.pr = []; s.n = 0; s.T = Matrix(); s.ang = 40; s.mezcla = 0; s.bisel = 0; s.fino = 1.; s.az = np.random.default_rng(11)
@@ -232,6 +232,7 @@ def material(n):
     m = bpy.data.materials.new(n); m.use_backface_culling = True; m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
     if n in LISOS:
         c, r, a = LISOS[n]; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = r; b.inputs['Alpha'].default_value = a
+        if n == 'M_Colada': b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = 3.          # metal fundido: brilla siempre
         if a < 1: m.surface_render_method = 'BLENDED'
         return m
     h = n[2:]

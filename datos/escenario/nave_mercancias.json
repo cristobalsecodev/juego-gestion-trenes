@@ -6,7 +6,8 @@
   "operacion": "ambas",
   "mercancias": [
     "paletizada",
-    "paqueteria"
+    "paqueteria",
+    "fruta"
   ],
   "punto_carga_m": [
     0,

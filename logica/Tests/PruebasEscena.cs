@@ -126,12 +126,14 @@ namespace Trenes.Logica.Pruebas
                         Assert.That(patio.Desplazar(3.3), Is.EqualTo(3.3).Within(1e-6)); c = patio.CorteDe(loco); var (eje, cola) = Eje.De(patio.Red, c.Camino, c.InicioM); var puestos = Colocacion.De(patio.Red, c).ToList();
                         foreach (var cuerpo in puestos[0].cuerpos)
                         {
-                            Assert.That(Cerca(eje, cola + 15, cuerpo.Postura), Is.LessThan(0.2), ficha);                 // el centro se sale hacia dentro de la curva
+                            Assert.That(Cerca(eje, cola + 15, cuerpo.Postura), Is.LessThan(ficha == "torpedo" ? 0.22 : 0.2), ficha);                 // el centro se sale hacia dentro de la curva; más, en el torpedo, que tiene 18 m entre pivotes
                             foreach (var b in cuerpo.Bogies) { Assert.That(Cerca(eje, cola + 15, cuerpo.Postura.Mover(b.derecha, b.avance)), Is.LessThan(0.03), ficha); Assert.That(Math.Abs(b.giro), Is.LessThan(4), ficha); }
                         }
                         // El extremo que se engancha con el vagón de delante queda junto al suyo.
                         bool atras = puestos[0].vehiculo.Girado; var ultimo = atras ? puestos[0].cuerpos.Last() : puestos[0].cuerpos[0]; double l = puestos[0].vehiculo.LongitudM / 2 - (atras ? -1 : 1) * ultimo.Cuerpo.CentroM;
                         var mio = ultimo.Postura.Mover(0, (atras != ultimo.Cuerpo.Girado ? -1 : 1) * l); var suyo = puestos[1].cuerpos[0].Postura.Mover(0, -puestos[1].vehiculo.LongitudM / 2);
+                        // En el torpedo, los topes van en los carros, que giran con la vía, y no en la caja.
+                        if (ficha == "torpedo") { var carro = ultimo.Bogies[atras ? ultimo.Bogies.Length - 1 : 0]; mio = ultimo.Postura.Mover(carro.derecha, carro.avance, carro.giro).Mover(0, Math.Sign(carro.avance) * (l - Math.Abs(carro.avance))); }
                         Assert.That(Lejos(mio, suyo), Is.LessThan(0.35), $"{ficha} {i}");
                     }
                 }

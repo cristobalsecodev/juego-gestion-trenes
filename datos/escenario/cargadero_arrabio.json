@@ -1,0 +1,24 @@
+{
+  "id": "cargadero_arrabio",
+  "nombre": "Nave de colada de arrabio",
+  "tipo": "cargadero",
+  "lado": "derecha",
+  "operacion": "carga",
+  "mercancias": [
+    "arrabio"
+  ],
+  "punto_carga_m": [
+    0,
+    5.85,
+    0
+  ],
+  "animaciones": {
+    "Canal_bascular": 2.0
+  },
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "Un mezclador guarda el arrabio del alto horno y lo vierte en el torpedo por un canal que bascula. El tren pasa por debajo; altura libre, 5,3 m. No vale en vías con catenaria. Medidas supuestas.",
+  "modelo": "modelos/escenario/mercancias/Cargadero_Arrabio"
+}

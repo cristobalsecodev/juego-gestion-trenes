@@ -37,6 +37,55 @@ def cargadero_carbon(g):
     M.piel([[(25.2, -1.3, 1.9), (28.8, -1.3, 1.9), (28.8, 1.3, 1.9), (25.2, 1.3, 1.9)], [(26.4, -.5, .7), (27.6, -.5, .7), (27.6, .5, .7), (26.4, .5, .7)]], 'metal', 'verdec', tapas=False); M.cara([(25.2, -1.3, 1.75), (28.8, -1.3, 1.75), (28.8, 1.3, 1.75), (25.2, 1.3, 1.75)], 'grava', 'carbon'); [pata(M, 25.5+3*i, s*1.05, S0, 1.75, .14, .14, c='griso', dado=.4) for i in (0, 1) for s in (1, -1)]
     L = g.pieza('Lampara'); [pantalla(M, L, (0, y*2.4, 6.0), .2) for y in (-1, 1)]; g.nodo('Carga', (0, 0, 5.5))
 
+def cargadero_arrabio(g):
+    """nave de colada: un mezclador cilindrico guarda el arrabio y lo vierte en un canal, que lo lleva hasta encima de la via"""
+    M = g.pieza('Estructura'); d = M.lv < 2; zp, zt = 6.1, 13.2; x0, x1, Y = -3.3, 14.2, 5.6; XS, YS = (x0+.3, 3.2, 8.4, x1-.3), (-Y+.3, Y-.3); C, R = 'griso', '#8a5a44'
+    for x in XS:
+        for y in YS: pata(M, x, y, S0, zt, .40, .36, c=C, dado=1.1)
+    for y in YS:
+        for a, b in zip(XS, XS[1:]):
+            if a > 0: M.viga((a, y, S0+.4), (b, y, zp-.6), .14, .08, 'metal', C, (0, 1, 0)); M.viga((b, y, S0+.4), (a, y, zp-.6), .14, .08, 'metal', C, (0, 1, 0))
+        M.perfil((x0, y, zp-.45), (x1, y, zp-.45), .50, .24, 'metal', C); M.perfil((x0, y, zt), (x1, y, zt), .34, .20, 'metal', C)
+    for x in XS: M.perfil((x, -Y, zp-.45), (x, Y, zp-.45), .50, .24, 'metal', C); M.perfil((x, -Y, zt), (x, Y, zt), .34, .20, 'metal', C)
+    # piso de colada, de losas refractarias, con el hueco por donde cae el chorro
+    hx, hy = .75, 1.0; e = .22
+    for a, b, c_, f_ in ((x0, -hx, -Y, Y), (hx, x1, -Y, Y), (-hx, hx, -Y, -hy), (-hx, hx, hy, Y)): M.caja((a, c_, zp-e), (b, f_, zp), 'hormigon', '#b09a86', mundo=True)
+    M.barandilla([(x0+.1, Y-.1, zp), (x0+.1, -Y+.1, zp), (11.0, -Y+.1, zp)], 1.05); M.barandilla([(12.5, -Y+.1, zp), (x1-.1, -Y+.1, zp), (x1-.1, Y-.1, zp), (x0+.1, Y-.1, zp)], 1.05)
+    if d: [M.caja((x0+.05, y, zp), (x0+.09, y+2*Y/3-.1, zp+.18), 'metal', 'amarillo') for y in (-Y+.05, -Y/3+.05, Y/3+.05)]
+    # canal fijo: U de refractario con el arrabio corriendo por dentro
+    def canal(P, xa, xb, za, zb, w=.42, h=.42, g_=.16, tapa=True):
+        q = [(-w, 0), (w, 0), (w, h), (w-g_, h), (w-g_-.05, .14), (-w+g_+.05, .14), (-w+g_, h), (-w, h)]; P.piel([[(x, y, z+k) for y, k in q] for x, z in ((xa, za), (xb, zb))], 'hormigon', '#8c7466'); s = w-g_-.03; P.cara([(xa, s, za+.22), (xa, -s, za+.22), (xb, -s, zb+.22), (xb, s, zb+.22)], 'M_Colada')
+        if d: [P.piel([[(x+k, y*(w+.03), z+j) for y, j in ((-1, -.03), (1, -.03), (1, h-.06), (-1, h-.06))] for k in (-.05, .05)], 'metal', 'griso', tapas=True) for x, z in ((xa+(xb-xa)*t, za+(zb-za)*t) for t in ((.12, .5, .88) if abs(xb-xa) > 2 else (.5,)))]
+    canal(M, 7.2, 1.55, zp+.75, zp+.42)
+    if d: [M.caja((x-.12, -.55, zp), (x+.12, .55, zp+.44+(x-1.55)*.058), 'metal', C) for x in (2.2, 4.4, 6.6)]
+    # canal basculante, que vierte por el hueco
+    P = g.pieza('Canal', (1.45, 0, zp+.28)); canal(P, 1.75, .12, zp+.10, zp+.06, .40, .40); [P.cil((1.45, s*.40, zp+.28), (1.45, s*.72, zp+.28), .09, 'metal', 'griso', n=12) for s in (1, -1)]; [M.caja((1.25, s*.60-.09, zp), (1.65, s*.60+.09, zp+.36), 'metal', C) for s in (1, -1)]; g.gira('Canal', 'Canal_bascular', 'y', [(0, 0), (2.0, -9)])
+    # mezclador: recipiente tumbado sobre rodillos
+    xm, zm, rm, lm = 9.4, 10.0, 2.05, 3.6; n = 30
+    M.torno((xm, -lm, zm), (0, 1, 0), [(0, -.55), (rm*.62, -.42), (rm*.93, -.12), (rm, 0), (rm, 2*lm), (rm*.93, 2*lm+.12), (rm*.62, 2*lm+.42), (0, 2*lm+.55)], 'oxido', '#a88f80', n)
+    if d: [M.torno((xm, y, zm), (0, 1, 0), [(rm, 0), (rm+.12, 0), (rm+.12, .30), (rm, .30)], 'metal', 'griso', n, tapas=False) for y in (-2.5, 2.2)]; [M.torno((xm, y, zm), (0, 1, 0), [(rm, 0), (rm+.05, .02), (rm+.05, .14), (rm, .16)], 'metal', R, n, tapas=False) for y in (-1.2, 1.04)]
+    for y in (-2.35, 2.35):
+        M.prisma([(xm-2.5, zp), (xm+2.5, zp), (xm+2.1, zm-1.35), (xm+1.35, zm-2.15), (xm-1.35, zm-2.15), (xm-2.1, zm-1.35)], 'y', y-.35, y+.35, 'metal', C)
+        if d: [M.cil((xm+s*1.42, y-.45, zm-1.86), (xm+s*1.42, y+.45, zm-1.86), .24, 'metal', 'gris', n=14) for s in (1, -1)]
+    M.piel([[(xm-1.45, -.60, zm-.55), (xm-1.45, .60, zm-.55), (xm-1.45, .60, zm+.75), (xm-1.45, -.60, zm+.75)], [(xm-2.75, -.36, zm-.62), (xm-2.75, .36, zm-.62), (xm-2.75, .36, zm+.02), (xm-2.75, -.36, zm+.02)]], 'metal', R)          # pico
+    M.cara([(xm-2.76, .22, zm-.52), (xm-2.76, -.22, zm-.52), (xm-2.76, -.22, zm-.20), (xm-2.76, .22, zm-.20)], 'M_Colada'); q = [(xm-2.66, zm-.50), (xm-2.80, zm-.95), (xm-2.84, zp+.97)]; M.piel([[(x-.05, -w, z), (x+.05, -w, z), (x+.05, w, z), (x-.05, w, z)] for (x, z), w in zip(q, (.18, .13, .10))], 'M_Colada')          # chorro al canal
+    M.torno((xm, 0, zm+rm-.06), (0, 0, 1), [(.72, 0), (.72, .45), (.58, .45), (.58, .10)], 'metal', C, 18, tapas=False); M.cil((xm, 0, zm+rm+.02), (xm, 0, zm+rm+.05), .60, 'M_Colada', n=18)          # boca de carga
+    # campana de humos encima del chorro, con su conducto y su chimenea
+    A = [[(x, y, z) for x, y in ((-a+.35, -b), (a+.35, -b), (a+.35, b), (-a+.35, b))] for a, b, z in ((1.5, 1.6, zp+2.2), (1.5, 1.6, zp+2.5), (.45, .45, zp+3.7))]; M.piel(A, 'metal', 'gris', tapas=False); M.piel([[(.35+(x-.35)*.96, y*.96, z-.04*(i > 0)) for x, y, z in a][::-1] for i, a in enumerate(A)], 'metal', C, tapas=False)
+    M.tubo([(.35, 0, zp+3.6), (.35, 0, zp+4.7), (.35, Y+.9, zp+4.7), (.35, Y+.9, zt+4.6)], .42, 'metal', 'gris', 16, codo=.7); M.torno((.35, Y+.9, zt+4.55), (0, 0, 1), [(.42, 0), (.50, .02), (.50, .16), (.36, .16)], 'metal', C, 16)
+    if d: [M.viga((.35, Y-.3, z), (.35, Y+.6, z), .12, .12, 'metal', C) for z in (zp+5.6, zt+.05)]
+    # paredes de chapa solo en lo alto, y tejado con linternon
+    z0, z1 = 10.6, zt+.1; b = (x0, x1, -Y, Y); caja_muros(M, *b, z0, z1, .06, 'chapa', R, {})
+    dos_aguas(M, x0, x1, -Y, Y, z1, 2.3, .5, .08, 'chapa', '#7d5442', 'metal', C, 'chapa', R, .06); m = (x0+x1)/2; caja_muros(M, m-1.7, m+1.7, -Y+1, Y-1, z1+1.75, z1+3.0, .05, 'chapa', '#5e5a57', {}); dos_aguas(M, m-1.7, m+1.7, -Y+1, Y-1, z1+3.0, .55, .3, .06, 'chapa', '#7d5442', 'metal', C, 'chapa', R, .05)
+    if d: [M.caja((m+s*1.72-.03, -Y+1.1+i*1.35, z1+2.35), (m+s*1.72+.03, -Y+2.3+i*1.35, z1+2.85), 'metal', 'negro') for s in (1, -1) for i in range(7)]
+    # escalera, pupitre y luces
+    peldanos(M, (4.6, -Y-.65, S0), (11.75, -Y-.65, zp), 1.0, c=C); M.caja((11.7, -Y-1.2, zp-.14), (12.9, -Y, zp), 'rejilla', None); M.barandilla([(12.85, -Y, zp), (12.85, -Y-1.15, zp), (11.75, -Y-1.15, zp)], 1.05); M.caja((11.4, -Y-1.2, S0-.3), (12.9, -Y-.1, S0+.05), 'hormigon'); [M.perfil((12.7, y, S0), (12.7, y, zp-.1), .16, .14, 'metal', C) for y in (-Y-1.1,)]
+    M.caja((3.6, 3.4, zp), (6.6, 5.0, zp+2.5), 'chapa', 'crema'); W = g.pieza('Ventanas'); W.cara([(3.9, 3.38, zp+1.1), (6.3, 3.38, zp+1.1), (6.3, 3.38, zp+2.1), (3.9, 3.38, zp+2.1)], 'M_Ventana'); W.cara([(3.58, 4.8, zp+1.1), (3.58, 3.6, zp+1.1), (3.58, 3.6, zp+2.1), (3.58, 4.8, zp+2.1)], 'M_Ventana'); M.caja((3.5, 3.3, zp+2.5), (6.7, 5.1, zp+2.6), 'metal', C)
+    L = g.pieza('Lampara'); [pantalla(M, L, (x, y, zt-.6), .28) for x in (-1.6, 5.6) for y in (-3.4, 3.4)]; g.nodo('Carga', (0, 0, 5.85))
+    # al pie: solera y un cono de escoria
+    M.caja((2.4, -Y, S0-.3), (x1, Y, S0+.04), 'hormigon', '#a39a90', mundo=True)
+    with M.en((11.4, 2.6, S0)): M.monton(1.9, 1.7, 1.1, 'grava', '#5b5552', 16, 3, 2, .1)
+
 def manga(M, a, b, r, n=9, c='gomma'):
     """fuelle de goma entre dos puntos"""
     a, b = V(a), V(b); L = (b-a).length; n = n if M.lv == 0 else 3; pr = [(r*(1 if i % 2 else .8), L*i/(2*n)) for i in range(2*n+1)] if M.lv < 2 else [(r*.9, 0), (r*.9, L)]; M.torno(a, b-a, pr, 'metal', c, 14)
@@ -327,13 +376,14 @@ def monton_granel(rx, ry, h, c, tira='grava'):
 
 F = lambda nombre, tipo, notas, **k: {'nombre': nombre, 'tipo': tipo, **k, 'notas': notas}
 MODELOS = {
- 'Cargadero_Carbon': (cargadero_carbon, F('Cargadero de carbón y balasto', 'cargadero', 'Tolva elevada a caballo de la vía, alimentada por una cinta que sube desde la derecha. El tren pasa por debajo; altura libre, 5,5 m. No vale en vías con catenaria. Medidas supuestas.', lado='derecha', operacion='carga', mercancias=['carbon', 'balasto'], punto_carga_m=[0, 5.5, 0], animaciones={'Compuerta_abrir': 1.5}, luces=['Lampara'])),
+ 'Cargadero_Carbon': (cargadero_carbon, F('Cargadero de carbón, balasto y mineral', 'cargadero', 'Tolva elevada a caballo de la vía, alimentada por una cinta que sube desde la derecha. El tren pasa por debajo; altura libre, 5,5 m. No vale en vías con catenaria. Medidas supuestas.', lado='derecha', operacion='carga', mercancias=['carbon', 'balasto', 'mineral'], punto_carga_m=[0, 5.5, 0], animaciones={'Compuerta_abrir': 1.5}, luces=['Lampara'])),
+ 'Cargadero_Arrabio': (cargadero_arrabio, F('Nave de colada de arrabio', 'cargadero', 'Un mezclador guarda el arrabio del alto horno y lo vierte en el torpedo por un canal que bascula. El tren pasa por debajo; altura libre, 5,3 m. No vale en vías con catenaria. Medidas supuestas.', lado='derecha', operacion='carga', mercancias=['arrabio'], punto_carga_m=[0, 5.85, 0], animaciones={'Canal_bascular': 2.0}, luces=['Lampara', 'Ventanas'])),
  'Silo_Grano': (silo_grano, F('Silo de cereal y abono', 'cargadero', 'El tubo baja hasta 15 cm por encima de la boca de las tolvas TT5 y TT8. No vale en vías con catenaria. Medidas supuestas, inspiradas en los silos de la red nacional.', lado='derecha', operacion='carga', mercancias=['grano', 'abono'], punto_carga_m=[0, 4.4, 0], animaciones={'Tubo_bajar': 4.0}, luces=['Lampara', 'Ventanas'])),
  'Silo_Cemento': (silo_cemento, F('Silos de cemento y cenizas', 'cargadero', 'La manga baja a la boca de la TTC9, que tiene dos: el tren se para dos veces, con cada boca bajo el punto de carga. No vale en vías con catenaria. Medidas supuestas.', lado='derecha', operacion='carga', mercancias=['cemento', 'ceniza'], punto_carga_m=[0, 4.3, 0], animaciones={'Manga_bajar': 3.0}, luces=['Lampara', 'Ventanas'])),
  'Cargadero_Cisternas': (cargadero_cisternas, F('Cargadero de cisternas', 'cargadero', 'El brazo gira 90° hasta la boca de la RR92, que está a 0,32 m del centro del vagón. La pasarela baja para llegar a ella. No vale en vías con catenaria. Medidas supuestas.', lado='derecha', operacion='ambas', mercancias=['combustible'], punto_carga_m=[0, 4.3, 0], animaciones={'Brazo_girar': 4.0, 'Pasarela_bajar': 3.0}, luces=['Lampara'])),
  'Deposito_Combustible': (deposito_combustible, F('Depósito de combustible', 'edificio', 'Tanque de unos 500 m³ con su cubeto. Medidas supuestas.')),
- 'Foso_Descarga': (foso, F('Foso de descarga', 'cargadero', 'Parrilla para vaciar tolvas por abajo. Mide 6 m y se pone encima de un módulo de vía recta. Medidas supuestas.', operacion='descarga', mercancias=['carbon', 'grano', 'abono', 'balasto'], punto_carga_m=[0, -.05, 3], largo_m=6.0)),
- 'Muelle_6': (muelle(6., 4.5), F('Muelle de carga, 6 m', 'muelle', 'Se repite a lo largo de la vía. A la altura del piso de los vagones.', lado='derecha', largo_m=6.0, altura_m=MU, borde_m=MX, operacion='ambas', mercancias=['paletizada', 'paqueteria', 'vehiculos_militares', 'acero'])),
+ 'Foso_Descarga': (foso, F('Foso de descarga', 'cargadero', 'Parrilla para vaciar tolvas por abajo. Mide 6 m y se pone encima de un módulo de vía recta. Medidas supuestas.', operacion='descarga', mercancias=['carbon', 'grano', 'abono', 'balasto', 'mineral'], punto_carga_m=[0, -.05, 3], largo_m=6.0)),
+ 'Muelle_6': (muelle(6., 4.5), F('Muelle de carga, 6 m', 'muelle', 'Se repite a lo largo de la vía. A la altura del piso de los vagones.', lado='derecha', largo_m=6.0, altura_m=MU, borde_m=MX, operacion='ambas', mercancias=['paletizada', 'paqueteria', 'fruta', 'vehiculos_militares', 'acero'])),
  'Muelle_Rampa': (muelle_rampa, F('Rampa de acceso al muelle', 'muelle', 'Sube del terreno al principio del muelle, con una pendiente del 14 %.', lado='derecha', largo_m=13.0, altura_m=MU, borde_m=MX)),
  'Rampa_Testera': (rampa_testera, F('Rampa de testero para vehículos', 'cargadero', 'Al final de una vía. Los vehículos suben por el testero y pasan de un vagón a otro. Las planchas cubren el hueco entre la rampa y el primer vagón. Medidas supuestas; la altura es la del piso de la PMM.', conexiones=[{'id': 'A', 'posicion_m': [0, 0, 0], 'giro_grados': 180}], operacion='ambas', mercancias=['vehiculos_militares'], punto_carga_m=[0, 1.2, .35], animaciones={'Planchas_poner': 2.0})),
  'Rampa_Automoviles': (rampa_automoviles, F('Rampa de automóviles de dos alturas', 'cargadero', 'Al final de una vía. El tablero llega al piso de abajo del MA5 (1,22 m) y sube al de arriba (2,81 m). Medidas supuestas.', conexiones=[{'id': 'A', 'posicion_m': [0, 0, 0], 'giro_grados': 180}], operacion='ambas', mercancias=['automoviles'], punto_carga_m=[0, 1.22, 0], alturas_m=[1.22, 2.81], animaciones={'Tablero_subir': 6.0})),
@@ -345,7 +395,8 @@ MODELOS = {
  'Pila_Chatarra': (chatarra, F('Montón de chatarra', 'acopio', '', mercancias=['chatarra'])),
  'Monton_Carbon': (monton_granel(6., 9., 3.6, 'carbon'), F('Montón de carbón', 'acopio', 'Con otro color de vértice sirve para otro granel.', mercancias=['carbon'])),
  'Monton_Balasto': (monton_granel(5., 7., 3.0, '#c9c2b6'), F('Montón de balasto', 'acopio', '', mercancias=['balasto'])),
- 'Nave_Mercancias': (nave, F('Muelle cubierto de mercancías', 'cargadero', 'Almacén con tres portones y marquesina sobre la vía, de 5,3 m de altura libre. No vale en vías con catenaria. Medidas supuestas, como los almacenes de las estaciones de los años cincuenta.', lado='derecha', operacion='ambas', mercancias=['paletizada', 'paqueteria'], punto_carga_m=[0, 1.2, 0], puertas_m=[-7.6, 0, 7.6], borde_m=MX, altura_m=MU, animaciones={'Puertas_abrir': 3.0}, luces=['Lampara', 'Ventanas'])),
+ 'Monton_Mineral': (monton_granel(5.4, 8., 3.1, '#8a4a34'), F('Montón de mineral de hierro', 'acopio', '', mercancias=['mineral'])),
+ 'Nave_Mercancias': (nave, F('Muelle cubierto de mercancías', 'cargadero', 'Almacén con tres portones y marquesina sobre la vía, de 5,3 m de altura libre. No vale en vías con catenaria. Medidas supuestas, como los almacenes de las estaciones de los años cincuenta.', lado='derecha', operacion='ambas', mercancias=['paletizada', 'paqueteria', 'fruta'], punto_carga_m=[0, 1.2, 0], puertas_m=[-7.6, 0, 7.6], borde_m=MX, altura_m=MU, animaciones={'Puertas_abrir': 3.0}, luces=['Lampara', 'Ventanas'])),
  'Bascula': (bascula, F('Báscula de vagones', 'servicio', 'Mide 18 m y va encima de tres módulos de vía recta. Medidas supuestas.', lado='derecha', largo_m=18.0, peso_max_t=100, luces=['Lampara', 'Ventanas'])),
  'Galibo_Carga': (galibo_carga, F('Gálibo de carga', 'servicio', 'Arco colgado por donde pasa el tren para comprobar que la carga no sobresale. Es el único objeto que entra en el gálibo de la vía: deja 1,88 m a cada lado y 4,75 m de altura. No vale en vías con catenaria. Medidas supuestas.')),
  'Calce_Mano': (calce_mano, F('Calce de mano', 'servicio', 'Se deja sobre un carril, a 0,869 m del eje. Medidas supuestas.')),

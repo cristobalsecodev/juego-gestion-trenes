@@ -1,0 +1,11 @@
+"""Comprueba los GLB del torpedo contra su ficha: medidas, piezas, los catorce ejes, el peso por eje, el volumen, y que el recipiente gire sin tocar los carros con el arrabio dentro del pozo."""
+import os, sys, math, json, bpy, numpy as np; AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import modelo as m; pl = m.pl; V = pl.V; from mathutils.bvhtree import BVHTree; SAL = AQUI+'/salida'; f = json.load(open(f'{pl.co.RAIZ}/../datos/vagones/torpedo.json'))
+assert (f['tara_t']+f['carga_max_t'])/14 < 22.5 and f['altura_eje_giro_m'] == m.ZG, 'peso por eje'; y = np.linspace(-m.YF, m.YF, 2000); r = np.array([m.radio(a) for a in y])-.35; v = np.trapezoid(np.pi*np.clip(r, 0, 9)**2, y); print(f'dentro, con 35 cm de refractario, caben {v:.1f} m3'); assert f['volumen_m3'] < v, 'no cabe el arrabio'
+pl.verificar('Torpedo', 'torpedo', SAL, (70000, 22000, 6000), (3.03, 3.03, 2.96), m.ZN, ('Caja',), suelta=False, extra={'Caja_abrir'}, por_bogie=7)
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=SAL+'/Torpedo_LOD0.glb'); bpy.context.view_layer.update(); O = bpy.data.objects
+def arbol(ns): vs, fs = [], []; [(fs.extend([[len(vs)+i for i in p.vertices] for p in O[n].data.polygons]), vs.extend([O[n].matrix_world @ w.co for w in O[n].data.vertices])) for n in ns]; return BVHTree.FromPolygons(vs, fs), vs
+for t in range(1, 122, 20):
+    for n in ('Caja', 'Carga'): pl.posar(O[n], 'Caja_abrir', t)
+    bpy.context.view_layer.update(); fijo, vf = arbol(['Bogie_1', 'Bogie_2']); c, vc = arbol(['Caja']); mal = [p for p in (sum((vc[i] for i in O['Caja'].data.polygons[a].vertices), V())/len(O['Caja'].data.polygons[a].vertices) for a, _ in c.overlap(fijo)) if abs(p.y) < 8.2 or abs(p.y) > 9.35]; assert not mal, f'el recipiente toca un carro (fotograma {t}): {mal[:3]}'          # los munones si entran en su cojinete, y la corona, en el pinon
+    M = O['Caja'].matrix_world; q = np.array([M.inverted() @ (O['Carga'].matrix_world @ w.co) for w in O['Carga'].data.vertices]); assert np.abs(q[:, 0]).max() <= m.BX and np.abs(q[:, 1]).max() <= m.BY and q[:, 2].max()+m.ZG < m.ZN-.2, 'el arrabio se sale del pozo'
+b = M @ V((0, 0, m.ZN-m.ZG)); print(f'volcado, la boca queda a {b.x:.2f} m del eje y {b.z:.2f} m de altura'); assert b.x > 1.5 and b.z < m.ZG, 'no vuelca hacia +X'; print('CORRECTO')

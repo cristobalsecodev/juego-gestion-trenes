@@ -69,13 +69,14 @@ namespace Trenes.Logica
 
         /// <summary>
         /// El jugador quiere vagones vacíos para llevar una mercancía. Vienen todos iguales, con una locomotora sin pantógrafo que
-        /// puede con ellos llenos: así sirve en cualquier vía. Espera fuera, como los demás trenes. Falso si ya esperan demasiados.
+        /// puede con ellos llenos: así sirve en cualquier vía. De los que pesan mucho, como los torpedos, vienen menos. Espera fuera, como los demás trenes. Falso si ya esperan demasiados.
         /// </summary>
         public bool PedirVagones(string mercancia, int cuantos)
         {
             if (ParaPedidos >= EsperaMaxima) return false; cuantos = Math.Max(VaciosMinimo, Math.Min(VaciosMaximo, cuantos));
             var ficha = azar.Elegir(Catalogo.Vagones.Values.Where(v => v.Mercancias.Contains(mercancia) && Cargador.Cargar("", v, mercancia, Catalogo, new Azar(1)) != null).ToList()); double lleno = ficha.TaraT + ficha.CargaMaxT;
-            var locos = Catalogo.Locomotoras.Values.Where(l => !l.EsUnidad && !l.EsElectrica && Puede(l)).ToList(); var fuertes = locos.Where(l => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima) >= cuantos * lleno).ToList();
+            var locos = Catalogo.Locomotoras.Values.Where(l => !l.EsUnidad && !l.EsElectrica && Puede(l)).ToList(); cuantos = Math.Max(1, Math.Min(cuantos, (int)(locos.Max(l => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima)) / lleno)));
+            var fuertes = locos.Where(l => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima) >= cuantos * lleno).ToList();
             var tren = new TrenEntrante { Numero = siguienteTren++, Vehiculos = { Vehiculo.Nueva(NuevoId(), azar.Elegir(fuertes.Count > 0 ? fuertes : locos), false, true) } };
             for (int i = 0; i < cuantos; i++) { var v = Vehiculo.SinCarga(NuevoId(), ficha, azar.Entre(0, 1) == 1); if (i >= VaciosMinimo && tren.LongitudM + v.LongitudM > TrenMaximoM) break; tren.Vehiculos.Add(v); }
             esperan.Add(tren); return true;

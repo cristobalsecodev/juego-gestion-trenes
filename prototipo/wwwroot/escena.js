@@ -190,7 +190,7 @@ export function crearEscena(lienzo) {
   function moverAgujas(d) { for (const p of d.partes) for (const n of p.niveles) alPunto(n?.claves ?? [], d.u) }
 
   // ---- edificios con piezas que se mueven
-  const COLOR_CHORRO = { carbon: '#1d1e20', balasto: '#8f8b84', grano: '#d9ac45', abono: '#e4dfcf' };
+  const COLOR_CHORRO = { carbon: '#1d1e20', balasto: '#8f8b84', mineral: '#7a4433', arrabio: '#ff7a1c', grano: '#d9ac45', abono: '#e4dfcf' };
   /** De dónde sale la manguera de los que no tienen brazo, y hasta dónde llega: el costado de la locomotora. */
   const MANGUERAS = { Arenero: [[-2.4, 1.28, 0], [-1.42, 1.25, .3]], Surtidor_Gasoleo: [[-2.68, .85, 2.7], [-1.4, 1.05, .4]] };
   function maquina(m, p, antes) {
@@ -201,7 +201,7 @@ export function crearEscena(lienzo) {
     }) };
     for (const n of x.niveles) if (n?.puente) n.q = n.puente.quaternion.clone();
     for (const v of antes.values()) if (v.nombre === x.nombre && v.raiz.position.distanceTo(raiz.position) < .1) { x.base = v.base; x.puertas = v.puertas }     // el puente se queda como estaba
-    if (/^(Silo_Grano|Cargadero_Carbon)$/.test(m.nombre)) {
+    if (/^(Silo_Grano|Cargadero_Carbon|Cargadero_Arrabio)$/.test(m.nombre)) {
       const y = m.niveles[0]?.getObjectByName('Carga')?.position.y ?? 4.5, g = new T.CylinderGeometry(.17, .26, 1, 10, 1, true); x.chorro = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#333', roughness: 1, side: T.DoubleSide }));
       x.chorro.scale.y = y - 1.9; x.chorro.position.y = (y + 1.9) / 2; x.chorro.visible = false; raiz.add(x.chorro);
     }
@@ -235,7 +235,7 @@ export function crearEscena(lienzo) {
       if (!x) continue; sucio = true;
       for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], postura(c, p, n)); x.activa = true;
       if (x.manguera) x.manguera.visible = true;
-      if (x.chorro) { x.chorro.visible = !q.descarga && p > .14 && p < .88; x.chorro.material.color.set(COLOR_CHORRO[q.mercancia] ?? '#888'); x.chorro.rotation.y += dt * 9 }
+      if (x.chorro) { x.chorro.visible = !q.descarga && p > .14 && p < .88; { const m = x.chorro.material; m.color.set(COLOR_CHORRO[q.mercancia] ?? '#888'); m.emissive.set(q.mercancia === 'arrabio' ? '#ff5a10' : '#000') } x.chorro.rotation.y += dt * 9 }
     }
     for (const v of abiertos) if (!faenas.some(q => q.gente && q.vagones.includes(v.id))) { puertas(v, 0, null); abiertos.delete(v) }
     for (const [i, x] of maquinas) {

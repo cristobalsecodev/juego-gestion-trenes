@@ -126,7 +126,7 @@ namespace Trenes.Logica.Pruebas
                 // Uno en la mina y otro en la Vía 6, que está en la playa.
                 var v = Hecho(Hecho(Hecho(t.Tender(z.X + 6, fila, z.HastaX - 6, fila, false)).PonerObjeto("cargadero_carbon", z.X + 18, fila, false)).PonerObjeto("cargadero_carbon", 42, 6, false));
                 var p = Partida.Nueva(Cat, v, 1, mundo: m); var enMina = p.Cargaderos.First(o => o.Fila == fila); var enPlaya = p.Cargaderos.First(o => o.Fila == 6);
-                Assert.That(p.LoQueCarga(enMina), Is.EqualTo(libre ? new[] { "carbon", "balasto" } : new[] { "carbon" })); Assert.That(p.LoQueCarga(enPlaya), Is.EqualTo(libre ? new[] { "carbon", "balasto" } : new string[0]));
+                Assert.That(p.LoQueCarga(enMina), Is.EqualTo(libre ? new[] { "carbon", "balasto", "mineral" } : new[] { "carbon" })); Assert.That(p.LoQueCarga(enPlaya), Is.EqualTo(libre ? new[] { "carbon", "balasto", "mineral" } : new string[0]));
                 Assert.That(p.SePuedeCargar(Cat.Vagones.Values.First(k => k.Mercancias.Contains("balasto"))).Any(x => x.mercancia == "balasto"), Is.EqualTo(libre));
                 // Vaciar se puede en los dos.
                 var lleno = Datos.Vagon("a"); p.Patio.Colocar(new[] { lleno }, "v6", 2 * Trazado.DiagonalM + 24 * Trazado.CeldaM - lleno.LongitudM / 2);

@@ -136,6 +136,8 @@ namespace Trenes.Logica
         /// <summary>Varios coches en una pieza, como un Talgo. No sirve para los pedidos: ver Pedido.cs.</summary>
         [JsonIgnore] public bool EsRama => Coches != null;
         public List<string> Mercancias = new List<string>();
+        /// <summary>Solo viene si el jugador lo pide para llevar algo de una zona a otra: ni en los trenes que llegan ni en los pedidos. Así son los torpedos.</summary>
+        public bool SoloAPeticion;
         public double TaraT, CargaMaxT, VelocidadMaxKmh, LongitudM;
         public double? VolumenM3, LargoUtilM, SeparacionCochesM, DistanciaPivotesM, DistanciaEjesM;
         public double RadioRuedaM;

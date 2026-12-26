@@ -1,6 +1,6 @@
 // Vehículos vistos desde arriba, con formas sencillas. En metros, con el centro en 0 y el largo en x.
 export const COLOR = {
-  carbon: '#2b2d2f', grano: '#e2b13c', abono: '#e9e4d2', madera: '#a5682f', chatarra: '#a4502c', balasto: '#8f8b84', cemento: '#b9c0c4', ceniza: '#6f767b', combustible: '#3e7fc1',
+  carbon: '#2b2d2f', mineral: '#8a4a34', arrabio: '#ff8a2b', fruta: '#f08a1f', grano: '#e2b13c', abono: '#e9e4d2', madera: '#a5682f', chatarra: '#a4502c', balasto: '#8f8b84', cemento: '#b9c0c4', ceniza: '#6f767b', combustible: '#3e7fc1',
   paqueteria: '#8e5aa8', acero: '#5f8296', bobinas: '#9fb4c2', paletizada: '#d08a4e', automoviles: '#d8413c', contenedores: '#1f8a8a', carro_combate: '#5c6b36', vehiculo_ligero: '#94a35c',
   segunda: '#3a6ea5', primera: '#d9a514', cafeteria: '#c0392b', literas: '#4b8f6b', camas: '#6a4c93',
 };
@@ -54,8 +54,13 @@ function vagon(c, v, l, r) {
   const col = COLOR[v.subtipo] ?? COLOR[v.mercancia] ?? '#888', n = azar(v.id), w = A;
   const monton = (x, y, L, H) => { r(x, y, L, H, col, .5); for (let i = 0; i < L * 3; i++) { c.fillStyle = i % 2 ? '#fff3' : '#0003'; c.fillRect(x + n() * (L - .7), y + n() * (H - .6), .7, .5) } r(x + L * .1, y + H * .38, L * .8, H * .24, '#ffffff22', .5) };
   const caja = '#7b3b2a';
+  if (v.tipo === 'torpedo') {   // dos carros y el recipiente entre ellos, con la boca encendida si va lleno
+    for (const s of [-1, 1]) r(s * l * .3 - l * .2, -w * .42, l * .4, w * .84, '#4a4038', .3); r(-l / 2 + 1, -w * .38, l * .11, w * .76, '#8b8f92', .3);
+    c.fillStyle = '#7a5444'; c.beginPath(); for (const [i, [x, y]] of [[-.29, .18], [-.08, .5], [.08, .5], [.29, .18], [.29, -.18], [.08, -.5], [-.08, -.5], [-.29, -.18]].entries()) i ? c.lineTo(x * l, y * w) : c.moveTo(x * l, y * w); c.closePath(); c.fill();
+    r(-l * .24, -w * .1, l * .48, w * .14, '#fff2', .3); r(-1, -.8, 2, 1.6, '#3a2c26', .5); r(-.7, -.5, 1.4, 1, v.vacio ? '#1d1815' : col, .4); return;
+  }
   if (v.vacio) {   // el fondo del vagón, a la vista
-    const llano = !['tolva', 'abierto', 'cisterna', 'cerrado', 'furgon'].includes(v.tipo), [fuera, dentro] = v.tipo === 'abierto' ? [caja, '#4b2419'] : llano ? ['#83705c', '#94816c'] : v.tipo === 'tolva' ? ['#6b7175', '#3f4447'] : ['#8b9194', '#a9afb2'];
+    const llano = !['tolva', 'abierto', 'cisterna', 'torpedo', 'cerrado', 'furgon'].includes(v.tipo), [fuera, dentro] = v.tipo === 'abierto' ? [caja, '#4b2419'] : llano ? ['#83705c', '#94816c'] : v.tipo === 'tolva' ? ['#6b7175', '#3f4447'] : ['#8b9194', '#a9afb2'];
     r(-l / 2, -w / 2, l, w, fuera, v.tipo === 'cisterna' ? w / 2 : .4); r(-l / 2 + .7, -w / 2 + .4, l - 1.4, w - .8, dentro, v.tipo === 'cisterna' ? w / 2 : .3);
     if (llano) for (let x = -l / 2 + .9; x < l / 2 - .7; x += .9) r(x, -w / 2 + .4, .1, w - .8, '#0003'); return;
   }
@@ -76,6 +81,7 @@ function vagon(c, v, l, r) {
       else if (v.tipo === 'portabobinas') q.forEach((k, i) => { const x = q.length > 1 ? -L * .4 + i * L * .8 / (q.length - 1) : 0, R = k.includes('28') ? 1.1 : .85; r(x - R, -w * .36, R * 2, w * .72, '#7f97a6', .3); r(x - R * .5, -w * .36, R * .5, w * .72, '#e5eef3', .2) });
       else if (v.subtipo === 'carro_combate') q.forEach((k, i) => { const x = q.length > 1 ? (i - (q.length - 1) / 2) * L / q.length : 0, g = Math.min(8, L / q.length - .6); r(x - g / 2, -w / 2 + .1, g, w - .2, '#39401f', .4); r(x - g / 2 + .2, -w * .32, g - .4, w * .64, col, .5); r(x - g * .22, -w * .25, g * .42, w * .5, '#73834a', .9); r(x + g * .15, -.2, g * .5, .4, '#39401f') });
       else if (v.subtipo === 'vehiculo_ligero') q.forEach((k, i) => { const g = Math.min(6.6, L / q.length - .5), x = q.length > 1 ? -L / 2 + (i + .5) * L / q.length : 0; r(x - g / 2, -w * .36, g * .68, w * .72, k.includes('aljibe') ? '#7c8a4a' : col, k.includes('aljibe') ? 1.4 : .3); r(x + g * .2, -w * .34, g * .3, w * .68, '#5c6b36', .5); r(x + g * .36, -w * .27, g * .06, w * .54, '#9ed0e6') });
+      else if (v.mercancia === 'madera') for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const y = -w / 2 + .35 + i * (w - .7) / 5, g = L / 2 - .5; r(s * L / 4 - g / 2 + n() * .3, y, g - .3, (w - .7) / 5 - .08, i % 2 ? '#a5682f' : '#bd8046', .3) }
       else if (v.mercancia === 'paletizada') q.forEach((k, i) => bulto(k, (i - (q.length - 1) / 2) * L / q.length, Math.min(3.2, L / q.length - .4), w * .8, r, c));
       else { const f = [q[0]?.includes('tubos') ? 4 : q[0]?.includes('alambron') ? 2 : 5][0]; for (let i = 0; i < f; i++) r(-L / 2, -w * .4 + i * w * .8 / f, L, w * .8 / f - .22, i % 2 ? '#5f8296' : '#7d9fb2', q[0]?.includes('tubos') ? .5 : .1) }
     }

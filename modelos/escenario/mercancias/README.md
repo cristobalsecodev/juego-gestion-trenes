@@ -8,6 +8,8 @@ La playa de la imagen está montada solo con piezas de este repositorio: tres de
 
 ![Contenedores](renders/contenedores.jpg)
 
+![Nave de colada de arrabio](renders/arrabio.jpg)
+
 ![Silo de cereal](renders/grano.jpg)
 
 ![Muelle cubierto](renders/nave.jpg)
@@ -22,7 +24,8 @@ Los números son triángulos.
 |---|---|---|---|---|
 | `Bascula` | Báscula de vagones | 1 068 | 921 | 552 |
 | `Calce_Mano` | Calce de mano | 156 | 100 | 84 |
-| `Cargadero_Carbon` | Cargadero de carbón y balasto | 5 880 | 3 694 | 1 614 |
+| `Cargadero_Arrabio` | Nave de colada de arrabio | 7 613 | 5 194 | 2 158 |
+| `Cargadero_Carbon` | Cargadero de carbón, balasto y mineral | 5 880 | 3 694 | 1 614 |
 | `Cargadero_Cisternas` | Cargadero de cisternas | 3 108 | 1 974 | 920 |
 | `Caseta_Maniobras` | Caseta de maniobras | 1 100 | 947 | 392 |
 | `Deposito_Combustible` | Depósito de combustible | 4 536 | 3 020 | 848 |
@@ -35,6 +38,7 @@ Los números son triángulos.
 | `Grua_Via` | Camino de rodadura de la grúa pórtico, 6 m | 122 | 62 | 30 |
 | `Monton_Balasto` | Montón de balasto | 1 066 | 706 | 470 |
 | `Monton_Carbon` | Montón de carbón | 1 232 | 803 | 568 |
+| `Monton_Mineral` | Montón de mineral de hierro | 1 144 | 762 | 523 |
 | `Muelle_6` | Muelle de carga, 6 m | 226 | 82 | 42 |
 | `Muelle_Rampa` | Rampa de acceso al muelle | 138 | 102 | 38 |
 | `Nave_Mercancias` | Muelle cubierto de mercancías | 3 556 | 3 044 | 1 812 |
@@ -51,14 +55,15 @@ Los números son triángulos.
 
 | Mercancía | Dónde | Vagones |
 |---|---|---|
-| `carbon`, `balasto` | `Cargadero_Carbon` | TT4, T3 |
+| `carbon`, `balasto`, `mineral` | `Cargadero_Carbon` | TT4, T3, Fans-x |
+| `arrabio` | `Cargadero_Arrabio` | Torpedo |
 | `grano`, `abono` | `Silo_Grano` | TT5, TT8 |
 | `cemento`, `ceniza` | `Silo_Cemento` | TTC9 |
 | `combustible` | `Cargadero_Cisternas` | RR92 |
 | `contenedores` | `Grua_Portico` | MMC3 |
 | `bobinas`, `acero` | `Puente_Grua` | MMB, JJ5, MM2, M1 |
-| `madera`, `chatarra` | `Grua_Pinza` | X7, X8, XX |
-| `paletizada`, `paqueteria` | `Nave_Mercancias`, `Muelle_6` | JJ2, J-300.000, DV |
+| `madera`, `chatarra` | `Grua_Pinza` | X7, X8, XX, Snps 719 |
+| `paletizada`, `paqueteria`, `fruta` | `Nave_Mercancias`, `Muelle_6` | JJ2, J-300.000, DV, Ibbs |
 | `vehiculos_militares` | `Rampa_Testera`, `Muelle_6` | PMM, MM1 |
 | `automoviles` | `Rampa_Automoviles` | MA5 |
 | Descarga de tolvas | `Foso_Descarga` | TT4, TT5, TT8, T3 |
@@ -68,6 +73,7 @@ Los números son triángulos.
 | Modelo | Animaciones |
 |---|---|
 | `Cargadero_Carbon` | `Compuerta_abrir` |
+| `Cargadero_Arrabio` | `Canal_bascular`: el canal se inclina hacia la boca del torpedo. El material `M_Colada`, el del metal fundido, brilla siempre |
 | `Silo_Grano` | `Tubo_bajar`, hasta 10 cm de la boca del vagón |
 | `Silo_Cemento` | `Manga_bajar` |
 | `Cargadero_Cisternas` | `Brazo_girar` y `Pasarela_bajar` |
@@ -84,7 +90,7 @@ En las grúas, las piezas cuelgan unas de otras (`Portico` → `Carro` → `Agar
 ## Colocación
 
 - Todos van en el lado derecho de su vía salvo la rampa de testero y la de automóviles, que van al final.
-- `Cargadero_Carbon`, `Silo_Cemento`, `Grua_Portico`, `Puente_Grua` y `Galibo_Carga` tienen pilares al otro lado, entre 2,75 y 3,60 m del eje. La vía de la izquierda tiene que quedar a 9 m, no a 4,50.
+- `Cargadero_Carbon`, `Cargadero_Arrabio`, `Silo_Cemento`, `Grua_Portico`, `Puente_Grua` y `Galibo_Carga` tienen pilares al otro lado, entre 2,75 y 3,60 m del eje. La vía de la izquierda tiene que quedar a 9 m, no a 4,50.
 - Los que cargan por arriba no valen en una vía con catenaria. En la realidad pasa lo mismo.
 
 ## Medidas

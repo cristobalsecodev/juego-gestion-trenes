@@ -9,7 +9,8 @@
   ],
   "consume": [
     "chatarra",
-    "carbon"
+    "carbon",
+    "arrabio"
   ],
   "puntos": [
     {
@@ -40,7 +41,8 @@
       "nodo": "Carga_3",
       "mercancias": [
         "chatarra",
-        "carbon"
+        "carbon",
+        "arrabio"
       ],
       "operacion": "descarga",
       "posicion_m": [
