@@ -47,7 +47,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 |---|---|
 | [Renfe serie 252](modelos/locomotoras/renfe_252/README.md) | Terminado. Referencia de calidad |
 | [Renfe serie 269](modelos/locomotoras/renfe_269/README.md) | Terminado |
-| [Euro 4000, serie 335](modelos/locomotoras/euro_4000/README.md) | Terminado. Primera diésel |
+| [Euro 4000, serie 335](modelos/locomotoras/euro_4000/README.md) | Terminado. Primera diésel, con los colores de Captrain España |
 | [Renfe serie 319](modelos/locomotoras/renfe_319/README.md) | Terminado. Diésel de los años sesenta con mecánica de General Motors, verde con franjas amarillas |
 | [Renfe serie 333](modelos/locomotoras/renfe_333/README.md) | Terminado. Diésel, en su estado original |
 | [Renfe serie 333.3](modelos/locomotoras/renfe_333_3/README.md) | Terminado. Diésel de mercancías reconstruida, decoración de Renfe Mercancías |
