@@ -1,0 +1,74 @@
+{
+  "id": "cruce_80",
+  "nombre": "Cruce de dos vías a 80 grados",
+  "tipo": "cruce",
+  "traviesa": "madera",
+  "angulo_grados": 80,
+  "hasta_la_otra_via_m": 2.25,
+  "conexiones": [
+    {
+      "id": "A",
+      "posicion_m": [
+        0,
+        0,
+        -2.2847
+      ],
+      "giro_grados": 180
+    },
+    {
+      "id": "B",
+      "posicion_m": [
+        0,
+        0,
+        2.2847
+      ],
+      "giro_grados": 0
+    },
+    {
+      "id": "C",
+      "posicion_m": [
+        -2.25,
+        0,
+        -0.3967
+      ],
+      "giro_grados": 260
+    },
+    {
+      "id": "D",
+      "posicion_m": [
+        2.25,
+        0,
+        0.3967
+      ],
+      "giro_grados": 80
+    }
+  ],
+  "lineas": [
+    {
+      "id": "una",
+      "de": "A",
+      "a": "B",
+      "largo_m": 4.5694,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 4.5694
+        }
+      ]
+    },
+    {
+      "id": "otra",
+      "de": "C",
+      "a": "D",
+      "largo_m": 4.5694,
+      "tramos": [
+        {
+          "tipo": "recta",
+          "largo_m": 4.5694
+        }
+      ]
+    }
+  ],
+  "notas": "El origen es el punto donde se cortan. Se ajusta a cualquier ángulo parecido y a vías en curva: cada vértice conserva su distancia al eje de las dos vías. No tiene piezas móviles.",
+  "modelo": "modelos/escenario/via/Cruce_80"
+}

@@ -140,7 +140,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 - Se pueden mandar todos los que se quiera, cada uno a su velocidad, y llevar otro a mano mientras tanto. Mandar un tren no cambia el que se lleva; con «Ver» se pasa a mirar otro, que sigue yendo solo.
 - Abajo sale una línea por cada uno: adónde va, a qué espera si espera, y un botón para pararlo.
-- **Cada tren reserva su camino antes de salir,** entero, y suelta lo que va dejando atrás. Por eso no se quedan a medias tapándose el paso. Si el camino coincide con el de otro, espera a que pase, o da un rodeo si es corto.
+- **Cada tren reserva su camino antes de salir,** entero, y suelta lo que va dejando atrás. Por eso no se quedan a medias tapándose el paso. Si el camino coincide con el de otro, espera a que pase, o da un rodeo si es corto. Si solo se cruza con él, sale, y espera al llegar al [cruce](#cruces) si hace falta.
 - **Si cada uno quiere ir adonde está el otro,** uno se aparta a una vía libre, deja pasar y luego sigue. Solo cuando no hay dónde apartarse se quedan parados, y lo dicen: hay que mandar uno a otra parte.
 - **El tren que lleva el jugador** se para solo antes de la vía por la que va a pasar otro, y sigue después si se mantiene pulsada la flecha. Con la ayuda quitada, no.
 - Las agujas de un camino reservado salen en gris y no se pueden mover. En el plano, el camino sale en azul.
@@ -206,7 +206,7 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 | Celda, a lo largo | 13,50 m | Un tercio de lo que hace falta para cambiar de vía |
 | Pasar a la vía de al lado | 40,50 m, tres celdas | Los mismos dos desvíos |
 
-- **Tender:** se arrastra de un punto a otro. Donde toca otra vía se pone el desvío solo, y donde dos se cruzan, la travesía.
+- **Tender:** se arrastra de un punto a otro. Donde toca otra vía se pone el desvío solo, y donde dos se cruzan, la travesía. Por ella pasan los trenes de uno en uno, como en cualquier [cruce](#cruces).
 - **Curva:** une dos puntos cualesquiera; ver [Curvas](#curvas).
 - **Quitar:** una vía entera, de desvío a desvío, o solo un trozo.
 - **Catenaria:** se pone y se quita en cada vía.
@@ -220,10 +220,23 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
 - El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
 - Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
-- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. De momento el cruce es solo de aspecto: las dos vías se ven una encima de otra y dos trenes no chocarían en él.
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. Ver [Cruces](#cruces).
 - Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
 - Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
 - Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
+
+### Cruces
+
+**Decidido:** donde se cruzan dos vías, un tren espera a que pase el otro, y el cruce tiene su propio modelo. **Propuesto** cómo:
+
+- **Los trenes que van solos** piden el cruce al acercarse, no al salir, para no tener parados a los demás mientras vienen de lejos. El que llega segundo se para unos 10 m antes, dice a quién espera y sigue él solo.
+- **El que lleva el jugador** también se para solo si viene otro, a unos 25 m, y sigue si se mantiene pulsada la flecha. Con la ayuda quitada no se para, y puede chocar.
+- **Un vagón cierra el cruce si está encima,** a menos de 8 m del centro, o de menos si las vías se cruzan casi en ángulo recto. Más lejos no estorba, como pasa con los desvíos. Si nadie lo va a mover, los trenes dan un rodeo o esperan a que se quite.
+- Un tren que va solo intenta no quedarse parado encima de un cruce.
+- En el plano, un cruce cerrado lleva un aro naranja.
+- Las vías se pueden cruzar con cualquier ángulo a partir de 24°. Con menos, casi en paralelo, el juego no deja.
+- El modelo se pone solo, siempre con traviesas de madera, y se ajusta al ángulo y a la curva. Si está pegado a un desvío o a otro cruce no cabe, y las vías se ven una encima de otra. Los trenes esperan igual.
+- Los postes de la catenaria se apartan para no quedar en medio de la vía que cruza.
 
 ### Edificios
 
@@ -346,6 +359,5 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 - **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
-- **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

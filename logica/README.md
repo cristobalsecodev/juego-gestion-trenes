@@ -20,13 +20,14 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
+| `Runtime/Cruce.cs` | Dónde se cruzan dos vías, con qué ángulo y qué vehículos están encima |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
 | `Runtime/Patio.cs` | Conducir, cambiar agujas, enganchar, desenganchar y chocar |
 | `Runtime/Marcha.cs` | Los mandos de cada locomotora que se mueve y el camino que tiene reservado |
 | `Runtime/Rutas.cs` | Qué agujas llevan a una vía, y si hay que ir y volver |
 | `Runtime/Viaje.cs` | Cómo llega un tren solo a una vía, mirando si cabe donde tiene que dar la vuelta |
 | `Runtime/Recorrido.cs` | Las paradas que un tren repite, y lo que lleva hecho |
-| `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta |
+| `Runtime/Turnos.cs` | Cuándo puede salir un tren solo si hay otros moviéndose: espera, da un rodeo o se aparta. También quién pasa antes por un cruce |
 | `Runtime/Conductor.cs` | Maneja regulador y freno: ayuda al jugador, y lleva los trenes que van solos |
 | `Runtime/Pedido.cs` | Los pedidos, de mercancías y de viajeros: inventarlos y revisar si el tren está bien |
 | `Runtime/Partida.cs` | La partida entera: trenes que llegan, obras, estrellas, y guardar y cargar |
@@ -94,7 +95,7 @@ while (partida.Noticia() is string que) { }                                 // l
 Para dibujar:
 
 ```csharp
-foreach (var pieza in Montaje.Todo(partida.Trazado)) { }              // modelo, sitio, giro y cuánto se estira
+foreach (var pieza in Montaje.Todo(partida.Trazado)) { }              // modelo, sitio, giro y cuánto se estira. Un cruce trae además por dónde van sus dos vías (Una y Otra)
 foreach (var corte in partida.Patio.Cortes)
     foreach (var (vehiculo, cuerpos) in partida.Posturas(corte)) { }   // cada modelo y sus bogies
 var cargas = Colocacion.Cargas(vagon, catalogo);                      // respecto al nodo Carga del vagón
@@ -110,7 +111,7 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar. Y otra pone tres trenes a repetir viaje por vías que se cruzan, y comprueba que esperan y que ninguno se atasca.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 

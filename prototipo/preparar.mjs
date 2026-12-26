@@ -27,7 +27,7 @@ const GENTE = [...fs.readFileSync(path.join(RAIZ, 'logica/Runtime/Montaje.cs'), 
 const LISTA = Object.values(Object.fromEntries([
   ...fichas('locomotoras').flatMap(f => f.tender ? [f.modelo, f.tender.modelo] : [f.modelo]).map(m => [m, [0, 1, 2]]),
   ...[...fichas('vagones'), ...fichas('cargas')].map(f => [f.modelo, [1, 2]]),
-  ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
+  ...dir('modelos/escenario/via').filter(m => /Via_|Curva_|Desvio_|Travesia_|Cruce_|Topera_Carril|Final_|Motor_|Palanca_/.test(m)).map(m => [m, [0, 1, 2]]),
   ...dir('modelos/escenario/catenaria').filter(m => /Portico|Poste_Cat|Vano/.test(m)).map(m => [m, [1, 2]]),
   // Los coches sueltos de los pedidos, y los trenes de viajeros que se pueden traer, con sus cabinas; los andenes, y la gente que espera en ellos.
   ...fichas('coches').filter(f => f.tipo === 'coche_viajeros').map(f => [f.modelo, [0, 1, 2]]),

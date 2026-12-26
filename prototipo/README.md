@@ -13,6 +13,7 @@ No copia las reglas: ejecuta el mismo C# de [`logica/`](../logica/README.md) den
 | `wwwroot/relieve.js` | Los montes en el plano y en 3D, con sus trincheras y las bocas de los túneles |
 | `wwwroot/clima.js` | Lluvia, nieve y tormenta de arena |
 | `wwwroot/dibujo.js` | Cada vehículo en el plano |
+| `wwwroot/cruces.js` | Ajusta el modelo de un cruce a sus dos vías |
 | `wwwroot/sonido.js` | Sonidos hechos por el navegador, sin grabaciones |
 
 La forma de las vías sale de las reglas, que empiezan con `datos/patios/patio_2.json` y el jugador cambia. El plano y el 3D van a la misma escala, la real.
@@ -21,7 +22,7 @@ La forma de las vías sale de las reglas, que empiezan con `datos/patios/patio_2
 
 Usa [three.js](https://threejs.org). `escena.js` no calcula nada del juego: pregunta a las reglas dónde va cada pieza de vía, cada vehículo, cada bogie y cada carga (`Montaje` y `Colocacion`, en `logica/`). En Unity se harán las mismas preguntas.
 
-- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 294 modelos en unos 166 MB. Los coches de un tren comparten sus texturas, que van aparte, en un fichero por tren: así las de un AVE entero ocupan lo mismo en la tarjeta gráfica que las de un solo coche. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
+- **Modelos:** los originales no se tocan. `preparar.mjs` hace copias comprimidas, con los tres niveles de detalle en un fichero: 298 modelos en unos 168 MB. Los coches de un tren comparten sus texturas, que van aparte, en un fichero por tren: así las de un AVE entero ocupan lo mismo en la tarjeta gráfica que las de un solo coche. Van como glTF en texto, porque hay sitios web que no sirven ficheros `.glb`. Al abrir solo se bajan los que hacen falta, unos 14 MB. Los vagones y las cargas van sin el nivel de primer plano. Se guardan fuera de git, porque se rehacen con una orden.
 - **Cámaras:** cerca, lejos, desde arriba, delante del tren y desde la cabina. En la cabina se mueven los mandos, la aguja del velocímetro y los limpiaparabrisas, y arrastrando se mira alrededor. Con dos cabinas se cambia de una a otra según el sentido; con una sola, al ir hacia atrás el maquinista se asoma.
 - **Edificios:** los que tienen piezas que se mueven van sueltos y no en lotes. `trabajar()` pone cada pieza según por dónde va el trabajo, y va llenando el vagón.
 - **Los viajeros:** la gente que espera sale en el andén, hasta 16 personas por estación, en los sitios que dicen las reglas. Mientras suben, el tren abre las puertas de ese lado, en los coches que quedan junto al andén. Los modelos de las estaciones traen un nombre de ejemplo; la página pone encima el de cada una.

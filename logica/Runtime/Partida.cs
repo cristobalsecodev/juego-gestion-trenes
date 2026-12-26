@@ -137,10 +137,12 @@ namespace Trenes.Logica
             {
                 case Motivo.Ninguno: break;
                 case Motivo.Vehiculos: return new List<string> { "Hay vehículos entre el tren y la salida" };
+                case Motivo.Cruce: return new List<string> { "Hay vehículos encima de un cruce entre el tren y la salida" };
                 case Motivo.SinCatenaria: return new List<string> { "Falta catenaria entre el tren y la salida" };
                 default: return new List<string> { "Las agujas no llevan a la salida" };
             }
-            if (Patio.HastaLaSalida(tren).camino.Select(p => Patio.ReservadoPor(p.Tramo)).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
+            var (camino, inicio, _) = Patio.HastaLaSalida(tren);
+            if (camino.Select(p => Patio.ReservadoPor(p.Tramo)).Concat(Cruce.EnCamino(camino, inicio, tren.LongitudM, double.MaxValue).Select(x => Patio.ReservadoPor(x.cruce))).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
             foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Cliente de) de.Viajeros += q.Cuantos;      // los que van dentro, a otra ciudad
             Patio.Quitar(tren); recorridos.RemoveAll(r => tren.Vehiculos.Contains(r.Locomotora));
             if (sola && sinContar && RevisionesFallidas > 0) RevisionesFallidas--;
@@ -291,7 +293,7 @@ namespace Trenes.Logica
             foreach (var n in red.Nodos.Values) n.ADesviada = n.Tipo == TipoNodo.Desvio && Patio.Red.Nodos.TryGetValue(n.Id, out var viejo) && viejo.ADesviada;
             var deAntes = Patio; Trazado = nuevo; Patio = new Patio(red);
             foreach (var c in cortes) Patio.Reponer(c);
-            Patio.Traer(deAntes);
+            Patio.Traer(deAntes); foreach (var (m, _) in caminos) Patio.RehacerCruces(m);
             // La misma vía de antes: si se ha partido, el trozo con el cargadero o el que conserva el nombre. Si ya no está, se queda la vieja y el tren se parará.
             Tramo Ahora(Tramo via, AlLlegar luego)
             {

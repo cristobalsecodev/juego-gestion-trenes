@@ -359,6 +359,7 @@ namespace Trenes.Logica
                 var (solo, otras) = i == 1 ? (u.Izquierda[0], u.Derecha) : (u.Derecha[0], u.Izquierda);
                 if (otras.Any(p => Math.Abs(p.Baja - solo.Baja) > 1)) return "La curva es demasiado cerrada: deja un trozo recto en medio";
                 if (otras.Count == 2 && otras.All(p => p.Baja != solo.Baja)) return "Un desvío solo puede abrirse hacia un lado";
+                if (otras.Count == 2 && otras[0].Baja == otras[1].Baja) return Juntas;      // una curva y una recta que salen iguales
             }
             var cuadricula = piezas.Keys.Where(p => p.Curva == null).ToList();
             foreach (var p in cuadricula.Where(p => p.Baja != 0))
@@ -467,6 +468,7 @@ namespace Trenes.Logica
                 if (buenas.Any(b => Parecidas(b.Piezas[0].Curva, curva))) continue;
                 var c = new Cambio { Piezas = { new Pieza(curva) } }; var t = Copia();
                 if (EnLinea(c.Piezas[0])) c.Error = "La línea general no se puede tocar";
+                else if (Cruce.Cortes(curva.Esquinas, curva.Esquinas, true).Any(q => q.seno < SenoDeCruce)) c.Error = Juntas;       // con vuelta entera, se roza a sí misma
                 else { t.piezas[c.Piezas[0]] = electrificada; c.Error = t.ErrorDeCurva(curva, t.Uniones()) ?? t.Error(); }
                 primero = primero ?? c; if (c.Error != null) continue;
                 t.Nombrar(); c.Resultado = t; if (buenas.Count == variante) return c; buenas.Add(c);
@@ -684,6 +686,7 @@ namespace Trenes.Logica
                 d.Tramos.Add(t); porInicio.Add(c[0], t); porFin.Add(c[c.Count - 1], t);
             }
             if (VelocidadRectaKmh > VelocidadMaxKmh) MarcarRectas(uniones, d.Tramos);
+            d.Cruces = Cruce.Buscar(d.Tramos, uniones);
             string Con(Punta p) => p.Fin ? porFin[p.Pieza].Id + ".B" : porInicio[p.Pieza].Id + ".A";
             foreach (var par in uniones.OrderBy(u => u.Key.x).ThenBy(u => u.Key.fila))
             {

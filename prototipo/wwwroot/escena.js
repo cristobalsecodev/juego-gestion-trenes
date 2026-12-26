@@ -3,6 +3,7 @@
 import * as T from './lib/tres.js';
 import { crearClima } from './clima.js';
 import { levantarMontes } from './relieve.js';
+import { ajustarCruce } from './cruces.js';
 
 const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
 const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
@@ -85,13 +86,13 @@ export function crearEscena(lienzo) {
   }
 
   // ---- vía, catenaria y edificios: muchas copias de pocos modelos, que se dibujan de una vez
-  let lotes = [], personas = [], tanda = 0, desvios = {}, edificios = [], maquinas = new Map(), version = 0;
+  let lotes = [], personas = [], tanda = 0, desvios = {}, edificios = [], maquinas = new Map(), cruces = new Map(), version = 0;
   const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
   const matriz = ([, x, z, rumbo, y, ancho, largo]) => new T.Matrix4().compose(P.set(x, y, -z), Q.setFromAxisAngle(Y, Math.PI - rumbo * RAD), S.set(ancho, 1, largo));
   function lote(m, piezas) {
     const l = { m, piezas, niveles: m.niveles.map((e, k) => {
       if (!e) return null; const mallas = []; let tope = piezas.length;
-      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via|Curva|Travesia)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
+      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via|Curva|Travesia|Cruce_)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
       return { mallas, n: 0 };
     }), alto: m.caja.max.y };
     return l;
@@ -127,8 +128,15 @@ export function crearEscena(lienzo) {
     for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
     const antes = maquinas; for (const x of antes.values()) via.remove(x.raiz);
     lotes = []; desvios = {}; edificios = []; maquinas = new Map();
+    // Un cruce no se repite: cada uno se ajusta a sus dos vías. Los que siguen igual no se rehacen.
+    const tenia = cruces; cruces = new Map();
+    for (const p of piezas) {
+      const m = p[9] && modelos.get(p[0]); if (!m) continue; const k = p[0] + JSON.stringify(p[9]), suyo = tenia.get(k) ?? ajustarCruce(T, m, ...p[9]); cruces.set(k, suyo); tenia.delete(k);
+      const centro = new T.Vector3(p[1], 0, -p[2]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro }]));
+    }
+    for (const m of tenia.values()) for (const e of m.niveles) e?.traverse(o => o.geometry?.dispose());
     for (const [ruta, m] of modelos) {
-      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), sola = p => p[8] >= 0 && m.clips.length > 0, fijas = suyas.filter(p => !p[7] && !sola(p));
+      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), sola = p => p[8] >= 0 && m.clips.length > 0, fijas = suyas.filter(p => !p[7] && !p[9] && !sola(p));
       if (fijas.length) lotes.push(lote(m, fijas.map(p => { const mt = matriz(p); return { mt, centro: new T.Vector3().setFromMatrixPosition(mt).add(new T.Vector3(...(/^Via|^Curva|^Trav/.test(m.nombre) ? [0, 0, (m.caja.min.z + m.caja.max.z) / 2 * p[6]] : [0, 0, 0])).applyQuaternion(Q.setFromAxisAngle(Y, Math.PI - p[3] * RAD))) } })));
       for (const p of suyas) if (p[7]) {
         const D = desvios[p[7]] ??= { partes: [], u: null, meta: 0 }, raiz = new T.Group(); raiz.applyMatrix4(matriz(p)); via.add(raiz);
