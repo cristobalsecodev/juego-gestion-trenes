@@ -51,4 +51,5 @@ CABINAS = {
     'RZD_2TE116': europea('rzd_2te116', 'RZD_2TE116', 'RZD 2ТЭ116', '2ТЭ116-1406', 'clasica', 120, RUSA_D, volante='negro', ayudante=.66, x=-.66, fondo=-7.39),
     'RZD_VL80': europea('rzd_vl80', 'RZD_VL80', 'RZD ВЛ80С', 'ВЛ80С-206', 'clasica', 150, RUSA_D, volante='negro', ayudante=.66, x=-.66, fondo=-5.71),
     'OBB_1163': europea('obb_1163', 'OBB_1163', 'ÖBB 1163', '1163 016-7', 'moderna', 120, GRIS, ayudante=.62, x=-.62, planta=[(0, -2.36), (.7, -2.34), (1.40, -2.26), (1.40, 1.36), (.7, 1.43), (0, 1.45)], suelo=1.80, ojo_z=3.12, fondo=1.45, ventanas_desde=2.9),
+    'ZB_D10': europea('zb_d10', 'ZB_D10', 'Zillertalbahn D 10', 'D 10', 'clasica', 100, GRIS, ayudante=.55, x=-.55, planta=[(0, -3.125), (.55, -3.12), (1.065, -3.10), (1.065, -1.32), (.55, -1.295), (0, -1.29)], suelo=1.50, ojo_z=2.86, fondo=-1.29, ventanas_desde=2.2),
 }
