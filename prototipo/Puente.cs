@@ -59,7 +59,7 @@ namespace Trenes.Prototipo
         [JSExport]
         public static string Zonas() => Json.Escribir(new
         {
-            tamanos = catalogo.Mundo.Tamanos.Select(t => new { id = t.Id, nombre = t.Nombre, zonas = t.Zonas, ancho = t.Celdas * Trazado.CeldaM, alto = t.Filas * Trazado.SeparacionM }),
+            tamanos = catalogo.Mundo.Tamanos.Select(t => new { id = t.Id, nombre = t.Nombre, zonas = t.Zonas, pueblos = t.Pueblos, ancho = t.Celdas * Trazado.CeldaM, alto = t.Filas * Trazado.SeparacionM }),
             zonas = catalogo.Mundo.Zonas.Select(z => new { id = z.Id, nombre = z.Nombre, viajeros = z.Viajeros, mercancias = z.Mercancias.Select(m => new { id = m, nombre = catalogo.NombreMercancia(m) }) }),
         });
         /// <summary>Inventa un mundo y lo enseña, sin tocar la partida. Las zonas van separadas por comas. «Escarpado» va de 0 a 100.</summary>

@@ -46,7 +46,7 @@ var catalogo = Catalogo.DesdeCarpeta("datos");
 var trazado = Trazado.DesdeJson(File.ReadAllText("datos/patios/patio_2.json"), catalogo.Construcciones);
 var partida = Partida.Nueva(catalogo, trazado, semilla: 1);
 
-// O en un mundo inventado, con las zonas de datos/mundo.json:
+// O en un mundo inventado, con las zonas de datos/mundo.json. "pueblo" se puede repetir: dos veces en uno mediano y tres en uno grande:
 var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, escarpado: 40);
 var otra = Partida.Nueva(catalogo, conZonas, semilla: 1, mundo: mundo);
 

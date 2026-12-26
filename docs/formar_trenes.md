@@ -17,7 +17,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - Los edificios se ponen donde el jugador quiera.
 - Se juega en un mapa inventado con las zonas que elija el jugador. Es parte de las maniobras, no un modo aparte.
 - Ninguna zona crece: son las que se eligen al configurar la partida, y se quedan como salen. Lo principal es hacer maniobras. Las zonas que crecen van en otro modo: [«Ciudad»](ciudad.md).
-- El pueblo es una zona más: su estación da viajeros como la mina da carbón.
+- El pueblo es una zona más: su estación da viajeros como la mina da carbón. En los mapas medianos y grandes puede haber varios.
 - A una vía se le puede poner nombre y mandar allí un tren, que va solo.
 - Un vagón parado cerca de un desvío no cierra la vía de al lado. Lo único que no se puede es mover una aguja con un vehículo encima.
 
@@ -59,13 +59,13 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 Lo que pide cada una está contado en [Lo que piden las zonas](#lo-que-piden-las-zonas).
 
-| Tamaño | Terreno | Zonas |
-|---|---|---|
-| Pequeño | 2,6 × 1,1 km | Hasta 3 |
-| Mediano | 3,6 × 1,6 km | Hasta 6 |
-| Grande | 4,8 × 2,2 km | Hasta 9 |
+| Tamaño | Terreno | Zonas | De ellas, pueblos |
+|---|---|---|---|
+| Pequeño | 2,6 × 1,1 km | Hasta 3 | Uno |
+| Mediano | 3,6 × 1,6 km | Hasta 6 | Hasta 2 |
+| Grande | 4,8 × 2,2 km | Hasta 9 | Hasta 3 |
 
-- Si se eligen más zonas de las que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
+- Si se eligen más zonas o más pueblos de los que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
 - Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
 - **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará y qué se puede vaciar. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
 - Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
@@ -167,11 +167,15 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 
 ## El pueblo y los viajeros
 
-**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. **Propuesto** todo lo demás:
+**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. En los mapas medianos y grandes puede haber varios, y la gente viaja de uno a otro. **Propuesto** todo lo demás:
 
-- **Hacen falta dos estaciones con vía.** El pueblo ya viene con la suya: solo hay que hacer que pase una vía por ella. La otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
+- **Es la única zona que se puede repetir:** hasta dos pueblos en un mapa mediano y tres en uno grande. Al elegir el pueblo sale debajo «Cuántos pueblos».
+- **Quedan lejos unos de otros:** siempre a más de 1 km, y lo normal son unos 2. Así hay viaje, y rectas para los trenes rápidos.
+- **No son iguales.** El primero es el de siempre. El segundo es más grande, con pisos y casas con soportales, y el tercero es de chalés. Tampoco empiezan pidiendo lo mismo.
+- **Hacen falta dos estaciones con vía.** Cada pueblo ya viene con la suya: basta con una vía que pase por las de dos pueblos. Si solo hay uno, la otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
-- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo: unas 200 personas. Llenan un tren de cercanías, pero no un AVE. Tarda unos 8 minutos. Si el jugador pone más casas, hay más gente. Los que bajan fuera del pueblo quieren volver al cabo de un par de minutos. Nadie se enfada ni se va, por mucho que tarde el tren.
+- **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo. Tarda unos 8 minutos. En el primero viven unas 200 personas, que llenan un tren de cercanías, pero no un AVE; en el segundo, unas 600, que sí lo llenan; y en el de chalés, unas 170. Si el jugador pone más casas, hay más gente.
+- **Cada pueblo manda a los suyos,** así que un tren va lleno de gente en los dos sentidos. Si se bajan en una estación de fuera, quieren volver al cabo de un par de minutos. Un viaje entre dos pueblos cuenta en los dos. Nadie se enfada ni se va, por mucho que tarde el tren.
 - **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por la línea, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
 - **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén: un tren más largo que el andén abre solo los coches que tiene delante. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
 - **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
@@ -326,7 +330,7 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
 
-- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido el pueblo. Jugando solo en la playa, siempre.
+- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido algún pueblo. Jugando solo en la playa, siempre.
 - **Hay tres tipos de coche:** de primera, de segunda y con cafetería. La decoración da igual, y esto está decidido: los verdes, los azules y los Estrella se pueden mezclar en un tren.
 - **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
 - **Los coches llegan en un tren,** mezclados: los que faltan y alguno más, hasta que sobren dos contando los que ya haya en la playa. Son largos, y con más no quedaría sitio para maniobrar. Los que sobran sirven para el siguiente.
@@ -343,6 +347,5 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 - **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
 - **Cruces de verdad entre curvas y otras vías,** con su propio modelo y sin que dos trenes puedan pasar a la vez.
-- **Varios pueblos en el mismo mapa:** ahora hay uno como mucho, así que la otra estación queda en el campo.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

@@ -2,9 +2,9 @@
 	"celdas": 44, "filas": 66,
 	"lugares": ["Valdehierro", "Robledal", "Peñalba", "Fuentelarga", "Montejo", "Arroyohondo", "Castrillo", "Navalcorta", "Villarquemada", "Torremocha", "Salinas", "Encinar", "Matagrande", "Cerrillo", "Valdeluz", "Pozohondo", "Riofrío", "Campillo", "Hontanar", "Quintanar", "Piedrahíta", "Almendral", "Ribera", "Olmedilla"],
 	"tamanos": [
-		{"id": "pequeno", "nombre": "Pequeño", "celdas": 192, "filas": 244, "zonas": 3},
-		{"id": "mediano", "nombre": "Mediano", "celdas": 266, "filas": 356, "zonas": 6},
-		{"id": "grande", "nombre": "Grande", "celdas": 356, "filas": 488, "zonas": 9}
+		{"id": "pequeno", "nombre": "Pequeño", "celdas": 192, "filas": 244, "zonas": 3, "pueblos": 1},
+		{"id": "mediano", "nombre": "Mediano", "celdas": 266, "filas": 356, "zonas": 6, "pueblos": 2},
+		{"id": "grande", "nombre": "Grande", "celdas": 356, "filas": 488, "zonas": 9, "pueblos": 3}
 	],
 	"zonas": [
 		{"id": "monte", "nombre": "Monte maderero", "rotulo": "Monte de {0}", "mercancias": ["madera"],
@@ -300,15 +300,53 @@
 				{"tipo": "cemento", "x": 12.4, "fila": 10, "hasta_x": 21, "hasta_fila": 18.5}
 			],
 			"objetos": [
-				{"tipos": ["iglesia_pueblo"], "x": 14, "fila": 14},
-				{"tipos": ["ayuntamiento"], "x": 20, "fila": 14, "girado": true},
-				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 7, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
-				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 9, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
-				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 23, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
-				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 25, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
-				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 15, "fila": 25, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
-				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 17, "fila": 25, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["iglesia_pueblo"], "x": 14, "fila": 14, "girado": true},
+				{"tipos": ["ayuntamiento"], "x": 20, "fila": 14},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 7, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 9, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 23, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 25, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 15, "fila": 25, "girado": true, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+				{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 17, "fila": 25, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
 				{"tipos": ["estacion_pueblo"], "x": 16, "fila": 46, "girado": true}
+			],
+			"otras_formas": [
+				{"suelos": [
+					{"tipo": "asfalto", "x": 7.7, "fila": 5, "hasta_x": 8.3, "hasta_fila": 40},
+					{"tipo": "asfalto", "x": 15.7, "fila": 5, "hasta_x": 16.3, "hasta_fila": 40},
+					{"tipo": "asfalto", "x": 23.7, "fila": 5, "hasta_x": 24.3, "hasta_fila": 40},
+					{"tipo": "asfalto", "x": 7.7, "fila": 38.6, "hasta_x": 24.3, "hasta_fila": 40.4},
+					{"tipo": "cemento", "x": 17, "fila": 10, "hasta_x": 23.2, "hasta_fila": 18.5}
+				], "objetos": [
+					{"tipos": ["iglesia_pueblo"], "x": 19, "fila": 14, "girado": true},
+					{"tipos": ["ayuntamiento"], "x": 22, "fila": 14},
+					{"tipos": ["bloque_ladrillo", "bloque_terrazas", "edificio_moderno"], "x": 7, "fila": 8, "girado": true, "hasta_fila": 32, "cada": 6, "faltan": 0.1},
+					{"tipos": ["edificio_ensanche"], "x": 9, "fila": 8, "hasta_fila": 36, "cada": 4, "faltan": 0.2},
+					{"tipos": ["casa_soportales", "casa_soportales", "edificio_ensanche"], "x": 15, "fila": 8, "girado": true, "hasta_fila": 36, "cada": 4, "faltan": 0.1},
+					{"tipos": ["casa_soportales"], "x": 17, "fila": 22, "hasta_fila": 36, "cada": 2, "faltan": 0.15},
+					{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 23, "fila": 22, "girado": true, "hasta_fila": 36, "cada": 2, "faltan": 0.15},
+					{"tipos": ["casa_pueblo_blanca", "casa_pueblo_ocre", "casa_pueblo_azul", "casa_pueblo_rosa", "casa_pueblo_piedra", "casa_pueblo_bar"], "x": 25, "fila": 7, "hasta_fila": 35, "cada": 2, "faltan": 0.15},
+					{"tipos": ["estacion_pueblo"], "x": 16, "fila": 46, "girado": true}
+				]},
+				{"suelos": [
+					{"tipo": "asfalto", "x": 9.7, "fila": 5, "hasta_x": 10.3, "hasta_fila": 40},
+					{"tipo": "asfalto", "x": 19.7, "fila": 5, "hasta_x": 20.3, "hasta_fila": 40},
+					{"tipo": "asfalto", "x": 23.7, "fila": 5, "hasta_x": 24.3, "hasta_fila": 40},
+					{"tipo": "asfalto", "x": 9.7, "fila": 20.1, "hasta_x": 20.3, "hasta_fila": 21.9},
+					{"tipo": "asfalto", "x": 9.7, "fila": 38.6, "hasta_x": 24.3, "hasta_fila": 40.4},
+					{"tipo": "cemento", "x": 12.4, "fila": 25, "hasta_x": 17.8, "hasta_fila": 35}
+				], "objetos": [
+					{"tipos": ["iglesia_pueblo"], "x": 14, "fila": 30, "girado": true},
+					{"tipos": ["ayuntamiento"], "x": 17, "fila": 30},
+					{"tipos": ["chale_a", "chale_b"], "x": 9, "fila": 7, "girado": true, "hasta_fila": 35, "cada": 4, "faltan": 0.1},
+					{"tipos": ["chale_a", "chale_b"], "x": 11, "fila": 7, "hasta_fila": 15, "cada": 4},
+					{"tipos": ["chale_a", "chale_b"], "x": 11, "fila": 26, "hasta_fila": 34, "cada": 4},
+					{"tipos": ["chale_a", "chale_b"], "x": 19, "fila": 7, "girado": true, "hasta_fila": 15, "cada": 4},
+					{"tipos": ["chale_a", "chale_b"], "x": 19, "fila": 26, "girado": true, "hasta_fila": 34, "cada": 4},
+					{"tipos": ["chale_a", "chale_b"], "x": 21, "fila": 7, "hasta_fila": 35, "cada": 4, "faltan": 0.1},
+					{"tipos": ["adosados"], "x": 25, "fila": 9, "hasta_fila": 33, "cada": 8},
+					{"tipos": ["estacion_pueblo"], "x": 16, "fila": 46, "girado": true}
+				]}
 			]
 		}
 	]
