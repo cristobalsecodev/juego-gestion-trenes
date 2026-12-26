@@ -1,0 +1,20 @@
+{
+  "id": "ose_a301",
+  "nombre": "OSE serie A 301-310",
+  "tipo": "diesel",
+  "potencia_kw": 1450,
+  "esfuerzo_arranque_kn": 274,
+  "velocidad_max_kmh": 120,
+  "masa_t": 105,
+  "longitud_m": 17.986,
+  "distancia_pivotes_m": 9.1,
+  "radio_rueda_m": 0.508,
+  "precio_compra": 880000,
+  "alquiler_mensual": 13500,
+  "mantenimiento_km": 2.3,
+  "notas": "Diésel-eléctrica griega: diez Alco DL500C, tipo FPD7, de 1962, hermanas de las series 316 y 318 de Renfe. El modelo es la A 304, roja con dos bandas blancas que se juntan en uve en el morro. La cabina principal es la del morro; la trasera, plana, solo se ve por fuera. No hay ficha publicada de la serie griega: la longitud, el ancho, la altura y las ruedas son las de la 318 de Renfe; la potencia y el esfuerzo, los de la DL500C india (WDM-1); la masa y la velocidad son aproximadas. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/ose_a301/OSE_A301",
+  "modelo_cabina": "modelos/locomotoras/ose_a301/OSE_A301_Cabina",
+  "velocimetro_kmh": 140,
+  "cabinas": 1
+}
