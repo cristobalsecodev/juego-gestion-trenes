@@ -124,7 +124,7 @@ MODELOS = {
  'Aguada': (grua_agua(False), F('Aguada', 'servicio', 'Llena de agua el ténder. En reposo, el brazo está paralelo a la vía. Boca a 4,30 m, por encima del ténder más alto. Medidas supuestas.', lado='derecha', suministra=['agua'], punto_carga_m=[0, 4.3, 0], animaciones={'Brazo_girar': 4.0}, luces=['Lampara'])),
  'Toma_Fuel': (grua_agua(True), F('Toma de fuel', 'servicio', 'Las tres locomotoras de vapor del juego queman fuel, no carbón. Misma forma de uso que la aguada. Medidas supuestas.', lado='derecha', suministra=['fuel'], punto_carga_m=[0, 4.3, 0], animaciones={'Brazo_girar': 4.0})),
  'Deposito_Agua': (deposito_agua, F('Depósito de agua', 'edificio', 'Alimenta las aguadas. Unos 80 m³. Medidas supuestas.', luces=['Ventanas'])),
- 'Carbonera': (carbonera, F('Carbonera', 'servicio', 'Para locomotoras de carbón: hoy no hay ninguna en el juego. La grúa gira con su cuba. Medidas supuestas.', lado='derecha', suministra=['carbon'], animaciones={'Grua_girar': 5.0}, luces=['Lampara'])),
+ 'Carbonera': (carbonera, F('Carbonera', 'servicio', 'Para las locomotoras de carbón, que son la 151F y la A4. La grúa gira con su cuba. Medidas supuestas.', lado='derecha', suministra=['carbon'], animaciones={'Grua_girar': 5.0}, luces=['Lampara'])),
  'Arenero': (arenero, F('Torre de arena', 'servicio', 'La arena se echa delante de las ruedas para que no patinen. Medidas supuestas.', lado='derecha', suministra=['arena'])),
  'Foso_Inspeccion': (foso_inspeccion, F('Foso de inspección', 'servicio', 'Mide 12 m y se pone encima de dos módulos de vía recta. Medidas supuestas.', largo_m=12.0))}
 if __name__ == '__main__': lanzar('deposito', MODELOS)

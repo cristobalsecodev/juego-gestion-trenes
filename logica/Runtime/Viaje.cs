@@ -10,6 +10,8 @@ namespace Trenes.Logica
         Parar, Enganchar, Soltar, Cargar, Vaciar,
         /// <summary>Para en el andén de una estación, y sube y baja la gente.</summary>
         Viajeros,
+        /// <summary>Llena los depósitos de la locomotora en las tomas que haya en la vía.</summary>
+        Repostar,
     }
 
     /// <summary>Un tren que va solo a una vía. Lo lleva el <see cref="Conductor"/>.</summary>
@@ -38,7 +40,7 @@ namespace Trenes.Logica
         internal static Viaje De(Recorrido r) => new Viaje { Locomotora = r.Locomotora, Recorrido = r, Via = r.Ahora.Via, Luego = r.Ahora.Luego, Mercancia = r.Ahora.Mercancia, Subtipo = r.Ahora.Subtipo, Estacion = r.Ahora.Estacion, VelocidadKmh = r.VelocidadKmh, etapas = 1 };
         internal bool EnCargadero => Luego == AlLlegar.Cargar || Luego == AlLlegar.Vaciar;
         /// <summary>Al llegar tiene que ponerse en un sitio concreto y esperar a que acaben.</summary>
-        internal bool ConTrabajo => EnCargadero || Luego == AlLlegar.Viajeros;
+        internal bool ConTrabajo => EnCargadero || Luego == AlLlegar.Viajeros || Luego == AlLlegar.Repostar;
         /// <summary>Los vagones que ha cargado o vaciado ya, y las veces que se ha movido para ponerlos en su sitio.</summary>
         internal int hechos, recolocado;
         public int Hechos => hechos;
@@ -109,7 +111,7 @@ namespace Trenes.Logica
         /// <summary>Lo que se deja entre la cola y la aguja antes de volver, y entre el tren y lo que tenga delante al llegar.</summary>
         const double TrasAgujaM = 3, AntesDeVagonesM = 1, AntesDelFinalM = 2;
         /// <summary>Desde un desvío, lo que tarda la vía de al lado en quedar bastante separada. Si hay sitio, se para más atrás.</summary>
-        const double LibreDeDesvioM = 30;
+        const double LibreDeDesvioM = 40;
         /// <summary>Cada cambio de sentido cuenta como estos metros de más, llegar a una vía donde no se cabe, como estos otros, y quedarse encerrado, como los últimos.</summary>
         const double CosteVueltaM = 300, CosteNoCabeM = 3000, CosteEncerradaM = 2000;
         /// <summary>Con menos vagones delante de una eléctrica, no hay forma de que entre en una vía sin catenaria.</summary>

@@ -8,7 +8,7 @@ namespace Trenes.Logica
     internal interface IReservable { }
 
     /// <summary>
-    /// Donde una vía atraviesa otra: una travesía de la cuadrícula, o una curva que pasa por encima de cualquier vía. No se puede ir de una
+    /// Donde una vía atraviesa otra a su misma altura: una travesía de la cuadrícula, una curva que cruza cualquier vía, o dos rectas de distinta dirección. No se puede ir de una
     /// a otra y, mientras hay algo encima por una de las dos, por la otra no se pasa.
     /// </summary>
     public sealed class Cruce : IReservable
@@ -62,8 +62,8 @@ namespace Trenes.Logica
 
         // ---- encontrarlos
 
-        /// <summary>Todos los que hay en unas vías.</summary>
-        internal static List<Cruce> Buscar(IReadOnlyList<Tramo> tramos, Dictionary<(int x, int fila), Trazado.Union> uniones)
+        /// <summary>Todos los que hay en unas vías. Las de distinto nivel no se cruzan: una pasa por encima de la otra.</summary>
+        internal static List<Cruce> Buscar(IReadOnlyList<Tramo> tramos, Dictionary<(int x, int fila), Trazado.Union> uniones, Func<Pieza, int> nivel)
         {
             var donde = new Dictionary<Pieza, (Tramo tramo, double desde)>(); foreach (var t in tramos) { double s = 0; foreach (var z in t.Piezas) { donde.Add(z, (t, s)); s += z.LargoM; } }
             var r = new List<Cruce>(); (Tramo, double) En(Pieza z, double metros) { var (t, desde) = donde[z]; return (t, desde + metros); }
@@ -73,20 +73,25 @@ namespace Trenes.Logica
                 r.Add(new Cruce { Una = Via(b => b == 0), Otra = Via(b => b != 0) });
             }
 
-            // Las curvas, con cada una de las demás vías y con ellas mismas.
-            var todas = donde.Keys.ToList(); var curvas = todas.Where(z => z.Curva != null).ToList(); var cajas = todas.ToDictionary(z => z, z => Caja(z.Esquinas)); var hechas = new HashSet<Pieza>();
-            foreach (var c in curvas)
+            // Las curvas, con cada una de las demás vías y con ellas mismas. Y las rectas de las cuadrículas giradas, con las de las otras.
+            var todas = donde.Keys.ToList(); var curvas = todas.Where(z => z.Curva != null).ToList(); var cajas = todas.ToDictionary(z => z, z => Caja(z.Esquinas)); var hechas = new HashSet<Pieza>(); var rectas = new List<(Cruce cruce, (int, int, int, int) de, (double x, double y) sitio)>();
+            foreach (var c in curvas.Concat(todas.Where(z => z.Curva == null && Malla.De(z.X) != 0)))
             {
-                hechas.Add(c); var suya = cajas[c]; int primero = r.Count;
+                hechas.Add(c); var suya = cajas[c]; bool recta = c.Curva == null; int malla = Malla.De(c.X), primero = r.Count;
                 foreach (var z in todas)
                 {
-                    bool misma = z.Equals(c); if (hechas.Contains(z) && !misma || !SeTocan(suya, cajas[z])) continue;
+                    bool misma = z.Equals(c); if (recta && (z.Curva != null || Malla.De(z.X) == malla) || hechas.Contains(z) && !misma || !SeTocan(suya, cajas[z]) || (misma ? nivel(c) > 0 : nivel(c) != nivel(z))) continue;
                     foreach (var (sa, sb, _) in Cortes(c.Esquinas, z.Esquinas, misma))
                     {
-                        // Donde una sale de la otra se tocan, pero no se cruzan.
-                        if (!misma && (sa < 1 && (z.Inicio.Equals(c.Inicio) || z.Fin.Equals(c.Inicio)) || sa > c.LargoM - 1 && (z.Inicio.Equals(c.Fin) || z.Fin.Equals(c.Fin)))) continue;
-                        // Justo entre dos piezas sale dos veces: es el mismo.
-                        var una = En(c, sa); var otra = En(z, sb); var mismo = r.Skip(primero).FirstOrDefault(x => Math.Abs(x.Una[0].metros - una.Item2) < 0.5 && (x.Otra[0].tramo == otra.Item1 ? Math.Abs(x.Otra[0].metros - otra.Item2) < 0.5 : Seguidos(x.Otra[0], otra)));
+                        if (!misma && SeJuntan(c, sa, z)) continue;
+                        // Justo entre dos piezas sale dos veces: es el mismo. Entre dos rectas, puede serlo de las dos.
+                        var una = En(c, sa); var otra = En(z, sb); if (recta)
+                        {
+                            bool alReves = Malla.De(z.X) < malla; var (p, q) = alReves ? (z, c) : (c, z); if (alReves) (una, otra) = (otra, una); var sitio = c.En(sa); var de = (Malla.De(p.X), p.Baja, Malla.De(q.X), q.Baja);
+                            int k = rectas.FindIndex(x => x.de == de && Math.Abs(x.sitio.x - sitio.x) + Math.Abs(x.sitio.y - sitio.y) < 0.5); if (k < 0) { var nuevo = new Cruce { Una = new[] { una }, Otra = new[] { otra } }; r.Add(nuevo); rectas.Add((nuevo, de, sitio)); continue; }
+                            var ya = rectas[k].cruce; if (ya.Una.All(x => x.tramo != una.Item1)) ya.Una = ya.Una.Append(una).ToList(); if (ya.Otra.All(x => x.tramo != otra.Item1)) ya.Otra = ya.Otra.Append(otra).ToList(); continue;
+                        }
+                        var mismo = r.Skip(primero).FirstOrDefault(x => Math.Abs(x.Una[0].metros - una.Item2) < 0.5 && (x.Otra[0].tramo == otra.Item1 ? Math.Abs(x.Otra[0].metros - otra.Item2) < 0.5 : Seguidos(x.Otra[0], otra)));
                         if (mismo == null) r.Add(new Cruce { Una = new[] { una }, Otra = new[] { otra } }); else if (mismo.Otra.All(x => x.tramo != otra.Item1)) mismo.Otra = mismo.Otra.Append(otra).ToList();
                     }
                 }
@@ -107,6 +112,9 @@ namespace Trenes.Logica
                     if (!(misma && k < i + 2) && Donde(a[i], a[i + 1], b[k], b[k + 1]) is var (u, v)) { double l = Largo(a[i], a[i + 1]), m = Largo(b[k], b[k + 1]); yield return (s + u * l, q + v * m, Math.Abs((a[i + 1].x - a[i].x) * (b[k + 1].y - b[k].y) - (a[i + 1].y - a[i].y) * (b[k + 1].x - b[k].x)) / (l * m)); }
             }
         }
+
+        /// <summary>Si, a esos metros de una curva, es que la otra vía sale de ella: ahí se tocan, pero no se cruzan.</summary>
+        internal static bool SeJuntan(Pieza c, double metros, Pieza z) => metros < 1 && (z.Inicio.Equals(c.Inicio) || z.Fin.Equals(c.Inicio)) || metros > c.LargoM - 1 && (z.Inicio.Equals(c.Fin) || z.Fin.Equals(c.Fin));
 
         // Un tramo acaba donde empieza el otro.
         static bool Seguidos((Tramo tramo, double metros) a, (Tramo tramo, double metros) b) => (a.metros < 0.5 || a.metros > a.tramo.LongitudM - 0.5) && (b.metros < 0.5 || b.metros > b.tramo.LongitudM - 0.5);

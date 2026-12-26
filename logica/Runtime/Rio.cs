@@ -81,12 +81,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>Si en ese rectángulo hay algo de su valle.</summary>
-        public bool Toca(double x0, double y0, double x1, double y1)
-        {
-            int n = 1 + (int)((x1 - x0) / 7), m = 1 + (int)((y1 - y0) / 7);
-            for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) if (Dentro(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / m) > 0) return true;
-            return false;
-        }
+        public bool Toca(Rectangulo r) => r.Puntos(7).Any(p => Dentro(p.x, p.y) > 0);
 
         /// <summary>Por dónde va sobre un puente una vía, en metros desde el principio de sus piezas.</summary>
         internal List<(double desde, double hasta)> Puentes(IEnumerable<Pieza> piezas)

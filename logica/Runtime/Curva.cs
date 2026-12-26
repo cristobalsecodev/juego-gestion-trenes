@@ -18,9 +18,9 @@ namespace Trenes.Logica
         public static readonly string[] Formas = { "DRD", "IRI", "DRI", "IRD", "DID1", "DID2", "IDI1", "IDI2" };
 
         public readonly int X, Fila, HastaX, HastaFila;
-        /// <summary>Hacia dónde se va en ese extremo al recorrerla del principio al final: 1 a la derecha del plano, -1 a la izquierda.</summary>
+        /// <summary>Hacia dónde se va en ese extremo al recorrerla del principio al final: 1 hacia delante en la cuadrícula en la que está, que es hacia la derecha del plano si no está girada, y -1 hacia atrás.</summary>
         public readonly int Hacia, HastaHacia;
-        /// <summary>La inclinación en ese extremo, como la de una pieza: 0 recta, 1 si baja una fila hacia la derecha y -1 si la sube.</summary>
+        /// <summary>La inclinación en ese extremo, como la de una pieza: 0 recta, 1 si baja una fila hacia delante y -1 si la sube.</summary>
         public readonly int Baja, HastaBaja;
         public readonly string Forma;
         /// <summary>Lo que la distingue de las demás.</summary>
@@ -65,7 +65,8 @@ namespace Trenes.Logica
 
         static (double x, double y) Sumar((double x, double y) p, double angulo, double metros) => (p.x + metros * Math.Cos(angulo), p.y + metros * Math.Sin(angulo));
         static (double x, double y) Centro((double x, double y) p, double angulo, int mano) => Sumar(p, angulo + mano * Math.PI / 2, Eje.RadioM);
-        static double Angulo(int hacia, int baja) => Math.Atan2(hacia * baja * Trazado.SeparacionM, hacia * Trazado.CeldasPorFila * Trazado.CeldaM);
+        // Hacia dónde va un extremo. Cada uno está en su cuadrícula, y pueden no ser la misma.
+        static double Angulo(int x, int hacia, int baja) => Malla.Grados((double)x) * Math.PI / 180 + Math.Atan2(hacia * baja * Trazado.SeparacionM, hacia * Trazado.CeldasPorFila * Trazado.CeldaM);
         // Lo que gira un arco para pasar de un rumbo a otro. Casi una vuelta entera es que no gira nada.
         static double Vuelta(int mano, double de, double a) { double g = mano * (a - de) % (2 * Math.PI); if (g < 0) g += 2 * Math.PI; return g > 2 * Math.PI - 1e-7 ? 0 : g; }
         static double Rumbo(double angulo) => 90 + angulo * 180 / Math.PI;
@@ -74,8 +75,8 @@ namespace Trenes.Logica
         {
             int k = Array.IndexOf(Formas, Forma); if (k < 0 || Math.Abs(Hacia) != 1 || Math.Abs(HastaHacia) != 1 || Math.Abs(Baja) > 1 || Math.Abs(HastaBaja) > 1) return false;
             const double R = Eje.RadioM; int Mano(char c) => c == 'D' ? 1 : -1;
-            var principio = (x: X * Trazado.CeldaM, y: Fila * Trazado.SeparacionM); var final = (x: HastaX * Trazado.CeldaM, y: HastaFila * Trazado.SeparacionM);
-            double antes = Angulo(Hacia, Baja), despues = Angulo(HastaHacia, HastaBaja); int una = Mano(Forma[0]), otra = Mano(Forma[2]);
+            if (Mal(X) || Mal(HastaX)) return false; bool Mal(int x) => Malla.De(x) < 0 || Malla.De(x) >= Malla.Cuantas; var principio = Malla.Metros(X, Fila); var final = Malla.Metros(HastaX, HastaFila);
+            double antes = Angulo(X, Hacia, Baja), despues = Angulo(HastaX, HastaHacia, HastaBaja); int una = Mano(Forma[0]), otra = Mano(Forma[2]);
             var p = Sumar(principio, antes, RectaM); var q = Sumar(final, despues, -RectaM); var c1 = Centro(p, antes, una); var c2 = Centro(q, despues, otra);
             double dx = c2.x - c1.x, dy = c2.y - c1.y, d = Math.Sqrt(dx * dx + dy * dy), hacia = Math.Atan2(dy, dx);
             double giro1, giro2 = 0, giro3, recta = 0;

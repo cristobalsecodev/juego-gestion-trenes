@@ -16,6 +16,8 @@ namespace Trenes.Logica
         public int Sentido { get; internal set; } = 1;
         /// <summary>Todo lo que se ha movido, en metros y en cualquier sentido. Sirve para medir lo andado desde un momento.</summary>
         public double RecorridoM { get; internal set; }
+        /// <summary>Los segundos que ha echado arena desde la última cuenta.</summary>
+        internal double ArenaS;
         double regulador, freno;
         public double Regulador { get => regulador; set => regulador = Math.Max(0, Math.Min(1, value)); }
         public double Freno { get => freno; set => freno = Math.Max(0, Math.Min(1, value)); }

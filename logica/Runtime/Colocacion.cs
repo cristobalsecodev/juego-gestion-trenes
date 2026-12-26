@@ -30,6 +30,8 @@ namespace Trenes.Logica
     {
         public Cuerpo Cuerpo;
         public Postura Postura;
+        /// <summary>Lo que se levanta del suelo, y lo que sube por cada metro hacia delante. No cuenta las cuestas del propio suelo.</summary>
+        public double AlzadoM, Cuesta;
         public (double derecha, double avance, double giro)[] Bogies;
     }
 
@@ -83,12 +85,19 @@ namespace Trenes.Logica
         /// <summary>Los modelos de todos los vehículos de un corte.</summary>
         public static IEnumerable<(Vehiculo vehiculo, List<CuerpoColocado> cuerpos)> De(Red red, Corte c)
         {
-            var (eje, cola) = Eje.De(red, c.Camino, c.InicioM);
-            foreach (var v in c.Vehiculos) { yield return (v, De(v, eje, cola + v.LongitudM / 2, !v.Girado)); cola += v.LongitudM; }
+            var (eje, cola) = Eje.De(red, c.Camino, c.InicioM); var alzado = Alzado(c.Camino, cola - c.InicioM);
+            foreach (var v in c.Vehiculos) { yield return (v, De(v, eje, cola + v.LongitudM / 2, !v.Girado, alzado)); cola += v.LongitudM; }
+        }
+
+        /// <summary>Lo que se levanta del suelo un camino, por los metros de una línea que empieza «antes» de él. Null si va todo por el suelo.</summary>
+        public static Func<double, double> Alzado(IReadOnlyList<Paso> camino, double antes)
+        {
+            if (camino.All(p => p.Tramo.AlzadoM == null)) return null;
+            return s => { s -= antes; foreach (var p in camino) { double l = p.Tramo.LongitudM; if (s <= l) return s < 0 ? 0 : p.Tramo.AlzadoEn(p.Directo ? s : l - s); s -= l; } return 0; };
         }
 
         /// <summary>Un vehículo con su centro a esa distancia del principio de la línea. «Directo» es con el extremo 1 hacia el final.</summary>
-        public static List<CuerpoColocado> De(Vehiculo v, Eje eje, double centroM, bool directo)
+        public static List<CuerpoColocado> De(Vehiculo v, Eje eje, double centroM, bool directo, Func<double, double> alzado = null)
         {
             var r = new List<CuerpoColocado>();
             foreach (var c in Cuerpos(v))
@@ -109,7 +118,8 @@ namespace Trenes.Logica
                     cuerpo = Postura.Entre((bogies[1].X, bogies[1].Z), (bogies[0].X, bogies[0].Z));
                 }
                 else { cuerpo = Apoyado(c.DelanteM, c.DetrasM); bogies = c.BogiesM.Select(En).ToArray(); }
-                r.Add(new CuerpoColocado { Cuerpo = c, Postura = cuerpo, Bogies = bogies.Select(b => cuerpo.Relativa(b)).ToArray() });
+                double A(double m) => alzado?.Invoke(origen + hacia * m) ?? 0; double sube = (A(c.DelanteM) - A(c.DetrasM)) / (c.DelanteM - c.DetrasM);
+                r.Add(new CuerpoColocado { Cuerpo = c, Postura = cuerpo, AlzadoM = A(c.DetrasM) - sube * c.DetrasM, Cuesta = sube, Bogies = bogies.Select(b => cuerpo.Relativa(b)).ToArray() });
             }
             return r;
         }

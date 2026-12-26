@@ -87,13 +87,17 @@ namespace Trenes.Logica
             return p;
         }
 
+        Senales senales; Patio conSenales;
+        /// <summary>Las señales de las vías de ahora. Cambian al construir.</summary>
+        public Senales Senales { get { if (conSenales != Patio) { senales = new Senales(Trazado, Patio.Red); conSenales = Patio; } return senales; } }
+
         string NuevoId() => "v" + siguienteId++;
 
         // ---- jugar
 
         public List<Evento> Avanzar(double segundos)
         {
-            var e = Patio.Avanzar(segundos, Giro?.Tren);
+            var antes = Patio.Marchas.ToDictionary(m => m, m => m.RecorridoM); var e = Patio.Avanzar(segundos, Giro?.Tren); Gastar(antes);
             AvanzarEdificios(segundos, e); AvanzarGente(segundos);
             GolpesEnEstePedido += e.Count(x => x.Tipo == TipoEvento.EngancheBrusco || x.Tipo == TipoEvento.ChoqueTopera);
             return e;
@@ -156,7 +160,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>A qué tiene que esperar un tren para moverse porque se está cargando algo o subiendo gente; null si a nada.</summary>
-        internal string Ocupado(Corte tren) => !(faenas.FirstOrDefault(f => tren.Vehiculos.Contains(f.Vagon)) is Faena q) ? null : q.Vagon.Plazas > 0 ? "Espera a que suba y baje la gente" : "Espera a que acabe la carga";
+        internal string Ocupado(Corte tren) => !(faenas.FirstOrDefault(f => tren.Vehiculos.Contains(f.Vagon)) is Faena q) ? null : q.Repone != null ? "Espera a que acabe de repostar" : q.Gente ? "Espera a que suba y baje la gente" : "Espera a que acabe la carga";
 
         // ---- lo que llega
 
@@ -280,6 +284,8 @@ namespace Trenes.Logica
                 var (primera, alDerecho) = piezas[0]; var (tramo, desde) = donde[primera];
                 cortes.Add(new Corte(c.Vehiculos, camino, (alDerecho ? desde : tramo.LongitudM - desde - primera.LargoM) + metros));
             }
+            // Al bajar una vía que pasaba por encima, los que estén uno sobre otro se quedarían en el mismo sitio.
+            if (red.Definicion.Cruces.Any(x => !Patio.Red.Definicion.Cruces.Any(y => Math.Abs(x.PorUna.X - y.PorUna.X) + Math.Abs(x.PorUna.Z - y.PorUna.Z) < 1) && cortes.Any(c => x.Pisa(c, false)) && cortes.Any(c => x.Pisa(c, true)))) return "Hay vehículos en las dos vías, justo donde se cruzan";
             var caminos = new List<(Marcha m, List<Paso> camino)>();
             foreach (var m in Patio.Marchas)
             {
@@ -291,14 +297,14 @@ namespace Trenes.Logica
                 m.Camino.Clear(); m.Camino.AddRange(camino); var luego = m.Despues.SelectMany(t => t.Piezas).Where(donde.ContainsKey).Select(z => donde[z].tramo).ToList(); m.Despues.Clear(); m.Despues.UnionWith(luego);
             }
             foreach (var n in red.Nodos.Values) n.ADesviada = n.Tipo == TipoNodo.Desvio && Patio.Red.Nodos.TryGetValue(n.Id, out var viejo) && viejo.ADesviada;
-            var deAntes = Patio; Trazado = nuevo; Patio = new Patio(red);
+            var deAntes = Patio; Trazado = nuevo; Patio = new Patio(red) { EchanArena = gastan };
             foreach (var c in cortes) Patio.Reponer(c);
             Patio.Traer(deAntes); foreach (var (m, _) in caminos) Patio.RehacerCruces(m);
             // La misma vía de antes: si se ha partido, el trozo con el cargadero o el que conserva el nombre. Si ya no está, se queda la vieja y el tren se parará.
             Tramo Ahora(Tramo via, AlLlegar luego)
             {
                 var trozos = via.Piezas.Where(donde.ContainsKey).Select(z => donde[z].tramo).Distinct().Where(t => t.Nombre != null).ToList();
-                return (luego == AlLlegar.Cargar || luego == AlLlegar.Vaciar ? trozos.FirstOrDefault(t => CargaderosEn(t).Any()) : null) ?? trozos.FirstOrDefault(t => t.Nombre == via.Nombre) ?? trozos.FirstOrDefault() ?? via;
+                return (luego == AlLlegar.Cargar || luego == AlLlegar.Vaciar ? trozos.FirstOrDefault(t => CargaderosEn(t).Any()) : luego == AlLlegar.Repostar ? trozos.FirstOrDefault(t => TomasEn(t).Any()) : null) ?? trozos.FirstOrDefault(t => t.Nombre == via.Nombre) ?? trozos.FirstOrDefault() ?? via;
             }
             Tramo DeEstacion(string id, Tramo via) => EstacionDe(id)?.Via ?? via;
             foreach (var r in recorridos) foreach (var x in r.Paradas) x.Via = x.Estacion != null ? DeEstacion(x.Estacion, x.Via) : Ahora(x.Via, x.Luego);
@@ -317,7 +323,7 @@ namespace Trenes.Logica
             Recorridos = recorridos.Count == 0 ? null : recorridos.Select(r => new RecorridoGuardado { Locomotora = r.Locomotora.Id, Paradas = r.Paradas.Select(x => new ParadaGuardada { Via = x.Via.Id, Luego = x.Luego, Mercancia = x.Mercancia, Subtipo = x.Subtipo, Estacion = x.Estacion }).ToList(), Indice = r.Indice, Vueltas = r.Vueltas, LlevadoT = r.LlevadoT, Viajeros = r.Viajeros, VelocidadKmh = r.VelocidadKmh, Parado = r.Parado }).ToList(),
             Desviadas = Patio.Red.Definicion.Nodos.Where(n => n.ADesviada).Select(n => n.Id).ToList(),
             Cortes = Patio.Cortes.Select(c => new CorteGuardado { InicioM = c.InicioM, Camino = c.Camino.Select(p => p.ToString()).ToList(), Vehiculos = c.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
-            Faenas = faenas.Count == 0 ? null : faenas.Select(f => new FaenaGuardada { Edificio = IndiceDe(f.Edificio), Vagon = f.Vagon.Id, Contenido = f.Contenido, FaltaS = f.FaltaS, TotalS = f.TotalS, DesvioM = f.DesvioM }).ToList(),
+            Faenas = faenas.Count == 0 ? null : faenas.Select(f => new FaenaGuardada { Edificio = IndiceDe(f.Edificio), Vagon = f.Vagon.Id, Contenido = f.Contenido, Repone = f.Repone?.ToList(), FaltaS = f.FaltaS, TotalS = f.TotalS, DesvioM = f.DesvioM }).ToList(),
             Pueblos = clientes.Count == 0 ? null : clientes.Select(c => new ClienteGuardado { X = c.Zona.X, Fila = c.Zona.Fila, Viajeros = c.Viajeros, Pide = c.Pide, PideVagones = c.PideVagones, Llevados = c.Llevados, Guarda = c.guarda, PedidosCumplidos = c.PedidosCumplidos }).ToList(),
             Gente = Estaciones.Count == 0 ? null : Estaciones.Select(x => x.gente).ToList(),
             Guardadas = guardadas.Count == 0 ? null : guardadas.Select(g => new LocomotoraGuardada { Cochera = IndiceDe(g.cochera), Locomotora = VehiculoGuardado.De(g.locomotora) }).ToList(),
@@ -335,7 +341,7 @@ namespace Trenes.Logica
             foreach (var n in red.Nodos.Values) n.ADesviada = g.Desviadas.Contains(n.Id);
             foreach (var c in g.Cortes) p.Patio.Reponer(new Corte(c.Vehiculos.Select(v => v.Hacer(cat)), c.Camino.Select(s => new Paso(red.Tramos[s.Substring(0, s.Length - 1)], s.EndsWith(">"))), c.InicioM));
             foreach (var t in g.Esperan) p.esperan.Add(new TrenEntrante { Numero = t.Numero, DeCoches = t.DeCoches, Vehiculos = t.Vehiculos.Select(v => v.Hacer(cat)).ToList() });
-            foreach (var f in g.Faenas ?? new List<FaenaGuardada>()) p.faenas.Add(new Faena { Edificio = p.Trazado.Objetos[f.Edificio], Vagon = p.Patio.Vehiculos.First(v => v.Id == f.Vagon), Contenido = f.Contenido, FaltaS = f.FaltaS, DesvioM = f.DesvioM, TotalS = f.TotalS > 0 ? f.TotalS : p.Trazado.Ficha(p.Trazado.Objetos[f.Edificio]).Carga.Segundos });
+            foreach (var f in g.Faenas ?? new List<FaenaGuardada>()) p.faenas.Add(new Faena { Edificio = p.Trazado.Objetos[f.Edificio], Vagon = p.Patio.Vehiculos.First(v => v.Id == f.Vagon), Contenido = f.Contenido, Repone = f.Repone, FaltaS = f.FaltaS, DesvioM = f.DesvioM, TotalS = f.TotalS > 0 ? f.TotalS : p.Trazado.Ficha(p.Trazado.Objetos[f.Edificio]).Carga.Segundos });
             foreach (var x in g.Pueblos ?? new List<ClienteGuardado>())
             {
                 if (!(p.clientes.FirstOrDefault(q => q.Zona.X == x.X && q.Zona.Fila == x.Fila) is Cliente c)) continue;
@@ -380,15 +386,17 @@ namespace Trenes.Logica
         sealed class ViajeGuardado { public string Locomotora, Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; public double VelocidadKmh; public bool DelRecorrido; public int Hechos; }
         sealed class RecorridoGuardado { public string Locomotora, Parado; public List<ParadaGuardada> Paradas; public int Indice, Vueltas, Viajeros; public double LlevadoT, VelocidadKmh; }
         sealed class ParadaGuardada { public string Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; }
-        sealed class FaenaGuardada { public int Edificio; public string Vagon; public Contenido Contenido; public double FaltaS, TotalS, DesvioM; }
+        sealed class FaenaGuardada { public int Edificio; public string Vagon; public Contenido Contenido; public List<string> Repone; public double FaltaS, TotalS, DesvioM; }
         sealed class LocomotoraGuardada { public int Cochera; public VehiculoGuardado Locomotora; }
         sealed class CorteGuardado { public double InicioM; public List<string> Camino; public List<VehiculoGuardado> Vehiculos; }
         sealed class TrenGuardado { public int Numero; public bool DeCoches; public List<VehiculoGuardado> Vehiculos; }
         sealed class VehiculoGuardado
         {
             public string Id, Ficha, Mercancia, Subtipo; public bool DeManiobras, Girado; public double MasaCargaT; public List<string> Cargas; public List<Grupo> Viajeros;
-            public static VehiculoGuardado De(Vehiculo v) => new VehiculoGuardado { Id = v.Id, Ficha = v.FichaId, DeManiobras = v.DeManiobras, Girado = v.Girado, Mercancia = v.Mercancia, Subtipo = v.Subtipo, MasaCargaT = v.MasaCargaT, Cargas = v.Cargas.ToList(), Viajeros = v.grupos.Count == 0 ? null : v.grupos };
-            public Vehiculo Hacer(Catalogo cat) { var v = Vacio(cat); if (Viajeros != null) v.grupos.AddRange(Viajeros); return v; }
+            /// <summary>Solo si le falta algo: sin esto, va llena.</summary>
+            public Dictionary<string, double> Depositos;
+            public static VehiculoGuardado De(Vehiculo v) => new VehiculoGuardado { Id = v.Id, Ficha = v.FichaId, DeManiobras = v.DeManiobras, Girado = v.Girado, Mercancia = v.Mercancia, Subtipo = v.Subtipo, MasaCargaT = v.MasaCargaT, Cargas = v.Cargas.ToList(), Viajeros = v.grupos.Count == 0 ? null : v.grupos, Depositos = v.Depositos.All(d => d.Value >= 1) ? null : v.Depositos.ToDictionary(d => d.Key, d => d.Value) };
+            public Vehiculo Hacer(Catalogo cat) { var v = Vacio(cat); if (Viajeros != null) v.grupos.AddRange(Viajeros); if (Depositos != null) foreach (var d in Depositos) v.Poner(d.Key, d.Value); return v; }
             Vehiculo Vacio(Catalogo cat) => cat.Unidades.TryGetValue(Ficha, out var u) ? Vehiculo.Nueva(Id, u, false, Girado) : cat.Coches.TryGetValue(Ficha, out var c) || cat.Ramas.TryGetValue(Ficha, out c) ? Vehiculo.SinCarga(Id, c, Girado) : cat.Locomotoras.TryGetValue(Ficha, out var l) ? Vehiculo.Nueva(Id, l, DeManiobras, Girado) : Mercancia == null ? Vehiculo.SinCarga(Id, cat.Vagones[Ficha], Girado) : Vehiculo.Nuevo(Id, cat.Vagones[Ficha], Mercancia, Subtipo, MasaCargaT, Cargas, Girado);
         }
     }

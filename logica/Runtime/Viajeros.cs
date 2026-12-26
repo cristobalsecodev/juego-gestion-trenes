@@ -119,7 +119,7 @@ namespace Trenes.Logica
         public string Subir(Corte tren, Estacion e)
         {
             if (!e.Sirve) return PorQueNoSirve(e); if (tren.Vehiculos.All(v => v.Plazas == 0)) return "Ese tren no lleva viajeros"; if (Patio.EnMarcha(tren)) return "Primero para el tren";
-            if (Junto(tren, e) < Math.Min(JuntoAlAndenM, tren.LongitudM)) return $"El tren no está en el andén de «{e.Nombre}»"; if (faenas.Any(f => tren.Vehiculos.Contains(f.Vagon))) return "Ya está subiendo la gente";
+            if (Junto(tren, e) < Math.Min(JuntoAlAndenM, tren.LongitudM)) return $"El tren no está en el andén de «{e.Nombre}»"; if (faenas.FirstOrDefault(f => tren.Vehiculos.Contains(f.Vagon)) is Faena q) return q.Gente ? "Ya está subiendo la gente" : Ocupado(tren);
             var (bajan, suben) = Moverian(tren, e); double s = Math.Min(ParadaMaximaS, ParadaS + PorViajeroS * (bajan + suben)); var v = tren.Vehiculos.First(x => x.Plazas > 0);
             faenas.Add(new Faena { Edificio = e.Edificio, Vagon = v, FaltaS = s, TotalS = s, DesvioM = Desvio(v, e.Edificio) ?? 0 }); return null;
         }

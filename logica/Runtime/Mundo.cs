@@ -14,7 +14,8 @@ namespace Trenes.Logica
         public bool Girada;
         /// <summary>Cuál de las formas de su tipo tiene: 0 la primera. Así, los pueblos de un mapa no salen iguales.</summary>
         public int Forma;
-        public bool Contiene(int x, int fila) => x >= X && x <= HastaX && fila >= Fila && fila <= HastaFila;
+        /// <summary>Si un punto está dentro, también si es de una cuadrícula girada.</summary>
+        public bool Contiene(int x, int fila) { (x, fila) = Malla.EnLaPrimera(x, fila); return x >= X && x <= HastaX && fila >= Fila && fila <= HastaFila; }
     }
 
     /// <summary>

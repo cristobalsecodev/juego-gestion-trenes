@@ -52,6 +52,6 @@ Las obras son inventadas: se inspiran en los tipos de cada época, sin copiar ni
 
 ## Pendiente
 
-- Los viaductos solo valen en recta.
+- Los viaductos, tal cual, solo valen en recta. El juego los dobla para las curvas.
 - Estribo propio para el viaducto moderno: de momento termina en el terreno.
 - La estación no tiene interior.

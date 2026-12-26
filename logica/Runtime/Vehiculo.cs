@@ -29,6 +29,13 @@ namespace Trenes.Logica
         /// <summary>Quién va dentro, en grupos con el mismo billete: ver Viajeros.cs.</summary>
         internal readonly List<Grupo> grupos = new List<Grupo>();
         public int Viajeros => grupos.Sum(g => g.Cuantos);
+        readonly Dictionary<string, double> depositos = new Dictionary<string, double>();
+        /// <summary>Lo que queda en cada depósito de una locomotora, de 0 a 1. Vacío en los vagones. Ver Depositos.cs.</summary>
+        public IReadOnlyDictionary<string, double> Depositos => depositos;
+        /// <summary>Se ha quedado sin agua o sin combustible, y va despacio.</summary>
+        public bool Agotada => depositos.Any(d => d.Value <= 0 && d.Key != Logica.Depositos.Arena);
+        internal void Poner(string que, double cuanto) { if (depositos.ContainsKey(que)) depositos[que] = Math.Max(0, Math.Min(1, cuanto)); }
+        internal void Llenar() { foreach (var q in depositos.Keys.ToList()) depositos[q] = 1; }
         /// <summary>Si es falso, el extremo 1 mira hacia la cabeza de su corte.</summary>
         public bool Girado { get; internal set; }
 
@@ -39,8 +46,10 @@ namespace Trenes.Logica
         public double VelocidadMaxKmh => EsLocomotora ? Locomotora.VelocidadMaxKmh : Vagon.VelocidadMaxKmh;
         public double MasaT => EsLocomotora ? Locomotora.MasaT : Vagon.TaraT + MasaCargaT;
 
-        public static Vehiculo Nueva(string id, FichaLocomotora ficha, bool deManiobras, bool girado = false) =>
-            new Vehiculo { Id = id, Locomotora = ficha, DeManiobras = deManiobras, Girado = girado };
+        public static Vehiculo Nueva(string id, FichaLocomotora ficha, bool deManiobras, bool girado = false)
+        {
+            var v = new Vehiculo { Id = id, Locomotora = ficha, DeManiobras = deManiobras, Girado = girado }; foreach (var q in Logica.Depositos.De(ficha)) v.depositos[q] = 1; return v;
+        }
 
         public static Vehiculo Nuevo(string id, FichaVagon ficha, string mercancia, string subtipo, double masaT, IEnumerable<string> cargas, bool girado = false) =>
             new Vehiculo { Id = id, Vagon = ficha, Mercancia = mercancia, Subtipo = subtipo, MasaCargaT = masaT, Cargas = cargas.ToList(), Girado = girado };

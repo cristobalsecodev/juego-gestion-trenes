@@ -388,7 +388,7 @@ Una industria es un solo modelo, al lado derecho de su vía, con el origen en el
 Están en `modelos/escenario/obras/` y siguen las reglas de la vía: altura 0 en la cabeza del carril y tablero a −0,70 m, para que los módulos de vía sigan por encima.
 
 - `hunde_m`: cuánto bajan las pilas de la altura 0. Se meten en el terreno lo que haga falta.
-- Viaductos: módulos que se repiten cada `largo_m`. Tal cual, **solo en recta**; para una curva el juego los dobla y los estira por la línea de la vía (`Montaje.Puentes` da la línea y el largo de cada vano). `Galeria_Aludes` ya trae cortes para doblarse.
+- Viaductos: módulos que se repiten cada `largo_m`. Tal cual, **solo en recta**; para una curva el juego los dobla y los estira por la línea de la vía (`Montaje.Puentes` da la línea y el largo de cada vano). `Viaducto_Moderno_1` es el de los [pasos elevados](formar_trenes.md#pasos-elevados): además se inclina con la rampa, y sus vanos van de 14 a 46 m para que los pilares no caigan en otra vía (`Montaje.Alzadas`). `Galeria_Aludes` ya trae cortes para doblarse.
 - `Cubierta_Estacion` cubre seis vías, en las posiciones de `vias_x_m`, medidas desde la primera.
 - `Puente_Levadizo_*`: la vía de encima tiene que colgar de la pieza `Tablero`, para que suba con ella.
 - `Tunel_Montana_*` y `Galeria_Aludes` usan también los suelos de la naturaleza.

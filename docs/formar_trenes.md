@@ -93,7 +93,7 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 
 **Decidido:** las vías suben y bajan. **Propuesto** cómo:
 
-- **La vía va siempre pegada al suelo,** y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
+- **La vía va pegada al suelo,** menos en un [paso elevado](#pasos-elevados), y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
 - **La playa, la línea general y la costa están a la misma altura, y cada zona a la suya.** El monte maderero, la mina y la cantera suelen quedar en alto. El suelo de cada zona es llano. En un mapa pequeño quedan tan cerca de la playa que no da tiempo a subir mucho: ahí lo que hay son lomas por el camino.
 - **La misma barra de los montes dice cuánto.** En llano no hay cuestas. Con la barra a la mitad son de 28 milésimas como mucho, es decir, 28 metros por kilómetro, y en lo más escarpado, de 46. Entre el sitio más alto y el más bajo suele haber unos 14 metros en un mapa pequeño y 25 en los demás; en lo más escarpado, 23 y unos 40.
 - **Los montes van encima,** con sus túneles y sus trincheras, y un túnel puede ir en cuesta. Rodear también sirve para subir más despacio.
@@ -138,7 +138,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 **Propuesto** cómo:
 
-- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya**, **soltar los vagones** o, si allí hay un cargadero, **cargar** o **vaciar**.
+- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya**, **soltar los vagones** o, si allí hay un cargadero, **cargar** o **vaciar**. Donde hay agua o combustible, también **repostar**: ver [Repostar](#repostar).
 - Para cargar o vaciar, va poniendo cada vagón en su sitio, uno detrás de otro. Si a alguno no llega porque falta vía para moverse, lo dice.
 - Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
@@ -175,6 +175,19 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 - Los viajes se guardan con la partida: al volver a abrirla, los trenes siguen a donde iban.
 - Si hay dos locomotoras iguales, cada una lleva su número.
 
+### Señales
+
+**Decidido:** las señales están a la vista, para que se vea por qué espera un tren. **Propuesto** cómo:
+
+- **Las pone el juego,** una antes de cada desvío y de cada cruce, y las cambia de sitio si se construye. Solo informan: no quitan ni añaden ninguna regla.
+- **Hay dos tipos.** Las altas van donde se llega corriendo, en una vía larga y sin otras al lado: verde, amarilla o roja. En la playa son bajas, blancas o rojas, y caben entre dos vías.
+- **Roja:** la aguja está puesta para la otra vía, hay algo encima de la aguja o del cruce, por ahí va a pasar otro tren, o el que tiene delante está esperando.
+- **Amarilla:** se puede pasar, pero la siguiente está roja o la vía se acaba.
+- **Al tocarla dice por qué,** con el nombre del tren al que se espera.
+- Los trenes que van solos se paran antes de ella, a unos 40 m del desvío, si la vía es larga. El que lleva el jugador también, cuando viene otro.
+- Van a la derecha de la vía, y a la izquierda si no caben. No las hay en túneles, en puentes ni en lo alto de un paso elevado, ni donde no queda sitio para esperar.
+- En 3D, la que se ve por detrás lleva un punto con su color, salvo las blancas.
+
 Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
 
 ## Lo que piden las zonas
@@ -186,7 +199,8 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 - **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
 - **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
 - **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y cuántos pedidos ha completado. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
-- **No hay prisa ni castigo.** Una zona da siempre lo suyo, aunque no reciba nada, y si no se le hace caso se queda como está. No da estrellas.
+- **Una zona da siempre lo suyo,** aunque no reciba nada, y esto está decidido: la acería da acero aunque no le llegue carbón. Así nunca falta qué cargar.
+- **No hay prisa ni castigo.** Si no se le hace caso, una zona se queda como está. No da estrellas.
 - Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y las que empezaron cuando las zonas crecían conservan los edificios que salieron.
 
 Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mundo.json).
@@ -239,6 +253,18 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 - **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
 
+### En cualquier dirección
+
+**Decidido:** una playa y sus edificios se pueden poner a lo largo del mapa, en vertical o en diagonal. **Propuesto** cómo:
+
+- **De 15 en 15 grados,** que son doce direcciones. En cada una hay la misma cuadrícula, girada, así que los desvíos, los cargaderos, la catenaria y el puente giratorio funcionan igual en todas.
+- **La dirección la pone el dedo.** Una vía suelta toma la más parecida a la que se arrastra. Si empieza o acaba en otra vía, sigue la de ella, y al lado de una que va casi igual queda en paralelo. Los puntos del suelo se giran para enseñarla.
+- **Dos vías de direcciones distintas se unen con una curva.** También se pueden cruzar si se llevan 30° o más y no hay un desvío a menos de 15 m.
+- **La curva que acaba donde no hay nada** elige su final según hacia dónde va. «Girar el final» lo cambia de 15 en 15 grados.
+- **Un edificio al lado de una vía se pone en la dirección de ella.** Lejos de las vías, se gira con «Girar 15°».
+- Las flechas mueven el tren a la izquierda o a la derecha de la pantalla, como siempre. En una vía vertical, la derecha es hacia arriba.
+- Lo que trae el mapa al empezar sigue yendo a lo largo: la playa de maniobras, las zonas y las estaciones de los pueblos.
+
 ### Curvas
 
 Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto** todo:
@@ -246,23 +272,36 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
 - El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
 - Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
-- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. Ver [Cruces](#cruces).
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca, o pasar por encima de ellas. La línea general, no. Ver [Cruces](#cruces) y [Pasos elevados](#pasos-elevados).
 - Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
 - Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
-- Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
+- Sus extremos pueden mirar a cualquiera de las [doce direcciones](#en-cualquier-dirección), y así se llega a una playa en diagonal.
 
 ### Cruces
 
 **Decidido:** donde se cruzan dos vías, un tren espera a que pase el otro, y el cruce tiene su propio modelo. **Propuesto** cómo:
 
 - **Los trenes que van solos** piden el cruce al acercarse, no al salir, para no tener parados a los demás mientras vienen de lejos. El que llega segundo se para unos 10 m antes, dice a quién espera y sigue él solo.
-- **El que lleva el jugador** también se para solo si viene otro, a unos 25 m, y sigue si se mantiene pulsada la flecha. Con la ayuda quitada no se para, y puede chocar.
+- **El que lleva el jugador** también se para solo si viene otro, a unos 40 m, y sigue si se mantiene pulsada la flecha. Con la ayuda quitada no se para, y puede chocar.
 - **Un vagón cierra el cruce si está encima,** a menos de 8 m del centro, o de menos si las vías se cruzan casi en ángulo recto. Más lejos no estorba, como pasa con los desvíos. Si nadie lo va a mover, los trenes dan un rodeo o esperan a que se quite.
 - Un tren que va solo intenta no quedarse parado encima de un cruce.
 - En el plano, un cruce cerrado lleva un aro naranja.
 - Las vías se pueden cruzar con cualquier ángulo a partir de 24°. Con menos, casi en paralelo, el juego no deja.
 - El modelo se pone solo, siempre con traviesas de madera, y se ajusta al ángulo y a la curva. Si está pegado a un desvío o a otro cruce no cabe, y las vías se ven una encima de otra. Los trenes esperan igual.
 - Los postes de la catenaria se apartan para no quedar en medio de la vía que cruza.
+
+### Pasos elevados
+
+**Decidido:** una vía puede pasar por encima de otra, y así ningún tren espera. **Propuesto** cómo:
+
+- **Se elige al trazar una curva,** con la casilla «Por encima de otras». Una curva que ya está hecha se sube, o se baja al suelo, tocándola con «Por encima». Las vías rectas van siempre por el suelo.
+- **La altura la pone el juego:** 8,7 m de carril a carril, para que quepa debajo un tren con catenaria. La rampa es la más suave que cabe, entre 25 y 50 milésimas. Si el terreno ya sube o baja, cuenta con ello, y entre los dos pueden llegar a unas 80 en un mapa muy escarpado.
+- **Hace falta sitio:** unos 230 m a cada lado de la vía de abajo. Si no lo hay, el juego lo dice.
+- **Puede pasar por encima de varias vías, de sus desvíos y de otra curva ya elevada,** hasta tres alturas. También de sí misma, si da la vuelta. Bajo un monte, no.
+- **Se pone al día sola.** Si se quita la vía de abajo, baja al suelo. Si se tiende otra que la cruza, pasa por debajo.
+- **La parte baja va sobre un terraplén de hierba y la alta, sobre un viaducto de hormigón,** que sirve también de puente si por ahí pasa el río. Los pilares se apartan de las vías de abajo.
+- Encima se puede poner catenaria. En la rampa, los trenes notan la cuesta como cualquier otra.
+- Para volver a bajarla al suelo no puede haber vehículos en las dos vías, justo donde se cruzan.
 
 ### Edificios
 
@@ -305,9 +344,25 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 - En la cochera se guardan las locomotoras que se quiera, de una en una y enteras dentro. Se sacan con «Cambiar de locomotora», mirando a la puerta. La de maniobras no se guarda.
 - Ninguno de los dos se quita mientras se usa.
 
+## Repostar
+
+**Decidido:** los edificios que dan agua, arena y combustible a las locomotoras sirven para algo, pero **viene quitado de entrada**. Se pone en las opciones, con «Las locomotoras gastan agua, combustible y arena». Mientras está quitado, todo va como si esto no existiera: nadie gasta ni reposta, y esos edificios son de adorno.
+
+**Propuesto** cómo es cuando está puesto:
+
+- **Qué gasta cada una.** Las de vapor, agua y además fuel o carbón: la 151F y la A4 queman carbón, y las demás fuel. Las diésel, gasóleo. Las eléctricas no gastan. Todas llevan arena. Llegan llenas, y las de las partidas de antes también lo están.
+- **Se gasta al andar,** y más cuanto más pesa el tren. Con uno de 400 t, el agua da para 25 km, el fuel y el carbón para 50 y el gasóleo para 80. Con la locomotora sola dan para algo más, y con un tren de 1.200 t, para la mitad. Paradas no gastan.
+- **Nunca se queda un tren tirado.** Sin agua o sin combustible, la locomotora sigue, pero no pasa de 15 km/h. El juego avisa cuando queda menos de una quinta parte y cuando se acaba.
+- **La arena se echa sola** cuando a un tren pesado le cuesta arrancar, y le da un 30 % más de fuerza. Sin arena arranca como hasta ahora.
+- **Dónde se llena:** en la aguada, la toma de fuel, la carbonera, el surtidor de gasóleo y la torre de arena, puestos al lado de cualquier vía, también fuera de las zonas. Con la locomotora parada delante sale el botón «Repostar». El depósito vacío tarda 40 segundos en llenarse, y el de arena 20. Si se va antes, se lleva lo que le haya dado tiempo.
+- **El depósito de agua y el de combustible** hacen que las tomas que tengan a menos de 150 m llenen el doble de deprisa. No hacen falta para que funcionen.
+- **La ayuda para el tren en su sitio,** con el ténder debajo del brazo, solo si a la locomotora le queda menos de la mitad.
+- **Los trenes que van solos** también repostan: es una de las cosas que pueden hacer al llegar. Si en la vía hay varias tomas, pasa por todas las que le sirven. En un recorrido, esa parada se la salta mientras lleve más de la mitad.
+- **Se pone y se quita cuando se quiera,** también a media partida. Al quitarlo quedan todas llenas.
+
 ## Reglas de las maniobras
 
-Propuestas todas, salvo las de las agujas, que están decididas. La intención es que sea realista, pero tranquilo: **nada descarrila ni se rompe**.
+Propuestas todas, salvo las de las agujas y la del tiempo, que están decididas. La intención es que sea realista, pero tranquilo: **nada descarrila ni se rompe**.
 
 | Situación | Qué pasa |
 |---|---|
@@ -320,6 +375,7 @@ Propuestas todas, salvo las de las agujas, que están decididas. La intención e
 | Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero y la línea |
 | Velocidad | 30 km/h como mucho si se juega sin zonas. En un mundo, más: ver [Velocidad](#velocidad) |
 | Peso | Un tren pesado tarda más en arrancar y en frenar, y más todavía en coger velocidad cuesta arriba: ver [Cuestas](#cuestas) |
+| Lluvia, nieve o tormenta de arena | Se ven y se oyen, pero los trenes arrancan y frenan igual. Por ahora no se busca tanto realismo |
 
 ## Velocidad
 
@@ -383,8 +439,4 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 ## Abierto
 
-- **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
-- **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
-- **Una vía por encima de otra:** hay puentes sobre el río, pero dos vías que se encuentran solo se pueden cruzar a la misma altura.
-- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
-- **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.
+- **Los demás edificios:** las casetas, los montones y las fábricas siguen siendo de adorno.
