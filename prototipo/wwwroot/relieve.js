@@ -3,7 +3,7 @@ const entre = (v, a, b) => Math.max(a, Math.min(b, v)), suave = (a, b, v) => { v
 
 /** De lo que devuelve Relieve(): una rejilla con su altura en cualquier punto del plano. Null si el mapa es llano. */
 export function leerRelieve(d, paso) {
-  if (!d.length) return null; const [x, y, w, h] = d, a = Float32Array.from(d.slice(4));
+  if (!d[2]) return null; const [x, y, w, h] = d, a = Float32Array.from(d.slice(4));
   const en = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? 0 : a[j * w + i];
   const alto = (px, py) => { const u = px / paso - x, v = py / paso - y, i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j; return i < -1 || j < -1 || i >= w || j >= h ? 0 : (en(i, j) * (1 - s) + en(i + 1, j) * s) * (1 - t) + (en(i, j + 1) * (1 - s) + en(i + 1, j + 1) * s) * t };
   return { x, y, w, h, paso, en, alto, x0: x * paso, y0: y * paso, x1: (x + w - 1) * paso, y1: (y + h - 1) * paso };

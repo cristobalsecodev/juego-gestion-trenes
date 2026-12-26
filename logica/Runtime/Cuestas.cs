@@ -81,7 +81,7 @@ namespace Trenes.Logica
         /// Da una altura a cada zona y pone cerros y hoyos por medio. «Fijos» es lo que se queda a cero: la playa, con la línea general, y la costa.
         /// Las zonas altas quedan todo lo arriba que se puede. Donde hay que atravesar un monte, también se sube hasta él.
         /// </summary>
-        internal static Cuestas Inventar(double k, Trazado.Terreno limites, List<Relieve.Llano> fijos, List<(Relieve.Llano sitio, bool alta)> zonas, List<Monte> montes, bool conMar, ulong semilla)
+        internal static Cuestas Inventar(double k, Trazado.Terreno limites, List<Relieve.Llano> fijos, List<(Relieve.Llano sitio, bool alta)> zonas, List<Monte> montes, bool conMar, ulong semilla, Rio rio = null)
         {
             const double C = Trazado.CeldaM, F = Trazado.SeparacionM; const int margen = 24; const double cada = 450;
             var azar = new Azar(semilla ^ 0xC2B2AE3D27D4EB4Ful); double Suerte(double a, double b) => a + (b - a) * azar.Entre(0, 1000) / 1000.0;
@@ -89,7 +89,7 @@ namespace Trenes.Logica
             var quiere = new List<double>(); double subida = 14 + 60 * k;
             void Poner(Relieve.Llano l, double alto) { r.Rellanos.Add(new Rellano { X = l.X, Y = l.Y, HastaX = l.HastaX, HastaY = l.HastaY }); quiere.Add(alto); }
             void Punto(double x, double y, double alto) { int a = (int)Math.Round(x), b = (int)Math.Round(y); Poner(new Relieve.Llano { X = a, Y = b, HastaX = a, HastaY = b }, alto); }
-            foreach (var l in fijos) Poner(l, 0);
+            foreach (var l in fijos) Poner(l, 0); int suyos = r.Rellanos.Count; if (rio != null) foreach (var p in rio.Puntos) Punto(p.X, p.Y, 0);
             foreach (var (l, alta) in zonas.OrderBy(z => z.alta ? 0 : 1)) Poner(l, subida * (alta ? Suerte(0.7, 1) : Suerte(-0.45, 0.65)));
             foreach (var m in montes) Punto((m.X + m.HastaX) / 2.0, (m.Y + m.HastaY) / 2.0, subida * Suerte(0.4, 1));
             for (double y = limites.FilaMin * F + cada / 2; y < limites.FilaMax * F; y += cada) for (double x = limites.XMin * C + cada / 2; x < limites.XMax * C; x += cada) Punto(x + Suerte(-0.4, 0.4) * cada, y + Suerte(-0.4, 0.4) * cada, subida * Suerte(-0.6, 1));
@@ -97,6 +97,13 @@ namespace Trenes.Logica
             // Lo que puede cambiar la altura de uno a otro, yendo si hace falta por los demás. Así, al fijarlos uno a uno siempre queda alguna que vale para todos.
             int n = r.Rellanos.Count; var puede = new int[n, n]; for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) puede[i, j] = (int)Math.Min(1e6, Lejos(r.Rellanos[i], r.Rellanos[j]) * r.Milesimas / 1000.0);
             for (int q = 0; q < n; q++) for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) if (puede[i, q] + puede[q, j] < puede[i, j]) puede[i, j] = puede[i, q] + puede[q, j];
+            if (rio != null)
+            {
+                // El suelo del río no baja nunca hacia donde viene: sube todo lo que puede, sin prisa.
+                int m = rio.Puntos.Count; double s = 0; var h = new int[m]; for (int i = 0; i < m; i++) { if (i > 0) s += Math.Sqrt(Math.Pow(rio.Puntos[i].X - rio.Puntos[i - 1].X, 2) + Math.Pow(rio.Puntos[i].Y - rio.Puntos[i - 1].Y, 2)); h[i] = (int)Math.Min(subida * 0.7, 0.4 * r.Milesimas / 1000.0 * s); for (int j = 0; j < suyos; j++) h[i] = Math.Min(h[i], puede[suyos + i, j]); }
+                for (bool cambia = true; cambia;) { cambia = false; for (int i = m - 1; i >= 0; i--) for (int j = 0; j < m; j++) { int tope = h[j] + (j > i ? 0 : puede[suyos + i, suyos + j]); if (tope < h[i]) { h[i] = tope; cambia = true; } } }
+                for (int i = 0; i < m; i++) quiere[suyos + i] = h[i];
+            }
             for (int i = 0; i < n; i++)
             {
                 int bajo = -1000000, alto = 1000000; for (int j = 0; j < i; j++) { bajo = Math.Max(bajo, r.Rellanos[j].AltoM - puede[i, j]); alto = Math.Min(alto, r.Rellanos[j].AltoM + puede[i, j]); }

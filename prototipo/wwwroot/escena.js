@@ -6,6 +6,7 @@ import { alto as delSuelo, ponerSuelo, seVe, plegar, losas, inclinacion } from '
 import { crearClima } from './clima.js';
 import { levantarMontes } from './relieve.js';
 import { ajustarCruce } from './cruces.js';
+import { levantarRio, mascaraDeRio, doblarPuente } from './rios.js';
 
 const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
 const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
@@ -126,8 +127,9 @@ export function crearEscena(lienzo) {
     for (const o of [...carteles.children]) { carteles.remove(o); o.geometry.dispose() }
     for (const p of piezas) { const m = nombres[p[8]] && modelos.get(p[0]); if (m) for (const q of m.placas ??= placasDe(m)) { const o = new T.Mesh(new T.PlaneGeometry(q.an, q.al), placa(nombres[p[8]], q.an / q.al)); o.matrixAutoUpdate = false; o.matrix.copy(matriz(p)).multiply(q.m); o.receiveShadow = true; carteles.add(o) } }
   }
-  async function montar(piezas, nombres = {}) {
-    const mia = ++version, modelos = new Map(await Promise.all([...new Set(piezas.map(p => p[0]))].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
+  /** «puentes» son los de piedra, y «trozosDeVia», los trozos rectos de todas las vías: donde van juntas, sus puentes también. */
+  async function montar(piezas, nombres = {}, puentes = [], trozosDeVia = []) {
+    const mia = ++version, modelos = new Map(await Promise.all([...new Set([...piezas.map(p => p[0]), ...puentes.map(p => p.modelo)])].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
     for (const l of lotes) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
     for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
     const antes = maquinas; for (const x of antes.values()) via.remove(x.raiz);
@@ -137,6 +139,12 @@ export function crearEscena(lienzo) {
     for (const p of piezas) {
       const m = p[9] && modelos.get(p[0]); if (!m) continue; const k = p[0] + JSON.stringify(p[9]), suyo = tenia.get(k) ?? ajustarCruce(T, m, ...p[9]); cruces.set(k, suyo); tenia.delete(k);
       const centro = new T.Vector3(p[1], 0, -p[2]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro: subido(centro.clone()) }]));
+    }
+    // Los puentes de piedra tampoco: dependen de la vía que llevan y de las que tienen al lado.
+    for (const p of puentes) {
+      const m = modelos.get(p.modelo), xs = p.linea.map(q => q[0]), zs = p.linea.map(q => -q[1]), [x0, x1, z0, z1] = [Math.min(...xs) - 12, Math.max(...xs) + 12, Math.min(...zs) - 12, Math.max(...zs) + 12]; if (!m) continue;
+      const suyas = trozosDeVia.filter(([a, b, c, d]) => Math.max(a, c) > x0 && Math.min(a, c) < x1 && Math.max(b, d) > z0 && Math.min(b, d) < z1), k = JSON.stringify([p, suyas]), suyo = tenia.get(k) ?? doblarPuente(T, m, p, suyas); cruces.set(k, suyo); tenia.delete(k);
+      const centro = new T.Vector3(suyo.centro[0], 0, suyo.centro[1]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro: subido(centro.clone()) }]));
     }
     for (const m of tenia.values()) for (const e of m.niveles) e?.traverse(o => o.geometry?.dispose());
     for (const [ruta, m] of modelos) {
@@ -263,7 +271,7 @@ export function crearEscena(lienzo) {
       c.strokeStyle = c.fillStyle = tono; c.lineWidth = ancho; c.beginPath(); for (const [a, b, d, e] of vias) { c.moveTo(a, b); c.lineTo(d, e) } c.stroke();
       const m = (ancho - 13) / 2; for (const [a, b, d, e] of huellas) c.fillRect(a - m, b - m, d - a + 2 * m, e - b + 2 * m);
     }
-    mascara.needsUpdate = true;
+    if (rio) { c.fillStyle = '#000'; c.fill(rio.franja(p => p.w + .4)) } mascara.needsUpdate = true;
     const todas = [...huellas, ...otras], lejos = (x, z) => todas.every(([a, b, d, e]) => x < a - 7 || x > d + 7 || z < b - 7 || z > e + 7) && vias.every(([a, b, d, e]) => { const dx = d - a, dz = e - b, u = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - u * dx, z - b - u * dz) > 14 });
     arboles.forEach((o, i) => { const si = !o.nunca && (!o.dentro || lejos(o.x, o.z)); troncos.setMatrixAt(i, si ? o.tronco : NADA); o.copas.forEach((m, k) => copas.setMatrixAt(i * 6 + k, si ? m : NADA)) });
     if (copasPino) { pinos.forEach((o, i) => copasPino.setMatrixAt(i, lejos(o.x, o.z) ? o.m : NADA)); copasPino.instanceMatrix.needsUpdate = true }
@@ -274,13 +282,22 @@ export function crearEscena(lienzo) {
   /** Un abeto de pocas caras, con su tronco. De ellos hay cientos. */
   const abeto = (() => { const p = []; const cono = (r, y0, y1, n) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI; p.push(r * Math.sin(a), y0, r * Math.cos(a), r * Math.sin(b), y0, r * Math.cos(b), 0, y1, 0) } }; cono(.025, 0, .9, 4); cono(.23, .14, .62, 8); cono(.17, .4, .84, 8); cono(.1, .66, 1, 7); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g })();
   /** «mundo», si lo hay: cómo sube y baja el suelo, dónde está el mar (-1 arriba del plano, 1 abajo), los trozos de suelo [color, x0, z0, x1, z1, borde] y los árboles de sus bosques. */
-  let relieve = null, montes = null;
+  let relieve = null, montes = null, rio = null, cauce = null, mRio = null, tapaRio = null;
   const altura = (x, z) => relieve ? relieve.alto(x, z) : 0, mMonte = clima.vestir(new T.MeshStandardMaterial({ map: mHierba.map, vertexColors: true, roughness: 1 })), mPiedra = clima.vestir(new T.MeshStandardMaterial({ color: '#a59b89', map: grano, roughness: 1 })), mTecho = clima.vestir(new T.MeshStandardMaterial({ color: '#626b3c', roughness: 1 }));
+  // Lo que lleva el modelo del río. El agua corre cuando hay algo moviéndose en la escena.
+  const delRio = {}, texturaDeRio = n => { const t = textura(n + '_Color', true); return { map: t, normalMap: textura(n + '_Normal') } };
+  const materialDeRio = n => delRio[n] ??= n === 'M_Suelo_Rio' ? mRio = new T.MeshStandardMaterial({ ...texturaDeRio('Suelo_Rio'), color: '#b9d3d3', roughness: .16, metalness: .1, vertexColors: true }) : clima.vestir(new T.MeshStandardMaterial({ ...texturaDeRio(n.slice(2)), roughness: 1, vertexColors: true }));
+  /** El suelo se abre donde está el valle del río, y el río se pone debajo. */
+  function correrRio(limites, mar) {
+    cauce?.quitar(); cauce = null; tapaRio?.dispose(); tapaRio = rio ? mascaraDeRio(T, rio) : null; const mio = rio;
+    for (const m of [mHierba, mArena]) { if (!m.alphaMap !== !tapaRio) m.needsUpdate = true; m.alphaMap = tapaRio; m.alphaTest = tapaRio ? .5 : 0 }
+    if (rio) cargar('modelos/agua/rios/Rio').then(m => { if (!m || rio !== mio) return; cauce = levantarRio(T, rio, m, { suelo: { alto: delSuelo, inclinacion }, mar, material: materialDeRio, mLadera: mMonte, limites }); escena.add(cauce.grupo); sucio = true });
+  }
   /** El terreno que sube, con lo que le abren las vías. «fuera» y «dentro» son los trozos a la luz y los que van en túnel. */
   function levantar(fuera, dentro) { montes?.quitar(); montes = null; if (relieve) { montes = levantarMontes(T, relieve, fuera, dentro, mMonte, mPiedra, mTecho, inclinacion); escena.add(montes.grupo) } sucio = true }
   function terreno(t, celda, fosos, mundo) {   // el puente giratorio necesita un agujero en el suelo
     for (const o of [...suelo.children]) { suelo.remove(o); o.geometry.dispose() }
-    relieve = mundo?.relieve ?? null; const cuestas = mundo?.cuestas ?? null; ponerSuelo(cuestas);
+    relieve = mundo?.relieve ?? null; rio = mundo?.rio ?? null; const cuestas = mundo?.cuestas ?? null; ponerSuelo(cuestas);
     const x0 = t.x_min * celda - 20, x1 = t.x_max * celda + 330, z0 = t.fila_min * FILA - 18, z1 = t.fila_max * FILA + 18, tender = (g, m, y) => { const o = new T.Mesh(g, m); o.rotation.x = Math.PI / 2; o.position.y = y; m.side = T.BackSide; o.receiveShadow = true; suelo.add(o) }, plano = (s, m, y) => tender(plegar(new T.ShapeGeometry(s, 40)), m, y);
     zona = { x0, z0, x1, z1 }; mascara.repeat.set(1 / (x1 - x0), 1 / (z1 - z0)); mascara.offset.set(-x0 / (x1 - x0), -z0 / (z1 - z0));
     const mar = mundo?.mar ?? 0, costa = mar > 0 ? t.fila_max * FILA + mundo.orilla : t.fila_min * FILA - (mundo?.orilla ?? 0);
@@ -288,10 +305,12 @@ export function crearEscena(lienzo) {
       if (cuestas) for (const g of losas(...c, fosos)) tender(g, m, y); else { const s = rect(...c); for (const [x, z, R] of fosos) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); s.holes.push(c) } plano(s, m, y) }
     for (const [color, a, b, d, e, borde] of mundo?.suelos ?? []) { const encima = color === '#6e6f70' || color === '#a58f68', s = new T.Shape(borde.map(p => new T.Vector2(...p))); for (const [x, z, R] of fosos) if (x > a + R && x < d - R && z > b + R && z < e - R) { const c = new T.Path(); c.absarc(x, z, R, 0, Math.PI * 2, true); s.holes.push(c) } plano(s, mSuelos[color] ??= clima.vestir(new T.MeshStandardMaterial({ color, map: grano, roughness: 1, polygonOffset: true, polygonOffsetFactor: encima ? .5 : 1, polygonOffsetUnits: encima ? 1 : 2 })), encima ? -.713 : -.716) }   // el asfalto y la tierra van encima de los demás suelos
     if (mar) {
-      plano(rect(x0 - 9000, mar > 0 ? costa - 40 : costa - 9000, x1 + 9000, mar > 0 ? costa + 9000 : costa + 40), mMar, -3.2);
-      const [m0, m1] = mundo.muelle ?? [x0, x0]; for (const [a, b] of [[x0 - 9000, m0], [m1, x1 + 9000]]) { const g = new T.PlaneGeometry(b - a, 20), q = g.attributes.position; for (let i = 0; i < 4; i++) q.setXYZ(i, i % 2 ? b : a, i < 2 ? -.7 : -4.2, costa + mar * (i < 2 ? -1 : 19)); g.computeVertexNormals(); const o = new T.Mesh(g, mArena); o.receiveShadow = true; suelo.add(o) }
+      const [m0, m1] = mundo.muelle ?? [x0, x0], agua = (a, b, dentro) => plano(rect(a, mar > 0 ? costa - dentro : costa - 9000, b, mar > 0 ? costa + 9000 : costa + dentro), mMar, -3.2);
+      if (rio) { agua(x0 - 9000, m0, 0); if (m1 > m0) agua(m0, m1, 40); agua(m1, x1 + 9000, 0) } else agua(x0 - 9000, x1 + 9000, 40);      // con río, empieza donde él acaba
+      for (const [a, b] of [[x0 - 9000, m0], [m1, x1 + 9000]]) { const g = new T.PlaneGeometry(b - a, 20), q = g.attributes.position; for (let i = 0; i < 4; i++) q.setXYZ(i, i % 2 ? b : a, i < 2 ? -.7 : -4.2, costa + mar * (i < 2 ? -1 : 19)); g.computeVertexNormals(); for (let i = 0; i < 4; i++) g.attributes.uv.setXY(i, q.getX(i), q.getZ(i)); const o = new T.Mesh(g, mArena); o.receiveShadow = true; suelo.add(o) }
     }
-    const enMundo = (x, z) => mundo && ((mar > 0 && z > costa - 6) || (mar < 0 && z < costa + 6) || mundo.suelos.some(([, a, b, d, e]) => x > a - 4 && x < d + 4 && z > b - 4 && z < e + 4));
+    correrRio(zona, mar ? { lado: mar, costa } : null);
+    const enMundo = (x, z) => mundo && (rio?.dentro(x, z, 5) || (mar > 0 && z > costa - 6) || (mar < 0 && z < costa + 6) || mundo.suelos.some(([, a, b, d, e]) => x > a - 4 && x < d + 4 && z > b - 4 && z < e + 4));
     const a = azar('arboles'), n = Math.round((tactil ? 200 : 520) * (mundo ? Math.min(1.5, Math.max(1, (x1 - x0) * (z1 - z0) / 4e6)) : 1)), copa = new T.IcosahedronGeometry(1, 2), pos = copa.attributes.position; for (let i = 0; i < pos.count; i++) { const k = 1 + .16 * Math.sin(pos.getX(i) * 9 + pos.getY(i) * 7) * Math.cos(pos.getZ(i) * 8); pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k) } for (let i = 0; i < pos.count; i++) { V3.fromBufferAttribute(pos, i).normalize(); copa.attributes.normal.setXYZ(i, V3.x, V3.y, V3.z) }
     const hojas = manchas(['#8f9c70', '#5f6f42', '#c3cf9a', '#4c5a36', '#a9b880', '#738354'], 5200, .34, 'hojas', 7), col = new T.Color(); copas = new T.InstancedMesh(copa, clima.vestir(new T.MeshStandardMaterial({ map: hojas, bumpMap: hojas, bumpScale: 2, roughness: 1 })), n * 6); troncos = new T.InstancedMesh(new T.CylinderGeometry(.16, .28, 1, 6), new T.MeshStandardMaterial({ color: '#5b4a38', roughness: 1 }), n);
     // La mayoría están dentro del terreno, en bosquecillos, y se quitan donde se construye.
@@ -466,7 +485,7 @@ export function crearEscena(lienzo) {
     for (const k in desvios) { const d = desvios[k]; if (d.u !== d.meta) { d.u = d.meta > d.u ? Math.min(1, d.u + dt / .8) : Math.max(0, d.u - dt / .8); moverAgujas(d); sucio = true } }
     const piso = delSuelo(camara.position.x, camara.position.z); if (montes) clima.bajoTecho(!!fija && montes.dentro(camara.position.x, camara.position.y - piso, camara.position.z)); else clima.bajoTecho(false);
     if (clima.pasar(dt, camara, fija, piso)) sucio = true;
-    if (!sucio) return; sucio = false;
+    if (!sucio) return; sucio = false; if (cauce && mRio) { mRio.map.offset.x = mRio.normalMap.offset.x = (mRio.map.offset.x - dt * .2) % 1 }
     cono.setFromProjectionMatrix(M.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)); const ojo = camara.position, lejos = p => subido(V3.copy(p)).distanceTo(ojo), corte = [38 * CERCA, 150 * CERCA];
     const elegir = (l, d, k = 1) => { let n = d < corte[0] * k ? 0 : d < corte[1] * k ? 1 : 2; while (n < 2 && !l[n]) n++; while (n > 0 && !l[n]) n--; return n };
     if (reagrupar) {

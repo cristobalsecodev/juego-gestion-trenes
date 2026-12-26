@@ -25,6 +25,21 @@ namespace Trenes.Logica
     }
 
     /// <summary>
+    /// Un puente por el que pasa una vía: varios vanos iguales, uno detrás de otro. Los de arcos se doblan con la vía. Los metálicos van siempre en
+    /// recta, sobre un estribo en cada extremo y una pila entre vano y vano.
+    /// </summary>
+    public sealed class PuenteMontado
+    {
+        public string Modelo;
+        public bool Metalico;
+        public int Vanos;
+        /// <summary>Lo que mide cada vano, y lo que mide su modelo.</summary>
+        public double VanoM, ModeloM;
+        /// <summary>Por dónde va la vía, a trozos iguales, de un extremo a otro del puente.</summary>
+        public IReadOnlyList<Postura> Linea;
+    }
+
+    /// <summary>
     /// Convierte la cuadrícula en piezas 3D: qué desvío, curva o travesía va en cada punto, los módulos rectos que llenan
     /// lo demás, los cruces, la catenaria y los edificios. Cómo encajan está en docs/contrato_modelos.md.
     /// </summary>
@@ -37,7 +52,7 @@ namespace Trenes.Logica
         /// <summary>Lo que se ve de la línea general más allá del terreno.</summary>
         public const int CeldasDeLinea = 22;
 
-        public static List<PiezaMontada> Todo(Trazado t) => Via(t).Concat(Catenaria(t)).Concat(Objetos(t)).ToList();
+        public static List<PiezaMontada> Todo(Trazado t) => Via(t).Concat(Catenaria(t)).Concat(Objetos(t)).Concat(PuentesMetalicos(t)).ToList();
 
         public static List<PiezaMontada> Objetos(Trazado t) =>
             t.Objetos.SelectMany(o => new[] { new PiezaMontada { Modelo = t.Ficha(o).Modelo, Postura = EnPunto(o.X, o.Fila, o.Girado ? 270 : 90), Objeto = o } }.Concat(Anden(t, o))).ToList();
@@ -240,6 +255,63 @@ namespace Trenes.Logica
             return r;
         }
 
+        // ---- puentes
+
+        const double VanoMetalicoM = 36, VanoArcoBajoM = 12, VanoArcoAltoM = 18;
+        // Hasta dónde llegan las pilas de cada uno, contado desde el suelo de antes del valle.
+        const double PilaMetalicaM = 7.5, PilaBajaM = 10.5;
+        /// <summary>Lo que tiene que haber libre a cada lado del eje para que quepa uno metálico.</summary>
+        const double LadoMetalicoM = 7.5;
+
+        /// <summary>
+        /// Los puentes que hacen falta. Donde el valle es estrecho y poco hondo y la vía va recta y sola, uno metálico. Si no, de arcos, que se
+        /// doblan y se juntan con los de al lado: así también puede haber curvas, desvíos y varias vías encima.
+        /// </summary>
+        public static List<PuenteMontado> Puentes(Trazado t)
+        {
+            var r = new List<PuenteMontado>(); var rio = t.Relieve?.Rio; if (rio == null) return r;
+            foreach (var v in t.Compilar().Tramos)
+            {
+                var suyos = t.Puentes(v); if (suyos.Count == 0) continue; var eje = new Eje(v.Piezas.SelectMany(p => p.Esquinas).Select(e => (e.x, -e.y)));
+                foreach (var (desde, hasta) in suyos)
+                {
+                    double largo = hasta - desde, medio = (desde + hasta) / 2, hondo = 0; for (int i = 0; i <= 20; i++) { var p = eje.En(desde + largo * i / 20); hondo = Math.Max(hondo, rio.Hondo(p.X, -p.Z)); }
+                    int n = Math.Max(1, (int)Math.Ceiling((largo - 9) / VanoMetalicoM)); double a = medio - n * VanoMetalicoM / 2, b = medio + n * VanoMetalicoM / 2;
+                    if (n <= 2 && hondo <= PilaMetalicaM && a > 0 && b < v.LongitudM && Solo(v, eje, a, b)) { r.Add(new PuenteMontado { Modelo = Estacion + "Puente_Celosia_1", Metalico = true, Vanos = n, VanoM = VanoMetalicoM, ModeloM = VanoMetalicoM, Linea = Linea(eje, a, b) }); continue; }
+                    bool bajo = hondo <= PilaBajaM; double vano = bajo ? VanoArcoBajoM : VanoArcoAltoM; n = Math.Max(1, (int)Math.Round(largo / vano));
+                    r.Add(new PuenteMontado { Modelo = bajo ? Estacion + "Viaducto_1" : "modelos/escenario/obras/Viaducto_Alto_1", Vanos = n, VanoM = largo / n, ModeloM = vano, Linea = Linea(eje, desde, hasta) });
+                }
+            }
+            return r;
+
+            IReadOnlyList<Postura> Linea(Eje eje, double a, double b) { int n = Math.Max(1, (int)Math.Ceiling((b - a) / 3)); return Enumerable.Range(0, n + 1).Select(i => eje.En(a + (b - a) * i / n)).ToList(); }
+            // Si en ese trozo la vía va recta y no hay ninguna otra cerca.
+            bool Solo(Tramo v, Eje eje, double a, double b)
+            {
+                var p = eje.En(a); if (Math.Abs(p.Relativa(eje.En(b)).derecha) > 0.01 || Math.Abs(Postura.Normal(eje.En(b).Rumbo - p.Rumbo)) > 0.01) return false;
+                var mios = new HashSet<Pieza>(v.Piezas);
+                foreach (var (q, w) in Segmentos(t.Piezas.Where(z => !mios.Contains(z))))
+                {
+                    var i = p.Relativa(new Postura(q.x, -q.y, 0)); var j = p.Relativa(new Postura(w.x, -w.y, 0)); double x0 = i.derecha, y0 = i.avance, x1 = j.derecha, y1 = j.avance, u0 = 0, u1 = 1;
+                    bool Corta(double de, double a1, double min, double max) { if (Math.Abs(a1 - de) < 1e-9) return de >= min && de <= max; double m = (min - de) / (a1 - de), k = (max - de) / (a1 - de); u0 = Math.Max(u0, Math.Min(m, k)); u1 = Math.Min(u1, Math.Max(m, k)); return u0 <= u1; }
+                    if (Corta(x0, x1, -LadoMetalicoM, LadoMetalicoM) && Corta(y0, y1, 0, b - a)) return false;
+                }
+                return true;
+            }
+        }
+
+        /// <summary>Las piezas de los puentes metálicos: los vanos, un estribo en cada extremo y las pilas de en medio.</summary>
+        public static List<PiezaMontada> PuentesMetalicos(Trazado t)
+        {
+            var r = new List<PiezaMontada>(); void Poner(string modelo, Postura p) => r.Add(new PiezaMontada { Modelo = Estacion + modelo, Postura = p });
+            foreach (var m in Puentes(t).Where(m => m.Metalico))
+            {
+                var a = m.Linea[0]; Poner("Estribo_1", a); Poner("Estribo_1", a.Mover(0, m.Vanos * m.VanoM, 180));
+                for (int i = 0; i < m.Vanos; i++) { r.Add(new PiezaMontada { Modelo = m.Modelo, Postura = a.Mover(0, i * m.VanoM) }); if (i > 0) Poner("Pila_1", a.Mover(0, i * m.VanoM)); }
+            }
+            return r;
+        }
+
         // ---- catenaria
 
         const double HiloM = 5.3, DescentradoM = 0.2, PosteM = 3.2;
@@ -252,7 +324,7 @@ namespace Trenes.Logica
         public static List<PiezaMontada> Catenaria(Trazado original)
         {
             var t = original.ConLinea(CeldasDeLinea); var uniones = t.Uniones(); var hilo = t.Piezas.Where(p => p.Curva == null && t.Electrificada(p)).ToList(); var vias = t.Piezas.Where(p => p.Curva == null).ToList();
-            var r = CatenariaDeCurvas(t, uniones); if (hilo.Count == 0) return r;
+            var metalicos = Puentes(original).Where(p => p.Metalico).ToList(); var r = CatenariaDeCurvas(t, uniones, metalicos); if (hilo.Count == 0) return r;
             var finales = new HashSet<int>();       // donde empieza o acaba el hilo de alguna vía
             bool Sigue(Trazado.Punta p) => !p.DeCurva && t.Electrificada(p.Pieza);
             foreach (var p in hilo) { if (!uniones[p.Inicio].Izquierda.Any(Sigue)) finales.Add(p.X); if (!uniones[p.Fin].Derecha.Any(Sigue)) finales.Add(p.FinX); }
@@ -268,7 +340,7 @@ namespace Trenes.Logica
                 return (px + (hilo.Any(p => p.X == x) ? 2.5 : -2.5), pz);
             }
             // Una curva que cruza puede pasar justo por donde va un poste. Entonces va al otro lado o, si tampoco cabe, el hilo sigue hasta el siguiente.
-            var curvas = Segmentos(t.Piezas.Where(p => p.Curva != null)); bool Cabe(Postura p) => Libre(curvas, p);
+            var curvas = Segmentos(t.Piezas.Where(p => p.Curva != null)); bool Cabe(Postura p) => Libre(curvas, p) && !EnMetalico(metalicos, p);
             double Lado(int columna) => columna % 2 == 0 ? DescentradoM : -DescentradoM;   // en zigzag, hacia abajo y hacia arriba
 
             for (int k = 0; k < columnas.Count; k++)
@@ -313,14 +385,17 @@ namespace Trenes.Logica
             return Math.Abs(p.X - s.a.x - u * dx) + Math.Abs(-p.Z - s.a.y - u * dy) < 2.4;
         });
 
+        // Un puente metálico tiene sus vigas donde iría el poste: el hilo pasa por dentro sin él.
+        static bool EnMetalico(List<PuenteMontado> metalicos, Postura p) => metalicos.Any(m => m.Linea[0].Relativa(p) is var (derecha, avance, _) && Math.Abs(derecha) < 5 && avance > -1.5 && avance < m.Vanos * m.VanoM + 1.5);
+
         /// <summary>Lo que puede medir un vano: en recta y en un arco de 190 m.</summary>
         const double VanoRectaM = 40.5, VanoArcoM = 25;
 
         // Las curvas llevan sus propios postes, a un lado de la vía, y el hilo va recto de uno a otro.
-        static List<PiezaMontada> CatenariaDeCurvas(Trazado t, Dictionary<(int x, int fila), Trazado.Union> uniones)
+        static List<PiezaMontada> CatenariaDeCurvas(Trazado t, Dictionary<(int x, int fila), Trazado.Union> uniones, List<PuenteMontado> metalicos)
         {
             var r = new List<PiezaMontada>(); var con = t.Curvas.Where(t.Electrificada).OrderBy(p => p.Curva.Clave, StringComparer.Ordinal).ToList(); if (con.Count == 0) return r;
-            var segmentos = Segmentos(t.Piezas); bool Libre(Postura p) => Montaje.Libre(segmentos, p);
+            var segmentos = Segmentos(t.Piezas); bool Libre(Postura p) => Montaje.Libre(segmentos, p) && !EnMetalico(metalicos, p);
             var puestos = new HashSet<(int, int)>();        // los puntos donde se juntan dos curvas llevan un solo poste
             foreach (var pieza in con)
             {

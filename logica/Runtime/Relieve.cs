@@ -29,6 +29,8 @@ namespace Trenes.Logica
         public List<Puerto> Puertos = new List<Puerto>();
         /// <summary>Lo que sube y baja el suelo por el que van las vías. Null en los mundos de antes de que lo hubiera: son llanos.</summary>
         public Cuestas Cuestas;
+        /// <summary>El río que lo cruza, si lo hay.</summary>
+        public Rio Rio;
         /// <summary>Metros sobre la playa a los que está el suelo, y con él la vía, en un punto del plano.</summary>
         public double Suelo(double x, double y) => Cuestas?.Altura(x, y) ?? 0;
 
@@ -162,14 +164,15 @@ namespace Trenes.Logica
         /// Pone montes alrededor de lo que tiene que quedar llano. Los primeros se atraviesan en el camino recto de la playa a cada zona.
         /// A todas se puede llegar también rodeando, sin ningún túnel. Con la misma semilla, al subir lo escarpado crecen los mismos montes.
         /// </summary>
-        internal static Relieve Inventar(int escarpado, Trazado.Terreno limites, (int x0, int y0, int x1, int y1) playa, (int x, int fila) punta, List<Zona> zonas, int mar, ulong semilla, Func<Zona, bool> alta = null)
+        internal static Relieve Inventar(int escarpado, Trazado.Terreno limites, (int x0, int y0, int x1, int y1) playa, (int x, int fila) punta, List<Zona> zonas, int mar, ulong semilla, Func<Zona, bool> alta = null, bool rio = false)
         {
-            escarpado = Math.Max(0, Math.Min(100, escarpado)); if (escarpado == 0) return null;
+            escarpado = Math.Max(0, Math.Min(100, escarpado)); if (escarpado == 0 && !rio) return null;
             const double C = Trazado.CeldaM, F = Trazado.SeparacionM; const int lejos = 100000;
             var azar = new Azar(semilla ^ 0x9E3779B97F4A7C15ul); var r = new Relieve { Escarpado = escarpado, Grano = azar.Entre(1, 1000000) }; double k = escarpado / 100.0;
             Llano Rect(double x0, double y0, double x1, double y1) => new Llano { X = (int)Math.Round(x0), Y = (int)Math.Round(y0), HastaX = (int)Math.Round(x1), HastaY = (int)Math.Round(y1) };
             var laPlaya = Rect(playa.x0 * C, playa.y0 * F, lejos, playa.y1 * F); r.Llanos.Add(laPlaya); var suyas = zonas.Select(z => Rect(z.X * C, z.Fila * F, z.HastaX * C, z.HastaFila * F)).ToList(); r.Llanos.AddRange(suyas);
             if (mar != 0) r.Llanos.Add(mar > 0 ? Rect(-lejos, limites.FilaMax * F - 40, lejos, lejos) : Rect(-lejos, -lejos, lejos, limites.FilaMin * F + 40));
+            if (escarpado == 0) { r.Rio = Rio.Inventar(0, limites, laPlaya, suyas, mar, semilla, (x, y) => 0); r.Rio?.Ahondar(mar != 0, p => 0); return r.Rio == null ? null : r; }
             double Suerte(double a, double b) => a + (b - a) * azar.Entre(0, 1000) / 1000.0;
             void Poner(double x, double y, double angulo, double medioLargo, double ancho, double alto)
             {
@@ -191,10 +194,17 @@ namespace Trenes.Logica
                 double x = Suerte(limites.XMin * C, limites.XMax * C), y = Suerte(limites.FilaMin * F, limites.FilaMax * F), giro = Suerte(0, Math.PI), largo = Suerte(40, 260), ancho = Suerte(0.6, 1.2), alto = Suerte(0.5, 1.1);
                 if (i < estos) Poner(x, y, giro, largo * (0.5 + 0.5 * k), (80 + 120 * k) * ancho, (10 + 100 * k) * alto);
             }
-            r.AbrirPaso(limites, suyas);
+            r.AbrirPaso(limites, suyas); if (rio) r.Correr(Rio.Inventar(k, limites, laPlaya, suyas, mar, semilla, r.Altura));
             // De lo que se guarda alrededor de la playa, solo se queda a nivel lo que está cerca de sus vías.
             var fijos = r.Llanos.Where(l => !suyas.Contains(l) && l != laPlaya).ToList(); fijos.Insert(0, new Llano { X = laPlaya.X + 100, Y = laPlaya.Y + 30, HastaX = laPlaya.HastaX, HastaY = laPlaya.HastaY - 30 });
-            r.Cuestas = Cuestas.Inventar(k, limites, fijos, zonas.Select((z, i) => (suyas[i], alta != null && alta(z))).ToList(), r.Montes.Take(cerradas).ToList(), mar != 0, semilla); return r;
+            r.Cuestas = Cuestas.Inventar(k, limites, fijos, zonas.Select((z, i) => (suyas[i], alta != null && alta(z))).ToList(), r.Montes.Take(cerradas).ToList(), mar != 0, semilla, r.Rio); r.Rio?.Ahondar(mar != 0, p => r.Suelo(p.X, p.Y)); return r;
+        }
+
+        // El río se abre paso entre los montes, como los puertos.
+        void Correr(Rio rio)
+        {
+            Rio = rio; if (rio == null) return;
+            for (int i = 0; i + 1 < rio.Puntos.Count; i += 2) { var (a, b) = (rio.Puntos[i], rio.Puntos[Math.Min(i + 2, rio.Puntos.Count - 1)]); var trozo = new Puerto { X = a.X, Y = a.Y, HastaX = b.X, HastaY = b.Y }; Puertos.Add(trozo); if (Montes.Count > 0) Abrir(Alturas(), trozo); }
         }
 
         // Si los montes cierran del todo el camino a una zona, se abre un puerto por donde menos cuesta.

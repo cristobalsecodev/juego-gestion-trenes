@@ -64,9 +64,9 @@ namespace Trenes.Logica
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
         /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
-        /// cuántos montes hay por medio, lo altos que son y lo empinadas que son las cuestas. No cambia dónde caen las zonas. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
+        /// cuántos montes hay por medio, lo altos que son y lo empinadas que son las cuestas. No cambia dónde caen las zonas, ni tampoco que haya río. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
         /// </summary>
-        public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, int escarpado = 0)
+        public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, int escarpado = 0, bool rio = false)
         {
             var fichas = zonas.GroupBy(z => z).SelectMany(g => Enumerable.Repeat(cat.Mundo.Zona(g.Key), cat.Mundo.Zona(g.Key).Viajeros ? g.Count() : 1)).ToList(); var t = cat.Mundo.Tamanos.First(x => x.Id == tamano);
             if (fichas.Count > t.Zonas) throw new ArgumentException($"En un mapa {t.Nombre.ToLowerInvariant()} caben {t.Zonas} zonas");
@@ -102,7 +102,7 @@ namespace Trenes.Logica
                 }
                 if (m.Zonas.Count != fichas.Count) continue;
                 var punta = piezas.Where(p => p.Fila == playa.Salida.Fila && p.FinFila == p.Fila).OrderBy(p => p.X).First();
-                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla, z => cat.Mundo.Zona(z.Tipo).Alta);
+                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla, z => cat.Mundo.Zona(z.Tipo).Alta, rio);
                 return (m, playa.EnMundo(limites, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
             }
             throw new InvalidOperationException("No se ha encontrado sitio para las zonas");

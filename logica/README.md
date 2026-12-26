@@ -19,6 +19,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Trazado.cs` | La forma de las vías en una cuadrícula y los edificios, y cómo cambiarlos: tender, quitar, electrificar, poner, dar nombre |
 | `Runtime/Mundo.cs` | Inventa el mapa con las zonas elegidas, y dice qué da y qué necesita cada una |
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
+| `Runtime/Rio.cs` | El río: por dónde pasa, qué hondo es su valle y qué parte de una vía va por un puente |
 | `Runtime/Cuestas.cs` | El suelo que sube y baja: a qué altura está cada punto del mapa y, con eso, cada vía |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Cruce.cs` | Dónde se cruzan dos vías, con qué ángulo y qué vehículos están encima |
@@ -99,12 +100,14 @@ En un mundo escarpado las vías suben y bajan. Todo lo que sale para dibujar va 
 double alto = mundo.Relieve?.Suelo(x, y) ?? 0;                              // metros sobre la playa; null si el mapa es llano
 float[] perfil = partida.Trazado.Perfil(obra.Piezas);                       // la altura de una vía, a trozos iguales; null si es llana
 double cuesta = partida.Patio.CuestaMilesimas;                              // la del tren que se conduce, positiva si sube
+var puentes = partida.Trazado.Puentes(obra.Piezas);                         // desde qué metro hasta qué metro va por un puente
 ```
 
 Para dibujar:
 
 ```csharp
 foreach (var pieza in Montaje.Todo(partida.Trazado)) { }              // modelo, sitio, giro y cuánto se estira. Un cruce trae además por dónde van sus dos vías (Una y Otra)
+foreach (var puente in Montaje.Puentes(partida.Trazado)) { }           // los de piedra no salen en Todo: se doblan por su Linea. Los de hierro sí salen, pieza a pieza
 foreach (var corte in partida.Patio.Cortes)
     foreach (var (vehiculo, cuerpos) in partida.Posturas(corte)) { }   // cada modelo y sus bogies
 var cargas = Colocacion.Cargas(vagon, catalogo);                      // respecto al nodo Carga del vagón

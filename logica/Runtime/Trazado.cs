@@ -285,6 +285,11 @@ namespace Trenes.Logica
         /// <summary>Los metros de túnel de unas piezas seguidas.</summary>
         public double MetrosDeTunel(IReadOnlyList<Pieza> piezas) => Relieve == null || piezas.Count == 0 ? 0 : Relieve.Tuneles(piezas).Sum(x => x.hasta - x.desde);
 
+        /// <summary>Por dónde va sobre un puente una vía, en metros desde su extremo A.</summary>
+        public List<(double desde, double hasta)> Puentes(Tramo t) => Puentes(t.Piezas);
+        /// <summary>Lo mismo de unas piezas seguidas.</summary>
+        public List<(double desde, double hasta)> Puentes(IReadOnlyList<Pieza> piezas) => Relieve?.Rio == null || piezas.Count == 0 ? new List<(double, double)>() : Relieve.Rio.Puentes(piezas);
+
         /// <summary>A qué altura va una vía, a trozos iguales de su principio a su fin. Null si va toda a la de la playa.</summary>
         public float[] Perfil(IReadOnlyList<Pieza> piezas) => piezas.Count == 0 ? null : Relieve?.Cuestas?.Perfil(piezas);
 
@@ -496,6 +501,7 @@ namespace Trenes.Logica
             foreach (var (x0, y0, x1, y1) in mia)
                 if (x0 < Limites.XMin * CeldaM - AlrededorM || x1 > Limites.XMax * CeldaM + AlrededorM || y0 < Limites.FilaMin * SeparacionM - AlrededorM || y1 > Limites.FilaMax * SeparacionM + AlrededorM) return $"{f.Nombre}: se sale del terreno";
             if (Relieve != null && mia.Any(r => Relieve.HayMonte(r.x0, r.y0, r.x1, r.y1))) return $"{f.Nombre}: ahí hay un monte";
+            if (Relieve?.Rio != null && mia.Any(r => Relieve.Rio.Toca(r.x0, r.y0, r.x1, r.y1))) return $"{f.Nombre}: por ahí pasa el río";
             // Lo que está lejos se descarta antes de medir: hay miles de piezas.
             double lejos = f.RadioM.HasValue ? CeldaM : GaliboM, ix = mia.Min(r => r.x0) - lejos, dx = mia.Max(r => r.x1) + lejos, iy = mia.Min(r => r.y0) - lejos, dy = mia.Max(r => r.y1) + lejos;
             foreach (var p in piezas.Keys)
@@ -564,7 +570,7 @@ namespace Trenes.Logica
             double Modulos(double m) => ModuloAndenM * Math.Max(0, Math.Floor((m - RampaAndenM) / ModuloAndenM + 1e-6)); double atras = -Modulos(-desde), delante = Modulos(hasta);
             if (Relieve != null)
             {
-                bool Monte(double a, double b) { double p = cx + s * a, q = cx + s * b, y0 = cy + s * BordeAndenM, y1 = cy + s * FondoAndenM; return Relieve.HayMonte(Math.Min(p, q), Math.Min(y0, y1), Math.Max(p, q), Math.Max(y0, y1)); }
+                bool Monte(double a, double b) { double p = cx + s * a, q = cx + s * b, y0 = cy + s * BordeAndenM, y1 = cy + s * FondoAndenM; (p, q, y0, y1) = (Math.Min(p, q), Math.Max(p, q), Math.Min(y0, y1), Math.Max(y0, y1)); return Relieve.HayMonte(p, y0, q, y1) || (Relieve.Rio != null && Relieve.Rio.Toca(p, y0, q, y1)); }
                 while (delante > 0 && Monte(0, delante + RampaAndenM)) delante -= ModuloAndenM; while (atras < 0 && Monte(atras - RampaAndenM, 0)) atras += ModuloAndenM;
             }
             return delante - atras < 2 * ModuloAndenM ? ((double, double)?)null : (atras, delante);
