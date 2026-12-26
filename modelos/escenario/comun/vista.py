@@ -78,7 +78,7 @@ class Playa(Vista):
     def tren(s, x, y, coches, lv=0):
         """fila de vehiculos en una via recta (x), el primero con el extremo de delante en y + algo; cada uno detras del anterior hacia -y. coches: [(tipo/ficha, {carga: [(ruta, posicion, altura)]})]"""
         for c in coches:
-            n, cargas = c if isinstance(c, tuple) else (c, ()); f = json.load(open(f'{RAIZ}/datos/{n}.json')); L = f['longitud_m']; mit = f.get('mitades')
+            n, cargas = c if isinstance(c, tuple) else (c, ()); f = json.load(open(f'{RAIZ}/datos/{n}.json')); L = f['longitud_m']; mit = f.get('mitades') or f.get('secciones')
             for m in mit or [{'centro_m': 0, 'girado': False}]:
                 o = s.pon(f"{f['modelo']}_LOD{lv}", x, y-L/2-m['centro_m'], 180 if m['girado'] else 0); piezas = s.piezas
                 for ruta, py, pz in cargas: s.pon(f'modelos/cargas/{ruta}_LOD{lv}', 0, py, 0, pz, padre=piezas['Carga'])
