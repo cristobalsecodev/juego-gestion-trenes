@@ -23,6 +23,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Cuestas.cs` | El suelo que sube y baja: a qué altura está cada punto del mapa y, con eso, cada vía |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Cruce.cs` | Dónde se cruzan dos vías, con qué ángulo y qué vehículos están encima |
+| `Runtime/Alzado.cs` | Los pasos elevados: qué altura tiene cada curva que pasa por encima de otras vías |
 | `Runtime/Corte.cs` | Vehículos enganchados y el trozo de vía que ocupan |
 | `Runtime/Patio.cs` | Conducir, cambiar agujas, enganchar, desenganchar y chocar |
 | `Runtime/Marcha.cs` | Los mandos de cada locomotora que se mueve y el camino que tiene reservado |
@@ -98,7 +99,7 @@ En un mundo escarpado las vías suben y bajan. Todo lo que sale para dibujar va 
 
 ```csharp
 double alto = mundo.Relieve?.Suelo(x, y) ?? 0;                              // metros sobre la playa; null si el mapa es llano
-float[] perfil = partida.Trazado.Perfil(obra.Piezas);                       // la altura de una vía, a trozos iguales; null si es llana
+float[] perfil = partida.Trazado.Perfil(obra.Piezas);                       // la altura de una vía, a trozos iguales, con lo que la suba un paso elevado; null si es llana
 double cuesta = partida.Patio.CuestaMilesimas;                              // la del tren que se conduce, positiva si sube
 var puentes = partida.Trazado.Puentes(obra.Piezas);                         // desde qué metro hasta qué metro va por un puente
 ```
@@ -108,6 +109,7 @@ Para dibujar:
 ```csharp
 foreach (var pieza in Montaje.Todo(partida.Trazado)) { }              // modelo, sitio, giro y cuánto se estira. Un cruce trae además por dónde van sus dos vías (Una y Otra)
 foreach (var puente in Montaje.Puentes(partida.Trazado)) { }           // los de piedra no salen en Todo: se doblan por su Linea. Los de hierro sí salen, pieza a pieza
+foreach (var alta in Montaje.Alzadas(partida.Trazado)) { }             // lo que va por encima de otras vías: su línea, su altura sobre el suelo y dónde lleva viaducto. El resto va en terraplén
 foreach (var corte in partida.Patio.Cortes)
     foreach (var (vehiculo, cuerpos) in partida.Posturas(corte)) { }   // cada modelo y sus bogies
 var cargas = Colocacion.Cargas(vagon, catalogo);                      // respecto al nodo Carga del vagón

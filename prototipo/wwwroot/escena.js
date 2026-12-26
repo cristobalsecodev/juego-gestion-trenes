@@ -7,6 +7,7 @@ import { crearClima } from './clima.js';
 import { levantarMontes } from './relieve.js';
 import { ajustarCruce } from './cruces.js';
 import { levantarRio, mascaraDeRio, doblarPuente } from './rios.js';
+import { levantarVia } from './alzadas.js';
 
 const RAD = Math.PI / 180, FILA = 4.5, HILO = 5.3;
 const azar = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296 };
@@ -92,16 +93,19 @@ export function crearEscena(lienzo) {
   let lotes = [], personas = [], tanda = 0, desvios = {}, edificios = [], maquinas = new Map(), cruces = new Map(), version = 0;
   /** Un punto, a la altura a la que se ve. */
   const subido = v => { v.y += delSuelo(v.x, v.z); return v };
-  const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
-  const matriz = ([, x, z, rumbo, y, ancho, largo]) => new T.Matrix4().compose(P.set(x, y, -z), Q.setFromAxisAngle(Y, Math.PI - rumbo * RAD), S.set(ancho, 1, largo));
+  const M = new T.Matrix4(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), X = new T.Vector3(1, 0, 0), P = new T.Vector3(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+  /** Dónde va una pieza. La última cifra es lo que sube por cada metro hacia delante. */
+  const matriz = ([, x, z, rumbo, y, ancho, largo, , , , cuesta = 0]) => { Q.setFromAxisAngle(Y, Math.PI - rumbo * RAD); if (cuesta) Q.multiply(Q2.setFromAxisAngle(X, -Math.atan(cuesta))); return new T.Matrix4().compose(P.set(x, y, -z), Q, S.set(ancho, 1, largo * Math.hypot(1, cuesta))) };
   function lote(m, piezas) {
     const l = { m, piezas, niveles: m.niveles.map((e, k) => {
       if (!e) return null; const mallas = []; let tope = piezas.length;
-      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via|Curva|Travesia|Cruce_)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
+      e.traverse(o => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, tope); im.userData.propia = o.matrixWorld.clone(); im.count = 0; im.frustumCulled = false; im.castShadow = !/^(Via_|Curva|Travesia|Cruce_)/.test(m.nombre) && k < 2; im.receiveShadow = true; via.add(im); mallas.push(im) });
       return { mallas, n: 0 };
     }), alto: m.caja.max.y };
     return l;
   }
+  /** Los trozos de vía que pasan cerca de una línea [[x, z, rumbo], …]. */
+  const alLado = (linea, trozos) => { const xs = linea.map(q => q[0]), zs = linea.map(q => -q[1]), [x0, x1, z0, z1] = [Math.min(...xs) - 12, Math.max(...xs) + 12, Math.min(...zs) - 12, Math.max(...zs) + 12]; return trozos.filter(([a, b, c, d]) => Math.max(a, c) > x0 && Math.min(a, c) < x1 && Math.max(b, d) > z0 && Math.min(b, d) < z1) };
   // Los carteles y los edificios de las estaciones traen un nombre de ejemplo. Encima se les pone el suyo.
   const placas = new Map(), carteles = new T.Group(); via.add(carteles);
   function placa(texto, forma) {
@@ -127,9 +131,9 @@ export function crearEscena(lienzo) {
     for (const o of [...carteles.children]) { carteles.remove(o); o.geometry.dispose() }
     for (const p of piezas) { const m = nombres[p[8]] && modelos.get(p[0]); if (m) for (const q of m.placas ??= placasDe(m)) { const o = new T.Mesh(new T.PlaneGeometry(q.an, q.al), placa(nombres[p[8]], q.an / q.al)); o.matrixAutoUpdate = false; o.matrix.copy(matriz(p)).multiply(q.m); o.receiveShadow = true; carteles.add(o) } }
   }
-  /** «puentes» son los de piedra, y «trozosDeVia», los trozos rectos de todas las vías: donde van juntas, sus puentes también. */
-  async function montar(piezas, nombres = {}, puentes = [], trozosDeVia = []) {
-    const mia = ++version, modelos = new Map(await Promise.all([...new Set([...piezas.map(p => p[0]), ...puentes.map(p => p.modelo)])].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
+  /** «puentes» son los de piedra; «alzadas», las vías que pasan por encima de otras; y «trozosDeVia», los trozos rectos de todas: donde van juntas, sus puentes también. */
+  async function montar(piezas, nombres = {}, puentes = [], alzadas = [], trozosDeVia = []) {
+    const mia = ++version, modelos = new Map(await Promise.all([...new Set([...piezas.map(p => p[0]), ...puentes.map(p => p.modelo), ...alzadas.map(p => p.modelo)])].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
     for (const l of lotes) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
     for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
     const antes = maquinas; for (const x of antes.values()) via.remove(x.raiz);
@@ -140,11 +144,14 @@ export function crearEscena(lienzo) {
       const m = p[9] && modelos.get(p[0]); if (!m) continue; const k = p[0] + JSON.stringify(p[9]), suyo = tenia.get(k) ?? ajustarCruce(T, m, ...p[9]); cruces.set(k, suyo); tenia.delete(k);
       const centro = new T.Vector3(p[1], 0, -p[2]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro: subido(centro.clone()) }]));
     }
+    const poner = suyo => { const centro = new T.Vector3(suyo.centro[0], 0, suyo.centro[1]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro: subido(centro.clone()) }])) };
+    for (const p of alzadas) {
+      const m = modelos.get(p.modelo); if (!m) continue; const suyas = alLado(p.linea, trozosDeVia), k = JSON.stringify([p, suyas]), partes = tenia.get(k + 0) ? Array.from({ length: tenia.get(k + 0).de }, (_, i) => tenia.get(k + i)) : levantarVia(T, m, mMonte, p, suyas);
+      partes.forEach((s, i) => { s.de = partes.length; cruces.set(k + i, s); tenia.delete(k + i); poner(s) });
+    }
     // Los puentes de piedra tampoco: dependen de la vía que llevan y de las que tienen al lado.
     for (const p of puentes) {
-      const m = modelos.get(p.modelo), xs = p.linea.map(q => q[0]), zs = p.linea.map(q => -q[1]), [x0, x1, z0, z1] = [Math.min(...xs) - 12, Math.max(...xs) + 12, Math.min(...zs) - 12, Math.max(...zs) + 12]; if (!m) continue;
-      const suyas = trozosDeVia.filter(([a, b, c, d]) => Math.max(a, c) > x0 && Math.min(a, c) < x1 && Math.max(b, d) > z0 && Math.min(b, d) < z1), k = JSON.stringify([p, suyas]), suyo = tenia.get(k) ?? doblarPuente(T, m, p, suyas); cruces.set(k, suyo); tenia.delete(k);
-      const centro = new T.Vector3(suyo.centro[0], 0, suyo.centro[1]); lotes.push(lote(suyo, [{ mt: new T.Matrix4().setPosition(centro), centro: subido(centro.clone()) }]));
+      const m = modelos.get(p.modelo); if (!m) continue; const suyas = alLado(p.linea, trozosDeVia), k = JSON.stringify([p, suyas]), suyo = tenia.get(k) ?? doblarPuente(T, m, p, suyas); cruces.set(k, suyo); tenia.delete(k); poner(suyo);
     }
     for (const m of tenia.values()) for (const e of m.niveles) e?.traverse(o => o.geometry?.dispose());
     for (const [ruta, m] of modelos) {
@@ -262,8 +269,8 @@ export function crearEscena(lienzo) {
   const lienzoPlaya = document.createElement('canvas'), mascara = new T.CanvasTexture(lienzoPlaya); mascara.flipY = false; mPlaya.alphaMap = mascara; mPlaya.transparent = true; mPlaya.depthWrite = false;
   let zona = null, arboles = [], copas, troncos, pinos = [], copasPino = null;
   const NADA = new T.Matrix4().makeScale(0, 0, 0);
-  /** Pone la playa donde hay algo y quita los árboles que estorban. «vias» son trozos [x0, z0, x1, z1] y «huellas», rectángulos. «otras» solo quitan árboles. */
-  function despejar(vias, huellas, otras = []) {
+  /** Pone la playa donde hay algo y quita los árboles que estorban. «vias» son trozos [x0, z0, x1, z1] y «huellas», rectángulos. «otras» y «altas», que son huellas y vías que van por encima del suelo, solo quitan árboles. */
+  function despejar(vias, huellas, otras = [], altas = []) {
     const { x0, z0, x1, z1 } = zona, k = 1 / 1.5, w = Math.ceil((x1 - x0) * k), h = Math.ceil((z1 - z0) * k), c = lienzoPlaya.getContext('2d');
     if (lienzoPlaya.width !== w || lienzoPlaya.height !== h) { lienzoPlaya.width = w; lienzoPlaya.height = h; mascara.dispose() }
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -272,7 +279,7 @@ export function crearEscena(lienzo) {
       const m = (ancho - 13) / 2; for (const [a, b, d, e] of huellas) c.fillRect(a - m, b - m, d - a + 2 * m, e - b + 2 * m);
     }
     if (rio) { c.fillStyle = '#000'; c.fill(rio.franja(p => p.w + .4)) } mascara.needsUpdate = true;
-    const todas = [...huellas, ...otras], lejos = (x, z) => todas.every(([a, b, d, e]) => x < a - 7 || x > d + 7 || z < b - 7 || z > e + 7) && vias.every(([a, b, d, e]) => { const dx = d - a, dz = e - b, u = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - u * dx, z - b - u * dz) > 14 });
+    const todas = [...huellas, ...otras], porTodas = [...vias, ...altas], lejos = (x, z) => todas.every(([a, b, d, e]) => x < a - 7 || x > d + 7 || z < b - 7 || z > e + 7) && porTodas.every(([a, b, d, e]) => { const dx = d - a, dz = e - b, u = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - u * dx, z - b - u * dz) > 14 });
     arboles.forEach((o, i) => { const si = !o.nunca && (!o.dentro || lejos(o.x, o.z)); troncos.setMatrixAt(i, si ? o.tronco : NADA); o.copas.forEach((m, k) => copas.setMatrixAt(i * 6 + k, si ? m : NADA)) });
     if (copasPino) { pinos.forEach((o, i) => copasPino.setMatrixAt(i, lejos(o.x, o.z) ? o.m : NADA)); copasPino.instanceMatrix.needsUpdate = true }
     troncos.instanceMatrix.needsUpdate = copas.instanceMatrix.needsUpdate = true; sucio = true;
@@ -376,18 +383,18 @@ export function crearEscena(lienzo) {
   function aplicar(v, d, i) {
     v.postura = [d, i]; let n = d[i++];
     for (let k = 0; k < n; k++) {
-      const c = v.cuerpos?.[k], x = d[i], z = -d[i + 1], g = Math.PI - d[i + 2] * RAD, nb = d[i + 3]; i += 4;
+      const c = v.cuerpos?.[k], x = d[i], z = -d[i + 1], g = Math.PI - d[i + 2] * RAD, nb = d[i + 5];
       if (c) {
         if (c.antes) { const a = (x - c.antes[0]) * Math.sin(g) + (z - c.antes[1]) * Math.cos(g); if (Math.abs(a) < 30) c.metros += a } c.antes = [x, z];
-        c.raiz.position.set(x, 0, z); c.raiz.rotation.y = g; c.bogies = d.slice(i, i + nb * 3); c.pendiente = true; sucio = true;
+        c.raiz.position.set(x, d[i + 3], z); c.raiz.rotation.set(-Math.atan(d[i + 4]), g, 0, 'YXZ'); c.bogies = d.slice(i + 6, i + 6 + nb * 3); c.pendiente = true; sucio = true;
       }
-      i += nb * 3;
+      i += 6 + nb * 3;
     }
     return i;
   }
   /** Lo que devuelve Posturas(): a cada vehículo, su sitio. «ids» es a quién se refiere cada número. */
   function mover(d, ids = orden) { for (let i = 0; i < d.length;) { const v = flota.get(ids[d[i]]), fin = saltar(d, i + 1); if (v) aplicar(v, Array.from(d.slice(i + 1, fin)), 0); i = fin } }
-  const saltar = (d, i) => { let n = d[i++]; while (n--) i += 4 + d[i + 3] * 3; return i };
+  const saltar = (d, i) => { let n = d[i++]; while (n--) i += 6 + d[i + 5] * 3; return i };
   function articular(c, f, k) {
     f.bogies.forEach((b, i) => { const [de, av, gi] = [c.bogies[i * 3], c.bogies[i * 3 + 1], c.bogies[i * 3 + 2]]; if (de === undefined) return; b.n.position.set(-de, b.p.y, av); b.n.quaternion.copy(Q.setFromAxisAngle(Y, -gi * RAD)).multiply(b.q) });
     for (const e of f.ejes) e.n.quaternion.copy(e.q).multiply(Q.setFromAxisAngle(mira, e.s * c.metros / c.radio % (2 * Math.PI)));
@@ -412,7 +419,7 @@ export function crearEscena(lienzo) {
   }
 
   // ---- cámara
-  const cam = { x: 0, z: 8, d: 95, giro: 0, alto: .5, y: 0 }; let fija = null;   // giro 0 mira al norte del plano; «alto» es el ángulo sobre el horizonte
+  const cam = { x: 0, z: 8, d: 95, giro: 0, alto: .5, y: 0 }; let fija = null;   // giro 0 mira al norte del plano; «alto» es el ángulo sobre el horizonte, e «y», lo que está por encima del suelo lo que se mira
   const rayo = new T.Raycaster(), N2 = new T.Vector2(), V3 = new T.Vector3(), tope = 2500;
   let subida = 0;
   // La cámara no se mete en un monte, y sube lo que haga falta para ver por encima del que quede en medio. Lo que va por un túnel no se ve desde
@@ -424,11 +431,11 @@ export function crearEscena(lienzo) {
   function situar() {
     const fov = fija?.mira ? 58 : 38; if (camara.fov !== fov) camara.fov = fov;
     if (fija?.mira) {      // la vista sube y baja con la cuesta, como la cabina
-      const { giro, baja } = fija.mira, s = Math.sin(giro), c = -Math.cos(giro), cuesta = (delSuelo(fija.x + s * 8, fija.z + c * 8) - delSuelo(fija.x - s * 8, fija.z - c * 8)) / 16, h = Math.cos(baja);
+      const { giro, baja, cuesta: suya = 0 } = fija.mira, s = Math.sin(giro), c = -Math.cos(giro), cuesta = (delSuelo(fija.x + s * 8, fija.z + c * 8) - delSuelo(fija.x - s * 8, fija.z - c * 8)) / 16 + suya, h = Math.cos(baja);
       camara.position.set(fija.x, fija.y + delSuelo(fija.x, fija.z), fija.z); V3.copy(camara.position).add(P.set(s * h, cuesta * h - Math.sin(baja), c * h));
-    } else if (fija) { camara.position.set(fija.x, fija.y + delSuelo(fija.x, fija.z), fija.z); subido(V3.set(fija.x + Math.sin(fija.giro) * 30, fija.y - 3.2, fija.z - Math.cos(fija.giro) * 30)) }
+    } else if (fija) { camara.position.set(fija.x, fija.y + delSuelo(fija.x, fija.z), fija.z); subido(V3.set(fija.x + Math.sin(fija.giro) * 30, fija.y - 3.2 + (fija.cuesta ?? 0) * 30, fija.z - Math.cos(fija.giro) * 30)) }
     else {
-      cam.d = entre(cam.d, 14, 1600); cam.alto = entre(cam.alto, .06, 1.54); cam.giro = entre(cam.giro, -1.35, 1.35); const h = Math.cos(cam.alto) * cam.d, piso = delSuelo(cam.x, cam.z), p = camara.position;
+      cam.d = entre(cam.d, 14, 1600); cam.alto = entre(cam.alto, .06, 1.54); cam.giro = entre(cam.giro, -1.35, 1.35); const h = Math.cos(cam.alto) * cam.d, piso = delSuelo(cam.x, cam.z) + cam.y, p = camara.position;
       p.set(cam.x - Math.sin(cam.giro) * h, piso + Math.max(1.2, 1.2 + Math.sin(cam.alto) * cam.d), cam.z + Math.cos(cam.giro) * h); if (relieve) salvarMontes(piso); p.y = Math.max(p.y, delSuelo(p.x, p.z) + 1.2); V3.set(cam.x, piso + 1.2, cam.z);
     }
     camara.near = fija?.mira ? .08 : fija ? .3 : entre(cam.d * .02, .3, 6); camara.lookAt(V3); camara.updateProjectionMatrix(); camara.updateMatrixWorld(true); camara.matrixWorldInverse.copy(camara.matrixWorld).invert();
@@ -455,11 +462,11 @@ export function crearEscena(lienzo) {
   function cabina(id, mirada, mandos, kmh, dt) {
     const v = flota.get(id), cola = mandos[2] <= 0 && v?.figura?.cola, c = v?.cuerpos?.[cola ? v.cuerpos.length - 1 : 0]; if (!c || !v.figura?.cabina) { salirDeCabina(); return false }
     if (!c.cabina) traerCabina(v, c, cola || v.figura.cabina); const k = c.cabina; if (!k.listo) { salirDeCabina(); return false }
-    const g = c.raiz.rotation.y, delante = cola || mandos[2] > 0, dos = v.figura.cabinas > 1, asomado = !dos && !delante;
+    const g = c.raiz.rotation.y, sube = -Math.tan(c.raiz.rotation.x), delante = cola || mandos[2] > 0, dos = v.figura.cabinas > 1, asomado = !dos && !delante;
     if (puesto?.c !== c || puesto.asomado !== asomado) { salirDeCabina(); puesto = { c, grupo: k.grupo, asomado }; k.grupo.visible = !asomado; verPorFuera(c, asomado) }
     k.grupo.rotation.y = dos && !delante ? Math.PI : 0; c.raiz.updateMatrixWorld(true);
     const p = V3.copy(k.ojo); if (asomado) { p.x = Math.sign(p.x || 1) * 1.78; p.y -= .15; c.raiz.localToWorld(p) } else k.grupo.localToWorld(p);
-    fija = { x: p.x, y: p.y, z: p.z, giro: Math.PI - g + (delante ? 0 : Math.PI), mira: { giro: Math.PI - g + (delante ? 0 : Math.PI) + mirada.giro, baja: (asomado ? .08 : .17) + mirada.baja } };
+    fija = { x: p.x, y: p.y, z: p.z, giro: Math.PI - g + (delante ? 0 : Math.PI), mira: { giro: Math.PI - g + (delante ? 0 : Math.PI) + mirada.giro, baja: (asomado ? .08 : .17) + mirada.baja, cuesta: sube * (delante ? 1 : -1) * Math.cos(mirada.giro) } };
     const [regulador, freno, sentido] = mandos, pon = (n, u) => { const a = k.acciones[n + '_mover']; if (!a) return; const q = a.getClip(), t0 = Math.min(...q.tracks.map(x => x.times[0])), t = t0 + entre(u, 0, 1) * (q.duration - t0) * .9999; a.time = mezcla(a.time, t, 1 - Math.exp(-dt * 7)) };
     pon('Mando_Traccion', regulador); pon('Regulador', regulador); pon('Mando_Freno', freno); pon('Freno_Loco', freno); pon('Aguja_Freno', freno); pon('Inversor', (cola || (dos && !delante) ? -sentido : sentido) > 0 ? 1 : 0); pon('Aguja_Velocidad', kmh / (v.figura.velocimetro || 120)); pon('Aguja_Caldera', .8);
     const l = k.acciones.Limpia_barrer; if (l) { if (clima.limpia) l.time = (l.time + dt) % l.getClip().duration; else if (l.time > .05) l.time = (l.time + dt) % l.getClip().duration < l.time ? 0 : l.time + dt }

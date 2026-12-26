@@ -280,6 +280,8 @@ namespace Trenes.Logica
                 var (primera, alDerecho) = piezas[0]; var (tramo, desde) = donde[primera];
                 cortes.Add(new Corte(c.Vehiculos, camino, (alDerecho ? desde : tramo.LongitudM - desde - primera.LargoM) + metros));
             }
+            // Al bajar una vía que pasaba por encima, los que estén uno sobre otro se quedarían en el mismo sitio.
+            if (red.Definicion.Cruces.Any(x => !Patio.Red.Definicion.Cruces.Any(y => Math.Abs(x.PorUna.X - y.PorUna.X) + Math.Abs(x.PorUna.Z - y.PorUna.Z) < 1) && cortes.Any(c => x.Pisa(c, false)) && cortes.Any(c => x.Pisa(c, true)))) return "Hay vehículos en las dos vías, justo donde se cruzan";
             var caminos = new List<(Marcha m, List<Paso> camino)>();
             foreach (var m in Patio.Marchas)
             {

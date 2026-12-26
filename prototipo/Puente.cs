@@ -238,16 +238,16 @@ namespace Trenes.Prototipo
         {
             var c = P.CorteDe(P.Conducida); double largo = c.LongitudM; var tren = c.Vehiculos.Select(v => (v, centro: c.InicioDe(v) + v.LongitudM / 2, directo: !v.Girado)).ToList();
             var (camino, inicio, deCabeza) = P.HastaLaSalida(c); if (!deCabeza) tren = tren.Select(t => (t.v, largo - t.centro, !t.directo)).ToList();
-            var (eje, cola) = Eje.De(P.Red, camino, inicio);
+            var (eje, cola) = Eje.De(P.Red, camino, inicio); var alzado = Colocacion.Alzado(camino, cola - inicio);
             string faltas = string.Join("\n", partida.DarSalida(sinContar));
-            if (faltas == "") { ejeIda = eje; ida = tren.Select(t => (t.v, cola + t.centro, t.directo)).ToList(); }
+            if (faltas == "") { ejeIda = eje; alzadoIda = alzado; ida = tren.Select(t => (t.v, cola + t.centro, t.directo)).ToList(); }
             return faltas;
         }
 
         // El último tren que se fue, para verlo marchar aunque las reglas ya lo hayan quitado.
-        static Eje ejeIda; static List<(Vehiculo v, double centro, bool directo)> ida = new List<(Vehiculo, double, bool)>();
+        static Eje ejeIda; static Func<double, double> alzadoIda; static List<(Vehiculo v, double centro, bool directo)> ida = new List<(Vehiculo, double, bool)>();
         /// <summary>Como Posturas, del tren que se va, cuando ha avanzado esos metros. El orden es el del tren.</summary>
-        [JSExport] public static double[] PosturasIda(double metros) { var r = new List<double>(); for (int i = 0; i < ida.Count; i++) Anadir(r, i, Colocacion.De(ida[i].v, ejeIda, ida[i].centro + metros, ida[i].directo)); return r.ToArray(); }
+        [JSExport] public static double[] PosturasIda(double metros) { var r = new List<double>(); for (int i = 0; i < ida.Count; i++) Anadir(r, i, Colocacion.De(ida[i].v, ejeIda, ida[i].centro + metros, ida[i].directo, alzadoIda)); return r.ToArray(); }
         /// <summary>Lo mismo para el plano: de cada vehículo, en metros, dónde está su extremo 2 y dónde el 1.</summary>
         [JSExport] public static double[] ExtremosIda(double metros) => ida.SelectMany(t => new[] { -1, 1 }.Select(k => ejeIda.En(t.centro + metros + k * (t.directo ? 1 : -1) * t.v.LongitudM / 2)).SelectMany(p => new[] { p.X, -p.Z })).ToArray();
         [JSExport] public static string[] VehiculosIda() => ida.Select(t => t.v.Id).ToArray();
@@ -259,13 +259,13 @@ namespace Trenes.Prototipo
             r.Add(indice); r.Add(cuerpos.Count);
             foreach (var c in cuerpos)
             {
-                r.Add(c.Postura.X); r.Add(c.Postura.Z); r.Add(c.Postura.Rumbo); r.Add(c.Bogies.Length);
+                r.Add(c.Postura.X); r.Add(c.Postura.Z); r.Add(c.Postura.Rumbo); r.Add(c.AlzadoM); r.Add(c.Cuesta); r.Add(c.Bogies.Length);
                 foreach (var b in c.Bogies) { r.Add(b.derecha); r.Add(b.avance); r.Add(b.giro); }
             }
         }
 
         /// <summary>
-        /// De cada vehículo: su número en el orden de Estado, cuántos modelos lo forman y, de cada uno, X, Z, rumbo, cuántos
+        /// De cada vehículo: su número en el orden de Estado, cuántos modelos lo forman y, de cada uno, X, Z, rumbo, lo que se levanta del suelo, lo que sube por metro, cuántos
         /// bogies y lo que se desplaza y gira cada bogie. Sin «todos», solo de los que se pueden estar moviendo.
         /// </summary>
         [JSExport]
@@ -285,26 +285,31 @@ namespace Trenes.Prototipo
             cabina = v.Locomotora?.ModeloCabina, cola = v.Locomotora?.Coches?.Last().Ficha.ModeloCabina ?? (v.Locomotora?.Secciones != null ? v.Locomotora.ModeloCabina : null), cabinas = v.Locomotora?.Cabinas ?? 0, velocimetro = v.Locomotora?.VelocimetroKmh ?? 0,
         }));
 
-        /// <summary>Vías, catenaria y edificios, pieza a pieza: modelo, X, Z, rumbo, altura, cuánto se estira a lo ancho y a lo largo, desvío y número de edificio. Los cruces llevan además por dónde van sus dos vías.</summary>
+        /// <summary>Vías, catenaria y edificios, pieza a pieza: modelo, X, Z, rumbo, altura, cuánto se estira a lo ancho y a lo largo, desvío y número de edificio. Los cruces llevan además por dónde van sus dos vías, y lo que está en cuesta sobre el suelo, lo que sube por metro.</summary>
         [JSExport]
         public static string Escena()
         {
             var t = partida.Trazado; var objetos = t.Objetos.ToList();
             var adornos = partida.Mundo == null ? new object[0][] : partida.Mundo.Adornos(catalogo).Select(a => new object[] { a.Modelo, a.DerechaM, -a.AbajoM, a.Rumbo, 0, 1, 1, null, -1 });
             double[][] Via(IEnumerable<Postura> l) => l.Select(p => new[] { Math.Round(p.X, 4), Math.Round(p.Z, 4), Math.Round(p.Rumbo, 4) }).ToArray();
-            return Json.Escribir(Montaje.Todo(t).Select(m => new object[] { m.Modelo, Math.Round(m.Postura.X, 4), Math.Round(m.Postura.Z, 4), Math.Round(m.Postura.Rumbo, 4), m.AlturaM, Math.Round(m.Ancho, 5), Math.Round(m.Largo, 5), m.Desvio, m.Objeto == null ? -1 : objetos.IndexOf(m.Objeto) }.Concat(m.Una == null ? new object[0] : new object[] { new[] { Via(m.Una), Via(m.Otra) } })).Concat(adornos));
+            return Json.Escribir(Montaje.Todo(t).Select(m => new object[] { m.Modelo, Math.Round(m.Postura.X, 4), Math.Round(m.Postura.Z, 4), Math.Round(m.Postura.Rumbo, 4), Math.Round(m.AlturaM, 4), Math.Round(m.Ancho, 5), Math.Round(m.Largo, 5), m.Desvio, m.Objeto == null ? -1 : objetos.IndexOf(m.Objeto) }.Concat(m.Una != null ? new object[] { new[] { Via(m.Una), Via(m.Otra) } } : m.Cuesta != 0 ? new object[] { null, Math.Round(m.Cuesta, 6) } : new object[0])).Concat(adornos));
         }
 
         /// <summary>Los puentes de piedra, que se doblan con la vía. Los metálicos ya van con las piezas de Escena().</summary>
         [JSExport]
         public static string Puentes() => Json.Escribir(Montaje.Puentes(partida.Trazado).Where(p => !p.Metalico).Select(p => new { modelo = p.Modelo, vanos = p.Vanos, vano = Math.Round(p.VanoM, 4), mide = p.ModeloM, linea = p.Linea.Select(q => new[] { Math.Round(q.X, 3), Math.Round(q.Z, 3), Math.Round(q.Rumbo, 3) }) }));
 
-        /// <summary>La punta del tren que se conduce, hacia donde avanza: X, Z y rumbo. Es donde va la cámara de delante.</summary>
+        /// <summary>Las vías que pasan por encima de otras: por dónde van desde que dejan el suelo, lo que se levantan, y dónde se apoya cada viaducto.</summary>
+        [JSExport]
+        public static string Alzadas() => Json.Escribir(Montaje.Alzadas(partida.Trazado).Select(a => new { modelo = a.Modelo, mide = a.ModeloM, canto = a.CantoM, largo = Math.Round(a.LargoM, 3), linea = a.Linea.Select(q => new[] { Math.Round(q.X, 3), Math.Round(q.Z, 3), Math.Round(q.Rumbo, 3) }), altos = a.AltosM.Select(h => Math.Round(h, 3)), viaductos = a.Viaductos }));
+
+        /// <summary>La punta del tren que se conduce, hacia donde avanza: X, Z, rumbo, lo que se levanta del suelo y lo que sube por metro. Es donde va la cámara de delante.</summary>
         [JSExport]
         public static double[] Punta()
         {
             var c = P.CorteDe(P.Conducida); var (eje, cola) = Eje.De(P.Red, c.Camino, c.InicioM); bool cabeza = P.Conducida.Girado != (P.Sentido > 0);
-            var p = eje.En(cabeza ? cola + c.LongitudM + 0.6 : cola - 0.6); return new[] { p.X, p.Z, cabeza ? p.Rumbo : p.Rumbo + 180 };
+            double s = cabeza ? cola + c.LongitudM + 0.6 : cola - 0.6, hacia = cabeza ? 1 : -1; var alzado = Colocacion.Alzado(c.Camino, cola - c.InicioM); double Alto(double m) => alzado?.Invoke(m) ?? 0;
+            var p = eje.En(s); return new[] { p.X, p.Z, cabeza ? p.Rumbo : p.Rumbo + 180, Alto(s), (Alto(s) - Alto(s - 6 * hacia)) / 6 };
         }
 
         /// <summary>Cómo están los mandos de la locomotora que se conduce: regulador y freno, de 0 a 1, y sentido.</summary>
@@ -331,27 +336,32 @@ namespace Trenes.Prototipo
 
         /// <summary>
         /// Tender, quitar o electrificar. Con «hacer» en falso solo dice cómo quedaría. Las coordenadas son puntos de la
-        /// cuadrícula. Entre las formas que puede tener una curva, «variante» elige cuál.
+        /// cuadrícula. Entre las formas que puede tener una curva, «variante» elige cuál; y «encima», que pase por encima de las vías que cruce.
         /// </summary>
         [JSExport]
-        public static string Obra(string que, int x0, int fila0, int x1, int fila1, bool hilo, int variante, bool hacer)
+        public static string Obra(string que, int x0, int fila0, int x1, int fila1, bool hilo, int variante, bool encima, bool hacer)
         {
-            var t = partida.Trazado; return Hacer(que == "tender" ? t.Tender(x0, fila0, x1, fila1, hilo) : que == "curva" ? t.Unir(x0, fila0, x1, fila1, hilo, variante) : t.Levantar(x0, fila0, x1, fila1), hacer);
+            var t = partida.Trazado; return Hacer(que == "tender" ? t.Tender(x0, fila0, x1, fila1, hilo) : que == "curva" ? t.Unir(x0, fila0, x1, fila1, hilo, variante, encima) : t.Levantar(x0, fila0, x1, fila1), hacer);
         }
-        /// <summary>Quitar o electrificar la vía entera que pasa por una pieza, de desvío a desvío.</summary>
+        /// <summary>Quitar, electrificar o levantar por encima de otras la vía entera que pasa por una pieza, de desvío a desvío. Lo que ya lo estaba, vuelve a como era.</summary>
         [JSExport]
         public static string ObraEnVia(string que, string pieza)
         {
             var t = partida.Trazado; var via = P.Red.Definicion.Tramos.FirstOrDefault(v => v.Piezas.Any(p => p.ToString() == pieza))?.Piezas ?? new Pieza[0];
-            return Hacer(que == "quitar" ? t.Levantar(via) : t.Electrificar(via, !via.Any(t.Electrificada)), true);
+            return Hacer(que == "quitar" ? t.Levantar(via) : que == "alzar" ? t.Alzar(via, !via.Any(p => t.Nivel(p) > 0)) : t.Electrificar(via, !via.Any(t.Electrificada)), true);
         }
         static double[] Linea(Pieza p) => p.Esquinas.SelectMany(e => new[] { Math.Round(e.x, 3), Math.Round(e.y, 3) }).ToArray();
         static string Hacer(Trazado.Cambio c, bool hacer)
         {
             var t = partida.Trazado; string error = c.Error;
             if (error == null && hacer) { error = partida.Construir(c.Resultado); if (error == null) obras.Add(t); }
-            return Json.Escribir(new { error, lineas = c.Piezas.Select(Linea), hilo = c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada), tunel = Math.Round(t.MetrosDeTunel(c.Piezas)), puente = Math.Round(t.Puentes(c.Piezas).Sum(x => x.hasta - x.desde)), largo = c.Piezas.Sum(p => p.LargoM), perfil = t.Perfil(c.Piezas) });
+            var con = c.Resultado ?? t; return Json.Escribir(new { error, lineas = c.Piezas.Select(Linea), hilo = c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada), tunel = Math.Round(t.MetrosDeTunel(c.Piezas)), puente = Math.Round(t.Puentes(c.Piezas).Sum(x => x.hasta - x.desde)), largo = c.Piezas.Sum(p => p.LargoM), perfil = con.Perfil(c.Piezas), altos = c.Piezas.Count == 1 ? Altos(con, c.Piezas[0]) : null, pasa = c.Piezas.SelectMany(p => Pasos(con, p)).Count() });
         }
+        /// <summary>Lo que se levanta del suelo una pieza, a trozos iguales de unos 8 metros. Null si va por él.</summary>
+        static double[] Altos(Trazado t, Pieza p) { if (t.Nivel(p) == 0) return null; int n = (int)Math.Ceiling(p.LargoM / 8); var h = Enumerable.Range(0, n + 1).Select(i => Math.Round(t.AltoSobreElSuelo(p, p.LargoM * i / n), 2)).ToArray(); return h.All(x => x == 0) ? null : h; }
+        /// <summary>Dónde pasa una curva por encima de otras vías, o de sí misma: X, Y del plano y a qué altura.</summary>
+        static IEnumerable<double[]> Pasos(Trazado t, Pieza p) => t.Nivel(p) == 0 ? new double[0][] : Alzado.Cruces(p, t.Piezas.Where(z => t.Nivel(z) < t.Nivel(p))).Select(x => x.donde).Concat(Alzado.Bucles(p).Select(q => t.AltoSobreElSuelo(p, q.a) > t.AltoSobreElSuelo(p, q.b) ? q.a : q.b))
+            .Select(s => { var q = new Eje(p.Esquinas.Select(e => (e.x, -e.y))).En(s); return new[] { Math.Round(q.X, 2), Math.Round(-q.Z, 2), Math.Round(t.AltoSobreElSuelo(p, s), 2) }; });
         /// <summary>Le pone nombre a la vía que pasa por una pieza. Devuelve por qué no se puede, o vacío.</summary>
         [JSExport]
         public static string Renombrar(string pieza, string nombre)
@@ -393,10 +403,11 @@ namespace Trenes.Prototipo
             return Json.Escribir(new
             {
                 celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, linea = partida.Linea.Id, velocidad = t.VelocidadMaxKmh, recta = t.VelocidadRectaKmh, mundo = Paisaje(partida.Mundo, t),
-                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, carga = v.Nombre == null ? null : partida.SeCargaEn(v).Select(x => catalogo.NombreMercancia(x.mercancia)).Distinct(), vacia = v.Nombre == null ? null : partida.SeVaciaEn(v).Select(m => catalogo.NombreMercancia(m)), curva = v.Piezas[0].Curva != null, tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), puentes = t.Puentes(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
+                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, carga = v.Nombre == null ? null : partida.SeCargaEn(v).Select(x => catalogo.NombreMercancia(x.mercancia)).Distinct(), vacia = v.Nombre == null ? null : partida.SeVaciaEn(v).Select(m => catalogo.NombreMercancia(m)), curva = v.Piezas[0].Curva != null, nivel = t.Nivel(v.Piezas[0]), altos = Altos(t, v.Piezas[0]), tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), puentes = t.Puentes(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
                 desvios = d.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).Select(n => new { id = n.Id, x = n.X, fila = n.Fila, tronco = n.Tronco.Split('.'), recta = n.Recta.Split('.'), desviada = n.Desviada.Split('.') }),
                 objetos = t.Objetos.Select(o => new { nombre = t.Ficha(o).Nombre, grupo = t.Ficha(o).Grupo, de_zona = t.Ficha(o).Grupo != "Para cargar y descargar" && partida.Mundo?.ZonaEn(o.X, o.Fila) != null, huella = Huella(t, o), anden = Suelo(t, o), foso = t.Ficha(o).RadioM, x = o.X, fila = o.Fila }),
                 cruces = d.Cruces.Select(x => new[] { Math.Round(x.PorUna.X, 2), Math.Round(-x.PorUna.Z, 2) }),
+                pasos = t.Curvas.SelectMany(p => Pasos(t, p)),
                 toperas = d.Nodos.Where(n => n.Tipo == TipoNodo.Topera).Select(n => new { x = n.X, fila = n.Fila, derecha = n.ALaDerecha }),
             });
         }

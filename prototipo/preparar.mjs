@@ -38,8 +38,8 @@ const LISTA = Object.values(Object.fromEntries([
   // Las fábricas y las casas de las zonas no se miran tan de cerca como lo que está junto a la vía.
   ...leer('datos/construcciones.json').map(c => [c.modelo, /industrias|ciudad/.test(c.modelo) ? [1, 2] : [0, 1, 2]]),
   ...[...new Set(leer('datos/mundo.json').zonas.flatMap(z => (z.adornos ?? []).map(a => a.modelo)))].map(m => [m, [1, 2]]),
-  // El río, y los puentes para pasarlo.
-  ['modelos/agua/rios/Rio', [1, 2]], ['modelos/escenario/estacion/Puente_Celosia_1', [0, 1, 2]], ...['estacion/Estribo_1', 'estacion/Pila_1', 'estacion/Viaducto_1', 'obras/Viaducto_Alto_1'].map(m => ['modelos/escenario/' + m, [1, 2]]),
+  // El río, los puentes para pasarlo, y el viaducto de las vías que pasan por encima de otras.
+  ['modelos/agua/rios/Rio', [1, 2]], ['modelos/escenario/estacion/Puente_Celosia_1', [0, 1, 2]], ...['estacion/Estribo_1', 'estacion/Pila_1', 'estacion/Viaducto_1', 'obras/Viaducto_Alto_1', 'obras/Viaducto_Moderno_1'].map(m => ['modelos/escenario/' + m, [1, 2]]),
   ...fichas('locomotoras').filter(f => f.modelo_cabina).map(f => [f.modelo_cabina, [CABINA]]),
 ].map(x => [x[0], x])));      // sin repetir
 const LADO = { Color: [2048, 1024, 512], Normal: [1024, 1024, 512], ORM: [1024, 512, 256] };   // píxeles de cada textura según el nivel

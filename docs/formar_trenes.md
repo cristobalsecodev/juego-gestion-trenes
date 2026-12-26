@@ -93,7 +93,7 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 
 **Decidido:** las vías suben y bajan. **Propuesto** cómo:
 
-- **La vía va siempre pegada al suelo,** y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
+- **La vía va pegada al suelo,** menos en un [paso elevado](#pasos-elevados), y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
 - **La playa, la línea general y la costa están a la misma altura, y cada zona a la suya.** El monte maderero, la mina y la cantera suelen quedar en alto. El suelo de cada zona es llano. En un mapa pequeño quedan tan cerca de la playa que no da tiempo a subir mucho: ahí lo que hay son lomas por el camino.
 - **La misma barra de los montes dice cuánto.** En llano no hay cuestas. Con la barra a la mitad son de 28 milésimas como mucho, es decir, 28 metros por kilómetro, y en lo más escarpado, de 46. Entre el sitio más alto y el más bajo suele haber unos 14 metros en un mapa pequeño y 25 en los demás; en lo más escarpado, 23 y unos 40.
 - **Los montes van encima,** con sus túneles y sus trincheras, y un túnel puede ir en cuesta. Rodear también sirve para subir más despacio.
@@ -246,7 +246,7 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
 - El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
 - Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
-- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca. La línea general, no. Ver [Cruces](#cruces).
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca, o pasar por encima de ellas. La línea general, no. Ver [Cruces](#cruces) y [Pasos elevados](#pasos-elevados).
 - Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
 - Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
 - Los extremos miran siempre a izquierda o a derecha, así que las playas y los cargaderos siguen yendo a lo largo.
@@ -263,6 +263,19 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Las vías se pueden cruzar con cualquier ángulo a partir de 24°. Con menos, casi en paralelo, el juego no deja.
 - El modelo se pone solo, siempre con traviesas de madera, y se ajusta al ángulo y a la curva. Si está pegado a un desvío o a otro cruce no cabe, y las vías se ven una encima de otra. Los trenes esperan igual.
 - Los postes de la catenaria se apartan para no quedar en medio de la vía que cruza.
+
+### Pasos elevados
+
+**Decidido:** una vía puede pasar por encima de otra, y así ningún tren espera. **Propuesto** cómo:
+
+- **Se elige al trazar una curva,** con la casilla «Por encima de otras». Una curva que ya está hecha se sube, o se baja al suelo, tocándola con «Por encima». Las vías rectas van siempre por el suelo.
+- **La altura la pone el juego:** 8,7 m de carril a carril, para que quepa debajo un tren con catenaria. La rampa es la más suave que cabe, entre 25 y 50 milésimas. Si el terreno ya sube o baja, cuenta con ello, y entre los dos pueden llegar a unas 80 en un mapa muy escarpado.
+- **Hace falta sitio:** unos 230 m a cada lado de la vía de abajo. Si no lo hay, el juego lo dice.
+- **Puede pasar por encima de varias vías, de sus desvíos y de otra curva ya elevada,** hasta tres alturas. También de sí misma, si da la vuelta. Bajo un monte, no.
+- **Se pone al día sola.** Si se quita la vía de abajo, baja al suelo. Si se tiende otra que la cruza, pasa por debajo.
+- **La parte baja va sobre un terraplén de hierba y la alta, sobre un viaducto de hormigón,** que sirve también de puente si por ahí pasa el río. Los pilares se apartan de las vías de abajo.
+- Encima se puede poner catenaria. En la rampa, los trenes notan la cuesta como cualquier otra.
+- Para volver a bajarla al suelo no puede haber vehículos en las dos vías, justo donde se cruzan.
 
 ### Edificios
 
@@ -385,6 +398,5 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 - **Que una fábrica necesite lo que pide para trabajar:** por ejemplo, que la acería no dé acero sin carbón. Ahora lo da siempre.
 - **Playas y cargaderos en vertical o en diagonal:** ahora solo se llega a ellos con curvas que acaban a lo largo.
-- **Una vía por encima de otra:** hay puentes sobre el río, pero dos vías que se encuentran solo se pueden cruzar a la misma altura.
 - **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

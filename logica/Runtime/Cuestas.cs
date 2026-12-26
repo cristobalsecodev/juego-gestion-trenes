@@ -20,6 +20,8 @@ namespace Trenes.Logica
         public List<Rellano> Rellanos = new List<Rellano>();
 
         const double PasoM = Relieve.PasoM;
+        /// <summary>Cada cuánto se mide la altura de una vía, como mucho.</summary>
+        internal const double CadaM = 10;
         // Los cambios de pendiente se redondean con la media de tantos puntos seguidos, tantas veces.
         const int Media = 5, Veces = 2;
         /// <summary>Lo que un rellano sigue llano por fuera. Al redondear, su borde sube o baja un par de centímetros.</summary>
@@ -39,7 +41,7 @@ namespace Trenes.Logica
         /// <summary>La altura cada pocos metros, a trozos iguales, a lo largo de unas piezas seguidas. Null si van todas por lo llano, a cero.</summary>
         internal float[] Perfil(IReadOnlyList<Pieza> piezas)
         {
-            double largo = piezas.Sum(p => p.LargoM), s = 0; int n = Math.Max(1, (int)Math.Ceiling(largo / 10)), cual = 0; var r = new float[n + 1]; bool llano = true;
+            double largo = piezas.Sum(p => p.LargoM), s = 0; int n = Math.Max(1, (int)Math.Ceiling(largo / CadaM)), cual = 0; var r = new float[n + 1]; bool llano = true;
             for (int i = 0; i <= n; i++)
             {
                 double m = largo * i / n; while (cual + 1 < piezas.Count && m > s + piezas[cual].LargoM) s += piezas[cual++].LargoM;
