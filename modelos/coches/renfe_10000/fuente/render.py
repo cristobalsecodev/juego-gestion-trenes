@@ -2,7 +2,7 @@
 import os, sys, math, bpy
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQUI, '../../../vagones/renfe_mm1/fuente')); import comun as co
 r = co.cargar('r252', co.RAIZ+'/locomotoras/renfe_252/fuente/render.py'); V = r.Vector
-L = 26.4; COCHES = ('A10x_Estrella', 'B11x_Estrella', 'BR4x_Estrella', 'A10x_Azul', 'B11x_Azul', 'BR4x_Azul')
+L = 26.4; COCHES = ('A10x_Estrella', 'B11x_Estrella', 'BR4x_Estrella', 'A10x_Azul', 'B11x_Azul', 'BR4x_Azul', 'Bc10x_Estrella')
 VISTAS = {  # nombre: (camara, punto, focal u ortografica, resolucion, puertas abiertas)
  'tres_cuartos': ((8.6, -20.8, 2.9), (.2, -8.6, 2.0), 38, (1500, 900), 0), 'lateral': ((60, 0, 2.1), (0, 0, 2.1), 27.4, (1900, 420), 0), 'bogie': ((5.4, -10.6, 1.2), (1.0, -9.2, .75), 40, (1400, 900), 0), 'extremo': ((3.6, -17.4, 2.4), (.1, -12.9, 1.95), 36, (1400, 1000), 0), 'puerta': ((5.2, -14.6, 2.3), (.6, -11.6, 1.85), 34, (1400, 1000), 1),
  'techo': ((6.5, -17.5, 8.0), (0, -8.0, 3.0), 38, (1500, 900), 0), 'ventana': ((4.6, -3.3, 2.75), (.0, -2.3, 2.3), 38, (1400, 900), 0), 'departamentos': ((-4.4, 3.2, 2.9), (0, 2.6, 2.3), 38, (1400, 900), 0), 'cafeteria': ((4.8, 5.6, 2.7), (0, 4.6, 2.2), 32, (1400, 900), 0), 'bajos': ((6.4, -1.0, 1.0), (1.2, 0, .9), 36, (1500, 800), 0),

@@ -2,10 +2,10 @@
 export const COLOR = {
   carbon: '#2b2d2f', grano: '#e2b13c', abono: '#e9e4d2', madera: '#a5682f', chatarra: '#a4502c', balasto: '#8f8b84', cemento: '#b9c0c4', ceniza: '#6f767b', combustible: '#3e7fc1',
   paqueteria: '#8e5aa8', acero: '#5f8296', bobinas: '#9fb4c2', paletizada: '#d08a4e', automoviles: '#d8413c', contenedores: '#1f8a8a', carro_combate: '#5c6b36', vehiculo_ligero: '#94a35c',
-  segunda: '#3a6ea5', primera: '#d9a514', cafeteria: '#c0392b',
+  segunda: '#3a6ea5', primera: '#d9a514', cafeteria: '#c0392b', literas: '#4b8f6b', camas: '#6a4c93',
 };
 // Lo que se ve de un coche desde arriba: el techo, el costado y la raya del costado.
-const LIBREA = [[/591/, '#e9e0c8', '#7b2b22', '#7b2b22'], [/592/, '#2f74c0', '#f0c93c', '#2f74c0'], [/594|599/, '#6b7074', '#f4f4f1', '#8a2f74'], [/440/, '#9aa1a5', '#2f74c0', '#f0c93c'], [/447/, '#5b6165', '#f4f4f1', '#d8322c'], [/8000|8500/, '#9aa19c', '#37492f', '#c9a23c'], [/azul/, '#a9b1b6', '#f1f2f4', '#3353b0'], [/estrella/, '#75695c', '#ead9b6', '#6b3524'],
+const LIBREA = [[/591/, '#e9e0c8', '#7b2b22', '#7b2b22'], [/592/, '#2f74c0', '#f0c93c', '#2f74c0'], [/594|599/, '#6b7074', '#f4f4f1', '#8a2f74'], [/440/, '#9aa1a5', '#2f74c0', '#f0c93c'], [/447/, '#5b6165', '#f4f4f1', '#d8322c'], [/8000|8500/, '#9aa19c', '#37492f', '#c9a23c'], [/azul/, '#a9b1b6', '#f1f2f4', '#3353b0'], [/estrella/, '#75695c', '#ead9b6', '#6b3524'], [/wl7100/, '#4d545c', '#e6e1d5', '#6b1f47'], [/sncf_/, '#565b5e', '#bdbdb3', '#7c1a22'], [/db_/, '#8b8d8c', '#d8c79c', '#7a1f2b'],
   [/_100$/, '#d9dbdc', '#f4f4f1', '#6d3a78'], [/_102$/, '#c9cccf', '#f4f4f1', '#7a2f7d'], [/_103$/, '#e3e4e5', '#f4f4f1', '#8a2f74'], [/_106$/, '#8c2a86', '#7a1f76', '#f08a24'], [/_130$/, '#e6e7e8', '#f4f4f1', '#6d3a78'], [/_449$/, '#6b7074', '#f4f4f1', '#8a2f74'], [/civia/, '#8b9094', '#f4f4f1', '#c8322c'], [/talgo/, '#3b4763', '#22304f', '#efe6cd']];
 const LOCO = { diesel: ['#f7c600', '#25282a'], electrica: ['#e9e7df', '#c8201e'], vapor: ['#1f2224', '#a81a18'] };
 const A = 3.4;   // ancho dibujado: algo más que el real, para que se vea bien de lejos

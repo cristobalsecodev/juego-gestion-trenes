@@ -18,7 +18,7 @@ namespace Trenes.Logica
     public sealed class LineaPedido
     {
         public string Mercancia, Subtipo;
-        /// <summary>«primera», «segunda» o «cafeteria»: ver <see cref="FichaVagon.TipoDeCoche"/>. Null si pide vagones.</summary>
+        /// <summary>«primera», «segunda», «cafeteria», «literas» o «camas»: ver <see cref="FichaVagon.TipoDeCoche"/>. Null si pide vagones.</summary>
         public string Coche;
         public int Cantidad;
         public bool Vale(Vehiculo v) => !v.EsLocomotora && (Coche != null || v.EsCoche ? Coche == v.Vagon.TipoDeCoche : v.Mercancia == Mercancia && v.Subtipo == Subtipo);
@@ -141,16 +141,26 @@ namespace Trenes.Logica
 
         /// <summary>Uno de cada tres pedidos.</summary>
         public const int CadaCuantos = 3;
-        const int CochesMax = 7, PrimerasMax = 2;
+        const int CochesMax = 7, PrimerasMax = 2, LiterasMax = 2;
+        /// <summary>Uno de cada cuatro trenes de viajeros es de noche.</summary>
+        const int DeNoche = 4;
 
         /// <summary>
         /// Un tren de coches, tan difícil como uno de mercancías de ese nivel. No mira los que hay: los que falten llegan después.
         /// Siempre lleva alguno de segunda, dos de primera como mucho y nunca más de uno con cafetería.
+        /// Los de noche llevan literas, dos coches como mucho, y uno de camas si son de tres tipos, en lugar de primera y cafetería.
         /// </summary>
         public static Pedido DeViajeros(int numero, int nivel, double largoCocheM, double largoMaxM, Azar azar)
         {
             var n = Datos(nivel); int tipos = Math.Max(2, Math.Min(n.grupos, 3)), max = Math.Min(n.max, CochesMax), total = Math.Max(1, Math.Min(azar.Entre(Math.Min(n.min, CochesMax - 2), max), (int)((largoMaxM - LargoLocomotoraM) / largoCocheM)));
             var pedido = new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = n.orden, RampaMilesimas = azar.Entre(5, (int)RampaMaxima) };
+            if (total >= tipos && azar.Entre(1, DeNoche) == 1)
+            {
+                int camas = tipos == 3 ? 1 : 0, literas = azar.Entre(1, Math.Min(LiterasMax, total - camas - 1));
+                if (camas > 0) pedido.Lineas.Add(new LineaPedido { Coche = "camas", Cantidad = camas });
+                pedido.Lineas.Add(new LineaPedido { Coche = "literas", Cantidad = literas }); pedido.Lineas.Add(new LineaPedido { Coche = "segunda", Cantidad = total - camas - literas }); azar.Barajar(pedido.Lineas);
+                return pedido;
+            }
             bool cafeteria = total >= 2 && (tipos == 3 || azar.Entre(0, 1) == 1), primera = total >= (cafeteria ? 3 : 2) && (tipos == 3 || !cafeteria); int primeras = primera ? azar.Entre(1, Math.Min(PrimerasMax, total - (cafeteria ? 2 : 1))) : 0;
             if (cafeteria) pedido.Lineas.Add(new LineaPedido { Coche = "cafeteria", Cantidad = 1 });
             if (primera) pedido.Lineas.Add(new LineaPedido { Coche = "primera", Cantidad = primeras });

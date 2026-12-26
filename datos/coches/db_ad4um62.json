@@ -1,0 +1,17 @@
+{
+	"id": "db_ad4um62",
+	"nombre": "Coche mirador AD4üm-62 del Rheingold, en colores TEE",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 49,
+	"tara_t": 50,
+	"velocidad_max_kmh": 160,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 19.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/db_tee/DB_AD4um62",
+	"notas": "Coche con mirador de cristal del Rheingold: 22 butacas arriba, un bar de 15 y dos departamentos de seis. Solo se hicieron unos pocos. Longitud, tara, plazas, y largo y alto del mirador, publicados. No era apto para 200 km/h: los 160 y la distancia entre pivotes son supuestos. El radio de rueda es supuesto."
+}

@@ -202,7 +202,7 @@ namespace Trenes.Logica
         void LleganCoches(IEnumerable<string> hacenFalta, int deMas)
         {
             var tren = new TrenEntrante { Numero = siguienteTren++, DeCoches = true, Vehiculos = { NuevaLocomotora() } };
-            var tipos = hacenFalta.ToList(); for (; deMas > 0; deMas--) tipos.Add(azar.Elegir(new[] { "segunda", "segunda", "primera", "cafeteria" }));
+            var tipos = hacenFalta.ToList(); bool deNoche = tipos.Contains("literas") || tipos.Contains("camas"); for (; deMas > 0; deMas--) tipos.Add(azar.Elegir(deNoche ? new[] { "segunda", "primera", "literas", "camas" } : new[] { "segunda", "segunda", "primera", "cafeteria" }));
             var vienen = new List<Vehiculo>(); double largo = tren.LongitudM;
             foreach (string tipo in tipos)
             {

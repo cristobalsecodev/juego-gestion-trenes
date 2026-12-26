@@ -1,0 +1,18 @@
+{
+	"id": "db_wrmz135",
+	"nombre": "Coche WRmz 135, restaurante, en colores TEE",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 42,
+	"cafeteria": true,
+	"tara_t": 53,
+	"velocidad_max_kmh": 200,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 19.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/db_tee/DB_WRmz135",
+	"notas": "Coche restaurante de los TEE e Intercity alemanes, con un pantógrafo para la cocina cuando está parado. La longitud y la distancia entre pivotes son las de los demás coches de la familia; la tara y las plazas, que son las de las siete filas de mesas del modelo, son supuestas. El radio de rueda es supuesto."
+}

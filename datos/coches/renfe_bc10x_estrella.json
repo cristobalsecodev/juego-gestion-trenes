@@ -1,0 +1,19 @@
+{
+	"id": "renfe_bc10x_estrella",
+	"nombre": "Coche Bc10x-10600, de literas, en decoración Estrella",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 2,
+	"plazas": 60,
+	"departamentos": 10,
+	"literas": true,
+	"tara_t": 44,
+	"velocidad_max_kmh": 160,
+	"longitud_m": 26.4,
+	"distancia_pivotes_m": 18.4,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/renfe_10000/Renfe_Bc10x_Estrella",
+	"notas": "Coche de literas de la serie 10000, para trenes de noche: diez departamentos con tres camas a cada lado. Longitud, peso, velocidad y plazas, publicados. El paso de los departamentos es el del coche de primera, supuesto; la distancia entre pivotes sale de una foto y el radio de rueda es supuesto."
+}

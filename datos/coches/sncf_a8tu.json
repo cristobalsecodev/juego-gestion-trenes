@@ -1,0 +1,17 @@
+{
+	"id": "sncf_a8tu",
+	"nombre": "Coche Grand Confort A8tu, de salón",
+	"tipo": "coche_viajeros",
+	"servicio": [
+		"larga_distancia"
+	],
+	"clase": 1,
+	"plazas": 46,
+	"tara_t": 51,
+	"velocidad_max_kmh": 200,
+	"longitud_m": 25.5,
+	"distancia_pivotes_m": 18.0,
+	"radio_rueda_m": 0.46,
+	"modelo": "modelos/coches/sncf_grand_confort/SNCF_A8tu",
+	"notas": "Coche de los TEE franceses de los setenta, con butacas de dos y una y pasillo. Longitud y velocidad, publicadas; la tara, la distancia entre pivotes y el radio de rueda son supuestos."
+}

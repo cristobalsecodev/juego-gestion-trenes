@@ -1,4 +1,4 @@
-"""Coches Renfe de la serie 10000: primera (A10x), segunda (B11x) y segunda con cafeteria (BR4x), en dos decoraciones y con bogies Gran Confort. Tres niveles de detalle.
+"""Coches Renfe de la serie 10000: primera (A10x), segunda (B11x), segunda con cafeteria (BR4x) y literas (Bc10x), en dos decoraciones y con bogies Gran Confort. Tres niveles de detalle.
 Uso: python texturas.py && python modelo.py && python verificar.py   (con el modulo bpy; admite nombres de coche). Metros, Z arriba, extremo 1 hacia -Y, Z = 0 en la cabeza del carril. Los dos costados son iguales girados: r = distancia al centro hacia la derecha de quien mira.
 Varias piezas (superficies, marcos, perfil del techo y departamentos) vienen de los coches 8000."""
 import os, sys, math, numpy as np; AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = AQUI+'/salida'; sys.path.insert(0, os.path.join(AQUI, '../../../vagones/renfe_mmc3/fuente'))
@@ -96,6 +96,7 @@ def testero(P, y, e):
         if d2: q = f(0, .07); P.box((s*1.27-.03, q[0], 1.33), (s*1.27+.03, q[1], 1.39), 'inox', 0); P.tube([(s*.86, y, 1.30), (s*.86, y+e*.10, 1.28), (s*.85, y+e*.13, .95), (s*.80, y+e*.07, .70)], .022, 7, 'goma', bend=.08)
 def interior(P):
     """departamentos de los 8000, con el pasillo; en el BR4x, la mitad es cafeteria"""
+    if C.literas: literas(P); return
     if not C.bar: b8.C = C; b8.interior(P); return
     d1 = P.lv == 0; M = 'madera'; w = b8.ESTRECHA; P.chapa((-XI, -YC+.05, PISO), (XI, -YC+.05, PISO), (XI, YC-.05, PISO), (-XI, YC-.05, PISO), 4, 26, 'suelo', (0, 0, 1)); P.chapa((-XI, -w, TECHO), (XI, -w, TECHO), (XI, w, TECHO), (-XI, w, TECHO), 4, 26, 'forro', (0, 0, -1))
     for e in (1, -1): P.chapa((-XI, e*w, ZA-.03), (XI, e*w, ZA-.03), (XI, e*(YC-.05), ZA-.03), (-XI, e*(YC-.05), ZA-.03), 1, 1, 'forro', (0, 0, -1)); P.box((-XI, e*w-.02, PISO), (-.40, e*w+.02, TECHO), M, 0); P.box((.40, e*w-.02, PISO), (XI, e*w+.02, TECHO), M, 0); P.chapa((e*XI, -w, ZA-.02), (e*XI, w, ZA-.02), (e*(XI-.03), w, TECHO), (e*(XI-.03), -w, TECHO), 26, 1, 'forro', (-e, 0, 0))
@@ -111,6 +112,18 @@ def interior(P):
     P.box((-XI+.14, yb+.3, PISO), (-.90, yb+4.6, 2.75), 'inox', .01 if d1 else 0); P.box((-.55, yb+.3, PISO), (-.12, yb+4.4, PISO+1.05), M, .02 if d1 else 0); P.box((-.60, yb+.2, PISO+1.05), (-.05, yb+4.5, PISO+1.09), 'aluminio', 0)
     for s in (1, -1): P.box((min(s*1.05, s*XI), yb+(.4 if s > 0 else 5.2), PISO+.98), (max(s*1.05, s*XI), w-1.0, PISO+1.02), M, 0)
     for k, y in enumerate(np.arange(yb+.8, w-1.4, 1.3 if d1 else 2.6)): P.cyl((.86, y, PISO), (.86, y, PISO+.72), .028, 8, 'inox'); P.cyl((.86, y, PISO+.72), (.86, y, PISO+.78), .16, 12, a)
+def literas(P):
+    """diez departamentos hechos para la noche: tres camas a cada lado, con su manta y su almohada, y la escalerilla"""
+    d1 = P.lv == 0; M = 'madera'; w = b8.ESTRECHA; p = C.paso; L = C.n*p/2; XT = .56; P.chapa((-XI, -YC+.05, PISO), (XI, -YC+.05, PISO), (XI, YC-.05, PISO), (-XI, YC-.05, PISO), 4, 26, 'suelo', (0, 0, 1)); P.chapa((-XI, -w, TECHO), (XI, -w, TECHO), (XI, w, TECHO), (-XI, w, TECHO), 4, 26, 'forro', (0, 0, -1))
+    for e in (1, -1): P.chapa((-XI, e*w, ZA-.03), (XI, e*w, ZA-.03), (XI, e*(YC-.05), ZA-.03), (-XI, e*(YC-.05), ZA-.03), 1, 1, 'forro', (0, 0, -1)); P.box((-XI, e*w-.02, PISO), (-.40, e*w+.02, TECHO), M, 0); P.box((.40, e*w-.02, PISO), (XI, e*w+.02, TECHO), M, 0); P.chapa((e*XI, -w, ZA-.02), (e*XI, w, ZA-.02), (e*(XI-.03), w, TECHO), (e*(XI-.03), -w, TECHO), 26, 1, 'forro', (-e, 0, 0)); P.box((-XI, e*L-.02, PISO), (XT, e*L+.02, TECHO), M, 0)
+    for i in range(C.n):
+        y0 = -L+i*p; m = y0+p/2; i and P.box((-XI, y0-.02, PISO), (XT, y0+.02, TECHO), M, 0); P.box((XT-.03, m-.36, 3.12), (XT, m+.36, TECHO), M, 0)
+        for c, d in ((y0+.02, m-.36), (m+.36, y0+p-.02)): P.box((XT-.03, c, PISO), (XT, d, TECHO), M, 0)
+        for y, e in ((y0+.02, 1), (y0+p-.02, -1)):
+            f = lambda a, b: sorted((y+e*a, y+e*b))
+            for h in (.42, 1.05, 1.68): a, b = f(0, .62); P.box((-XI+.03, a, PISO+h-.10), (XT-.08, b, PISO+h), C.asiento, 0); a, b = f(.08, .52); P.box((-XI+.06, a, PISO+h), (-XI+.38, b, PISO+h+.09), 'almohada', .02 if d1 else 0); a, b = f(.02, .64); d1 and P.box((-XI+.44, a, PISO+h), (XT-.10, b, PISO+h+.05), 'manta', 0)
+        if d1: [P.tube([(.30, m+k, PISO+.02), (.30, m+k, PISO+1.95)], .012, 5, 'inox') for k in (-.15, .15)]; [P.tube([(.30, m-.15, PISO+.3*j), (.30, m+.15, PISO+.3*j)], .010, 5, 'inox') for j in range(1, 7)]
+    if d1: P.tube([(XI-.05, -L, 2.12), (XI-.05, L, 2.12)], .012, 5, 'laton')
 def cristales(P):
     if P.lv > 1: return
     for s in (1, -1):

@@ -1,6 +1,6 @@
 # Coches Renfe serie 10000
 
-Los coches de los trenes Estrella y de los diurnos de los años ochenta y noventa. Se hicieron entre 1984 y 1989 a partir de los Corail franceses, con aire acondicionado y bogies Gran Confort, para ir a 160 km/h. Hay tres tipos y cada uno lleva dos decoraciones: la **Estrella** (marrón, crema y naranja) y la **blanca y azul** posterior. Están hechos desde cero con scripts de Blender, a escala real y en metros.
+Los coches de los trenes Estrella y de los diurnos de los años ochenta y noventa. Se hicieron entre 1984 y 1989 a partir de los Corail franceses, con aire acondicionado y bogies Gran Confort, para ir a 160 km/h. Hay cuatro tipos. Tres llevan dos decoraciones: la **Estrella** (marrón, crema y naranja) y la **blanca y azul** posterior. El de literas, solo la Estrella. Están hechos desde cero con scripts de Blender, a escala real y en metros.
 
 ![Las dos decoraciones](renders/libreas.jpg)
 
@@ -12,23 +12,26 @@ Los coches de los trenes Estrella y de los diurnos de los años ochenta y novent
 
 Más vistas en [`renders/`](renders).
 
-## Los seis modelos
+![Literas](renders/Bc10x_Estrella_departamentos.jpg)
+
+## Los siete modelos
 
 | Modelo | Qué es | Plazas | Ficha |
 |---|---|---|---|
 | `Renfe_A10x_Estrella`, `Renfe_A10x_Azul` | Primera, 10 departamentos de seis | 60 | [`renfe_a10x_estrella`](../../../datos/coches/renfe_a10x_estrella.json), [`renfe_a10x_azul`](../../../datos/coches/renfe_a10x_azul.json) |
 | `Renfe_B11x_Estrella`, `Renfe_B11x_Azul` | Segunda, 11 departamentos de ocho | 88 | [`renfe_b11x_estrella`](../../../datos/coches/renfe_b11x_estrella.json), [`renfe_b11x_azul`](../../../datos/coches/renfe_b11x_azul.json) |
 | `Renfe_BR4x_Estrella`, `Renfe_BR4x_Azul` | Segunda, 4 departamentos y media cafetería | 32 | [`renfe_br4x_estrella`](../../../datos/coches/renfe_br4x_estrella.json), [`renfe_br4x_azul`](../../../datos/coches/renfe_br4x_azul.json) |
+| `Renfe_Bc10x_Estrella` | Literas, 10 departamentos de seis | 60 | [`renfe_bc10x_estrella`](../../../datos/coches/renfe_bc10x_estrella.json) |
 
 Son coches sueltos: el jugador los combina detrás de una locomotora.
 
 ## Archivos
 
-| Nivel | A10x | B11x | BR4x | Para qué |
-|---|---|---|---|---|
-| LOD0 | 57 106 | 58 146 | 53 210 | Primeros planos. Trae las animaciones |
-| LOD1 | 21 628 | 21 944 | 21 072 | Uso general |
-| LOD2 | 3 876 | 3 880 | 3 872 | Vista lejana |
+| Nivel | A10x | B11x | BR4x | Bc10x | Para qué |
+|---|---|---|---|---|---|
+| LOD0 | 57 106 | 58 146 | 53 210 | 56 946 | Primeros planos. Trae las animaciones |
+| LOD1 | 21 628 | 21 944 | 21 072 | 21 980 | Uso general |
+| LOD2 | 3 876 | 3 880 | 3 872 | 3 764 | Vista lejana |
 
 Las cifras son triángulos, y las dos decoraciones tienen los mismos. Texturas de LOD0: color y normales de 4096 px, rugosidad y metal de 2048 px. LOD1 usa la mitad y LOD2 la cuarta parte.
 
@@ -67,8 +70,9 @@ Los tres scripts admiten nombres de coche (`B11x_Azul`) para no rehacerlos todos
 
 ## Lo que es aproximado
 
-- El B11x-10204 es el coche de la foto. Los números de los otros cinco siguen la norma, pero no están comprobados.
+- El B11x-10204 es el coche de la foto. Los números de los otros siguen la norma, pero no están comprobados.
 - Las dos caras llevan las mismas ventanas, giradas, así que el lado del pasillo es igual que el de los departamentos.
+- El de literas va siempre con las camas hechas. La separación de sus departamentos es la del coche de primera, supuesta.
 - Los bajos, las tomas del techo y el interior de la cafetería son supuestos.
 - Los emblemas están dibujados a mano, parecidos a los reales. Los rótulos pequeños son de relleno.
 - No se ha probado en Unity.

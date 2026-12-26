@@ -15,5 +15,8 @@
   { "id": "talgo", "nombre": "Talgo Pendular con una 354", "grupo": "locomotora", "locomotora": "renfe_354", "coches": ["talgo_pendular"] },
   { "id": "mikado", "nombre": "Coches 8000 con una «Mikado» de vapor", "grupo": "locomotora", "locomotora": "renfe_141f", "coches": ["renfe_bb8500", "renfe_aa8000", "renfe_bb8500"] },
   { "id": "coches_azules", "nombre": "Coches 10000 con una 319", "grupo": "locomotora", "locomotora": "renfe_319", "coches": ["renfe_b11x_azul", "renfe_a10x_azul", "renfe_b11x_azul"] },
-  { "id": "estrella", "nombre": "Coches Estrella con una 269", "grupo": "locomotora", "locomotora": "renfe_269", "coches": ["renfe_b11x_estrella", "renfe_a10x_estrella", "renfe_b11x_estrella", "renfe_b11x_estrella"] }
+  { "id": "estrella", "nombre": "Coches Estrella con una 269", "grupo": "locomotora", "locomotora": "renfe_269", "coches": ["renfe_b11x_estrella", "renfe_a10x_estrella", "renfe_b11x_estrella", "renfe_b11x_estrella"] },
+  { "id": "expreso_noche", "nombre": "Expreso de noche con una 269", "grupo": "locomotora", "locomotora": "renfe_269", "coches": ["renfe_b11x_estrella", "renfe_bc10x_estrella", "renfe_bc10x_estrella", "renfe_wl7100"] },
+  { "id": "grand_confort", "nombre": "TEE francés «Grand Confort» con una BB 15000", "grupo": "locomotora", "locomotora": "sncf_bb15000", "coches": ["sncf_a8u", "sncf_vru", "sncf_a8tu", "sncf_a8u"] },
+  { "id": "rheingold", "nombre": "TEE «Rheingold» con una 103", "grupo": "locomotora", "locomotora": "db_103", "coches": ["db_avmz111", "db_ad4um62", "db_wrmz135", "db_apmz121"] }
 ]
