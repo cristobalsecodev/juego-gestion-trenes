@@ -1,0 +1,11 @@
+{
+	"id": "depositos_1000",
+	"nombre": "Seis depósitos de 1 000 litros",
+	"mercancia": "paletizada",
+	"masa_t": 6.4,
+	"longitud_m": 3.06,
+	"anchura_m": 2.41,
+	"altura_m": 1.16,
+	"modelo": "modelos/cargas/bultos/Depositos_1000",
+	"notas": "Depósitos de plástico con jaula de tubo y palé, de 1,2 x 1,0 m. Masa supuesta: 1 060 kg cada uno, lleno de un líquido como el agua."
+}

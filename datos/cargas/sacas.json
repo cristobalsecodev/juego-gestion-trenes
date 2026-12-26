@@ -1,0 +1,11 @@
+{
+	"id": "sacas",
+	"nombre": "Seis sacas de 1 000 kg",
+	"mercancia": "paletizada",
+	"masa_t": 6.0,
+	"longitud_m": 3.2,
+	"anchura_m": 2.3,
+	"altura_m": 1.42,
+	"modelo": "modelos/cargas/bultos/Sacas",
+	"notas": "Sacas de rafia de cuarzo y de sal, cada una en su palé. La masa no cuenta el palé. Las marcas son inventadas."
+}

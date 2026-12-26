@@ -137,6 +137,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Contenedores](modelos/cargas/contenedores/README.md): tres de 20 pies y dos de 40 | Terminado |
 | [Mercancía de acero](modelos/cargas/acero/README.md): carriles, vigas, tubos, palanquilla, alambrón y bobinas | Terminado |
 | [Mercancía en palés](modelos/cargas/palets/README.md): cajas y sacos | Terminado |
+| [Bultos y envases](modelos/cargas/bultos/README.md): bidones, depósitos de 1 000 litros, cajones de madera, palés con lona, sacas y bobinas de cable | Terminado |
 | [Turismos](modelos/cargas/turismos/README.md): dos de los noventa y dos actuales | Terminado |
 
 ## Escenario

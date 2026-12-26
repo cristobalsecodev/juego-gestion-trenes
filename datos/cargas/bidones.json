@@ -1,0 +1,11 @@
+{
+	"id": "bidones",
+	"nombre": "Dieciséis bidones de 200 litros",
+	"mercancia": "paletizada",
+	"masa_t": 3.2,
+	"longitud_m": 2.41,
+	"anchura_m": 2.41,
+	"altura_m": 1.02,
+	"modelo": "modelos/cargas/bultos/Bidones",
+	"notas": "Cuatro palés de 1,2 x 1,2 m con cuatro bidones cada uno. Masa supuesta: 200 kg por bidón lleno. La marca es inventada."
+}

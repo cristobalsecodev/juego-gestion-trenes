@@ -11,7 +11,7 @@
 	{"id": "paqueteria", "nombre": "paquetería"},
 	{"id": "acero", "nombre": "acero"},
 	{"id": "bobinas", "nombre": "bobinas de acero"},
-	{"id": "paletizada", "nombre": "mercancía en palés"},
+	{"id": "paletizada", "nombre": "mercancía en palés", "mezcla": true},
 	{"id": "automoviles", "nombre": "automóviles"},
 	{"id": "contenedores", "nombre": "contenedores"},
 	{"id": "vehiculos_militares", "nombre": "vehículos militares", "subtipos": {"carro_combate": "carros de combate", "vehiculo_ligero": "camiones y todoterrenos militares"}}

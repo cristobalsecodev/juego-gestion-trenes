@@ -1,6 +1,6 @@
 # Plataforma polivalente MM2 (Rs)
 
-Plataforma larga de bogies con ocho teleros por lado, para carriles, vigas, tubos y otras cargas largas. El modelo es de los construidos en 1988-89. Está hecho con scripts de Blender, a escala real y en metros.
+Plataforma larga de bogies con ocho teleros por lado, para carriles, vigas, tubos y otras cargas largas. También lleva [bultos](../../cargas/bultos/README.md): bidones, cajones, palés con lona… El modelo es de los construidos en 1988-89. Está hecho con scripts de Blender, a escala real y en metros.
 
 ![Cargada de carriles](renders/con_carriles.jpg)
 
@@ -17,7 +17,7 @@ Más vistas en [`renders/`](renders).
 | `Renfe_MM2_LOD2.glb` | 4 324 | Vista lejana |
 | `fuente/Renfe_MM2.blend` | — | Los tres niveles, con las texturas dentro |
 
-Con la [carga de acero](../../cargas/acero/README.md) más pesada en triángulos suma 52 896, 20 604 y 5 380.
+Con la [carga de acero](../../cargas/acero/README.md) más pesada en triángulos suma 52 896, 20 604 y 5 380. Con [bultos](../../cargas/bultos/README.md), como mucho 68 784, 21 452 y 5 908.
 
 ## Piezas
 

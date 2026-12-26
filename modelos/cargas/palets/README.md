@@ -1,6 +1,6 @@
 # Mercancía en palés
 
-Dos cargas para el vagón cerrado [JJ2](../../vagones/renfe_jj2/README.md). Están hechas con scripts de Blender, a escala real y en metros.
+Dos cargas para el vagón cerrado [JJ2](../../vagones/renfe_jj2/README.md). Como se mojan, no van en plataformas; para esas están los [bultos](../bultos/README.md). Están hechas con scripts de Blender, a escala real y en metros.
 
 ![Cajas y sacos](renders/piezas.jpg)
 
