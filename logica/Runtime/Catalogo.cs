@@ -117,6 +117,8 @@ namespace Trenes.Logica
     {
         public string Modelo;
         public double DistanciaPivotesM, RadioRuedaM;
+        /// <summary>Solo en las que queman carbón. Las demás de vapor queman fuel.</summary>
+        public double? CarbonT;
         [JsonProperty("enganche_1_m")] public double Enganche1M;
     }
 
@@ -184,6 +186,10 @@ namespace Trenes.Logica
         public double? DentroM;
         /// <summary>Solo en los que cargan vagones.</summary>
         public FichaCargadero Carga;
+        /// <summary>Solo en los que llenan los depósitos de las locomotoras. La boca es su origen, en el eje de la vía.</summary>
+        public FichaToma Repone;
+        /// <summary>Solo en los depósitos grandes: lo que guardan. Las tomas que tienen uno cerca llenan más deprisa.</summary>
+        public List<string> Reserva;
         /// <summary>Solo en el puente giratorio: lo que tarda en dar media vuelta.</summary>
         public double? SegundosGiro;
         /// <summary>Solo en las estaciones: el andén, que va a su lado de la vía y en el que paran los trenes de viajeros.</summary>
@@ -205,6 +211,9 @@ namespace Trenes.Logica
     }
 
     public sealed class CosaDeAnden { public string Modelo; public double DerechaM, Giro, AlturaM = Montaje.AltoAndenM; public List<double> AvancesM = new List<double>(); }
+
+    /// <summary>Lo que echa una toma, y lo que tarda en llenar un depósito vacío.</summary>
+    public sealed class FichaToma { public List<string> Que = new List<string>(); public double Segundos; }
 
     /// <summary>
     /// Qué carga un edificio, y también vacía: así una carga equivocada tiene arreglo. El punto de carga es su origen, en el eje de la vía.

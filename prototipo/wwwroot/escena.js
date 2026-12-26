@@ -158,7 +158,7 @@ export function crearEscena(lienzo) {
     }
     for (const m of tenia.values()) for (const e of m.niveles) e?.traverse(o => o.geometry?.dispose());
     for (const [ruta, m] of modelos) {
-      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), sola = p => p[8] >= 0 && m.clips.length > 0, fijas = suyas.filter(p => !p[7] && !p[9] && !sola(p));
+      if (!m) continue; const suyas = piezas.filter(p => p[0] === ruta), sola = p => p[8] >= 0 && (m.clips.length > 0 || MANGUERAS[m.nombre]), fijas = suyas.filter(p => !p[7] && !p[9] && !sola(p));
       if (fijas.length) lotes.push(lote(m, fijas.map(p => { const mt = matriz(p); return { mt, centro: subido(new T.Vector3().setFromMatrixPosition(mt).add(new T.Vector3(...(/^Via|^Curva|^Trav/.test(m.nombre) ? [0, 0, (m.caja.min.z + m.caja.max.z) / 2 * p[6]] : [0, 0, 0])).applyQuaternion(Q.setFromAxisAngle(Y, Math.PI - p[3] * RAD)))) } })));
       for (const p of suyas) if (p[7]) {
         const D = desvios[p[7]] ??= { partes: [], u: null, meta: 0 }, raiz = new T.Group(); raiz.applyMatrix4(matriz(p)); via.add(raiz);
@@ -191,6 +191,8 @@ export function crearEscena(lienzo) {
 
   // ---- edificios con piezas que se mueven
   const COLOR_CHORRO = { carbon: '#1d1e20', balasto: '#8f8b84', grano: '#d9ac45', abono: '#e4dfcf' };
+  /** De dónde sale la manguera de los que no tienen brazo, y hasta dónde llega: el costado de la locomotora. */
+  const MANGUERAS = { Arenero: [[-2.4, 1.28, 0], [-1.42, 1.25, .3]], Surtidor_Gasoleo: [[-2.68, .85, 2.7], [-1.4, 1.05, .4]] };
   function maquina(m, p, antes) {
     const raiz = new T.Group(); raiz.applyMatrix4(matriz(p)); via.add(raiz);
     const x = { nombre: m.nombre, raiz, clips: m.clips.map(c => c.name), base: 0, grados: 0, puertas: 0, chorro: null, niveles: m.niveles.map(e => {
@@ -202,6 +204,10 @@ export function crearEscena(lienzo) {
     if (/^(Silo_Grano|Cargadero_Carbon)$/.test(m.nombre)) {
       const y = m.niveles[0]?.getObjectByName('Carga')?.position.y ?? 4.5, g = new T.CylinderGeometry(.17, .26, 1, 10, 1, true); x.chorro = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#333', roughness: 1, side: T.DoubleSide }));
       x.chorro.scale.y = y - 1.9; x.chorro.position.y = (y + 1.9) / 2; x.chorro.visible = false; raiz.add(x.chorro);
+    }
+    if (MANGUERAS[m.nombre]) {
+      const [a, b] = MANGUERAS[m.nombre].map(q => new T.Vector3(...q)), medio = a.clone().lerp(b, .5); medio.y = Math.max(.15, medio.y - .75);
+      x.manguera = new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a, medio, b), 14, .045, 7), new T.MeshStandardMaterial({ color: '#1b1b1c', roughness: .8 })); x.manguera.visible = false; raiz.add(x.manguera);
     }
     girarPuente(x); return x;
   }
@@ -225,16 +231,17 @@ export function crearEscena(lienzo) {
       const x = maquinas.get(datos[i]), q = faenas.find(f => f.edificio === datos[i]), p = datos[i + 1]; con.add(datos[i]);
       if (!q) { if (x) { x.grados = p; girarPuente(x); sucio = true } continue }
       if (q.gente) { for (const id of q.vagones) { const v = flota.get(id); if (v?.cuerpos) { v.abre = Math.min(suave(p / .12), suave((1 - p) / .12)); puertas(v, v.abre, q.en, q.largo); abiertos.add(v) } } continue }
-      const v = flota.get(q.vagon), n = Math.max(1, Math.min(6, v?.cuerpos?.reduce((s, c) => s + c.cargas.length, 0) || 3)); if (v) llenar(v, q.descarga ? 1 - p : p);
+      const v = flota.get(q.vagon), n = Math.max(1, Math.min(6, v?.cuerpos?.reduce((s, c) => s + c.cargas.length, 0) || 3)); if (v && !q.repone) llenar(v, q.descarga ? 1 - p : p);
       if (!x) continue; sucio = true;
       for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], postura(c, p, n)); x.activa = true;
+      if (x.manguera) x.manguera.visible = true;
       if (x.chorro) { x.chorro.visible = !q.descarga && p > .14 && p < .88; x.chorro.material.color.set(COLOR_CHORRO[q.mercancia] ?? '#888'); x.chorro.rotation.y += dt * 9 }
     }
     for (const v of abiertos) if (!faenas.some(q => q.gente && q.vagones.includes(v.id))) { puertas(v, 0, null); abiertos.delete(v) }
     for (const [i, x] of maquinas) {
       if (con.has(i)) continue;
       if (x.grados) { if (x.grados > 90) x.base = (x.base + 180) % 360; x.grados = 0; girarPuente(x); sucio = true }
-      if (x.activa) { x.activa = false; for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], 0); if (x.chorro) x.chorro.visible = false; sucio = true }
+      if (x.activa) { x.activa = false; for (const c of x.clips) for (const l of x.niveles) if (l) alPunto(l.claves[c], 0); if (x.manguera) x.manguera.visible = false; if (x.chorro) x.chorro.visible = false; sucio = true }
       if (x.nombre === 'Cochera') {      // se abre al acercarse un vehículo
         let cerca = false; for (const v of flota.values()) { const s = v.cuerpos?.[0]?.raiz.position; if (s && x.raiz.worldToLocal(V3.copy(s)) && Math.hypot(V3.z - 14, (V3.x - 2.25) * 2) < 48) { cerca = true; break } }
         const u = entre(x.puertas + (cerca ? dt : -dt) / 3, 0, 1); if (u !== x.puertas || x.nuevas !== true) { x.nuevas = true; x.puertas = u; for (const l of x.niveles) if (l) alPunto(l.claves.Puertas_abrir ?? [], suave(u)); sucio = true }

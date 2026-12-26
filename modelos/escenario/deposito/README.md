@@ -30,7 +30,7 @@ Los números son triángulos.
 
 - **Cochera**: dos vías a 4,50 m. Las vías siguen por dentro con los módulos normales; el suelo de la cochera las rodea. `Puertas_abrir` abre las cuatro hojas hacia fuera.
 - **Puente giratorio**: la pieza `Puente` gira sobre su centro. La animación `Puente_girar` da media vuelta en 20 s; para pararse delante de una vía, el juego gira la pieza a ese ángulo. Las vías empiezan a 13,92 m del centro y pueden llegar desde cualquier dirección. **Hace falta un hueco redondo en el terreno**, de 14,3 m de radio y 1,3 m de hondo.
-- **Aguada** y **toma de fuel**: `Brazo_girar` lleva la boca sobre el ténder. Las tres locomotoras de vapor del juego (141F, 242F y 282F) queman fuel, así que lo que necesitan es agua y fuel. La **carbonera** queda para cuando haya alguna de carbón.
+- **Aguada** y **toma de fuel**: `Brazo_girar` lleva la boca sobre el ténder. La 141F, la 242F y la 282F queman fuel, así que lo que necesitan es agua y fuel. La **carbonera** es para las de carbón: la 151F y la A4.
 - `suministra`, en la ficha, dice qué da cada instalación: `gasoleo`, `agua`, `fuel`, `carbon` o `arena`.
 
 ## Medidas

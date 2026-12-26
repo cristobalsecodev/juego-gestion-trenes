@@ -17,8 +17,9 @@ namespace Trenes.Logica
         /// <summary>Lo menos que tiene que correr un tren en la rampa más dura de su línea.</summary>
         public const double VelocidadMinRampaKmh = 20;
 
-        public static double EsfuerzoN(FichaLocomotora l, double velocidadMs) =>
-            Math.Min(l.EsfuerzoN, velocidadMs > 0.01 ? l.PotenciaKw * 1000 * Rendimiento / velocidadMs : double.MaxValue);
+        /// <summary>Con arena agarra más: tira más despacio, pero no tiene más potencia.</summary>
+        public static double EsfuerzoN(FichaLocomotora l, double velocidadMs, bool conArena = false) =>
+            Math.Min(l.EsfuerzoN * (conArena ? Depositos.ConArena : 1), velocidadMs > 0.01 ? l.PotenciaKw * 1000 * Rendimiento / velocidadMs : double.MaxValue);
 
         /// <summary>Masa máxima de los vagones que la locomotora sube por una rampa, en milésimas: arranca y no baja de 20 km/h.</summary>
         public static double MasaMaxRemolcadaT(FichaLocomotora l, double rampaMilesimas)

@@ -39,6 +39,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Clientes.cs` | Lo que pide cada zona y lo que se le ha llevado |
 | `Runtime/Viajeros.cs` | Las estaciones, y la gente que espera y viaja |
 | `Runtime/Edificios.cs` | Lo que hacen los edificios: cargar y vaciar vagones, girar y guardar locomotoras |
+| `Runtime/Depositos.cs` | Lo que gastan las locomotoras, y las tomas donde repostan |
 | `Runtime/Fisica.cs` | Fuerza y peso, y el azar repetible |
 | `Runtime/Curva.cs` | Una vía curva entre dos puntos cualesquiera de la cuadrícula |
 | `Runtime/Eje.cs` | La línea central de la vía, en metros y con sus curvas |

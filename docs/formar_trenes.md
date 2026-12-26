@@ -138,7 +138,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 
 **Propuesto** cómo:
 
-- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya**, **soltar los vagones** o, si allí hay un cargadero, **cargar** o **vaciar**.
+- Se elige qué tren, a qué vía y qué hace al llegar: **parar**, **enganchar lo que haya**, **soltar los vagones** o, si allí hay un cargadero, **cargar** o **vaciar**. Donde hay agua o combustible, también **repostar**: ver [Repostar](#repostar).
 - Para cargar o vaciar, va poniendo cada vagón en su sitio, uno detrás de otro. Si a alguno no llega porque falta vía para moverse, lo dice.
 - Pone las agujas él solo y da la vuelta donde le cabe el tren entero, casi siempre en el mango. No toca ni aparta nada: si hay vagones en medio, no hay sitio o falta catenaria, lo dice antes de salir. Si lo que estorba son vehículos parados, se le puede decir que espere, y sale cuando se quitan.
 - Se para al fondo de la vía, un metro antes de lo que haya, o debajo del cargadero si lleva un vagón que le sirva.
@@ -344,6 +344,20 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 - En la cochera se guardan las locomotoras que se quiera, de una en una y enteras dentro. Se sacan con «Cambiar de locomotora», mirando a la puerta. La de maniobras no se guarda.
 - Ninguno de los dos se quita mientras se usa.
 
+## Repostar
+
+**Decidido:** los edificios que dan agua, arena y combustible a las locomotoras sirven para algo. **Propuesto** cómo:
+
+- **Qué gasta cada una.** Las de vapor, agua y además fuel o carbón: la 151F y la A4 queman carbón, y las demás fuel. Las diésel, gasóleo. Las eléctricas no gastan. Todas llevan arena. Llegan llenas, y las de las partidas de antes también lo están.
+- **Se gasta al andar,** y más cuanto más pesa el tren. Con uno de 400 t, el agua da para 25 km, el fuel y el carbón para 50 y el gasóleo para 80. Con la locomotora sola dan para algo más, y con un tren de 1.200 t, para la mitad. Paradas no gastan.
+- **Nunca se queda un tren tirado.** Sin agua o sin combustible, la locomotora sigue, pero no pasa de 15 km/h. El juego avisa cuando queda menos de una quinta parte y cuando se acaba.
+- **La arena se echa sola** cuando a un tren pesado le cuesta arrancar, y le da un 30 % más de fuerza. Sin arena arranca como hasta ahora.
+- **Dónde se llena:** en la aguada, la toma de fuel, la carbonera, el surtidor de gasóleo y la torre de arena, puestos al lado de cualquier vía, también fuera de las zonas. Con la locomotora parada delante sale el botón «Repostar». El depósito vacío tarda 40 segundos en llenarse, y el de arena 20. Si se va antes, se lleva lo que le haya dado tiempo.
+- **El depósito de agua y el de combustible** hacen que las tomas que tengan a menos de 150 m llenen el doble de deprisa. No hacen falta para que funcionen.
+- **La ayuda para el tren en su sitio,** con el ténder debajo del brazo, solo si a la locomotora le queda menos de la mitad.
+- **Los trenes que van solos** también repostan: es una de las cosas que pueden hacer al llegar. Si en la vía hay varias tomas, pasa por todas las que le sirven. En un recorrido, esa parada se la salta mientras lleve más de la mitad.
+- **Se puede quitar.** En las opciones, «Las locomotoras gastan agua, combustible y arena». Al quitarlo quedan todas llenas.
+
 ## Reglas de las maniobras
 
 Propuestas todas, salvo las de las agujas, que están decididas. La intención es que sea realista, pero tranquilo: **nada descarrila ni se rompe**.
@@ -422,5 +436,5 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 ## Abierto
 
-- **Los demás edificios:** los que dan agua, arena y combustible a las locomotoras, las casetas, los montones y las fábricas siguen siendo de adorno.
+- **Los demás edificios:** las casetas, los montones y las fábricas siguen siendo de adorno.
 - **El tiempo que hace:** la lluvia, la nieve y la arena solo se ven y se oyen. Podrían cambiar algo, como que cueste más frenar.

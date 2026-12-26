@@ -49,7 +49,10 @@ namespace Trenes.Prototipo
         static Vehiculo V(string id) => P.Vehiculos.FirstOrDefault(v => v.Id == id);
 
         /// <summary>Las partidas de antes de que el terreno creciera ganan el sitio que les falta.</summary>
-        static void Empezar(Partida p) { partida = p; conductor = new Conductor(); cede = null; obras.Clear(); if (p.Mundo == null) p.Construir(p.Trazado.ConTerreno(Leer(patio).Limites)); }
+        static bool gastan = true;
+        /// <summary>Si las locomotoras gastan agua y combustible. Vale para todas las partidas.</summary>
+        [JSExport] public static void Gastan(bool si) { gastan = si; if (partida != null) partida.Gastan = si; }
+        static void Empezar(Partida p) { partida = p; p.Gastan = gastan; conductor = new Conductor(); cede = null; obras.Clear(); if (p.Mundo == null) p.Construir(p.Trazado.ConTerreno(Leer(patio).Limites)); }
 
         [JSExport] public static void Nueva(int semilla) => Empezar(Partida.Nueva(catalogo, Leer(patio), (ulong)semilla));
 
@@ -203,8 +206,10 @@ namespace Trenes.Prototipo
         public static string EnVia(string via, string loco)
         {
             var v = P.Red.Tramos[via]; var tren = V(loco) is Vehiculo l ? P.CorteDe(l) : null;
-            return Json.Escribir(new { carga = partida.SeCargaEn(v, tren).Select(x => new { mercancia = x.mercancia, subtipo = x.subtipo, nombre = catalogo.NombreMercancia(x.mercancia, x.subtipo) }), vacia = partida.SeVaciaEn(v, tren).Select(m => new { mercancia = m, nombre = catalogo.NombreMercancia(m) }) });
+            return Json.Escribir(new { carga = partida.SeCargaEn(v, tren).Select(x => new { mercancia = x.mercancia, subtipo = x.subtipo, nombre = catalogo.NombreMercancia(x.mercancia, x.subtipo) }), vacia = partida.SeVaciaEn(v, tren).Select(m => new { mercancia = m, nombre = catalogo.NombreMercancia(m) }), repone = partida.SeReponeEn(v, V(loco)).Select(Depositos.Nombre) });
         }
+        /// <summary>Empieza a llenar los depósitos de una locomotora con lo que tenga al lado. Devuelve por qué no puede, o vacío.</summary>
+        [JSExport] public static string Repostar(string loco) => partida.Repostar(V(loco)) ?? "";
         /// <summary>Uno de los trenes que van solos deja de hacerlo: frena y se queda donde esté.</summary>
         [JSExport] public static void Cancelar(string loco) => conductor.Cancelar(V(loco));
         /// <summary>Cambia la velocidad del tren que se mira, si va solo.</summary>
@@ -371,7 +376,7 @@ namespace Trenes.Prototipo
         }
 
         /// <summary>Los edificios que se pueden poner.</summary>
-        [JSExport] public static string Construcciones() => Json.Escribir(catalogo.Construcciones.Values.Select(c => new { id = c.Id, nombre = c.Nombre, grupo = c.Grupo, modelo = c.Modelo, anden = c.Anden != null, habitantes = c.Habitantes, carga = c.Carga?.Mercancias.Select(m => catalogo.NombreMercancia(m)) }));
+        [JSExport] public static string Construcciones() => Json.Escribir(catalogo.Construcciones.Values.Select(c => new { id = c.Id, nombre = c.Nombre, grupo = c.Grupo, modelo = c.Modelo, anden = c.Anden != null, habitantes = c.Habitantes, carga = c.Carga?.Mercancias.Select(m => catalogo.NombreMercancia(m)), repone = c.Repone?.Que.Select(Depositos.Nombre), reserva = c.Reserva?.Select(Depositos.Nombre) }));
 
         /// <summary>Un rectángulo del suelo: sus cuatro metros y, si está girado, cuánto, en radianes.</summary>
         static double[] Lados(Rectangulo r) => r.malla == 0 ? new[] { r.x0, r.y0, r.x1, r.y1 } : new[] { r.x0, r.y0, r.x1, r.y1, Malla.Grados(r.malla) * Math.PI / 180 };
@@ -413,7 +418,7 @@ namespace Trenes.Prototipo
             return Json.Escribir(new
             {
                 celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, linea = partida.Linea.Id, velocidad = t.VelocidadMaxKmh, recta = t.VelocidadRectaKmh, mundo = Paisaje(partida.Mundo, t),
-                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, carga = v.Nombre == null ? null : partida.SeCargaEn(v).Select(x => catalogo.NombreMercancia(x.mercancia)).Distinct(), vacia = v.Nombre == null ? null : partida.SeVaciaEn(v).Select(m => catalogo.NombreMercancia(m)), curva = v.Piezas[0].Curva != null, nivel = t.Nivel(v.Piezas[0]), altos = Altos(t, v.Piezas[0]), tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), puentes = t.Puentes(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
+                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, carga = v.Nombre == null ? null : partida.SeCargaEn(v).Select(x => catalogo.NombreMercancia(x.mercancia)).Distinct(), vacia = v.Nombre == null ? null : partida.SeVaciaEn(v).Select(m => catalogo.NombreMercancia(m)), repone = v.Nombre == null ? null : partida.SeReponeEn(v).Select(Depositos.Nombre), curva = v.Piezas[0].Curva != null, nivel = t.Nivel(v.Piezas[0]), altos = Altos(t, v.Piezas[0]), tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), puentes = t.Puentes(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
                 desvios = d.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).Select(n => new { id = n.Id, x = n.X, fila = n.Fila, tronco = n.Tronco.Split('.'), recta = n.Recta.Split('.'), desviada = n.Desviada.Split('.') }),
                 objetos = t.Objetos.Select(o => new { nombre = t.Ficha(o).Nombre, grupo = t.Ficha(o).Grupo, de_zona = t.Ficha(o).Grupo != "Para cargar y descargar" && partida.Mundo?.ZonaEn(o.X, o.Fila) != null, huella = Huella(t, o), anden = Suelo(t, o), foso = t.Ficha(o).RadioM, x = o.X, fila = o.Fila }),
                 cruces = d.Cruces.Select(x => new[] { Math.Round(x.PorUna.X, 2), Math.Round(-x.PorUna.Z, 2) }),
@@ -460,7 +465,9 @@ namespace Trenes.Prototipo
             {
                 vehiculos = EnOrden.Select(Pintado),
                 ofertas = P.AMano || partida.Giro != null ? null : partida.Ofertas().Where(o => !VaSolo(P.CorteDe(o.Vagon))).Select(o => new { edificio = Indice(o.Edificio), donde = partida.Trazado.Ficha(o.Edificio).Nombre, vagon = o.Vagon.Id, mercancia = o.Mercancia, subtipo = o.Subtipo, nombre = NombreDe(o.Mercancia, o.Subtipo), lleva = NombreDe(o.Vagon.Mercancia, o.Vagon.Subtipo), hace_falta = p.Lineas.Any(l => l.Mercancia == o.Mercancia && l.Subtipo == o.Subtipo && P.Vehiculos.Count(l.Vale) < l.Cantidad) }),
-                faenas = partida.Faenas.Select(f => new { gente = f.Vagon.Plazas > 0, vagones = f.Vagon.Plazas > 0 ? P.CorteDe(f.Vagon).Vehiculos.Where(v => v.Plazas > 0).Select(v => v.Id) : null, suben = f.Vagon.Plazas > 0 && partida.Estaciones.FirstOrDefault(e => e.Edificio == f.Edificio) is Estacion q ? partida.Moverian(P.CorteDe(f.Vagon), q).suben : 0, edificio = Indice(f.Edificio), solo = P.Viajes.FirstOrDefault(v => P.CorteDe(v.Locomotora).Vehiculos.Contains(f.Vagon))?.Locomotora.Id, vagon = f.Vagon.Id, nombre = NombreDe(f.Contenido?.Mercancia ?? f.Vagon.Mercancia, f.Contenido?.Subtipo ?? f.Vagon.Subtipo), mercancia = f.Contenido?.Mercancia ?? f.Vagon.Mercancia, descarga = f.Contenido == null }),
+                // Las locomotoras paradas delante de una toma, y lo que se les puede echar.
+                repostar = P.AMano || partida.Giro != null ? null : P.Vehiculos.Where(v => v.EsLocomotora && !VaSolo(P.CorteDe(v))).Select(v => (v, hay: partida.PuedeRepostar(v))).Where(x => x.hay.Count > 0).Select(x => new { loco = x.v.Id, nombre = P.NombreDe(x.v), que = x.hay.SelectMany(h => h.que).Select(Depositos.Nombre) }),
+                faenas = partida.Faenas.Select(f => new { repone = f.Repone?.Select(Depositos.Nombre), gente = f.Gente, vagones = f.Gente ? P.CorteDe(f.Vagon).Vehiculos.Where(v => v.Plazas > 0).Select(v => v.Id) : null, suben = f.Gente && partida.Estaciones.FirstOrDefault(e => e.Edificio == f.Edificio) is Estacion q ? partida.Moverian(P.CorteDe(f.Vagon), q).suben : 0, edificio = Indice(f.Edificio), solo = P.Viajes.FirstOrDefault(v => P.CorteDe(v.Locomotora).Vehiculos.Contains(f.Vagon))?.Locomotora.Id, vagon = f.Vagon.Id, nombre = f.Repone != null ? P.NombreDe(f.Vagon) : NombreDe(f.Contenido?.Mercancia ?? f.Vagon.Mercancia, f.Contenido?.Subtipo ?? f.Vagon.Subtipo), mercancia = f.Contenido?.Mercancia ?? f.Vagon.Mercancia, descarga = f.Contenido == null && f.Repone == null }),
                 // Los trenes que van solos: adónde, a qué esperan si esperan, y lo que les queda por andar antes de parar o de dar la vuelta.
                 viajes = P.Viajes.OrderBy(w => w.Locomotora.Id, StringComparer.Ordinal).Select(w => new
                 {
@@ -477,7 +484,7 @@ namespace Trenes.Prototipo
                 reservadas = P.Red.Definicion.Nodos.Where(n => n.Tipo == TipoNodo.Desvio && P.ReservadoPor(P.Red.Nodos[n.Id]) != null).Select(n => n.Id),
                 // Cuántos vagones hay en cada vía con nombre, y dónde está cada locomotora, qué lleva y hasta cuánto puede correr.
                 ocupadas = P.Cortes.SelectMany(c => c.Ocupacion().Where(o => o.tramo.Nombre != null).Select(o => (o.tramo.Id, n: c.Vehiculos.Where(v => !v.EsLocomotora).Sum(v => v.EsRama ? v.Coches.Count : 1)))).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.Sum(x => x.n)),
-                sitios = P.Vehiculos.Where(v => v.EsLocomotora).ToDictionary(v => v.Id, v => { var c = P.CorteDe(v); return new { via = c.Punto(c.InicioDe(v) + v.LongitudM / 2).paso.Tramo.Nombre, vagones = c.Vehiculos.Count(x => !x.EsLocomotora && !x.EsCoche), coches = c.Vehiculos.Count(x => x.EsCoche), plazas = c.Vehiculos.Sum(x => x.Plazas), viajeros = c.Vehiculos.Sum(x => x.Viajeros), corre = Math.Min(partida.Trazado.VelocidadRectaKmh, c.Vehiculos.Min(x => x.VelocidadMaxKmh)) }; }),
+                sitios = P.Vehiculos.Where(v => v.EsLocomotora).ToDictionary(v => v.Id, v => { var c = P.CorteDe(v); return new { via = c.Punto(c.InicioDe(v) + v.LongitudM / 2).paso.Tramo.Nombre, vagones = c.Vehiculos.Count(x => !x.EsLocomotora && !x.EsCoche), coches = c.Vehiculos.Count(x => x.EsCoche), plazas = c.Vehiculos.Sum(x => x.Plazas), viajeros = c.Vehiculos.Sum(x => x.Viajeros), corre = Math.Min(partida.Trazado.VelocidadRectaKmh, c.Vehiculos.Min(x => x.VelocidadMaxKmh)), depositos = v.Depositos.ToDictionary(d => Depositos.Nombre(d.Key), d => Math.Round(d.Value, 3)), agotada = v.Agotada }; }),
                 estaciones = partida.Estaciones.Select(e => new { id = e.Id, nombre = e.Nombre, edificio = Indice(e.Edificio), via = e.Via?.Id, nombre_via = e.Via?.Nombre, sirve = e.Sirve, falta = e.Sirve ? null : e.Via == null ? "no pasa ninguna vía" : "no queda sitio para el andén", esperan = e.Esperan, de_paso = e.DePaso, pueblo = e.Pueblo?.Nombre }),
                 zonas = partida.Clientes.Select(q => new
                 {
