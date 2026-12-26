@@ -1,0 +1,10 @@
+{
+  "id": "monton_mineral",
+  "nombre": "Montón de mineral de hierro",
+  "tipo": "acopio",
+  "mercancias": [
+    "mineral"
+  ],
+  "notas": "",
+  "modelo": "modelos/escenario/mercancias/Monton_Mineral"
+}

@@ -46,16 +46,20 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 |---|---|---|---|
 | Monte maderero | Madera | Combustible, abono, carbón | Bosque, aserradero y pilas de troncos |
 | Mina de carbón | Carbón | Madera, acero, combustible | Mina y montones |
+| Mina de hierro | Mineral de hierro | Combustible, acero, madera | Mina a cielo abierto y montones |
 | Cantera | Balasto | Combustible, acero, madera | Cantera y montones |
 | Puerto | Contenedores | Automóviles, grano, bobinas | Muelle, grúas, barcos y mar |
-| Campo de cereal | Grano y abono | Combustible, palés, madera | Campos, cooperativa y silos |
-| Cementera | Cemento y ceniza | Carbón, balasto, combustible | Fábrica |
+| Campo de cereal | Grano, abono y fruta | Combustible, palés, madera | Campos, cooperativa y silos |
+| Cementera | Cemento y ceniza | Carbón, balasto, mineral de hierro | Fábrica |
 | Refinería | Combustible | Acero, cemento, contenedores | Refinería y depósitos |
-| Acería | Bobinas, acero y chatarra | Carbón, combustible, madera | Acería y chatarrería |
+| Altos hornos | Arrabio | Mineral de hierro, carbón, balasto | Alto horno y montones |
+| Acería | Bobinas, acero y chatarra | Arrabio, carbón, combustible | Acería y chatarrería |
 | Polígono industrial | Mercancía en palés y paquetería | Contenedores, bobinas, madera | Naves |
 | Fábrica de automóviles | Automóviles | Bobinas, acero, palés | Fábrica |
 | Cuartel | Vehículos militares | Combustible, paquetería, grano | Cuartel |
 | Pueblo | Viajeros | Madera, cemento, carbón | Casas, plaza, iglesia y estación |
+
+Del hierro al coche hay una cadena entera: la mina da el mineral, los altos hornos lo convierten en arrabio, la acería en bobinas y la fábrica en automóviles. Se puede jugar con una parte.
 
 Lo que pide cada una está contado en [Lo que piden las zonas](#lo-que-piden-las-zonas).
 
@@ -199,6 +203,7 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 - **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
 - **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
 - **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y cuántos pedidos ha completado. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
+- **El arrabio va en vagones torpedo,** que pesan 300 t llenos. No salen a la línea general: ni vienen en los trenes que llegan ni se piden para otra ciudad. Solo vienen con «traer vagones vacíos», y menos de los que se pidan, porque una locomotora no puede con más.
 - **Una zona da siempre lo suyo,** aunque no reciba nada, y esto está decidido: la acería da acero aunque no le llegue carbón. Así nunca falta qué cargar.
 - **No hay prisa ni castigo.** Si no se le hace caso, una zona se queda como está. No da estrellas.
 - Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y las que empezaron cuando las zonas crecían conservan los edificios que salieron.
@@ -324,7 +329,7 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 **Propuesto** todo lo demás:
 
 - El primer pedido viene siempre cargado. Desde el segundo pueden llegar vacíos, pero solo de los que se puedan cargar en algún edificio de la playa. Sin edificios de carga, todo llega cargado, como antes.
-- Al principio hay dos edificios: el silo de grano y abono, y el cargadero de carbón y balasto. Los demás se construyen, y a partir de ahí también llegan vacíos sus vagones.
+- Al principio hay dos edificios: el silo de grano y abono, y el cargadero de carbón, balasto y mineral. Los demás se construyen, y a partir de ahí también llegan vacíos sus vagones.
 - La ayuda para el tren sola cuando el vagón está en su sitio. Entonces salen los botones para cargar, con lo que pide el pedido delante.
 - Cargar tarda de 25 a 45 segundos del juego. Si el vagón se mueve antes de acabar, se queda como estaba.
 - Todos los edificios que cargan también vacían, por si uno se equivoca de mercancía.
@@ -334,7 +339,9 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 | Edificio | Qué carga |
 |---|---|
 | Silo de cereal y abono | Grano, abono |
-| Cargadero de carbón y balasto | Carbón, balasto |
+| Cargadero de carbón, balasto y mineral | Carbón, balasto, mineral de hierro |
+| Nave de colada | Arrabio |
+| Muelle cubierto | Palés, paquetería, fruta |
 | Los demás | Lo que dice `carga` en [`datos/construcciones.json`](../datos/construcciones.json). Entre todos, cualquier mercancía |
 
 ## Puente giratorio y cochera

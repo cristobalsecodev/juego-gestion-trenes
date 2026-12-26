@@ -57,7 +57,10 @@ namespace Trenes.Logica
         IEnumerable<Vehiculo> Todos => Patio.Vehiculos.Concat(guardadas.Select(g => g.locomotora)).Concat(esperan.SelectMany(t => t.Vehiculos));
         IEnumerable<Vehiculo> Vagones => Todos.Where(v => !v.EsLocomotora && !v.EsCoche);
         /// <summary>Los que no están dando vueltas en un recorrido: con esos no se cuenta para los pedidos.</summary>
-        IEnumerable<Vehiculo> Disponibles { get { var otros = new HashSet<Vehiculo>(EnServicio()); return Vagones.Where(v => !otros.Contains(v)); } }
+        IEnumerable<Vehiculo> Disponibles => SinServicio.Where(v => !v.Vagon.SoloAPeticion);
+        IEnumerable<Vehiculo> SinServicio { get { var otros = new HashSet<Vehiculo>(EnServicio()); return Vagones.Where(v => !otros.Contains(v)); } }
+        /// <summary>Los vagones que pueden venir en cualquier tren.</summary>
+        IEnumerable<FichaVagon> DeLinea => Catalogo.Vagones.Values.Where(v => !v.SoloAPeticion);
         /// <summary>Los vehículos de los trenes que están haciendo un recorrido.</summary>
         public IEnumerable<Vehiculo> EnServicio() => Patio.Viajes.Where(v => v.Recorrido != null).SelectMany(v => Patio.CorteDe(v.Locomotora).Vehiculos);
 
@@ -187,7 +190,7 @@ namespace Trenes.Logica
                 }
                 else
                 {
-                    while (ParaPedidos < quiero && Disponibles.Concat(sueltos).Sum(v => v.LongitudM) < sitio || Disponibles.Count() < GeneradorPedidos.VagonesMax(Nivel) || ComoSiCargados().Select(v => (v.Mercancia, v.Subtipo)).Distinct().Count() < GeneradorPedidos.Mercancias(Nivel)) LlegaTren();
+                    while (ParaPedidos < quiero && SinServicio.Concat(sueltos).Sum(v => v.LongitudM) < sitio || Disponibles.Count() < GeneradorPedidos.VagonesMax(Nivel) || !GeneradorPedidos.Alcanza(Nivel, ComoSiCargados())) LlegaTren();
                     Pedido = GeneradorPedidos.Generar(numero, Nivel, ComoSiCargados(), largo, azar, DeLasZonas());
                 }
                 GolpesEnEstePedido = 0; RevisionesFallidas = 0;
@@ -231,10 +234,10 @@ namespace Trenes.Logica
         {
             var tren = new TrenEntrante { Numero = siguienteTren++, Vehiculos = { NuevaLocomotora() } };
             // Primero las mercancías que ya hay en la playa y, si faltan hasta completar el surtido, otras nuevas.
-            var otras = Catalogo.Vagones.Values.SelectMany(v => v.Mercancias).Distinct().ToList(); azar.Barajar(otras);
+            var otras = DeLinea.SelectMany(v => v.Mercancias).Distinct().ToList(); azar.Barajar(otras);
             // En un mundo, lo que dan sus zonas va por delante: todos los trenes traen algo de ellas.
             var suyas = DeLasZonas(); otras = otras.OrderBy(m => suyas.Contains(m) ? 0 : 1).ToList();
-            var surtido = Vagones.Where(v => !v.Vacio).GroupBy(v => v.Mercancia).OrderByDescending(g => g.Count()).Select(g => g.Key).Take(Surtido - 1).Union(otras).Take(Surtido).ToList();
+            var surtido = Vagones.Where(v => !v.Vacio && !v.Vagon.SoloAPeticion).GroupBy(v => v.Mercancia).OrderByDescending(g => g.Count()).Select(g => g.Key).Take(Surtido - 1).Union(otras).Take(Surtido).ToList();
             azar.Barajar(surtido); var mercancias = surtido.OrderBy(m => suyas.Contains(m) ? 0 : 1).Take(azar.Entre(2, 4)).ToList();
             var vacias = LlegaranVacios(mercancias);
             int cuantos = azar.Entre(4 + Nivel / 2, 6 + Nivel / 2); var vagones = new List<Vehiculo>(); double largo = tren.LongitudM;
@@ -243,7 +246,7 @@ namespace Trenes.Logica
             {
                 // La mitad de las veces toca la más escasa de este tren.
                 mercancia = azar.Entre(0, 1) == 0 ? azar.Elegir(mercancias) : mercancias.OrderBy(m => vagones.Count(v => v.Mercancia == m)).First();
-                var vagon = Cargador.Cargar(NuevoId(), azar.Elegir(Catalogo.Vagones.Values.Where(v => v.Mercancias.Contains(mercancia)).ToList()), mercancia, Catalogo, azar);
+                var vagon = Cargador.Cargar(NuevoId(), azar.Elegir(DeLinea.Where(v => v.Mercancias.Contains(mercancia)).ToList()), mercancia, Catalogo, azar);
                 if (vagon == null) continue;
                 if (vacias.Contains(mercancia)) vagon.Vaciar();
                 if (largo + vagon.LongitudM > TrenMaximoM) break;

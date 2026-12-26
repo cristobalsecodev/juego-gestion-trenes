@@ -3,21 +3,39 @@
   "nombre": "Alto horno",
   "tipo": "industria",
   "lado": "derecha",
-  "produce": [],
+  "produce": [
+    "arrabio"
+  ],
   "consume": [
-    "carbon"
+    "carbon",
+    "mineral",
+    "balasto"
   ],
   "puntos": [
     {
       "nodo": "Carga",
       "mercancias": [
-        "carbon"
+        "carbon",
+        "mineral",
+        "balasto"
       ],
       "operacion": "descarga",
       "posicion_m": [
         0,
         0,
         -6
+      ]
+    },
+    {
+      "nodo": "Carga_2",
+      "mercancias": [
+        "arrabio"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.85,
+        40
       ]
     }
   ],
@@ -36,6 +54,6 @@
     "Lampara",
     "Ventanas"
   ],
-  "notas": "Hace el arrabio para la Aceria, que se pone al lado. La vagoneta sube el mineral con Vagoneta_subir.",
+  "notas": "Hace el arrabio para la Aceria con mineral, carbón y piedra caliza. El arrabio se carga con Cargadero_Arrabio, que se pone a continuación, en Carga_2. La vagoneta sube el mineral con Vagoneta_subir.",
   "modelo": "modelos/escenario/industrias/Alto_Horno"
 }

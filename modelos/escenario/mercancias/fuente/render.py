@@ -3,6 +3,9 @@ import os, sys; AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.inse
 SAL = AQUI+'/../renders/'; V_ = 'vagones/renfe_'
 def via(p, x=0, y=-30, L=60): p.recta((x, y, 0), L)
 def carbon(): p = Playa(); via(p, 0, -36, 72); p.pon('mercancias/Cargadero_Carbon', 0, 0, pose={'Compuerta': (1.15, 0, 0)}); p.tren(0, 27, [V_+'t3', V_+'tt4', V_+'tt4', V_+'tt4']); p.pon('mercancias/Monton_Carbon', 34, 3); p.foto(SAL+'carbon.jpg', (-17, -27, 9), (5, 2, 4), 32)
+def arrabio(): p = Playa(); via(p, 0, -45, 90); p.pon('mercancias/Cargadero_Arrabio', 0, 0, pose={'Canal': ('y', -9)}); p.tren(0, 45, ['vagones/torpedo']*3); p.foto(SAL+'arrabio.jpg', (-22, -31, 11), (4, 0, 6.6), 34)
+def arrabio_cerca(): p = Playa(); via(p, 0, -45, 90); p.pon('mercancias/Cargadero_Arrabio', 0, 0, pose={'Canal': ('y', -9)}); p.tren(0, 45, ['vagones/torpedo']*3); p.foto(SAL+'arrabio_cerca.jpg', (-7, -10, 9.6), (3.4, 0, 6.6), 38)
+def mineral(): p = Playa(); via(p, 0, -36, 72); p.pon('mercancias/Cargadero_Carbon', 0, 0, pose={'Compuerta': (1.15, 0, 0)}); p.tren(0, 27, ['vagones/obb_fansx']*5); p.pon('mercancias/Monton_Mineral', 34, 3); p.foto(SAL+'mineral.jpg', (-17, -27, 9), (5, 2, 4), 32)
 def grano(): p = Playa(); via(p, 0, -36, 72); p.pon('mercancias/Silo_Grano', 0, 0, pose={'Tubo': ('y', 35.85)}); p.tren(0, 22, [V_+'tt5', V_+'tt5', V_+'tt8']); p.foto(SAL+'grano.jpg', (-20, -25, 9), (4, 2, 7), 30)
 def cemento(): p = Playa(); via(p, 0, -36, 72); p.pon('mercancias/Silo_Cemento', 0, 0, pose={'Manga': (0, 0, -.97)}); p.tren(0, 5.12+14.24, [V_+'ttc9']*3); p.foto(SAL+'cemento.jpg', (-20, -22, 7), (2, 1, 7.5), 30)
 def cisternas(): p = Playa(); via(p, 0, -36, 72); p.pon('mercancias/Cargadero_Cisternas', 0, 0, pose={'Brazo': ('z', 90), 'Pasarela': ('y', -84)}); p.tren(0, 8.05+16.74, [V_+'rr92']*3); p.pon('mercancias/Deposito_Combustible', 16, 4); p.foto(SAL+'cisternas.jpg', (-12, -13, 8), (2.5, 1, 2.2), 32)
@@ -35,4 +38,4 @@ def playa():
 def conjunto(): p, y0, x3 = playa(); p.foto(SAL+'conjunto.jpg', (30, -12, 24), (4, 84, 0), 30)
 def conjunto_cerca(): p, y0, x3 = playa(); p.foto(SAL+'conjunto_cerca.jpg', (30, 108, 13), (7, 150, 2), 30)
 def conjunto_agujas(): p, y0, x3 = playa(); p.foto(SAL+'conjunto_agujas.jpg', (-6, -7, 8), (4.5, 40, 0), 32)
-if __name__ == '__main__': [globals()[n]() for n in sys.argv[1:] or ('carbon', 'grano', 'cemento', 'cisternas', 'contenedores', 'acero', 'madera', 'nave', 'rampas', 'servicio', 'conjunto', 'conjunto_cerca', 'conjunto_agujas')]
+if __name__ == '__main__': [globals()[n]() for n in sys.argv[1:] or ('carbon', 'arrabio', 'arrabio_cerca', 'mineral', 'grano', 'cemento', 'cisternas', 'contenedores', 'acero', 'madera', 'nave', 'rampas', 'servicio', 'conjunto', 'conjunto_cerca', 'conjunto_agujas')]

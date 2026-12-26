@@ -1,0 +1,19 @@
+{
+	"id": "db_snps719",
+	"nombre": "Plataforma de teleros Snps 719 (DB)",
+	"tipo": "plataforma",
+	"mercancias": ["madera"],
+	"tara_t": 24.99,
+	"carga_max_t": 63.0,
+	"volumen_m3": 103.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 20.84,
+	"distancia_pivotes_m": 15.8,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 1.26,
+	"largo_util_m": 19.0,
+	"ancho_util_m": 2.723,
+	"altura_teleros_m": 2.0,
+	"modelo": "modelos/vagones/db_snps719/DB_Snps719",
+	"notas": "Datos del catálogo de DB Cargo. La carga máxima es la de línea D. El volumen es el que queda entre los teleros, hasta su punta. La altura del piso y el radio de rueda son supuestos. El modelo trae troncos."
+}

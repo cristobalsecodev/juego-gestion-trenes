@@ -1,0 +1,17 @@
+{
+	"id": "torpedo",
+	"nombre": "Vagón torpedo para arrabio",
+	"tipo": "torpedo",
+	"mercancias": ["arrabio"],
+	"solo_a_peticion": true,
+	"tara_t": 150.0,
+	"carga_max_t": 150.0,
+	"volumen_m3": 21.5,
+	"velocidad_max_kmh": 60,
+	"longitud_m": 30.0,
+	"distancia_pivotes_m": 18.0,
+	"radio_rueda_m": 0.46,
+	"altura_eje_giro_m": 2.62,
+	"modelo": "modelos/vagones/torpedo/Torpedo",
+	"notas": "Masas y número de ejes de los torpedos franceses de los años setenta: catorce, en dos carros de siete. Las medidas y la velocidad son supuestas, a partir de fotos. El volumen es el que ocupan 150 t de arrabio."
+}

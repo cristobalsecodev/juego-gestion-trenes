@@ -1,0 +1,16 @@
+{
+	"id": "obb_fansx",
+	"nombre": "Tolva basculante de mineral Fans-x (ÖBB)",
+	"tipo": "tolva",
+	"mercancias": ["mineral"],
+	"tara_t": 26.0,
+	"carga_max_t": 64.0,
+	"volumen_m3": 40.0,
+	"velocidad_max_kmh": 100,
+	"longitud_m": 11.94,
+	"distancia_pivotes_m": 6.3,
+	"radio_rueda_m": 0.46,
+	"altura_piso_m": 2.03,
+	"modelo": "modelos/vagones/obb_fansx/OBB_Fansx",
+	"notas": "Datos de la ficha de Rail Cargo. La carga máxima es la de línea D4. altura_piso_m, la del fondo de la cuba, está medida en el plano. La velocidad es supuesta: la ficha no la da."
+}

@@ -9,14 +9,16 @@
   "consume": [
     "paqueteria",
     "paletizada",
-    "contenedores"
+    "contenedores",
+    "fruta"
   ],
   "puntos": [
     {
       "nodo": "Carga",
       "mercancias": [
         "paqueteria",
-        "paletizada"
+        "paletizada",
+        "fruta"
       ],
       "operacion": "ambas",
       "posicion_m": [
@@ -30,7 +32,8 @@
       "mercancias": [
         "paqueteria",
         "paletizada",
-        "contenedores"
+        "contenedores",
+        "fruta"
       ],
       "operacion": "ambas",
       "posicion_m": [

@@ -1,0 +1,38 @@
+{
+  "id": "mina_hierro",
+  "nombre": "Mina de hierro a cielo abierto",
+  "tipo": "industria",
+  "lado": "derecha",
+  "produce": [
+    "mineral"
+  ],
+  "consume": [],
+  "puntos": [
+    {
+      "nodo": "Carga",
+      "mercancias": [
+        "mineral"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        5.5,
+        -10
+      ]
+    }
+  ],
+  "huella_m": [
+    [
+      4,
+      -30,
+      76,
+      30
+    ]
+  ],
+  "luces": [
+    "Lampara",
+    "Ventanas"
+  ],
+  "notas": "La planta es la de la Cantera, con la piedra roja del mineral. El hoyo se hace con el terreno.",
+  "modelo": "modelos/escenario/industrias/Mina_Hierro"
+}

@@ -105,6 +105,12 @@ namespace Trenes.Logica
         public static double MasaMaxT(int nivel) => Math.Max(700, 70 * VagonesMax(nivel));
         public static int VagonesMax(int nivel) => Datos(nivel).max;
         public static int Mercancias(int nivel) => Datos(nivel).grupos;
+        /// <summary>Si con esos vagones hay mercancías distintas, y bastantes de las que más hay, para un pedido de ese nivel.</summary>
+        public static bool Alcanza(int nivel, IEnumerable<Vehiculo> vagones)
+        {
+            var n = Datos(nivel); var cuantos = vagones.GroupBy(v => (v.Mercancia, v.Subtipo)).Select(g => g.Count()).OrderByDescending(c => c).Take(n.grupos).ToList();
+            return cuantos.Count == n.grupos && cuantos.Sum() >= n.min;
+        }
         static (int grupos, int min, int max, OrdenPedido orden) Datos(int nivel) => Niveles[Math.Max(1, Math.Min(nivel, Niveles.Length)) - 1];
 
         public static Pedido Generar(int numero, int nivel, IEnumerable<Vehiculo> vagones, double largoMaxM, Azar azar, ICollection<string> mejor = null)

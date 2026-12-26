@@ -1,0 +1,12 @@
+{
+	"id": "palets_platanos",
+	"nombre": "Ocho palés de cajas de plátanos",
+	"mercancia": "fruta",
+	"masa_t": 6.0,
+	"longitud_m": 3.22,
+	"anchura_m": 2.4,
+	"altura_m": 1.789,
+	"a_cubierto": true,
+	"modelo": "modelos/cargas/fruta/Palets_platanos",
+	"notas": "Europalés de 1,2 x 0,8 m con cajas de cartón ventiladas. Masa supuesta: 750 kg por palé. La marca es inventada."
+}

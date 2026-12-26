@@ -244,7 +244,7 @@ namespace Trenes.Logica
         HashSet<string> LlegaranVacios(List<string> mercancias)
         {
             var r = new HashSet<string>(); if (PedidosCumplidos < PedidosSinVacios) return r;
-            var aqui = Cargaderos.SelectMany(LoQueCarga).Distinct().Where(m => Catalogo.Vagones.Values.Any(v => v.Mercancias.Contains(m))).ToList();
+            var aqui = Cargaderos.SelectMany(LoQueCarga).Distinct().Where(m => DeLinea.Any(v => v.Mercancias.Contains(m))).ToList();
             if (aqui.Count == 0) return r;
             if (!mercancias.Any(aqui.Contains) && azar.Entre(0, 3) > 0) mercancias[mercancias.Count - 1] = azar.Elegir(aqui);
             foreach (var m in mercancias.Where(aqui.Contains)) if (azar.Entre(0, 2) > 0) r.Add(m);

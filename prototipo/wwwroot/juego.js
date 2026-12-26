@@ -323,8 +323,8 @@ $('dialogo').addEventListener('change', e => { const k = e.target.id.slice(3); i
 
 // ---- elegir el mundo
 const MAR = '#3f7186', ORILLA = 26;   // metros de tierra que quedan entre el borde del mapa y el agua
-const SUELO = { bosque: '#6f8348', carbon: '#55514b', grava: '#aaa498', cemento: '#b7b4aa', asfalto: '#6e6f70', tierra: '#a58f68', trigo: '#cdb05c', arado: '#8f7150', girasoles: '#b9a53a' };
-const COLOR_ZONA = { monte: '#4d8a3a', mina: '#5b5f63', cantera: '#b3ab9c', puerto: '#3f8fb5', campo: '#dcb84a', cementera: '#c9c6bd', refineria: '#d9772b', aceria: '#8c6fae', poligono: '#c98f5a', coches: '#3fa39a', cuartel: '#7d8348', pueblo: '#d0604a' };
+const SUELO = { bosque: '#6f8348', carbon: '#55514b', mineral: '#94664f', escoria: '#7b736b', grava: '#aaa498', cemento: '#b7b4aa', asfalto: '#6e6f70', tierra: '#a58f68', trigo: '#cdb05c', arado: '#8f7150', girasoles: '#b9a53a' };
+const COLOR_ZONA = { monte: '#4d8a3a', mina: '#5b5f63', mina_hierro: '#9a4f36', cantera: '#b3ab9c', puerto: '#3f8fb5', campo: '#dcb84a', cementera: '#c9c6bd', refineria: '#d9772b', altos_hornos: '#e2622c', aceria: '#8c6fae', poligono: '#c98f5a', coches: '#3fa39a', cuartel: '#7d8348', pueblo: '#d0604a' };
 const alAzar = () => 1 + Math.floor(Math.random() * 2e9), lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l.join('');
 let paisajeDe = '', BOSQUE = [], primera = false, catalogoZonas = null, boceto = null;
 let plan = { zonas: ['monte', 'mina', 'pueblo'], tamano: 'pequeno', escarpado: 40, playa: true, rio: true, semilla: alAzar(), ...leer('mundo', {}) };
@@ -334,7 +334,7 @@ const deZona = o => o.de_zona || o.grupo === 'Industrias' || o.grupo === 'Pueblo
 const enSuelo = (s, celda = CELDA, paso = PASO) => [s.x * celda, s.fila * paso, s.hasta_x * celda, s.hasta_fila * paso];
 /** Por dónde va el borde de un trozo de suelo: el de los campos y el de lo que está pavimentado, recto; los demás, irregular. */
 function borde(s, celda = CELDA, paso = PASO) {
-  const [a, b, d, e] = enSuelo(s, celda, paso), r = []; if (!/bosque|carbon|grava|tierra/.test(s.tipo)) return [[a, b], [d, b], [d, e], [a, e]];
+  const [a, b, d, e] = enSuelo(s, celda, paso), r = []; if (!/bosque|carbon|mineral|escoria|grava|tierra/.test(s.tipo)) return [[a, b], [d, b], [d, e], [a, e]];
   let n = 1 + Math.abs(Math.round(a * 7 + b * 13)); const al = () => { n = n * 16807 % 2147483647; return n / 2147483647 }; al(); al();
   for (const [x, y, X, Y] of [[a, b, d, b], [d, b, d, e], [d, e, a, e], [a, e, a, b]]) { const k = Math.max(3, Math.round(Math.hypot(X - x, Y - y) / 26)); for (let i = 0; i < k; i++) { const u = (i + (i ? al() * .5 - .25 : 0)) / k, h = i ? al() * 15 - 3 : 9; r.push([x + (X - x) * u + (Y > y ? -h : Y < y ? h : i ? 0 : X > x ? h : -h), y + (Y - y) * u + (X > x ? h : X < x ? -h : i ? 0 : Y > y ? h : -h)]) } }
   return r;

@@ -4,7 +4,8 @@
   "tipo": "industria",
   "lado": "derecha",
   "produce": [
-    "grano"
+    "grano",
+    "fruta"
   ],
   "consume": [
     "abono"
@@ -33,6 +34,18 @@
         0,
         13
       ]
+    },
+    {
+      "nodo": "Carga_3",
+      "mercancias": [
+        "fruta"
+      ],
+      "operacion": "carga",
+      "posicion_m": [
+        0,
+        1.2,
+        44
+      ]
     }
   ],
   "huella_m": [
@@ -47,6 +60,6 @@
     "Lampara",
     "Ventanas"
   ],
-  "notas": "",
+  "notas": "La fruta se carga con Nave_Mercancias, que se pone a continuación, en Carga_3.",
   "modelo": "modelos/escenario/industrias/Cooperativa"
 }

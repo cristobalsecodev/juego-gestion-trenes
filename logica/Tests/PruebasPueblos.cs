@@ -98,7 +98,7 @@ namespace Trenes.Logica.Pruebas
                 var ids = Con(cuantos, Demas.Where((_, i) => (k >> i & 1) == 1)).ToList(); if (ids.Count > 9) continue; var m = new Mundo { Zonas = ids.Select((t, i) => new Zona { Tipo = t, X = i }).ToList() }; var n = m.Necesidades(Cat); var pedidas = n.Values.SelectMany(l => l).Select(p => p.Mercancia).ToHashSet();
                 var hay = Ficha.Zona("pueblo").Pide.Select(p => p.Mercancia).Intersect(Demas.Where(ids.Contains).SelectMany(t => Ficha.Zona(t).Mercancias)).ToHashSet(); var l = LosPueblos(m).Select(z => n[z]).ToList();
                 foreach (var q in l) if (q.Count != Math.Min(3, hay.Count) || q.Distinct().Count() != q.Count || q.Any(p => !hay.Contains(p.Mercancia))) Assert.Fail("un pueblo pide mal con " + string.Join(", ", ids));
-                if (l.Select(q => q[0].Mercancia).Distinct().Count() != Math.Min(cuantos, hay.Count)) Assert.Fail("empiezan por lo mismo con " + string.Join(", ", ids));
+                if (l.Where(q => q.Count > 0).Select(q => q[0].Mercancia).Distinct().Count() != Math.Min(cuantos, hay.Count)) Assert.Fail("empiezan por lo mismo con " + string.Join(", ", ids));
                 foreach (string q in hay) if (!pedidas.Contains(q)) Assert.Fail($"nadie pide {q} con {string.Join(", ", ids)}");
             }
         }

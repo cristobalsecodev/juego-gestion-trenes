@@ -1,7 +1,7 @@
 """Comprueba la playa y los cargaderos: triangulos, galibo de la via, y que el punto de carga coincide con las bocas y los pisos de los vagones que ya existen."""
 import os, sys; AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(AQUI, '../../comun')); from revisar import *
 from modelo import MODELOS
-GRANDE = {'Grua_Portico', 'Puente_Grua', 'Nave_Mercancias', 'Silo_Grano', 'Silo_Cemento', 'Cargadero_Carbon'}; LIBRE = {'Galibo_Carga', 'Calce_Mano', 'Descarrilador', 'Rampa_Testera', 'Rampa_Automoviles', 'Pila_Troncos', 'Pila_Chatarra', 'Monton_Carbon', 'Monton_Balasto', 'Deposito_Combustible', 'Torre_Alumbrado', 'Farola_Playa', 'Grua_Via'}       # no tienen la via en x = 0, o van encima de ella
+GRANDE = {'Grua_Portico', 'Puente_Grua', 'Nave_Mercancias', 'Silo_Grano', 'Silo_Cemento', 'Cargadero_Carbon', 'Cargadero_Arrabio'}; LIBRE = {'Galibo_Carga', 'Calce_Mano', 'Descarrilador', 'Rampa_Testera', 'Rampa_Automoviles', 'Pila_Troncos', 'Pila_Chatarra', 'Monton_Carbon', 'Monton_Balasto', 'Monton_Mineral', 'Deposito_Combustible', 'Torre_Alumbrado', 'Farola_Playa', 'Grua_Via'}       # no tienen la via en x = 0, o van encima de ella
 VAG = os.path.join(ESC, '..', 'vagones'); fv = lambda n: json.load(open(f'{DATOS}/../vagones/{n}.json'))
 def vagon(n, *piezas):
     """caja de unas piezas de un vagon ya hecho, en (x, y, z)"""

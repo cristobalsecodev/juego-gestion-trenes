@@ -125,6 +125,10 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Tolva de balasto T3](modelos/vagones/renfe_t3/README.md) | Terminado. Dos mitades unidas |
 | [Portabobinas con toldo JJ5](modelos/vagones/renfe_jj5/README.md) | Terminado. El toldo se recoge |
 | [Furgón DV](modelos/vagones/renfe_dv/README.md) | Terminado. Para el jefe de tren, con puertas correderas |
+| [Tolva basculante Fans-x](modelos/vagones/obb_fansx/README.md) | Terminado. Austriaca, de mineral de hierro; se vuelca hacia un lado |
+| [Plataforma para troncos Snps 719](modelos/vagones/db_snps719/README.md) | Terminado. Alemana, con teleros altos |
+| [Frigorífico Ibbs de Interfrigo](modelos/vagones/interfrigo_ibbs/README.md) | Terminado. Para fruta, con puertas que salen y corren |
+| [Vagón torpedo](modelos/vagones/torpedo/README.md) | Terminado. De arrabio, con catorce ejes; el recipiente gira para vaciarse |
 
 ## Cabinas
 
@@ -141,6 +145,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [Contenedores](modelos/cargas/contenedores/README.md): tres de 20 pies y dos de 40 | Terminado |
 | [Mercancía de acero](modelos/cargas/acero/README.md): carriles, vigas, tubos, palanquilla, alambrón y bobinas | Terminado |
 | [Mercancía en palés](modelos/cargas/palets/README.md): cajas y sacos | Terminado |
+| [Fruta en palés](modelos/cargas/fruta/README.md): naranjas y plátanos | Terminado |
 | [Bultos y envases](modelos/cargas/bultos/README.md): bidones, depósitos de 1 000 litros, cajones de madera, palés con lona, sacas y bobinas de cable | Terminado |
 | [Turismos](modelos/cargas/turismos/README.md): dos de los noventa y dos actuales | Terminado |
 

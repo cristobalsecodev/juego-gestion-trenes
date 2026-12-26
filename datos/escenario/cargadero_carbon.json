@@ -1,12 +1,13 @@
 {
   "id": "cargadero_carbon",
-  "nombre": "Cargadero de carbón y balasto",
+  "nombre": "Cargadero de carbón, balasto y mineral",
   "tipo": "cargadero",
   "lado": "derecha",
   "operacion": "carga",
   "mercancias": [
     "carbon",
-    "balasto"
+    "balasto",
+    "mineral"
   ],
   "punto_carga_m": [
     0,
