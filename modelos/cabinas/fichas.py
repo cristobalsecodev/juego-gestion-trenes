@@ -44,4 +44,5 @@ CABINAS = {
     'OSE_A411': europea('ose_a411', 'OSE_A411', 'OSE A 411-430', 'A 420', 'clasica', 160, ALEMANA, volante='negro', ayudante=.52, x=-.52, fondo=-5.17),
     'OSE_A301': europea('ose_a301', 'OSE_A301', 'OSE A 301-310', 'A 304', 'americana', 140, BELGA, volante='negro', ayudante=.66, x=-.66, fondo=-5.04),
     'SNCF_BB15000': europea('sncf_bb15000', 'SNCF_BB15000', 'SNCF BB 15000', 'BB 15001', 'clasica', 200, FRANCESA, volante='negro', ayudante=-.62, x=.62, fondo=-5.79),
+    'NS_1100': europea('ns_1100', 'NS_1100', 'NS 1100', '1110', 'clasica', 150, VERDE, volante='negro', ayudante=.62, x=-.62, fondo=-4.32),
 }

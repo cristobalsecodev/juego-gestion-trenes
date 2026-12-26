@@ -76,6 +76,7 @@ assets/, herramientas/        primera versión de la 252, sustituida por la de m
 | [OSE serie A 411-430 (A 420)](modelos/locomotoras/ose_a411/README.md) | Terminado. Griega. Diésel-hidráulica, la V 200.1 alemana en crema y azul |
 | [SNCF BB 15000 (BB 15001)](modelos/locomotoras/sncf_bb15000/README.md) | Terminado. Francesa. Morro quebrado «nez cassé», gris, roja y naranja de los TEE |
 | [OSE serie A 301-310 (A 304)](modelos/locomotoras/ose_a301/README.md) | Terminado. Griega. Diésel Alco DL500C, hermana de la 318 de Renfe, roja con uve blanca |
+| [NS serie 1100 (la 1110)](modelos/locomotoras/ns_1100/README.md) | Terminado. Neerlandesa. Alsthom, gris y amarilla con el «morro de choque» |
 | [Unidad de cercanías serie 440](modelos/unidades/renfe_440/README.md) | Terminado. Tres coches separados |
 | [Unidad de cercanías serie 447](modelos/unidades/renfe_447/README.md) | Terminado. Dos coches que forman un tren de tres |
 | [AVE serie 100](modelos/unidades/renfe_100/README.md) | Terminado. Seis coches articulados que forman el tren de diez, de 200 m |

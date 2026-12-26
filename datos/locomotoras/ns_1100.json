@@ -1,0 +1,20 @@
+{
+  "id": "ns_1100",
+  "nombre": "NS serie 1100",
+  "tipo": "electrica",
+  "potencia_kw": 2030,
+  "esfuerzo_arranque_kn": 152,
+  "velocidad_max_kmh": 135,
+  "masa_t": 83,
+  "longitud_m": 14.11,
+  "distancia_pivotes_m": 6.0,
+  "radio_rueda_m": 0.625,
+  "precio_compra": 950000,
+  "alquiler_mensual": 14500,
+  "mantenimiento_km": 1.9,
+  "notas": "Locomotora neerlandesa: sesenta unidades que Alsthom construyó en Belfort de 1950 a 1956, hermanas de las BB 8100 francesas. El modelo es la 1110 en su último estado, gris y amarilla, con los «morros de choque» que se les añadieron a finales de los setenta para proteger al maquinista. Publicado: 14,11 m con los morros, 83 t, 2 030 kW, 152 kN, ruedas de 1 250 mm y 135 km/h. Lleva las ruedas en el ancho ibérico del juego, no en el de 1 435 mm. Los precios son provisionales para el juego.",
+  "modelo": "modelos/locomotoras/ns_1100/NS_1100",
+  "modelo_cabina": "modelos/locomotoras/ns_1100/NS_1100_Cabina",
+  "velocimetro_kmh": 150,
+  "cabinas": 2
+}
