@@ -49,4 +49,5 @@ CABINAS = {
     'NS_1100': europea('ns_1100', 'NS_1100', 'NS 1100', '1110', 'clasica', 150, VERDE, volante='negro', ayudante=.62, x=-.62, fondo=-4.32),
     'RZD_ChS7': europea('rzd_chs7', 'RZD_ChS7', 'RZD ЧС7', 'ЧС7-014', 'clasica', 200, RUSA, volante='negro', ayudante=.66, x=-.66, fondo=-6.08),
     'RZD_2TE116': europea('rzd_2te116', 'RZD_2TE116', 'RZD 2ТЭ116', '2ТЭ116-1406', 'clasica', 120, RUSA_D, volante='negro', ayudante=.66, x=-.66, fondo=-7.39),
+    'RZD_VL80': europea('rzd_vl80', 'RZD_VL80', 'RZD ВЛ80С', 'ВЛ80С-206', 'clasica', 150, RUSA_D, volante='negro', ayudante=.66, x=-.66, fondo=-5.71),
 }

@@ -51,6 +51,7 @@ Cada cabina es un fichero aparte, `<modelo>_Cabina.glb`, junto a los niveles de 
 | `NS_1100` | NS 1100 | Clásica | Derecha | 150 km/h |
 | `RZD_ChS7` | RZD ЧС7 | Clásica | Derecha | 200 km/h |
 | `RZD_2TE116` | RZD 2ТЭ116 | Clásica | Derecha | 120 km/h |
+| `RZD_VL80` | RZD ВЛ80С | Clásica | Izquierda | 150 km/h |
 | `Renfe_141F` | Renfe 141F | Vapor | Derecha | 120 km/h |
 | `Renfe_151F` | Renfe 151F | Vapor | Derecha | 100 km/h |
 | `Renfe_242F` | Renfe 242F | Vapor | Derecha | 160 km/h |
