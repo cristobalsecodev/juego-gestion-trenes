@@ -4,7 +4,8 @@ using System.Linq;
 
 namespace Trenes.Logica
 {
-    public enum TipoNodo { Union, Desvio, Topera, Salida }
+    /// <summary>Salida y Llegada son los finales de las vías que siguen fuera del mapa.</summary>
+    public enum TipoNodo { Union, Desvio, Topera, Salida, Llegada }
 
     /// <summary>Un trozo de vía sin desvíos, con dos extremos: A y B.</summary>
     public sealed class Tramo : IReservable
@@ -37,6 +38,8 @@ namespace Trenes.Logica
     {
         public string Id;
         public TipoNodo Tipo;
+        /// <summary>Ahí se acaba la vía.</summary>
+        internal bool EsFinal => Tipo == TipoNodo.Topera || Tipo == TipoNodo.Salida || Tipo == TipoNodo.Llegada;
         public string Tronco, Recta, Desviada;
         /// <summary>Su punto de la cuadrícula.</summary>
         public int X, Fila;
@@ -139,6 +142,7 @@ namespace Trenes.Logica
             var n = p.NodoFinal; string llegada = p.Llegada;
             if (n.Tipo == TipoNodo.Topera) { motivo = Motivo.Topera; return false; }
             if (n.Tipo == TipoNodo.Salida) { motivo = Motivo.FinDeLinea; return false; }
+            if (n.Tipo == TipoNodo.Llegada) { motivo = Motivo.SoloLlegada; return false; }
             string abierta = n.ADesviada ? n.Desviada : n.Recta;
             if (llegada == n.Tronco) { siguiente = Entrar(abierta); return true; }
             if (llegada == abierta) { siguiente = Entrar(n.Tronco); return true; }
@@ -149,7 +153,7 @@ namespace Trenes.Logica
         internal IEnumerable<Paso> Salidas(Paso p)
         {
             var n = p.NodoFinal;
-            if (n.Tipo == TipoNodo.Topera || n.Tipo == TipoNodo.Salida) yield break;
+            if (n.EsFinal) yield break;
             if (p.Llegada != n.Tronco) { yield return Entrar(n.Tronco); yield break; }
             yield return Entrar(n.Recta);
             if (n.Tipo == TipoNodo.Desvio) yield return Entrar(n.Desviada);
@@ -167,5 +171,7 @@ namespace Trenes.Logica
     }
 
     /// <summary>Por qué se para un movimiento.</summary>
-    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos, Reservada, Cruce }
+    public enum Motivo { Ninguno, Topera, FinDeLinea, AgujaEnContra, SinCatenaria, Vehiculos, Reservada, Cruce,
+        /// <summary>El final de la vía de llegada: por ahí solo se entra.</summary>
+        SoloLlegada }
 }

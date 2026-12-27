@@ -106,7 +106,7 @@ namespace Trenes.Logica
 
         // ---- inventarlo
 
-        const double PasoM = 27; const int Intentos = 60, Buenos = 6;
+        const double PasoM = 27; const int Intentos = 200, Buenos = 6;
         // Lo que se acerca a una zona y al borde del mapa. Las curvas que da no son más cerradas que esto: si no, sus dos orillas se cruzarían.
         const double HolguraM = 26, BordeM = 81, RadioM = 75;
 
@@ -118,33 +118,33 @@ namespace Trenes.Logica
         const double HondoEnElMar = 1.4;
 
         /// <summary>
-        /// Busca por dónde llevar un río de un lado a otro del mapa, sin tocar ni la playa ni las zonas y por donde menos monte hay. De varios se
+        /// Busca por dónde llevar un río de un lado a otro del mapa, sin tocar ni la playa, ni las zonas, ni lo que se diga además, y por donde menos monte hay. De varios se
         /// queda con el que deja al otro lado más o menos la mitad de las zonas. Si hay mar, acaba en él. Si un
         /// valle tan hondo no cabe, o no separa nada, prueba con otros menos hondos. Null si no hay por dónde.
         /// </summary>
-        internal static Rio Inventar(double k, Trazado.Terreno limites, Relieve.Llano playa, List<Relieve.Llano> zonas, int mar, ulong semilla, Func<double, double, double> monte)
+        internal static Rio Inventar(double k, Trazado.Terreno limites, Relieve.Llano playa, List<Relieve.Llano> zonas, int mar, ulong semilla, Func<double, double, double> monte, List<Relieve.Llano> ademas = null)
         {
             Rio mejor = null; double nota = double.MaxValue;
             foreach (double hondo in new[] { Hondo(k), Hondo(k / 2), Hondo(0) }.Distinct())
             {
-                var (r, n) = Buscar(hondo, limites, playa, zonas, mar, semilla, monte); if (r == null) continue; if (n < nota) { mejor = r; nota = n; }
+                var (r, n) = Buscar(hondo, limites, playa, zonas, mar, semilla, monte, ademas); if (r == null) continue; if (n < nota) { mejor = r; nota = n; }
                 if (nota < SinSeparar) break;
             }
             return mejor;
         }
         const double SinSeparar = 100;
 
-        static (Rio rio, double nota) Buscar(double hondo, Trazado.Terreno limites, Relieve.Llano playa, List<Relieve.Llano> zonas, int mar, ulong semilla, Func<double, double, double> monte)
+        static (Rio rio, double nota) Buscar(double hondo, Trazado.Terreno limites, Relieve.Llano playa, List<Relieve.Llano> zonas, int mar, ulong semilla, Func<double, double, double> monte, List<Relieve.Llano> ademas = null)
         {
             const double C = Trazado.CeldaM, F = Trazado.SeparacionM; var azar = new Azar(semilla ^ 0xD6E8FEB86659FD93ul); double medio = MedioM(hondo);
             double x0 = limites.XMin * C + BordeM, y0 = limites.FilaMin * F + BordeM; int w = (int)((limites.XMax * C - BordeM - x0) / PasoM) + 1, h = (int)((limites.FilaMax * F - BordeM - y0) / PasoM) + 1;
             double X(int i) => x0 + i * PasoM; double Y(int j) => y0 + j * PasoM; double Lejos(Relieve.Llano l, double x, double y) { double a = Math.Max(0, Math.Max(l.X - x, x - l.HastaX)), b = Math.Max(0, Math.Max(l.Y - y, y - l.HastaY)); return Math.Sqrt(a * a + b * b); }
-            var prohibidos = zonas.Concat(new[] { playa }).ToList(); var cerrado = new bool[w * h]; var sube = new double[w * h];
+            var prohibidos = zonas.Concat(new[] { playa }).Concat(ademas ?? new List<Relieve.Llano>()).ToList(); var cerrado = new bool[w * h]; var sube = new double[w * h];
             for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { double x = X(i), y = Y(j); cerrado[j * w + i] = prohibidos.Any(l => Lejos(l, x, y) < medio + HolguraM); sube[j * w + i] = monte(x, y); }
             Rio mejor = null; double nota = double.MaxValue; int buenos = 0, quiere = Math.Max(1, (zonas.Count + 1) / 2);
             for (int intento = 0; intento < Intentos && buenos < Buenos; intento++)
             {
-                // De qué borde a qué borde. Por la derecha sale la línea general, así que por ahí no.
+                // De qué borde a qué borde. Por la derecha no, que está la playa.
                 int sale = mar != 0 ? mar : azar.Entre(0, 1) == 0 ? -1 : 1; bool deLado = azar.Entre(0, 2) == 0; int fin = (sale > 0 ? h - 1 : 0) * w + azar.Entre(0, w - 1), origen = deLado ? azar.Entre(h / 4, h - 1 - h / 4) * w : (sale > 0 ? 0 : h - 1) * w + azar.Entre(0, w - 1); int grano = azar.Entre(1, 1000000);
                 if (cerrado[fin] || cerrado[origen]) continue; var ruta = Camino(w, h, cerrado, sube, grano, fin, origen); if (ruta == null) continue;
                 var l = new List<(double x, double y)>(); void Fuera(double dx, double dy, double x, double y, bool alreves) { var f = Enumerable.Range(1, 14).Select(n => (x + dx * n * PasoM, y + dy * n * PasoM)); l.AddRange(alreves ? f.Reverse() : f); }

@@ -26,7 +26,7 @@ namespace Trenes.Logica.Pruebas
                 {
                     var c = t.Tender(x0, fila, x1, fila, hilo); if (c.Error != null) continue; c = c.Resultado.Tender(x0, fila + 100, x1, fila + 100, hilo); if (c.Error != null) continue;
                     c = c.Resultado.Unir(x1, fila, x1, fila + 100, hilo); if (c.Error != null) continue; var u = Bien(Bien(c.Resultado.Renombrar(new Pieza(x0 + 9, fila, 0), "Ida")).Renombrar(new Pieza(x0 + 9, fila + 100, 0), "Vuelta"));
-                    var p = Partida.Nueva(Cat, u, s, mundo: m); var red = p.Patio.Red.Tramos.Values; return (p, red.Single(x => x.Nombre == "Ida"), red.Single(x => x.Piezas[0].Curva != null), red.Single(x => x.Nombre == "Vuelta"));
+                    var p = Partida.Nueva(Cat, u, s, mundo: m); var red = p.Patio.Red.Tramos.Values; return (p, red.Single(x => x.Nombre == "Ida"), red.Single(x => x.Piezas[0].Curva != null && !x.Id.StartsWith("via_")), red.Single(x => x.Nombre == "Vuelta"));
                 }
             }
         }
