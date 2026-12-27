@@ -446,6 +446,21 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 | 7 | 3 | 6 a 9 | Exacto |
 | 8 | 4 | 8 a 12 | Exacto |
 
+### Trenes grandes
+
+**Decidido:** también hay pedidos grandes, realistas: el tren mide como mucho 750 m, y salen menos que los normales. **Propuesto** lo demás:
+
+- **Son uno de cada seis pedidos,** desde el octavo: el 8, el 14, el 20… Nunca coinciden con uno de viajeros. Si la playa está muy llena de vagones que no le sirven, en su lugar sale uno normal.
+- **Se llevan lo que ha ido sobrando.** Casi siempre se piden las mercancías de las que más vagones quedan en la playa, y así se vacía.
+- **Miden entre unos 500 y 750 m,** contando dos locomotoras. Con las mercancías que pesan mucho y ocupan poco, como el mineral solo, no se llega a ese largo, así que van con otra o salen otras.
+- **Pesan 2400 t como mucho,** sin las locomotoras.
+- **Llevan pocas mercancías y muchos vagones de cada una:** una o dos en los niveles 4 y 5, y hasta tres del 6 en adelante. El orden que se exige es el de su nivel.
+- **Suelen hacer falta dos locomotoras.** De las que llegan con sus vagones, cuatro de cada cinco veces ninguna puede sola, pero dos juntas sí. Si ya había una fuerte en la playa, a lo mejor basta con ella. Cuando van dos juntas, tiran las dos y las dos gastan.
+- **Los vagones que falten llegan ya cargados,** en trenes normales, de 250 m como mucho. Los de cada mercancía vienen seguidos, y en la mitad de los trenes hay uno de otra cosa que hay que apartar. «Que venga otro tren» trae los que falten, si se ha perdido alguno.
+- **No caben en ninguna vía de la playa,** así que se forman por partes. Se juntan unos vagones en una vía, las locomotoras de línea se los llevan a la vía de salida y vuelven marcha atrás a por los siguientes.
+- **El túnel de salida es más largo que ellos:** tampoco estos desaparecen a la vista. En las partidas empezadas con túneles más cortos, se alargan al cargarlas.
+- **En las partidas de una sola línea,** de antes de los túneles, no salen si no hay una vía lo bastante larga.
+
 ### Trenes de viajeros
 
 Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**

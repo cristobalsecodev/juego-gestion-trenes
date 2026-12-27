@@ -22,8 +22,9 @@ namespace Trenes.Logica
     // sigue bajo tierra lo que mide un tren. Así, los trenes que esperan están ya puestos ahí dentro cuando salen a la luz, y los que se van desaparecen dentro.
     public sealed partial class Trazado
     {
-        /// <summary>Las celdas de línea que siguen bajo tierra más allá del borde. Cabe el tren más largo que puede venir o que se puede pedir.</summary>
-        internal const int CeldasDeTunel = 30;
+        /// <summary>Las celdas de línea que siguen bajo tierra más allá del borde. Cabe el tren más largo que se puede pedir: ver <see cref="GeneradorPedidos.LargoMaxM"/>.</summary>
+        internal const int CeldasDeTunel = 58;
+        internal static int LargoDeTunelM => (int)Math.Ceiling(CeldasDeTunel * CeldaM);
         /// <summary>Las celdas de dentro del mapa, junto a la boca, que no se pueden tocar, y las filas que hay de la boca a la esquina.</summary>
         internal const int CeldasDeBoca = 4, FilasDeEsquina = 26;
         /// <summary>Lo que queda de vía hasta su final cuando ya no se ve nada. La boca está un poco más allá del borde.</summary>
@@ -66,6 +67,19 @@ namespace Trenes.Logica
 
         /// <summary>Lo mismo en dos esquinas al azar. Si no cabe en ninguna, se queda como está.</summary>
         public Trazado ConTuneles(ulong semilla) => Esquina.Parejas(semilla).Select(e => ConTuneles(e.llegada, e.salida)).FirstOrDefault(t => t != null) ?? this;
+
+        /// <summary>Con los túneles tan largos como los de ahora. Los de las primeras partidas que los tuvieron eran más cortos.</summary>
+        internal Trazado ConTunelesLargos()
+        {
+            if (Llegada == null || Bordes.All(b => Math.Abs(b.X - Borde(b)) >= CeldasDeTunel)) return this; var t = Copia(); t.Relieve = null;
+            PuntoSalida Largo(PuntoSalida b)
+            {
+                int hasta = Borde(b) + b.Hacia * CeldasDeTunel; bool hilo = piezas[new Pieza(Math.Min(b.X, b.X - b.Hacia), b.Fila, 0)]; for (int x = Math.Min(b.X, hasta); x < Math.Max(b.X, hasta); x++) t.piezas[new Pieza(x, b.Fila, 0)] = hilo;
+                return new PuntoSalida { X = hasta, Fila = b.Fila, ProtegidaDesdeX = b.ProtegidaDesdeX };
+            }
+            t.Llegada = Largo(Llegada); t.Salida = Largo(Salida); return t;
+        }
+        int Borde(PuntoSalida b) => b.Hacia > 0 ? Limites.XMax : Limites.XMin;
 
         /// <summary>Una vía de línea, de la boca de su túnel a la playa, en metros del plano. Lo que sigue bajo tierra no.</summary>
         internal IEnumerable<IReadOnlyList<(double x, double y)>> PorDondeVanLasLineas() => Llegada == null ? Enumerable.Empty<IReadOnlyList<(double, double)>>() :

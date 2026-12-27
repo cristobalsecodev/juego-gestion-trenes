@@ -103,16 +103,21 @@ namespace Trenes.Logica
             foreach (var m in Patio.Marchas)
             {
                 double metros = antes.TryGetValue(m, out double a) ? m.RecorridoM - a : 0, arena = m.ArenaS; m.ArenaS = 0; if (!gastan || metros <= 0 && arena <= 0) continue;
-                var l = m.Locomotora; double masa = Patio.CorteDe(l).MasaT; List<string> justo = null, vacio = null;
-                foreach (var q in Depositos.De(l.Locomotora))
-                {
-                    double hay = l.Depositos[q], queda = Math.Max(0, hay - (q == Depositos.Arena ? arena / Depositos.SegundosDeArena : Depositos.Gasto(q, metros, masa))); if (queda == hay) continue;
-                    l.Poner(q, queda); if (q == Depositos.Arena) continue;
-                    if (queda <= 0) (vacio ??= new List<string>()).Add(q); else if (hay >= Depositos.Justo && queda < Depositos.Justo) (justo ??= new List<string>()).Add(q);
-                }
-                if (vacio != null) noticias.Enqueue($"La {Patio.NombreDe(l)} se ha quedado sin {Depositos.Lista(vacio)}: va despacio hasta que reposte");
-                else if (justo != null) noticias.Enqueue($"A la {Patio.NombreDe(l)} le queda poco {Depositos.Lista(justo)}. {(Tomas.Any(o => LeRepone(o, l, Depositos.Justo).Any()) ? "Llévala a repostar" : $"Pon {Donde(justo[0])} al lado de una vía")}");
+                // Si tiran varias, entre todas se reparten el peso.
+                var tren = Patio.CorteDe(m.Locomotora); var tiran = Patio.Tiran(m.Locomotora, tren); foreach (var l in tiran) Gastar(l, metros, arena, tren.MasaT / tiran.Count);
             }
+        }
+        void Gastar(Vehiculo l, double metros, double arena, double masa)
+        {
+            List<string> justo = null, vacio = null;
+            foreach (var q in Depositos.De(l.Locomotora))
+            {
+                double hay = l.Depositos[q], queda = Math.Max(0, hay - (q == Depositos.Arena ? arena / Depositos.SegundosDeArena : Depositos.Gasto(q, metros, masa))); if (queda == hay) continue;
+                l.Poner(q, queda); if (q == Depositos.Arena) continue;
+                if (queda <= 0) (vacio ??= new List<string>()).Add(q); else if (hay >= Depositos.Justo && queda < Depositos.Justo) (justo ??= new List<string>()).Add(q);
+            }
+            if (vacio != null) noticias.Enqueue($"La {Patio.NombreDe(l)} se ha quedado sin {Depositos.Lista(vacio)}: va despacio hasta que reposte");
+            else if (justo != null) noticias.Enqueue($"A la {Patio.NombreDe(l)} le queda poco {Depositos.Lista(justo)}. {(Tomas.Any(o => LeRepone(o, l, Depositos.Justo).Any()) ? "Llévala a repostar" : $"Pon {Donde(justo[0])} al lado de una vía")}");
         }
         string Donde(string que) => Catalogo.Construcciones.Values.FirstOrDefault(c => c.Repone?.Que.Contains(que) == true) is FichaConstruccion f ? $"«{f.Nombre}»" : "una toma";
     }
