@@ -39,14 +39,14 @@ namespace Trenes.Logica.Pruebas
 
         // ---- con túneles
 
-        bool Tuneles => p.Trazado.Llegada != null;
+        bool Tuneles => p.Trazado.Llegada != null; bool ConLarga => t.Red.Tramos.ContainsKey("larga");
         // Las vías que quedan más allá del primer desvío de la playa. Si por ahí sale alguna línea, al final hay un trozo donde la de maniobras no estorba.
         readonly HashSet<string> mangos = new HashSet<string>();
         Nodo Final(string via, bool b) => new Paso(t.Red.Tramos[via], b).NodoFinal;
         Nodo DesvioDe(string via) { return new[] { Final(via, true), Final(via, false) }.Single(n => n.Tipo == TipoNodo.Desvio); }
         static bool EsDesviada(Nodo n, string via) => n.Desviada.Split('.')[0] == via;
         IEnumerable<string> DeLinea => Tuneles ? new[] { "via_llegada", "via_salida" } : new string[0];
-        void Rectas() { foreach (string v in DeLinea) { var n = DesvioDe(v); Assert.That(EsDesviada(n, v)); if (n.ADesviada) Aguja(n.Id, false); } }
+        void Rectas() { foreach (string v in DeLinea.Concat(ConLarga ? new[] { "larga" } : new string[0])) foreach (var n in new[] { Final(v, true), Final(v, false) }.Where(n => n.Tipo == TipoNodo.Desvio)) { Assert.That(EsDesviada(n, v)); if (n.ADesviada) Aguja(n.Id, false); } }
         void HaciaLaSalida() { Rectas(); Aguja(DesvioDe("via_salida").Id, true); }
         void Esperar(Func<bool> hasta, Conductor c) { for (int i = 0; i < 20000 && !hasta(); i++) { c.Mandar(p); p.Avanzar(0.1); } Assert.That(hasta(), c.Aviso ?? "no acaba"); Assert.That(c.AvisoMal, Is.False, c.Aviso); }
         void Mandar(Vehiculo loco, string via, AlLlegar luego = AlLlegar.Parar) { var c = new Conductor { VelocidadKmh = 60 }; Assert.That(c.Enviar(p, loco, via, luego), Is.Null, $"{loco.Locomotora.Id} {loco.Id} a {via}: {string.Join(" / ", t.Cortes)}"); Esperar(() => !t.Viajes.Any(), c); }
@@ -152,9 +152,34 @@ namespace Trenes.Logica.Pruebas
         }
         bool Bastan(Vehiculo una) => una != null && t.CorteDe(una).Vehiculos.Where(v => v.EsLocomotora).Sum(v => Fisica.MasaMaxRemolcadaT(v.Locomotora, 15)) >= GeneradorPedidos.Medidas(p.Pedido, p.Catalogo).masaT;
 
-        // No cabe en ninguna vía de la playa: se forma en la 1 por trozos, y las locomotoras de línea van sacando cada uno hacia la vía de salida.
+        // En la vía larga cabe entero. Cada trozo se junta en la 1 y la de maniobras lo lleva por un lado por el que haya línea, donde tiene sitio para sacarlo y
+        // volver a entrar. Si ese lado es el de la salida, se empieza por el final del tren. La salida queda libre, así que las locomotoras que no hacen falta se van.
+        void FormarEnLaLarga()
+        {
+            var quedan = p.Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l, l.Cantidad)).ToList(); int van = 0; bool salePorIzquierda = p.Trazado.Salida.X < 0, meto = salePorIzquierda || p.Trazado.Llegada.X < 0, alReves = meto == salePorIzquierda; if (alReves) quedan.Reverse();
+            string fuera = (p.Trazado.Salida.X < 0) == meto ? "via_salida" : "via_llegada"; double Largo(LineaPedido l) => p.Catalogo.Vagones.Values.Where(v => !v.SoloAPeticion && v.Mercancias.Contains(l.Mercancia)).Max(v => v.LongitudM);
+            void Otro(Func<TrenEntrante, double> mejor) { var tren = p.Esperan.OrderByDescending(mejor).ThenBy(x => x.Vehiculos.Count).FirstOrDefault(); Assert.That(tren, Is.Not.Null, "faltan vagones o locomotoras y no espera ningún tren"); Recibir(tren); }
+            while (quedan.Count > 0)
+            {
+                List<LineaPedido> trozo;
+                while (true)
+                {
+                    var hay = Origen.SelectMany(En).ToList(); double largo = 0; int n = 0; bool llena = false;
+                    while (n < quedan.Count && hay.Count(quedan[n].Vale) > quedan.Take(n).Count(l => l == quedan[n]) && !(llena = (largo += Largo(quedan[n])) >= t.Red.Tramos["v1"].LongitudM - 50)) n++;
+                    trozo = quedan.Take(n).ToList(); if (llena || n == quedan.Count || largo > 150) break; Otro(x => x.Vehiculos.Count(quedan[n].Vale));
+                }
+                quedan.RemoveRange(0, trozo.Count); if (alReves) trozo.Reverse(); if (salePorIzquierda) trozo.Reverse(); Juntar(trozo); if (En("v2").Count > 0) GuardarLosDeLa2(); Apartarse();
+                var mia = p.Maniobras; if (!meto) Mandar(mia, "mango2"); Mandar(mia, "v1", AlLlegar.Enganchar); Mandar(mia, fuera); Mandar(mia, "larga", van == 0 ? AlLlegar.Parar : AlLlegar.Enganchar); van += trozo.Count;
+                Assert.That(t.Conducir(mia), Is.True); var llevo = Llevo(); Assert.That(llevo.Count(v => !v.EsLocomotora), Is.EqualTo(van)); Soltar(llevo[0], llevo[1]); Mandar(mia, "mango"); Assert.That(t.Conducir(mia), Is.True);
+            }
+            while (!Bastan(Espera())) Otro(x => Fisica.MasaMaxRemolcadaT(x.Vehiculos[0].Locomotora, 15));
+            var suya = Espera(); Apartarse(); Mandar(suya, "via_salida"); Mandar(suya, "larga", AlLlegar.Enganchar); Assert.That(t.Conducir(suya), Is.True); LargoGrande = Mio.LongitudM; Assert.That(Mio.Vehiculos.Count(v => !v.EsLocomotora), Is.EqualTo(van)); SeVa();
+        }
+
+        // Sin ella no cabe en ninguna vía de la playa: se forma en la 1 por trozos, y las locomotoras de línea van sacando cada uno hacia la vía de salida.
         void FormarGrande()
         {
+            if (ConLarga) { FormarEnLaLarga(); return; }
             var quedan = p.Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l, l.Cantidad)).ToList(); int van = 0; bool izquierda = p.Trazado.Salida.X < 0; cabeza = null;
             double Largo(LineaPedido l) => p.Catalogo.Vagones.Values.Where(v => !v.SoloAPeticion && v.Mercancias.Contains(l.Mercancia)).Max(v => v.LongitudM);
             List<LineaPedido> Sin(IEnumerable<LineaPedido> de, IEnumerable<Vehiculo> con) => de.GroupBy(l => l).Where(g => con.Count(g.Key.Vale) < g.Count()).Select(g => g.Key).ToList();

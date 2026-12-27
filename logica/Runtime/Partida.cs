@@ -304,10 +304,10 @@ namespace Trenes.Logica
 
         double SitioParaVagones()
         {
-            // Sin contar la línea, las curvas, las vías de los edificios que cargan, las de las estaciones ni las dos más largas, que hacen falta para moverse y para formar el tren.
+            // Sin contar la línea, las curvas, las vías de los edificios que cargan, las de las estaciones ni las dos más largas, que hacen falta para moverse y para formar el tren. La vía larga, si la hay, tampoco: es para los trenes grandes.
             var conEdificio = new HashSet<Tramo>(Cargaderos.SelectMany(o => Patio.Red.Definicion.Tramos.Where(t => Corte.MetrosHasta(new[] { new Paso(t, true) }, 0, o.X, o.Fila).HasValue)).Concat(Estaciones.Where(e => e.Sirve).Select(e => e.Via)));
-            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t) && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).Skip(2);
-            return vias.Sum() * Ocupacion;
+            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t) && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).ToList();
+            return vias.Skip(vias.Count > 0 && vias[0] >= GeneradorPedidos.LargoMaxM ? 3 : 2).Sum() * Ocupacion;
         }
 
         List<string> DeLasZonas() => Mundo == null ? new List<string>() : Mundo.Zonas.SelectMany(z => Catalogo.Mundo.Zona(z.Tipo).Mercancias).ToList();
