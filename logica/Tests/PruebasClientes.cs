@@ -121,7 +121,7 @@ namespace Trenes.Logica.Pruebas
             Assert.That(Cat.Vagones["torpedo"].SoloAPeticion); Assert.That(Cat.Vagones.Values.Count(v => v.SoloAPeticion), Is.EqualTo(1));
             for (ulong s = 1; s <= 4; s++)
             {
-                var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(1), new[] { "altos_hornos", "aceria" }, "pequeno", s); var p = Partida.Nueva(Cat, t, s, mundo: m); var quien = new Maniobrista(p);
+                var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(1), new[] { "altos_hornos", "aceria" }, "pequeno", s).Unidos(); var p = Partida.Nueva(Cat, t, s, mundo: m); var quien = new Maniobrista(p);
                 for (int i = 0; i < 16; i++) { Assert.That(p.Pedido.Lineas.Any(l => l.Mercancia == "arrabio"), Is.False); Assert.That(p.Esperan.SelectMany(e => e.Vehiculos).Concat(p.Patio.Vehiculos).Any(v => v.FichaId == "torpedo"), Is.False); quien.Formar(); }
                 while (!p.PedirVagones("arrabio", 4)) p.DarEntrada(p.Esperan.First().Numero); Assert.That(p.Esperan.Last().Vehiculos.Skip(1).All(v => v.FichaId == "torpedo"));
             }

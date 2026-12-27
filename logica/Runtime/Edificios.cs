@@ -70,12 +70,15 @@ namespace Trenes.Logica
         public IEnumerable<string> LoQueCarga(Trazado.Objeto o) => Trazado.Ficha(o).Carga.Mercancias.Where(m => Mundo == null || Mundo.Da(Catalogo, o.X, o.Fila, m));
 
         /// <summary>Lo que un edificio le puede meter a un vagón.</summary>
-        IEnumerable<(string mercancia, string subtipo)> Cabe(Trazado.Objeto o, FichaVagon v) =>
-            LoQueCarga(o).Where(v.Mercancias.Contains).SelectMany(m => Catalogo.Mercancias[m].Subtipos.Count == 0 ? new[] { (m, (string)null) }
+        IEnumerable<(string mercancia, string subtipo)> Cabe(Trazado.Objeto o, FichaVagon v) => Cabe(LoQueCarga(o), v);
+        IEnumerable<(string mercancia, string subtipo)> Cabe(IEnumerable<string> mercancias, FichaVagon v) =>
+            mercancias.Where(v.Mercancias.Contains).SelectMany(m => Catalogo.Mercancias[m].Subtipos.Count == 0 ? new[] { (m, (string)null) }
                 : Catalogo.Mercancias[m].Subtipos.Keys.Where(s => Cargador.Elegir(v, m, s, Catalogo, new Azar(1)) != null).Select(s => (m, s)));
 
         /// <summary>Lo que se le puede meter a un vagón con los edificios que hay en la playa.</summary>
         public IEnumerable<(string mercancia, string subtipo)> SePuedeCargar(FichaVagon v) => Cargaderos.SelectMany(o => Cabe(o, v)).Distinct();
+        /// <summary>También lo que dan las zonas, aunque el jugador todavía no haya puesto en ellas con qué cargarlo: construir es gratis.</summary>
+        public IEnumerable<(string mercancia, string subtipo)> SePodraCargar(FichaVagon v) => SePuedeCargar(v).Union(Cabe(DeLasZonas(), v));
 
         /// <summary>
         /// Los vagones a los que llega un edificio. Normalmente es solo el que está en su punto de carga. Una rampa está al final de
@@ -240,10 +243,11 @@ namespace Trenes.Logica
 
         // ---- los vagones que llegan vacíos
 
-        // Las mercancías de un tren que llega cuyos vagones vienen vacíos. Con un cargadero en la playa, casi siempre viene alguna que se carga en él.
+        // Las mercancías de un tren que llega cuyos vagones vienen vacíos. En un mundo, todo lo que dan sus zonas: hay que ir allí a cargarlo. Y, con un cargadero en la
+        // playa, casi siempre viene alguna que se carga en él.
         HashSet<string> LlegaranVacios(List<string> mercancias)
         {
-            var r = new HashSet<string>(); if (PedidosCumplidos < PedidosSinVacios) return r;
+            var r = new HashSet<string>(mercancias.Where(DeLasZonas().Contains)); if (PedidosCumplidos < PedidosSinVacios || Mundo?.CargarEnTodas == false) return r;
             var aqui = Cargaderos.SelectMany(LoQueCarga).Distinct().Where(m => DeLinea.Any(v => v.Mercancias.Contains(m))).ToList();
             if (aqui.Count == 0) return r;
             if (!mercancias.Any(aqui.Contains) && azar.Entre(0, 3) > 0) mercancias[mercancias.Count - 1] = azar.Elegir(aqui);
@@ -258,7 +262,7 @@ namespace Trenes.Logica
             var cuantos = Disponibles.Where(v => !v.Vacio).GroupBy(v => (v.Mercancia, v.Subtipo)).ToDictionary(g => g.Key, g => g.Count()); var r = Disponibles.Where(v => !v.Vacio).ToList();
             foreach (var v in vacios)
             {
-                var puede = SePuedeCargar(v.Vagon).ToList(); if (puede.Count == 0) continue;       // se ha quitado su cargadero: no se cuenta con él
+                var puede = SePodraCargar(v.Vagon).ToList(); if (puede.Count == 0) continue;       // se ha quitado su cargadero: no se cuenta con él
                 // Con la mercancía de la que ya hay más, salvo que falten mercancías distintas para el nivel.
                 bool otra = cuantos.Count < GeneradorPedidos.Mercancias(Nivel);
                 var k = puede.OrderByDescending(x => (cuantos.TryGetValue(x, out int n) ? otra ? -1 : n : 0)).First(); cuantos[k] = cuantos.TryGetValue(k, out int hay) ? hay + 1 : 1;

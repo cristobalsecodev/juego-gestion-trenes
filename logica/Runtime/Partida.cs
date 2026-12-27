@@ -119,31 +119,37 @@ namespace Trenes.Logica
         /// Un tren que esperaba entra. Si hay túneles, sale solo del de llegada y se para en su vía, antes del primer desvío; si no, aparece en la línea. Pasa a
         /// ser el que se lleva, salvo que el jugador esté moviendo otro. Devuelve por qué no puede, o null.
         /// </summary>
-        public string DarEntrada(int numero)
+        public string DarEntrada(int numero) => DarEntrada(numero, null);
+        // «Mandar» le pone otro destino en cuanto está dentro. Si dice que no, el tren vuelve a esperar fuera, como si no hubiera pasado nada.
+        internal string DarEntrada(int numero, Func<Vehiculo, bool> mandar)
         {
             var t = esperan.FirstOrDefault(x => x.Numero == numero);
             if (t == null) return "Ese tren ya no espera";
-            if (Trazado.Llegada != null) return Entra(t); if (Patio.AMano) return "Primero para el tren que llevas";
+            if (Trazado.Llegada != null) return Entra(t, mandar); if (Patio.AMano) return "Primero para el tren que llevas";
             double desde = Linea.LongitudM - MargenEntradaM - t.LongitudM;
             if (!Patio.Libre(Linea.Id, desde, Linea.LongitudM)) return "La entrada está ocupada: aparta antes lo que hay en la línea";
             if (Patio.ReservadoPor(Linea) is Vehiculo otra) return $"Espera a que pase la {Patio.NombreDe(otra)}: va sola por la línea";
-            esperan.Remove(t); Patio.Colocar(t.Vehiculos, Linea.Id, desde); Patio.Conducir(t.Vehiculos[0]);
-            return null;
+            int puesto = esperan.IndexOf(t); var antes = Patio.Conducida; esperan.Remove(t); Patio.Colocar(t.Vehiculos, Linea.Id, desde); Patio.Conducir(t.Vehiculos[0]);
+            if (mandar?.Invoke(t.Vehiculos[0]) == false) Fuera(t, puesto, antes); return null;
         }
 
+        void Fuera(TrenEntrante t, int puesto, Vehiculo conducida) { Patio.Quitar(Patio.CorteDe(t.Vehiculos[0])); esperan.Insert(puesto, t); if (conducida != null) Patio.Conducir(conducida); }
+
         // El tren ya está dentro del túnel, con la locomotora a punto de asomar, y viene solo hasta donde empiezan los desvíos.
-        string Entra(TrenEntrante t)
+        string Entra(TrenEntrante t, Func<Vehiculo, bool> mandar)
         {
-            var linea = LineaDeLlegada(); var tunel = linea[0].Tramo; if (linea.Count == 1) return "La vía de llegada está cortada: únela otra vez con su túnel";
+            var linea = LineaDeLlegada(); var tunel = linea[0].Tramo; if (linea.Count == 1 && linea[0].NodoFinal.EsFinal) return "El túnel de llegada no está unido a la playa: tiende su vía en «Construir»";
             foreach (var p in linea)
             {
                 if (Patio.ReservadoPor(p.Tramo) is Vehiculo otra) return $"Espera a que pase la {Patio.NombreDe(otra)}: va sola por la vía de llegada";
                 if (!Patio.Libre(p.Tramo.Id, 0, p.Tramo.LongitudM)) return "La vía de llegada está ocupada: aparta antes lo que hay en ella";
             }
+            if (t.Vehiculos[0].Locomotora.EsElectrica && linea.Count > 1 && !linea[1].Tramo.Electrificado) return "La vía de llegada no tiene catenaria, y la locomotora de ese tren es eléctrica: pónsela en «Construir»";
             // La última en la que cabe, que es la que queda más cerca de la playa; si no cabe en ninguna, la más larga.
-            var vias = linea.Skip(1).Select(p => p.Tramo).ToList(); var via = vias.LastOrDefault(x => x.LongitudM >= t.LongitudM + 2 * MargenEntradaM) ?? vias.OrderByDescending(x => x.LongitudM).First();
-            esperan.Remove(t); Patio.Reponer(new Corte(t.Vehiculos, new[] { linea[0].Inverso }, tunel.LongitudM - Math.Max(MargenEntradaM + t.LongitudM, Trazado.BajoTierraM - AntesDeAsomarM))); var loco = t.Vehiculos[0];
-            Patio.MarchaDe(loco).Viaje = new Viaje { Locomotora = loco, Via = via, Luego = AlLlegar.Parar, VelocidadKmh = Trazado.VelocidadRectaKmh, etapas = 1 }; Patio.Conducir(loco); return null;
+            var vias = linea.Skip(1).Select(p => p.Tramo).ToList(); var via = vias.LastOrDefault(x => x.LongitudM >= t.LongitudM + 2 * MargenEntradaM) ?? vias.OrderByDescending(x => x.LongitudM).FirstOrDefault() ?? tunel;
+            int puesto = esperan.IndexOf(t); var antes = Patio.Conducida; esperan.Remove(t); Patio.Reponer(new Corte(t.Vehiculos, new[] { linea[0].Inverso }, tunel.LongitudM - Math.Max(MargenEntradaM + t.LongitudM, Trazado.BajoTierraM - AntesDeAsomarM))); var loco = t.Vehiculos[0];
+            Patio.MarchaDe(loco).Viaje = new Viaje { Locomotora = loco, Via = via, Luego = AlLlegar.Parar, VelocidadKmh = Trazado.VelocidadRectaKmh, etapas = 1 }; Patio.Conducir(loco);
+            if (mandar?.Invoke(loco) == false) Fuera(t, puesto, antes); return null;
         }
 
         // Desde el fondo del túnel de llegada hasta el primer desvío, tal como lo recorre un tren al entrar.
@@ -165,7 +171,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>El jugador quiere más vagones, o más coches si el pedido es de viajeros. Falso si ya esperan demasiados trenes.</summary>
-        public bool PedirTren() { if (ParaPedidos >= EsperaMaxima) return false; if (Pedido.DeViajeros) LleganCoches(Pedido.Lineas.Select(l => l.Coche), CochesDeMas); else if (!Pedido.Grande || !LleganParaElGrande()) LlegaTren(); return true; }
+        public bool PedirTren() { if (ParaPedidos >= EsperaMaxima) return false; if (Pedido.DeViajeros && Pedido.Unidad == null) LleganCoches(Pedido.Lineas.Select(l => l.Coche), CochesDeMas); else if (!Pedido.Grande || !LleganParaElGrande()) LlegaTren(); return true; }
 
         /// <summary>
         /// Se va el tren que se conduce. Si es el del pedido y está bien, cuenta y llega el siguiente pedido. Una locomotora
@@ -173,32 +179,47 @@ namespace Trenes.Logica
         /// Si hay túneles, el tren se va solo hasta el suyo y el jugador vuelve a la de maniobras; para el pedido ya cuenta como que se ha ido.
         /// Cuando el pedido es de viajeros, un tren de coches se revisa como si fuera el suyo; con <paramref name="sinContar"/> se va de todas formas, y no cuenta ni como fallo.
         /// </summary>
-        public List<string> DarSalida(bool sinContar = false)
+        public List<string> DarSalida(bool sinContar = false) => DarSalida(Patio.Conducida, sinContar);
+        /// <summary>
+        /// Lo mismo con cualquier tren. Si hay túneles, da igual dónde esté: va él solo hasta el de salida, poniendo sus agujas y esperando a quien haga falta. «AlPaso» es
+        /// que lo lleva el jugador, y se revisa sin pararlo cuando va a entrar en él.
+        /// </summary>
+        public List<string> DarSalida(Vehiculo locomotora, bool sinContar = false, bool alPaso = false)
         {
-            if (Patio.VelocidadMs > 0) return new List<string> { "El tren tiene que estar parado" };
-            if (Patio.Conducida == null || Patio.Conducida.DeManiobras) return new List<string> { "Sube a la locomotora de línea del tren que va a salir" };
-            var tren = Patio.CorteDe(Patio.Conducida); if (Patio.EnMarcha(tren) || Patio.Sola(tren) != null && Trazado.Llegada != null) return new List<string> { "El tren tiene que estar parado" };
-            bool sola = tren.Vehiculos.All(v => v.EsCoche || v.EsLocomotora && !v.DeManiobras) && (sinContar || !Pedido.DeViajeros || !tren.Vehiculos.Any(v => v.EsCoche && !v.EsRama));
-            if (Ocupado(tren) is string no) return new List<string> { no };
+            if (!alPaso && Patio.VelocidadMs > 0 && locomotora == Patio.Conducida) return new List<string> { "El tren tiene que estar parado" };
+            if (locomotora == null || locomotora.DeManiobras) return new List<string> { "Sube a la locomotora de línea del tren que va a salir" };
+            var tren = Patio.CorteDe(locomotora); if (!alPaso && (Patio.EnMarcha(tren) || Patio.Sola(tren) != null && Trazado.Llegada != null)) return new List<string> { "El tren tiene que estar parado" };
+            if (Ocupado(tren) is string no) return new List<string> { no }; bool deCabeza;
+            if (Trazado.Llegada == null) Patio.CaminoALaSalida(tren, out deCabeza);
+            else if (alPaso) deCabeza = HaciaFuera(tren);
+            else if (HastaElTunel(tren, locomotora, out deCabeza) is string mal) return new List<string> { mal };
+            bool sola = NoEsDelPedido(tren, sinContar);
             if (!sola)
             {
                 // El pedido se cuenta desde el lado por el que sale.
-                Patio.CaminoALaSalida(tren, out bool deCabeza); var faltas = Pedido.Revisar(deCabeza ? tren.Vehiculos.Reverse().ToList() : tren.Vehiculos, Catalogo);
+                var faltas = Pedido.Revisar(deCabeza ? tren.Vehiculos.Reverse().ToList() : tren.Vehiculos, Catalogo);
                 if (faltas.Count > 0) { RevisionesFallidas++; return faltas; }
             }
-            switch (Patio.CaminoALaSalida(tren))
+            if (Trazado.Llegada == null)
             {
-                case Motivo.Ninguno: break;
-                case Motivo.Vehiculos: return new List<string> { "Hay vehículos entre el tren y la salida" };
-                case Motivo.Cruce: return new List<string> { "Hay vehículos encima de un cruce entre el tren y la salida" };
-                case Motivo.SinCatenaria: return new List<string> { "Falta catenaria entre el tren y la salida" };
-                default: return new List<string> { "Las agujas no llevan a la salida" };
+                switch (Patio.CaminoALaSalida(tren))
+                {
+                    case Motivo.Ninguno: break;
+                    case Motivo.Vehiculos: return new List<string> { "Hay vehículos entre el tren y la salida" };
+                    case Motivo.Cruce: return new List<string> { "Hay vehículos encima de un cruce entre el tren y la salida" };
+                    case Motivo.SinCatenaria: return new List<string> { "Falta catenaria entre el tren y la salida" };
+                    default: return new List<string> { "Las agujas no llevan a la salida" };
+                }
+                var (camino, inicio, _) = Patio.HastaLaSalida(tren);
+                if (camino.Select(p => Patio.ReservadoPor(p.Tramo)).Concat(Cruce.EnCamino(camino, inicio, tren.LongitudM, double.MaxValue).Select(x => Patio.ReservadoPor(x.cruce))).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
             }
-            var (camino, inicio, _) = Patio.HastaLaSalida(tren);
-            if (camino.Select(p => Patio.ReservadoPor(p.Tramo)).Concat(Cruce.EnCamino(camino, inicio, tren.LongitudM, double.MaxValue).Select(x => Patio.ReservadoPor(x.cruce))).FirstOrDefault(l => l != null && !tren.Vehiculos.Contains(l)) is Vehiculo otra) return new List<string> { $"Espera a que pase la {Patio.NombreDe(otra)}, que va sola por el camino de salida" };
             foreach (var q in tren.Vehiculos.SelectMany(v => v.grupos)) if (EstacionDe(q.Origen)?.Pueblo is Cliente de) de.Viajeros += q.Cuantos;      // los que van dentro, a otra ciudad
             if (Trazado.Llegada == null) Patio.Quitar(tren);
-            else { var loco = Patio.Conducida; Patio.MarchaDe(loco).Viaje = new Viaje { Locomotora = loco, Via = Linea, Luego = AlLlegar.Parar, SeVa = true, VelocidadKmh = Trazado.VelocidadRectaKmh, etapas = 1 }; if (Patio.Vehiculos.FirstOrDefault(v => v.DeManiobras) is Vehiculo mia) Patio.Conducir(mia); }
+            else
+            {
+                var m = Patio.MarchaDe(locomotora); m.Cortada = false; m.Viaje = new Viaje { Locomotora = locomotora, Via = Linea, Luego = AlLlegar.Parar, SeVa = true, VelocidadKmh = Trazado.VelocidadRectaKmh, etapas = 1 };
+                if (tren.Vehiculos.Contains(Patio.Conducida) && Patio.Vehiculos.FirstOrDefault(v => v.DeManiobras) is Vehiculo mia) Patio.Conducir(mia);
+            }
             recorridos.RemoveAll(r => tren.Vehiculos.Contains(r.Locomotora));
             if (sola && sinContar && RevisionesFallidas > 0) RevisionesFallidas--;
             if (!sola)
@@ -208,6 +229,31 @@ namespace Trenes.Logica
             }
             Preparar();
             return new List<string>();
+        }
+
+        // Lo que se puede ir sin mirar el pedido: locomotoras solas y trenes de viajeros, si no son lo que se ha pedido o si el jugador dice que no cuente.
+        bool NoEsDelPedido(Corte tren, bool sinContar) => tren.Vehiculos.All(v => v.EsCoche || v.EsLocomotora && !v.DeManiobras)
+            && (sinContar || (Pedido.Unidad != null ? !tren.Vehiculos.Any(v => v.FichaId == Pedido.Unidad) : !Pedido.DeViajeros || !tren.Vehiculos.Any(v => v.EsCoche && !v.EsRama)));
+
+        // Por qué no puede ir un tren él solo hasta el túnel de salida, o null; y con qué lado por delante llega. Los que se están moviendo no le estorban: se les espera.
+        string HastaElTunel(Corte tren, Vehiculo locomotora, out bool deCabeza)
+        {
+            deCabeza = false; if (!Trazado.SalidaUnida) return "El túnel de salida no está unido a la playa: tiende su vía en «Construir»";
+            var (e, no) = Planificador.Buscar(Patio, locomotora, Linea, Modo.DeFrente, Patio.Cortes.Where(c => c != tren && Patio.Marchas.Any(m => (m.Viaje != null || m.VelocidadMs > 0) && c.Vehiculos.Contains(m.Locomotora))).ToList());
+            deCabeza = e?.LlegaDeCabeza ?? HaciaFuera(tren); return e != null ? null : no;
+        }
+        bool SaleDirecto => Linea.NodoB.Tipo == TipoNodo.Salida;
+        // Si de un tren que está en la vía del túnel de salida, aunque sea en parte, lo que está más hacia fuera es la cabeza.
+        internal bool HaciaFuera(Corte tren) => tren.Camino.FirstOrDefault(p => p.Tramo == Linea).Directo == SaleDirecto;
+        // Lo que hay de lo más adelantado que tiene en ella hasta el final.
+        double Falta(Corte tren) => tren.Ocupacion().Where(o => o.tramo == Linea).Min(o => SaleDirecto ? Linea.LongitudM - o.hasta : o.desde);
+        /// <summary>Lo que tiene que moverse un tren para llegar al final del túnel de salida, hacia su cabeza si es positivo; null si no está en él.</summary>
+        internal double? HastaElFondo(Corte tren) => tren.Camino.All(p => p.Tramo != Linea) ? (double?)null : (HaciaFuera(tren) ? 1 : -1) * Math.Max(0, Falta(tren) - 3);
+        /// <summary>Si el tren que lleva el jugador está entrando en el túnel de salida, los metros que le quedan hasta el fondo. Con la de maniobras se puede entrar y volver.</summary>
+        internal double? AsomaAlTunel(Marcha m)
+        {
+            if (Trazado.Llegada == null || m.Locomotora.DeManiobras || m.VelocidadMs <= 0) return null; var tren = Patio.CorteDe(m.Locomotora);
+            if (!(HastaElFondo(tren) is double falta) || Math.Abs(falta) > Trazado.LargoDeTunelM || (m.Sentido > 0) == m.Locomotora.Girado == (falta > 0)) return null; return Math.Abs(falta);
         }
 
         /// <summary>A qué tiene que esperar un tren para moverse porque se está cargando algo o subiendo gente; null si a nada.</summary>
@@ -230,10 +276,15 @@ namespace Trenes.Logica
             if (Pedido == null)
             {
                 double cabe = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t)).Select(t => t.LongitudM).DefaultIfEmpty(0).Max() - 20, largo = Math.Min(300, cabe); int numero = PedidosCumplidos + 1;
-                if (TocanViajeros(numero))
+                if (TocanViajeros(numero) && Mundo != null && GeneradorPedidos.TocaUnidad(numero))
+                {
+                    // Los más largos, como un AVE, cuando ya se han hecho unos cuantos.
+                    var unidades = Catalogo.TrenesViajeros.Where(t => t.Unidad != null && (t.Grupo == "cercanias" || Nivel > 3)).Select(t => t.Unidad).ToList(); Pedido = GeneradorPedidos.DeUnidad(numero, azar.Elegir(unidades), azar);
+                }
+                else if (TocanViajeros(numero))
                 {
                     // Que no sea igual que uno de los trenes de viajeros que se pueden pedir: vendría hecho.
-                    int veces = 0; do Pedido = GeneradorPedidos.DeViajeros(numero, Nivel, Catalogo.Coches.Values.Max(c => c.LongitudM), largo, azar); while (VieneHecho(Pedido) && ++veces < 50);
+                    int veces = 0; do Pedido = GeneradorPedidos.DeViajeros(numero, Nivel, Catalogo.Coches.Values.Max(c => c.LongitudM), largo, azar); while (VieneHecho(Pedido) && ++veces < 50); Pedido.ConViajeros = Mundo != null;
                     var faltan = Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l.Coche, Math.Max(0, l.Cantidad - coches.Count(l.Vale)))).ToList(); if (faltan.Count > 0) LleganCoches(faltan, CochesDeMas - (coches.Count + faltan.Count - Pedido.Lineas.Sum(l => l.Cantidad)));
                 }
                 else if (GeneradorPedidos.TocaGrande(numero) && GeneradorPedidos.DeLosGrandes(numero, Nivel, Catalogo, cabe, azar, LasQueSobran(), Disponibles, x => Disponibles.Where(v => !x.Lineas.Any(l => l.Vale(v))).Sum(v => v.LongitudM) <= sitio * SobraConGrande) is Pedido grande) { Pedido = grande; LleganParaElGrande(); }
@@ -244,6 +295,8 @@ namespace Trenes.Logica
                 }
                 GolpesEnEstePedido = 0; RevisionesFallidas = 0;
             }
+            // La unidad que se pide viene de fuera, y si se ha ido sin contar, viene otra.
+            if (Pedido.Unidad != null) { if (!Todos.Any(v => v.FichaId == Pedido.Unidad)) Llega(Catalogo.TrenesViajeros.First(t => t.Unidad == Pedido.Unidad)); return; }
             // Siempre tiene que haber una locomotora que pueda con el pedido. Con uno grande, entre dos.
             var deLinea = Todos.Where(v => v.EsLocomotora && !v.Locomotora.EsUnidad && !v.DeManiobras && !suyas.Contains(v)).Select(v => v.Locomotora).ToList();
             if (Pedido.Grande) for (int i = 0; i < 2 && deLinea.Select(Arrastra).OrderByDescending(t => t).Take(2).Sum() < GeneradorPedidos.Medidas(Pedido, Catalogo).masaT; i++) { var otra = NuevaLocomotora(); deLinea.Add(otra.Locomotora); esperan.Add(new TrenEntrante { Numero = siguienteTren++, Vehiculos = { otra } }); }
@@ -306,7 +359,7 @@ namespace Trenes.Logica
         {
             // Sin contar la línea, las curvas, las vías de los edificios que cargan, las de las estaciones ni las dos más largas, que hacen falta para moverse y para formar el tren. La vía larga, si la hay, tampoco: es para los trenes grandes.
             var conEdificio = new HashSet<Tramo>(Cargaderos.SelectMany(o => Patio.Red.Definicion.Tramos.Where(t => Corte.MetrosHasta(new[] { new Paso(t, true) }, 0, o.X, o.Fila).HasValue)).Concat(Estaciones.Where(e => e.Sirve).Select(e => e.Via)));
-            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t) && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).ToList();
+            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t) && t.Id != "via_llegada" && t.Id != "via_salida" && t.Id != "fondo" && t.Id != "fondo2" && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).ToList();
             return vias.Skip(vias.Count > 0 && vias[0] >= GeneradorPedidos.LargoMaxM ? 3 : 2).Sum() * Ocupacion;
         }
 
@@ -319,20 +372,24 @@ namespace Trenes.Logica
             var otras = DeLinea.SelectMany(v => v.Mercancias).Distinct().ToList(); azar.Barajar(otras);
             // En un mundo, lo que dan sus zonas va por delante: todos los trenes traen algo de ellas.
             var suyas = DeLasZonas(); otras = otras.OrderBy(m => suyas.Contains(m) ? 0 : 1).ToList();
-            var surtido = Vagones.Where(v => !v.Vacio && !v.Vagon.SoloAPeticion).GroupBy(v => v.Mercancia).OrderByDescending(g => g.Count()).Select(g => g.Key).Take(Surtido - 1).Union(otras).Take(Surtido).ToList();
-            azar.Barajar(surtido); var mercancias = surtido.OrderBy(m => suyas.Contains(m) ? 0 : 1).Take(azar.Entre(2, 4)).ToList();
+            // Los que están por cargar también cuentan: si no, vendrían siempre mercancías nuevas y sobrarían vagones.
+            var hay = Mundo == null ? Vagones.Where(v => !v.Vacio && !v.Vagon.SoloAPeticion) : ComoSiCargados(); var surtido = hay.GroupBy(v => v.Mercancia).OrderByDescending(g => g.Count()).Select(g => g.Key).Take(Surtido - 1).Union(otras).Take(Surtido).ToList();
+            azar.Barajar(surtido); var mercancias = surtido.OrderBy(m => suyas.Contains(m) ? 0 : 1).ToList();
+            // Si con lo que hay no salen tantas mercancías como pide el nivel, detrás de la primera van las nuevas. Si no, seguirían viniendo trenes de lo mismo hasta que saliera alguna.
+            var tengo = hay.Select(v => v.Mercancia).Distinct().ToList(); if (Mundo != null && tengo.Count < GeneradorPedidos.Mercancias(Nivel)) mercancias = mercancias.Take(1).Concat(otras.Where(m => !tengo.Contains(m) && !suyas.Contains(m)).Take(2)).Concat(mercancias.Skip(1)).Distinct().ToList();
+            mercancias = mercancias.Take(azar.Entre(2, 4)).ToList();
             var vacias = LlegaranVacios(mercancias);
             int cuantos = azar.Entre(4 + Nivel / 2, 6 + Nivel / 2); var vagones = new List<Vehiculo>(); double largo = tren.LongitudM;
-            string mercancia = null;
+            string mercancia = null; var traen = new List<string>();
             while (vagones.Count < cuantos)
             {
                 // La mitad de las veces toca la más escasa de este tren.
-                mercancia = azar.Entre(0, 1) == 0 ? azar.Elegir(mercancias) : mercancias.OrderBy(m => vagones.Count(v => v.Mercancia == m)).First();
+                mercancia = azar.Entre(0, 1) == 0 ? azar.Elegir(mercancias) : mercancias.OrderBy(m => traen.Count(x => x == m)).First();
                 var vagon = Cargador.Cargar(NuevoId(), azar.Elegir(DeLinea.Where(v => v.Mercancias.Contains(mercancia)).ToList()), mercancia, Catalogo, azar);
                 if (vagon == null) continue;
                 if (vacias.Contains(mercancia)) vagon.Vaciar();
                 if (largo + vagon.LongitudM > TrenMaximoM) break;
-                vagones.Add(vagon); largo += vagon.LongitudM;
+                vagones.Add(vagon); if (suyas.Count > 0 || !vagon.Vacio) traen.Add(mercancia); largo += vagon.LongitudM;
             }
             azar.Barajar(vagones); tren.Vehiculos.AddRange(vagones); esperan.Add(tren);
         }
@@ -404,7 +461,7 @@ namespace Trenes.Logica
             Version = VersionGuardado, Azar = azar.Estado.ToString(), SiguienteId = siguienteId, SiguienteTren = siguienteTren, Pedido = Pedido,
             PedidosCumplidos = PedidosCumplidos, Estrellas = Estrellas, Golpes = GolpesEnEstePedido, RevisionesFallidas = RevisionesFallidas,
             Trazado = Trazado.AJson(), Mundo = Mundo, Conducida = Patio.Conducida?.Id,
-            Viajes = !Patio.Viajes.Any() ? null : Patio.Viajes.Select(v => new ViajeGuardado { Locomotora = v.Locomotora.Id, Via = v.Via.Id, Luego = v.Luego, Mercancia = v.Mercancia, Subtipo = v.Subtipo, Estacion = v.Estacion, VelocidadKmh = v.VelocidadKmh, DelRecorrido = v.Recorrido != null, SeVa = v.SeVa, Hechos = v.hechos }).ToList(),
+            Viajes = !Patio.Viajes.Any() ? null : Patio.Viajes.Select(v => new ViajeGuardado { Locomotora = v.Locomotora.Id, Via = v.Via.Id, Luego = v.Luego, Mercancia = v.Mercancia, Subtipo = v.Subtipo, Estacion = v.Estacion, VelocidadKmh = v.VelocidadKmh, DelRecorrido = v.Recorrido != null, SeVa = v.SeVa, YSale = v.YSale, Hechos = v.hechos }).ToList(),
             Recorridos = recorridos.Count == 0 ? null : recorridos.Select(r => new RecorridoGuardado { Locomotora = r.Locomotora.Id, Paradas = r.Paradas.Select(x => new ParadaGuardada { Via = x.Via.Id, Luego = x.Luego, Mercancia = x.Mercancia, Subtipo = x.Subtipo, Estacion = x.Estacion }).ToList(), Indice = r.Indice, Vueltas = r.Vueltas, LlevadoT = r.LlevadoT, Viajeros = r.Viajeros, VelocidadKmh = r.VelocidadKmh, Parado = r.Parado }).ToList(),
             Desviadas = Patio.Red.Definicion.Nodos.Where(n => n.ADesviada).Select(n => n.Id).ToList(),
             Cortes = Patio.Cortes.Select(c => new CorteGuardado { InicioM = c.InicioM, Camino = c.Camino.Select(p => p.ToString()).ToList(), Vehiculos = c.Vehiculos.Select(VehiculoGuardado.De).ToList() }).ToList(),
@@ -443,7 +500,7 @@ namespace Trenes.Logica
             {
                 if (!red.Tramos.TryGetValue(v.Via, out var via) || !(p.Patio.Vehiculos.FirstOrDefault(x => x.Id == v.Locomotora) is Vehiculo l)) continue;
                 var r = v.DelRecorrido ? p.RecorridoDe(l) : null; if (v.DelRecorrido && r == null) continue;
-                p.Patio.MarchaDe(l).Viaje = r != null ? Viaje.De(r) : new Viaje { Locomotora = l, Via = via, Luego = v.Luego, Mercancia = v.Mercancia, Subtipo = v.Subtipo, Estacion = v.Estacion, VelocidadKmh = v.VelocidadKmh, SeVa = v.SeVa, etapas = 1 }; p.Patio.MarchaDe(l).Viaje.hechos = v.Hechos;
+                p.Patio.MarchaDe(l).Viaje = r != null ? Viaje.De(r) : new Viaje { Locomotora = l, Via = via, Luego = v.Luego, Mercancia = v.Mercancia, Subtipo = v.Subtipo, Estacion = v.Estacion, VelocidadKmh = v.VelocidadKmh, SeVa = v.SeVa, YSale = v.YSale, etapas = 1 }; p.Patio.MarchaDe(l).Viaje.hechos = v.Hechos;
             }
             if (g.Conducida != null) p.Patio.Conducir(p.Patio.Vehiculos.First(v => v.Id == g.Conducida));
             var largos = p.Trazado.ConTunelesLargos(); if (largos != p.Trazado) p.Construir(largos);
@@ -469,7 +526,7 @@ namespace Trenes.Logica
         }
         // «Llevados» también está en «Guarda», que falta en las partidas en las que solo se contaba lo que se estaba pidiendo.
         sealed class ClienteGuardado { public int X, Fila, Viajeros, PideVagones, Llevados, PedidosCumplidos; public string Pide; public Dictionary<string, int> Guarda; }
-        sealed class ViajeGuardado { public string Locomotora, Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; public double VelocidadKmh; public bool DelRecorrido, SeVa; public int Hechos; }
+        sealed class ViajeGuardado { public string Locomotora, Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; public double VelocidadKmh; public bool DelRecorrido, SeVa, YSale; public int Hechos; }
         sealed class RecorridoGuardado { public string Locomotora, Parado; public List<ParadaGuardada> Paradas; public int Indice, Vueltas, Viajeros; public double LlevadoT, VelocidadKmh; }
         sealed class ParadaGuardada { public string Via, Mercancia, Subtipo, Estacion; public AlLlegar Luego; }
         sealed class FaenaGuardada { public int Edificio; public string Vagon; public Contenido Contenido; public List<string> Repone; public double FaltaS, TotalS, DesvioM; }

@@ -7,6 +7,30 @@ namespace Trenes.Logica.Pruebas
 {
     static class DeLineas
     {
+        /// <summary>
+        /// Lo primero que hace el jugador: unir los dos túneles a la playa, con una curva desde cada uno hasta el mango que le queda enfrente. Antes de su topera, para que
+        /// detrás quede un trozo donde la de maniobras no estorba.
+        /// </summary>
+        public static Trazado Unido(this Trazado t)
+        {
+            const int rabo = 4; int fila = t.Compilar().Tramos.Single(x => x.Id == "mango2").Piezas[0].Fila; bool Derecha(Trazado.PuntoSalida b) => b.X > b.ProtegidaDesdeX; bool juntos = Derecha(t.Llegada) == Derecha(t.Salida);
+            var recta = t.Piezas.Where(p => p.Recta() && p.Fila == fila && p.X > t.Limites.XMin && p.X < t.Limites.XMax).ToList(); int izquierda = recta.Min(p => p.X), derecha = recta.Max(p => p.X) + 1;
+            foreach (var b in new[] { t.Llegada, t.Salida })
+            {
+                int dentro = rabo * (juntos && b == t.Llegada ? 2 : 1), x = Derecha(b) ? derecha - dentro : izquierda + dentro; if (t.LlegadaUnida && b == t.Llegada || t.SalidaUnida && b == t.Salida) continue;
+                var c = t.Unir(x, fila, b.ProtegidaDesdeX, b.Fila, true); Assert.That(c.Error, Is.Null, $"{t.Donde(b)}: de {x},{fila} a {b.ProtegidaDesdeX},{b.Fila}"); t = c.Resultado;
+            }
+            return t;
+        }
+        static bool Recta(this Pieza p) => p.Curva == null && p.Baja == 0;
+        public static (Mundo mundo, Trazado trazado) Unidos(this (Mundo mundo, Trazado trazado) x) => (x.mundo, x.trazado.Unido());
+
+        // Lo que hace una zona con un vagón, o un pueblo con un coche, sin tener que ir hasta allí.
+        static object Dentro(object de, string que, params object[] con) { const System.Reflection.BindingFlags suyo = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic; return de.GetType().GetField(que, suyo) is System.Reflection.FieldInfo f ? f.GetValue(de) : de.GetType().GetMethod(que, suyo).Invoke(de, con); }
+        public static void Preparar(this Partida p) => Dentro(p, "Preparar");
+        public static void Llenar(this Vehiculo v, string mercancia, string subtipo) => Dentro(v, "Cargar", Cargador.Elegir(v.Vagon, mercancia, subtipo, Datos.Catalogo, new Azar(1)));
+        public static void SubeGente(this Vehiculo v, int cuantos = 10) => ((List<Grupo>)Dentro(v, "grupos")).Add(new Grupo { Origen = "0,0", Cuantos = cuantos });
+
         /// <summary>Las vías de la playa: todas menos las dos líneas, que van cada una a su túnel.</summary>
         public static IEnumerable<Pieza> DeLaPlaya(this Trazado t) => t.Piezas.Where(p => p.Curva == null && t.Bocas().All(b => p.Fila != b.fila));
         /// <summary>De cada boca, la primera celda que ya no es del mapa, su fila y hacia dónde se va por ella.</summary>
@@ -21,7 +45,7 @@ namespace Trenes.Logica.Pruebas
 
         static (Mundo m, Trazado t) Mapa(ulong s, string tamano = "pequeno", int playa = 1, int escarpado = 0, bool rio = false)
         {
-            var zonas = Cat.Mundo.Zonas.Select(z => z.Id).ToList(); new Azar(s).Barajar(zonas); return Mundo.Inventar(Cat, Datos.Trazado(playa), zonas.Take(Cat.Mundo.Tamanos.First(x => x.Id == tamano).Zonas), tamano, s, escarpado, rio);
+            var zonas = Cat.Mundo.Zonas.Select(z => z.Id).ToList(); new Azar(s).Barajar(zonas); return Mundo.Inventar(Cat, Datos.Trazado(playa), zonas.Take(Cat.Mundo.Tamanos.First(x => x.Id == tamano).Zonas), tamano, s, escarpado, rio).Unidos();
         }
         static Partida Nueva(ulong s, string tamano = "pequeno", int playa = 1, int escarpado = 0) { var (m, t) = Mapa(s, tamano, playa, escarpado); return Partida.Nueva(Cat, t, s, mundo: m); }
         static Tramo Via(Partida p, string id) => p.Patio.Red.Tramos[id];
@@ -88,7 +112,7 @@ namespace Trenes.Logica.Pruebas
         {
             var p = Nueva(1); var t = p.Trazado; var c = new Conductor(); var via = Via(p, "via_llegada").Piezas.Single(); var q = via.Curva; int numero = p.Esperan[0].Numero;
             Assert.That(t.Renombrar(p.TunelDeLlegada.Piezas[0], "Otro").Error, Is.Not.Null, "el nombre del túnel es fijo");
-            var sin = t.Levantar(new[] { via }); Assert.That(sin.Error, Is.Null); Assert.That(p.Construir(sin.Resultado), Is.Null); Assert.That(p.DarEntrada(numero), Does.Contain("cortada")); Assert.That(p.Esperan[0].Numero, Is.EqualTo(numero), "sigue esperando");
+            var sin = t.Levantar(new[] { via }); Assert.That(sin.Error, Is.Null); Assert.That(p.Construir(sin.Resultado), Is.Null); Assert.That(p.DarEntrada(numero), Does.Contain("no está unido")); Assert.That(p.Esperan[0].Numero, Is.EqualTo(numero), "sigue esperando");
             var otra = p.Trazado.Unir(q.X, q.Fila, q.HastaX, q.HastaFila, true); Assert.That(otra.Error, Is.Null); Assert.That(p.Construir(otra.Resultado), Is.Null); Assert.That(p.DarEntrada(numero), Is.Null); var loco = p.Patio.Conducida;
             Pasar(p, c, 600, () => !p.Patio.Viajes.Any()); Assert.That(p.Patio.CorteDe(loco).Ocupacion().Single().tramo, Is.Not.EqualTo(p.TunelDeLlegada), c.Aviso);
         }
@@ -102,7 +126,7 @@ namespace Trenes.Logica.Pruebas
             var esquinas = new HashSet<string>(); var maq = Cat.Locomotoras["renfe_333"]; var ficha = Cat.Vagones.Values.Where(v => v.Mercancias.Contains("carbon") && !v.SoloAPeticion).OrderByDescending(v => v.LongitudM).First();
             for (ulong s = 1; s <= 14; s++)
             {
-                var pat = Trazado.DesdeJson(System.IO.File.ReadAllText(System.IO.Path.Combine(Datos.Carpeta, "patios", playa + ".json")), Cat.Construcciones); var (m, t) = Mundo.Inventar(Cat, pat, new[] { "monte", "mina" }, tamano, s, 40, true);
+                var pat = Trazado.DesdeJson(System.IO.File.ReadAllText(System.IO.Path.Combine(Datos.Carpeta, "patios", playa + ".json")), Cat.Construcciones); var (m, t) = Mundo.Inventar(Cat, pat, new[] { "monte", "mina" }, tamano, s, 40, true).Unidos();
                 string donde = t.Donde(t.Llegada) + " / " + t.Donde(t.Salida); if (!esquinas.Add(donde)) continue; var p = Partida.Nueva(Cat, t, s, mundo: m); var via = Via(p, "larga"); Assert.That(via.Electrificado); Assert.That(p.Patio.Red.Definicion.Tramos.Any(x => x.Nombre == "Vía 7"), Is.False);
                 var tren = new List<Vehiculo>(); while (tren.Sum(v => v.LongitudM) + ficha.LongitudM <= 750) tren.Add(Vehiculo.Nuevo("c" + tren.Count, ficha, "carbon", null, 40, new string[0])); double largo = tren.Sum(v => v.LongitudM); Assert.That(largo, Is.GreaterThan(730));
                 p.Patio.Colocar(tren, "larga", (via.LongitudM - largo) / 2); foreach (var n in p.Patio.Red.Definicion.Nodos.Where(n => n.Tipo == TipoNodo.Desvio)) foreach (bool d in new[] { true, false }) Assert.That(p.Patio.PonerAguja(n.Id, d), Is.True, $"{donde}: {n.Id}");

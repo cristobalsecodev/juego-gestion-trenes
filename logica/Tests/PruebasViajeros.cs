@@ -25,7 +25,7 @@ namespace Trenes.Logica.Pruebas
         {
             for (ulong s = semilla; ; s++)
             {
-                var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(2), new[] { "pueblo", "monte" }, "pequeno", s); var z = m.Zonas.First(x => x.Tipo == "pueblo"); int fila = z.Girada ? z.HastaFila - 46 : z.Fila + 46;
+                var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(2), new[] { "pueblo", "monte" }, "pequeno", s).Unidos(); var z = m.Zonas.First(x => x.Tipo == "pueblo"); int fila = z.Girada ? z.HastaFila - 46 : z.Fila + 46;
                 foreach (int lado in new[] { -1, 1 })
                 {
                     int x0 = lado < 0 ? z.X - 30 : z.X + 2, x1 = lado < 0 ? z.HastaX - 2 : z.HastaX + 30, fuera = lado < 0 ? z.X - 12 : z.HastaX + 12;
@@ -157,10 +157,10 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
-        public void Con_una_sola_estacion_no_sube_nadie_y_lo_dice()
+        public void Con_una_sola_estacion_tambien_sube_gente_que_se_va_por_el_tunel()
         {
             var (p, _, dentro, _, via) = Mundo_con_pueblo(1, false); var tren = Tren("ferrobus"); p.Patio.Colocar(tren, via.Id, 5); p = Con(p, 50); tren = p.Patio.Vehiculos.Where(v => v.Id == "V").ToList(); dentro = p.Estaciones.Single(); var c = new Conductor { VelocidadKmh = 60 };
-            Assert.That(c.Enviar(p, tren[0], dentro), Is.Null); Pasar(p, c, () => !p.Patio.Viajes.Any()); Assert.That(tren[0].Viajeros, Is.Zero); Assert.That(c.Aviso, Does.Contain("hace falta otra estación"));
+            Assert.That(c.Enviar(p, tren[0], dentro), Is.Null); Pasar(p, c, () => !p.Patio.Viajes.Any()); Assert.That(tren[0].Viajeros, Is.Positive); Assert.That(c.AvisoMal, Is.False, c.Aviso);
         }
 
         // ---- el pueblo

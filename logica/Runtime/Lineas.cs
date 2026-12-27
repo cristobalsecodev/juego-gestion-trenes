@@ -74,6 +74,24 @@ namespace Trenes.Logica
             if (t.Error() != null) return null; t.Nombrar(); return t;
         }
 
+        /// <summary>
+        /// El mismo, con los dos túneles sin unir a la playa: quedan sus bocas, cada una con su trozo de vía, y los mangos con su topera. Así empieza una partida: la
+        /// vía que va de unas a otros la hace el jugador.
+        /// </summary>
+        public Trazado SinUnir()
+        {
+            if (Llegada == null) return this; var suyas = Curvas.Where(p => Unida(Llegada, p) || Unida(Salida, p)).ToList(); if (suyas.Count == 0) return this;
+            var t = Copia(); foreach (var p in suyas) { t.piezas.Remove(p); t.vias.RemoveAll(v => v.Curva == p.Curva.Clave); }
+            // Lo que queda en la punta de cada mango no es una vía más de la playa: que no reciba número.
+            foreach (var lado in suyas.Select(p => p.Curva).GroupBy(c => c.HastaX > c.X)) { var c = lado.OrderBy(q => lado.Key ? -q.X : q.X).First(); t.vias.Add(new NombreVia { Id = lado.Key ? "fondo2" : "fondo", Nombre = lado.Key ? "Fondo del mango derecho" : "Fondo del mango", X = lado.Key ? c.X : c.X - 1, Fila = c.Fila }); }
+            t.Nombrar(); return t;
+        }
+        static bool Unida(PuntoSalida b, Pieza p) => p.Inicio.Equals((b.ProtegidaDesdeX, b.Fila)) || p.Fin.Equals((b.ProtegidaDesdeX, b.Fila));
+        /// <summary>Si la vía de un túnel sigue más allá de lo suyo, hacia la playa.</summary>
+        bool EstaUnido(PuntoSalida b) => piezas.Keys.Count(p => Unida(b, p)) > 1;
+        public bool LlegadaUnida => Llegada != null && EstaUnido(Llegada);
+        public bool SalidaUnida => Llegada == null || EstaUnido(Salida);
+
         // Paralela a la vía 1, por el otro lado que las demás. Los edificios que hubiera ahí se apartan lo justo.
         void PonerLarga(int de, int a, int fila)
         {

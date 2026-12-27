@@ -23,6 +23,8 @@ namespace Trenes.Logica
         public AlLlegar Luego { get; internal set; }
         /// <summary>Se va del mapa: ya no se le puede mandar nada, y desaparece al meterse en el túnel.</summary>
         public bool SeVa { get; internal set; }
+        /// <summary>Cuando acabe lo que va a hacer en una estación, se le da la salida.</summary>
+        public bool YSale { get; internal set; }
         /// <summary>Lo que carga o vacía allí; null si vale cualquier cosa. Si puede elegir, mejor lo que después pueda vaciar.</summary>
         public string Mercancia { get; internal set; }
         public string Subtipo { get; internal set; }
@@ -31,7 +33,7 @@ namespace Trenes.Logica
         public string Estacion { get; internal set; }
         internal string nombreEstacion;
         /// <summary>El nombre de a donde va: el de la estación o el de la vía.</summary>
-        public string Donde => nombreEstacion ?? Via.Nombre;
+        public string Donde => nombreEstacion ?? Via.Nombre ?? "su vía";
         /// <summary>Los que han bajado y subido al llegar.</summary>
         internal int bajan, suben;
         /// <summary>El recorrido del que es parte, o null si es un viaje suelto.</summary>
@@ -83,6 +85,8 @@ namespace Trenes.Logica
         public bool NoCabe;
         /// <summary>Si suelta allí los vagones, la locomotora se queda encerrada detrás de ellos. Al enganchar, que se quedará después, por hacerlo por el lado malo.</summary>
         public bool Encerrada;
+        /// <summary>Si al llegar al final del viaje va por delante la cabeza del tren, tal como está al planearla, o la cola.</summary>
+        public bool LlegaDeCabeza;
         /// <summary>Los cruces por los que pasa, y si se queda encima. Y todos los de las vías de después.</summary>
         public List<(Cruce cruce, double entra, double libre)> Cruces = new List<(Cruce, double, double)>();
         public IEnumerable<Cruce> CrucesDespues => Despues.SelectMany(t => t.Cruces).Select(x => x.cruce).Distinct();
@@ -101,6 +105,8 @@ namespace Trenes.Logica
         SinEncerrarse = 4,
         /// <summary>Mejor llegar por ese extremo de la vía, para que la locomotora quede del lado que hará falta después.</summary>
         DesdeA = 8, DesdeB = 16,
+        /// <summary>Hay que llegar con una locomotora de línea por delante, si hay alguna manera. Es como se va un tren.</summary>
+        DeFrente = 32,
     }
 
     /// <summary>
@@ -115,7 +121,7 @@ namespace Trenes.Logica
         /// <summary>Desde un desvío, lo que tarda la vía de al lado en quedar bastante separada. Si hay sitio, se para más atrás.</summary>
         const double LibreDeDesvioM = 40;
         /// <summary>Cada cambio de sentido cuenta como estos metros de más, llegar a una vía donde no se cabe, como estos otros, y quedarse encerrado, como los últimos.</summary>
-        const double CosteVueltaM = 300, CosteNoCabeM = 3000, CosteEncerradaM = 2000;
+        const double CosteVueltaM = 300, CosteNoCabeM = 3000, CosteEncerradaM = 2000, CosteDeEspaldasM = 1e5;
         /// <summary>Con menos vagones delante de una eléctrica, no hay forma de que entre en una vía sin catenaria.</summary>
         const double DelanteMinimoM = 5;
 
@@ -172,7 +178,7 @@ namespace Trenes.Logica
             var sitio = b.Sitio(u, dentro + metros, dentro, false); if (sitio == null) return null;
             int morro = b.DondeEsta(camino, inicio, deCabeza); camino.AddRange(sitio.Skip(1));
             if (b.electrica && !camino.Skip(morro).Take(b.DondeEsta(camino, inicio + metros, deCabeza) - morro + 1).All(b.ConHilo)) return null;
-            var r = new Etapa { DeCabeza = deCabeza, MetrosM = metros, Ultima = true, Camino = camino }; b.Agujas(r); r.Cruces = Cruce.EnCamino(camino, inicio, b.largo, metros); return r;
+            var r = new Etapa { DeCabeza = deCabeza, LlegaDeCabeza = deCabeza, MetrosM = metros, Ultima = true, Camino = camino }; b.Agujas(r); r.Cruces = Cruce.EnCamino(camino, inicio, b.largo, metros); return r;
         }
 
         // Metros libres de un tramo desde donde se entra, o desde donde está la cabeza del tren.
@@ -221,6 +227,9 @@ namespace Trenes.Logica
         // Si al soltar los vagones en ese paso, la locomotora se queda entre ellos y algo por donde no se puede salir.
         bool Encierra(Paso p, double libre, bool deCabeza) => p.Tramo == meta && modo.HasFlag(p.Directo ? Modo.DesdeB : Modo.DesdeA) || sinEncerrarse && Delante(!deCabeza) > DelanteMinimoM && (libre < p.Tramo.LongitudM || p.NodoFinal.EsFinal);
 
+        // Si por el lado hacia el que avanza no lleva delante una locomotora de línea, y hacía falta.
+        bool DeEspaldas(bool deCabeza) => modo.HasFlag(Modo.DeFrente) && !(tren.Vehiculos[deCabeza ? tren.Vehiculos.Count - 1 : 0] is Vehiculo v && v.EsLocomotora && !v.DeManiobras);
+
         // Un tramo al que se puede pasar: vacío, o el último si es la vía de destino o lo que hay en él llega hasta allí.
         void Pasar(Estado antes, Paso p, double coste, List<Paso> tras = null, int pisados = -1)
         {
@@ -228,7 +237,7 @@ namespace Trenes.Logica
             double l = p.Tramo.LongitudM, libre = Libre(p); bool deCabeza = antes.DeCabeza == (tras == null);
             bool fin = p.Tramo == meta || TocaMeta(p, libre);
             if (fin ? !PuedeAcabarEn(p, deCabeza) || soloVagones && !TocaMeta(p, libre) || enganchar && TocaCruce(p, libre) : libre < l || !ConHilo(p)) return;
-            bool noCabe = fin && !enganchar && (p.Tramo != meta || Math.Min(libre - AntesDeVagonesM, l) < largo); if (noCabe) coste += CosteNoCabeM; bool encerrada = fin && Encierra(p, libre, deCabeza); if (encerrada) coste += CosteEncerradaM;
+            bool noCabe = fin && !enganchar && (p.Tramo != meta || Math.Min(libre - AntesDeVagonesM, l) < largo); if (noCabe) coste += CosteNoCabeM; bool encerrada = fin && Encierra(p, libre, deCabeza); if (encerrada) coste += CosteEncerradaM; if (fin && DeEspaldas(deCabeza)) coste += CosteDeEspaldasM;
             Anadir(new Estado { Paso = p, Coste = coste + (fin ? 0 : l), Fin = fin, Antes = antes, Tras = tras, Pisados = pisados, DeCabeza = deCabeza, NoCabe = noCabe, Encerrada = encerrada });
         }
 
@@ -240,7 +249,7 @@ namespace Trenes.Logica
                 var u = camino[camino.Count - 1]; double dentro = u.Tramo.LongitudM - (tren.LargoCamino - inicio - largo);
                 var e = new Estado { Paso = u, Dentro = dentro, Inicio = true, Camino = camino, InicioM = inicio, DeCabeza = deCabeza };
                 e.Fin = (u.Tramo == meta || TocaMeta(u, Libre(u, dentro))) && PuedeAcabarEn(u, deCabeza) && (!enganchar || !Vacio(u, dentro) && !TocaCruce(u, Libre(u, dentro))) && (!soloVagones || TocaMeta(u, Libre(u, dentro)));
-                if (e.Fin && Encierra(u, Libre(u, dentro), deCabeza)) { e.Encerrada = true; e.Coste = CosteEncerradaM; } Anadir(e);
+                if (e.Fin && Encierra(u, Libre(u, dentro), deCabeza)) { e.Encerrada = true; e.Coste = CosteEncerradaM; } if (e.Fin && DeEspaldas(deCabeza)) e.Coste += CosteDeEspaldasM; Anadir(e);
                 // Una eléctrica no se mueve hacia donde, entre ella y la punta del tren, falte el hilo. Los vagones de delante sí pueden acabar de entrar.
                 e.Parado = electrica && !camino.Skip(DondeEsta(camino, inicio, deCabeza)).All(ConHilo); if (e.Parado) continue;
                 // Las agujas que ya pisa: basta con seguir hasta dejarlas atrás.
@@ -265,7 +274,7 @@ namespace Trenes.Logica
         {
             var pasos = new List<Estado>(); for (var e = fin; e != null; e = e.Antes) pasos.Insert(0, e);
             var salida = pasos[0]; int v = pasos.FindIndex(e => e.Tras != null); var antes = salida.Camino.Concat(pasos.Skip(1).Take((v < 0 ? pasos.Count : v) - 1).Select(e => e.Paso)).ToList();
-            var r = new Etapa { DeCabeza = salida.DeCabeza, Ultima = v < 0, Coste = fin.Coste, NoCabe = fin.NoCabe, Encerrada = fin.Encerrada }; List<Paso> via;
+            var r = new Etapa { DeCabeza = salida.DeCabeza, Ultima = v < 0, Coste = fin.Coste, NoCabe = fin.NoCabe, Encerrada = fin.Encerrada, LlegaDeCabeza = fin.DeCabeza }; List<Paso> via;
             if (v >= 0)
             {
                 if (pasos[v].Pisados > 0) antes = salida.Camino.Take(pasos[v].Pisados).ToList();

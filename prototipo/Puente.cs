@@ -54,7 +54,7 @@ namespace Trenes.Prototipo
         [JSExport] public static void Gastan(bool si) { gastan = si; if (partida != null) partida.Gastan = si; }
         static void Empezar(Partida p) { partida = p; p.Gastan = gastan; conductor = new Conductor(); cede = null; obras.Clear(); if (p.Mundo == null && p.Trazado.Llegada == null) p.Construir(p.Trazado.ConTerreno(Leer(patio).Limites)); }
 
-        [JSExport] public static void Nueva(int semilla) => Empezar(Partida.Nueva(catalogo, Leer(patio).ConTuneles((ulong)semilla), (ulong)semilla));
+        [JSExport] public static void Nueva(int semilla) => Empezar(Partida.Nueva(catalogo, Leer(patio).ConTuneles((ulong)semilla).SinUnir(), (ulong)semilla));
 
         // ---- el mundo
 
@@ -120,7 +120,7 @@ namespace Trenes.Prototipo
             {
                 var g = Newtonsoft.Json.Linq.JObject.Parse(json); Trazado vias = null; Mundo mundo = null;
                 try { if (g["trazado"] != null) { vias = Leer((string)g["trazado"]); if (g["mundo"] != null) mundo = Json.Leer<Mundo>(g["mundo"].ToString()); } } catch (Exception) { }
-                Empezar(Partida.Nueva(catalogo, vias ?? Leer(patio).ConTuneles((ulong)semilla), (ulong)semilla, pedidosCumplidos: (int)g["pedidos_cumplidos"], estrellas: (int)g["estrellas"], mundo: mundo));
+                Empezar(Partida.Nueva(catalogo, vias ?? Leer(patio).ConTuneles((ulong)semilla).SinUnir(), (ulong)semilla, pedidosCumplidos: (int)g["pedidos_cumplidos"], estrellas: (int)g["estrellas"], mundo: mundo));
                 return true;
             }
             catch (Exception) { return false; }
@@ -139,7 +139,10 @@ namespace Trenes.Prototipo
         {
             for (double t = segundos; t > 1e-9; t -= 0.05)
             {
-                conductor.Mandar(partida, Math.Min(t, 0.05)); if (conductor.Aviso != null) { avisos.Enqueue((conductor.AvisoMal ? "!" : "") + conductor.Aviso); conductor.Aviso = null; eventos.Add("FinViaje:Ninguno:0"); }
+                int hechos = partida.PedidosCumplidos, idos = SeVan(); conductor.Mandar(partida, Math.Min(t, 0.05));
+                // El jugador ha metido un tren en el túnel de salida, o uno que iba a irse al acabar ya se va.
+                if (conductor.Faltas != null) { faltas = string.Join("\n", conductor.Faltas); conductor.Faltas = null; eventos.Add("Faltas:Ninguno:0"); } else if (partida.PedidosCumplidos > hechos) eventos.Add("Cumplido:Ninguno:0"); else if (SeVan() > idos && conductor.Aviso == null) eventos.Add("SeVa:Ninguno:0");
+                if (conductor.Aviso != null) { avisos.Enqueue((conductor.AvisoMal ? "!" : "") + conductor.Aviso); conductor.Aviso = null; eventos.Add("FinViaje:Ninguno:0"); }
                 // Al frenar se deja de ceder y se vuelve a ceder varias veces: se avisa una.
                 string dicho = conductor.Cede != null ? $"Por aquí va a pasar la {P.NombreDe(conductor.Cede)}. Tu tren espera y sigue cuando haya pasado" : conductor.AnteCruce ? "Hay algo encima del cruce. Tu tren espera y sigue cuando se quite" : null;
                 if (dicho == null) sinCeder += Math.Min(t, 0.05); else { if (dicho != cede || sinCeder > 5) { avisos.Enqueue(dicho); eventos.Add("Cede:Ninguno:0"); } cede = dicho; sinCeder = 0; }
@@ -161,6 +164,11 @@ namespace Trenes.Prototipo
             }
             return r.ToArray();
         }
+
+        static int SeVan() => P.Viajes.Count(v => v.SeVa);
+        static string faltas = "";
+        /// <summary>Lo que le falta al tren que el jugador ha llevado hasta el túnel de salida, una cosa por línea.</summary>
+        [JSExport] public static string Faltas() => faltas;
 
         [JSExport] public static string Eventos() { string s = string.Join(";", eventos); eventos.Clear(); return s; }
         /// <summary>Pasa a otra locomotora. Las que van solas siguen su viaje.</summary>
@@ -188,8 +196,8 @@ namespace Trenes.Prototipo
 
         /// <summary>Manda a una vía el tren de una locomotora, que va solo. «Luego» es Parar, Enganchar, Soltar, Cargar o Vaciar; al cargar, vacío si vale cualquier mercancía. Devuelve por qué no puede, o vacío; empieza por «?» si podría quedarse esperando.</summary>
         [JSExport] public static string Enviar(string loco, string via, string luego, string mercancia, string subtipo, bool esperar) => conductor.Enviar(partida, V(loco), via, Enum.Parse<AlLlegar>(luego), esperar, Algo(mercancia), Algo(subtipo)) is string mal ? (conductor.PodriaEsperar ? "?" : "") + mal : "";
-        /// <summary>Manda un tren de viajeros a una estación. Lo demás, como Enviar.</summary>
-        [JSExport] public static string EnviarAEstacion(string loco, string estacion, bool esperar) => conductor.Enviar(partida, V(loco), partida.EstacionDe(estacion), esperar) is string mal ? (conductor.PodriaEsperar ? "?" : "") + mal : "";
+        /// <summary>Manda un tren de viajeros a una estación y, con «ySale», que se vaya cuando haya subido la gente. Lo demás, como Enviar.</summary>
+        [JSExport] public static string EnviarAEstacion(string loco, string estacion, bool esperar, bool ySale) => conductor.Enviar(partida, V(loco), partida.EstacionDe(estacion), esperar, ySale) is string mal ? (conductor.PodriaEsperar ? "?" : "") + mal : "";
         static string Algo(string s) => string.IsNullOrEmpty(s) ? null : s;
         sealed class UnaParada { public string Estacion { get; set; } public string Via { get; set; } public string Luego { get; set; } public string Mercancia { get; set; } public string Subtipo { get; set; } }
         /// <summary>Un tren repite unas paradas hasta que se le diga. Devuelve por qué no puede, o vacío.</summary>
@@ -203,12 +211,12 @@ namespace Trenes.Prototipo
         /// <summary>El tren sigue con su recorrido por donde iba.</summary>
         [JSExport] public static string SeguirRecorrido(string loco) => conductor.Seguir(partida, R(loco)) ?? "";
         [JSExport] public static void OlvidarRecorrido(string loco) => partida.Olvidar(R(loco));
-        /// <summary>Lo que un tren puede cargar y vaciar en una vía. Sin locomotora, lo que se puede en general.</summary>
+        /// <summary>Lo que un tren puede cargar y vaciar en una vía. Sin locomotora, lo que se puede en general; y con el número de uno que espera, detrás de «#», ese.</summary>
         [JSExport]
         public static string EnVia(string via, string loco)
         {
-            var v = P.Red.Tramos[via]; var tren = V(loco) is Vehiculo l ? P.CorteDe(l) : null;
-            return Json.Escribir(new { carga = partida.SeCargaEn(v, tren).Select(x => new { mercancia = x.mercancia, subtipo = x.subtipo, nombre = catalogo.NombreMercancia(x.mercancia, x.subtipo) }), vacia = partida.SeVaciaEn(v, tren).Select(m => new { mercancia = m, nombre = catalogo.NombreMercancia(m) }), repone = partida.SeReponeEn(v, V(loco)).Select(Depositos.Nombre) });
+            var v = P.Red.Tramos[via]; var espera = loco.StartsWith("#") ? partida.Esperan.FirstOrDefault(t => "#" + t.Numero == loco) : null; var l = espera?.Vehiculos[0] ?? V(loco); var tren = espera != null ? new Corte(espera.Vehiculos, new[] { new Paso(v, true) }, 0) : l != null ? P.CorteDe(l) : null;
+            return Json.Escribir(new { carga = partida.SeCargaEn(v, tren).Select(x => new { mercancia = x.mercancia, subtipo = x.subtipo, nombre = catalogo.NombreMercancia(x.mercancia, x.subtipo) }), vacia = partida.SeVaciaEn(v, tren).Select(m => new { mercancia = m, nombre = catalogo.NombreMercancia(m) }), repone = partida.SeReponeEn(v, l).Select(Depositos.Nombre) });
         }
         /// <summary>Empieza a llenar los depósitos de una locomotora con lo que tenga al lado. Devuelve por qué no puede, o vacío.</summary>
         [JSExport] public static string Repostar(string loco) => partida.Repostar(V(loco)) ?? "";
@@ -220,7 +228,13 @@ namespace Trenes.Prototipo
         /// <summary>El siguiente aviso: cómo ha acabado un viaje, o a quién hay que esperar. Empieza por «!» si algo ha ido mal.</summary>
         [JSExport] public static string AvisoViaje() => avisos.Count > 0 ? avisos.Dequeue() : "";
 
-        [JSExport] public static string Entrada(int tren) { string mal = partida.DarEntrada(tren); if (mal == null) conductor.Hacia = 0; return mal ?? ""; }
+        /// <summary>Da entrada a un tren. Se para solo antes de la playa. Devuelve por qué no puede, o vacío.</summary>
+        [JSExport] public static string Entrada(int tren) => Entra(partida.DarEntrada(tren));
+        /// <summary>Le da entrada y va derecho a una vía. Si no puede, sigue esperando. Lo demás, como Enviar.</summary>
+        [JSExport] public static string EntradaA(int tren, string via, string luego, string mercancia, string subtipo, bool esperar) => Entra(conductor.DarEntrada(partida, tren, via, Enum.Parse<AlLlegar>(luego), esperar, Algo(mercancia), Algo(subtipo)), true);
+        /// <summary>Lo mismo, a una estación.</summary>
+        [JSExport] public static string EntradaAEstacion(int tren, string estacion, bool esperar, bool ySale) => Entra(conductor.DarEntrada(partida, tren, partida.EstacionDe(estacion), esperar, ySale), true);
+        static string Entra(string mal, bool conDestino = false) { if (mal == null) { conductor.Hacia = 0; return ""; } return (conDestino && conductor.PodriaEsperar ? "?" : "") + mal; }
         [JSExport] public static bool PedirTren() => partida.PedirTren();
         /// <summary>Los trenes de viajeros que se pueden traer.</summary>
         [JSExport]
@@ -439,7 +453,7 @@ namespace Trenes.Prototipo
         {
             var l = partida.Pedido.Lineas; if (v.EsLocomotora) return 0; if (!v.Vacio) return l.FindIndex(x => x.Vale(v)) + 1;
             if (EnFaena(v)?.Contenido is Contenido q) return l.FindIndex(x => x.Mercancia == q.Mercancia && x.Subtipo == q.Subtipo) + 1;
-            if (!puedeCargarse.TryGetValue(v.Vagon.Id, out var puede)) puedeCargarse[v.Vagon.Id] = puede = partida.SePuedeCargar(v.Vagon).ToList();
+            if (!puedeCargarse.TryGetValue(v.Vagon.Id, out var puede)) puedeCargarse[v.Vagon.Id] = puede = partida.SePodraCargar(v.Vagon).ToList();
             return l.FindIndex(x => puede.Contains((x.Mercancia, x.Subtipo)) && P.Vehiculos.Count(x.Vale) < x.Cantidad) + 1;
         }
         static readonly Dictionary<string, List<(string, string)>> puedeCargarse = new Dictionary<string, List<(string, string)>>();
@@ -454,6 +468,13 @@ namespace Trenes.Prototipo
                 vacio = v.Vacio, carga = v.EsLocomotora ? null : v.EsRama ? v.Vagon.Nombre : v.EsCoche ? "coche " + LineaPedido.DeCoche(v.Vagon.TipoDeCoche) : NombreDe(v.Mercancia, v.Subtipo), plazas = v.Plazas, viajeros = v.Viajeros, coches = v.Coches?.Select(c => c.Ficha.LongitudM),
                 largo = v.LongitudM, masa = v.MasaT, sirve = Sirve(v),
             };
+        }
+
+        // En qué zonas se carga una mercancía, y si ya hay con qué; null si no la da ninguna.
+        static object DondeSeCarga(string m)
+        {
+            var z = m == null || partida.Mundo == null ? null : partida.Mundo.Zonas.Where(q => catalogo.Mundo.Zona(q.Tipo).Mercancias.Contains(m)).Select(q => q.Nombre).ToList(); if (z == null || z.Count == 0) return null;
+            return new { zonas = z, puesto = partida.Cargaderos.Any(o => partida.LoQueCarga(o).Contains(m)), con = catalogo.Construcciones.Values.Where(c => c.Carga != null && c.Carga.Mercancias.Contains(m)).Select(c => c.Nombre) };
         }
 
         /// <summary>Todo lo que no cambia en cada fotograma.</summary>
@@ -503,7 +524,7 @@ namespace Trenes.Prototipo
                     }),
                 }),
                 // Si el tren que se conduce está parado en un andén: quién bajaría y quién subiría.
-                en_anden = P.Conducida == null || P.AMano || VaSolo(P.CorteDe(P.Conducida)) || partida.Faenas.Any(f => P.CorteDe(P.Conducida).Vehiculos.Contains(f.Vagon)) || !(partida.EnEstacion(P.CorteDe(P.Conducida)) is Estacion aqui) ? null : (object)new { nombre = aqui.Nombre, bajan = partida.Moverian(P.CorteDe(P.Conducida), aqui).bajan, suben = partida.Moverian(P.CorteDe(P.Conducida), aqui).suben, otra = partida.Estaciones.Any(e => e != aqui && e.Sirve) },
+                en_anden = P.Conducida == null || P.AMano || VaSolo(P.CorteDe(P.Conducida)) || partida.Faenas.Any(f => P.CorteDe(P.Conducida).Vehiculos.Contains(f.Vagon)) || !(partida.EnEstacion(P.CorteDe(P.Conducida)) is Estacion aqui) ? null : (object)new { nombre = aqui.Nombre, bajan = partida.Moverian(P.CorteDe(P.Conducida), aqui).bajan, suben = partida.Moverian(P.CorteDe(P.Conducida), aqui).suben, otra = partida.Trazado.Llegada != null || partida.Estaciones.Any(e => e != aqui && e.Sirve) },
                 gira = partida.Giro != null, en_puente = partida.PuenteDelTren() != null, en_cochera = partida.CocheraDelTren() != null && P.CorteDe(P.Conducida).Vehiculos.All(v => v.EsLocomotora && !v.DeManiobras),
                 guardadas = partida.Guardadas.Select(v => new { id = v.Id, nombre = v.Locomotora.Nombre }),
                 enganches = P.Cortes.Where(c => !VaSolo(c) && !P.EnMarcha(c)).SelectMany(c => c.Vehiculos.Zip(c.Vehiculos.Skip(1), (a, b) => new[] { a.Id, b.Id })),
@@ -511,14 +532,16 @@ namespace Trenes.Prototipo
                 agujas = P.Red.Definicion.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).ToDictionary(n => n.Id, n => n.ADesviada),
                 esperan = partida.Esperan.Select(t => new
                 {
-                    numero = t.Numero, viajeros = t.DeViajeros, plazas = t.Vehiculos.Sum(v => v.Plazas), largo = t.LongitudM, loco = t.Vehiculos[0].Locomotora.Nombre, electrica = t.Vehiculos[0].Locomotora.EsElectrica,
+                    numero = t.Numero, viajeros = t.DeViajeros, plazas = t.Vehiculos.Sum(v => v.Plazas), largo = t.LongitudM, loco = t.Vehiculos[0].Locomotora.Nombre, electrica = t.Vehiculos[0].Locomotora.EsElectrica, ficha = t.Vehiculos[0].FichaId, corre = Math.Min(partida.Trazado.VelocidadRectaKmh, t.Vehiculos.Min(x => x.VelocidadMaxKmh)), depositos = t.Vehiculos[0].Depositos.ToDictionary(d => Depositos.Nombre(d.Key), d => Math.Round(d.Value, 3)),
                     coches = t.DeCoches, vagones = t.Vehiculos.Skip(1).Select(v => new { mercancia = v.EsCoche ? v.Vagon.TipoDeCoche : v.Mercancia, subtipo = v.Subtipo, nombre = v.EsCoche ? LineaPedido.DeCoche(v.Vagon.TipoDeCoche) : "de " + (v.Vacio ? v.Vagon.Nombre + " (vacío)" : NombreDe(v.Mercancia, v.Subtipo)), vacio = v.Vacio, sirve = Sirve(v) }),
                 }),
+                // Si las vías que ha hecho el jugador llegan ya a cada túnel.
+                sin_llegada = partida.Trazado.Llegada != null && !partida.Trazado.LlegadaUnida, sin_salida = !partida.Trazado.SalidaUnida,
                 caben = partida.Esperan.Count(t => !t.DeViajeros) < Partida.EsperaMaxima, caben_viajeros = partida.Esperan.Count(t => t.DeViajeros) < Partida.EsperaMaxima,
                 pedido = new
                 {
-                    numero = p.Numero, destino = p.Destino, orden = p.Orden.ToString(), viajeros = p.DeViajeros, grande = p.Grande ? Grande(p) : null,
-                    lineas = p.Lineas.Select(l => new { mercancia = l.Coche ?? l.Mercancia, subtipo = l.Subtipo, nombre = l.De(catalogo), cantidad = l.Cantidad, hay = tren?.Vehiculos.Count(l.Vale) ?? 0, playa = libres.Count(l.Vale), vacios = l.Cantidad <= libres.Count(l.Vale) ? 0 : libres.Concat(partida.Esperan.SelectMany(t => t.Vehiculos)).Count(v => v.Vacio && partida.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo))), llenos = partida.Esperan.SelectMany(t => t.Vehiculos).Count(l.Vale) }),
+                    numero = p.Numero, destino = p.Destino, orden = p.Orden.ToString(), viajeros = p.DeViajeros, unidad = p.Unidad, nombre_unidad = p.Unidad == null ? null : catalogo.Unidades[p.Unidad].Nombre, con_gente = p.ConViajeros, grande = p.Grande ? Grande(p) : null,
+                    lineas = p.Lineas.Select(l => new { mercancia = l.Coche ?? l.Mercancia, subtipo = l.Subtipo, nombre = l.De(catalogo), cantidad = l.Cantidad, hay = tren?.Vehiculos.Count(l.Vale) ?? 0, playa = libres.Count(l.Vale), vacios = l.Cantidad <= libres.Count(l.Vale) ? 0 : libres.Concat(partida.Esperan.SelectMany(t => t.Vehiculos)).Count(v => v.Vacio && partida.SePodraCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo))), llenos = partida.Esperan.SelectMany(t => t.Vehiculos).Count(l.Vale), cargan = DondeSeCarga(l.Mercancia) }),
                 },
                 sobran = tren == null ? 0 : tren.Vehiculos.Count(v => !v.EsLocomotora && (p.DeViajeros || !v.EsCoche) && Sirve(v) == 0),
                 nivel = partida.Nivel, cumplidos = partida.PedidosCumplidos, estrellas = partida.Estrellas, golpes = partida.GolpesEnEstePedido, fallos = partida.RevisionesFallidas,

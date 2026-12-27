@@ -708,12 +708,15 @@ namespace Trenes.Logica
             return (alPrincipio ? u.Derecha : u.Izquierda).Count == 1 ? PuntaM : TalonM;
         }
 
+        // Donde acaba una vía aunque siga recta: en el borde de un puente giratorio y donde empieza lo de cada túnel, que siempre es una vía aparte.
+        bool Corta((int x, int fila) p) => bordes.Contains(p) || Llegada != null && Bordes.Any(b => b.ProtegidaDesdeX == p.x && b.Fila == p.fila);
+
         // Las piezas seguidas, de desvío a desvío. Un cruce no corta: cada vía sigue recta. Cada curva va sola.
         internal List<List<Pieza>> Cadenas(Dictionary<(int x, int fila), Union> uniones, bool cortarPorHilo)
         {
             bool Sigue(Pieza p, out Pieza s)
             {
-                var u = uniones[p.Fin]; s = default; if (p.Curva != null || bordes.Contains(p.Fin)) return false;
+                var u = uniones[p.Fin]; s = default; if (p.Curva != null || Corta(p.Fin)) return false;
                 if (u.Izquierda.Count == 1 && u.Derecha.Count == 1) s = u.Derecha[0].Pieza;
                 else if (u.Izquierda.Count == 2 && u.Derecha.Count == 2) s = u.Derecha.First(o => o.Baja == p.Baja).Pieza;
                 else return false;
@@ -742,6 +745,15 @@ namespace Trenes.Logica
             var uniones = Uniones(); var cadenas = Cadenas(uniones, true); var conNombre = new HashSet<List<Pieza>>();
             var quedan = new List<NombreVia>();
             foreach (var n in vias) { var c = cadenas.FirstOrDefault(l => l.Any(n.En)); if (c != null && conNombre.Add(c)) quedan.Add(n); }
+            // La que llega a un túnel, la haga el jugador como la haga, se llama siempre igual.
+            if (Llegada != null)
+                foreach (var (b, cual) in new[] { (Llegada, "llegada"), (Salida, "salida") })
+                {
+                    if (quedan.Any(n => n.Id == "via_" + cual) || !uniones.TryGetValue((b.ProtegidaDesdeX, b.Fila), out var u)) continue;
+                    var c = cadenas.FirstOrDefault(l => !conNombre.Contains(l) && u.Todas.Any(q => l.Contains(q.Pieza))); if (c == null || c[0].Curva == null && c.All(q => q.Baja != 0)) continue;
+                    var recta = c[0].Curva != null ? c[0] : c.Where(q => q.Baja == 0).OrderBy(q => Math.Abs(q.X - b.ProtegidaDesdeX)).First();
+                    conNombre.Add(c); quedan.Add(new NombreVia { Id = "via_" + cual, Nombre = "Vía de " + cual, X = recta.X, Fila = recta.Fila, Curva = c[0].Curva?.Clave });
+                }
             foreach (var c in cadenas.Where(c => !conNombre.Contains(c) && (c[0].Curva != null || c.Count(p => p.Baja == 0) >= CeldasConNumero)))
             {
                 if (c[0].Curva is Curva curva)
@@ -791,7 +803,7 @@ namespace Trenes.Logica
                 }
                 else if (total == 2)
                 {
-                    if (piezas[iz[0].Pieza] == piezas[de[0].Pieza] && !bordes.Contains(par.Key) && !iz[0].DeCurva && !de[0].DeCurva) continue;       // la misma vía
+                    if (piezas[iz[0].Pieza] == piezas[de[0].Pieza] && !Corta(par.Key) && !iz[0].DeCurva && !de[0].DeCurva) continue;       // la misma vía
                     n.Tipo = TipoNodo.Union; n.Tronco = Con(iz[0]); n.Recta = Con(de[0]);
                 }
                 else if (total == 3)

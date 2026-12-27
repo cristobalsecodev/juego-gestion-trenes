@@ -56,6 +56,9 @@ namespace Trenes.Logica
             return elegido;
         }
 
+        /// <summary>El jugador ha metido él mismo su tren en el túnel de salida, y no puede irse así: lo que le falta. Se borra al leerlo. Null si no ha pasado.</summary>
+        public List<string> Faltas;
+
         /// <summary>Hay que llamarlo antes de cada trozo de tiempo, que no debe pasar de 0,05 segundos.</summary>
         public void Mandar(Partida partida, double segundos = 0.05)
         {
@@ -84,7 +87,15 @@ namespace Trenes.Logica
                 if (HayQueFrenar(m, sitio)) { Hacia = 0; objetivo = 0; EnSitio = true; }
                 else objetivo = Math.Min(objetivo, Acercandose(sitio, 1));
             }
+            if (Hacia != 0 && partida.AsomaAlTunel(m) is double falta) { SaleAMano(partida, m, falta); return; }
             Mandos(m, objetivo);
+        }
+
+        // El tren que lleva el jugador llega a la boca del túnel de salida: se revisa y, si está bien, sigue él solo sin pararse.
+        void SaleAMano(Partida partida, Marcha m, double falta)
+        {
+            var tren = partida.Patio.CorteDe(m.Locomotora); Hacia = 0; var faltas = partida.DarSalida(m.Locomotora, false, true); if (faltas.Count > 0) { Faltas = faltas; Mandos(m, 0); return; }
+            if (Planificador.Mover(partida.Patio, m.Locomotora, partida.HaciaFuera(tren) ? falta : -falta) is Etapa e) Arrancar(partida, m, tren, e);
         }
 
         // La velocidad para llegar frenando con suavidad a algo que está a esos metros, sin bajar de una mínima.
@@ -118,12 +129,25 @@ namespace Trenes.Logica
             return Salir(partida, new Viaje { Locomotora = locomotora, Via = meta, Luego = luego, Mercancia = mercancia, Subtipo = subtipo, VelocidadKmh = VelocidadKmh }, esperar);
         }
 
-        /// <summary>Manda un tren de viajeros a una estación: para en el andén, y baja y sube la gente. Lo demás es igual.</summary>
-        public string Enviar(Partida partida, Vehiculo locomotora, Estacion estacion, bool esperar = false)
+        /// <summary>Manda un tren de viajeros a una estación: para en el andén, y baja y sube la gente. Lo demás es igual. Con «ySale», cuando ha subido se le da la salida.</summary>
+        public string Enviar(Partida partida, Vehiculo locomotora, Estacion estacion, bool esperar = false, bool ySale = false)
         {
             this.partida = partida; PodriaEsperar = false; string no = NoPuede(partida, locomotora) ?? SinEstacion(partida, partida.Patio.CorteDe(locomotora), estacion); if (no != null) return no;
-            return Salir(partida, new Viaje { Locomotora = locomotora, Via = estacion.Via, Luego = AlLlegar.Viajeros, Estacion = estacion.Id, nombreEstacion = estacion.Nombre, VelocidadKmh = VelocidadKmh }, esperar);
+            return Salir(partida, new Viaje { Locomotora = locomotora, Via = estacion.Via, Luego = AlLlegar.Viajeros, Estacion = estacion.Id, nombreEstacion = estacion.Nombre, VelocidadKmh = VelocidadKmh, YSale = ySale }, esperar);
         }
+        /// <summary>
+        /// Da entrada a un tren que espera y lo manda derecho a una vía, sin que se pare antes en la de llegada. Qué hace al llegar y todo lo demás es como en
+        /// <see cref="Enviar(Partida, Vehiculo, string, AlLlegar, bool, string, string)"/>. Si no puede, el tren sigue esperando fuera, y devuelve por qué.
+        /// </summary>
+        public string DarEntrada(Partida partida, int numero, string via, AlLlegar luego = AlLlegar.Parar, bool esperar = false, string mercancia = null, string subtipo = null) =>
+            Entrar(partida, numero, l => Enviar(partida, l, via, luego, esperar, mercancia, subtipo));
+        /// <summary>Lo mismo, a una estación.</summary>
+        public string DarEntrada(Partida partida, int numero, Estacion estacion, bool esperar = false, bool ySale = false) => Entrar(partida, numero, l => Enviar(partida, l, estacion, esperar, ySale));
+        string Entrar(Partida partida, int numero, Func<Vehiculo, string> mandar)
+        {
+            this.partida = partida; PodriaEsperar = false; string no = null, mal = partida.DarEntrada(numero, l => (no = mandar(l)) == null); return mal ?? no;
+        }
+
         // Por qué un tren no puede llevar viajeros a una estación, o null. Sin tren, vale para cualquiera.
         static string SinEstacion(Partida partida, Corte tren, Estacion e) =>
             e == null || !partida.Estaciones.Contains(e) ? "Esa estación ya no está" : !e.Sirve ? Partida.PorQueNoSirve(e) : tren != null && tren.Vehiculos.All(v => v.Plazas == 0) ? "Ese tren no lleva viajeros" : null;
@@ -222,7 +246,7 @@ namespace Trenes.Logica
         // Un recorrido solo engancha vagones sueltos. Para soltarlos, o en una rampa, la locomotora tiene que quedar del lado por el que se sale.
         static Modo ModoDe(Partida partida, Viaje v) =>
             v.Luego == AlLlegar.Enganchar ? Modo.Enganchar | (v.Recorrido != null ? Modo.SoloVagones | PorDonde(partida, v) : 0)
-            : EntraEmpujando(partida, v.Via, v.Luego) ? Modo.SinEncerrarse : Modo.Parar;
+            : v.SeVa ? Modo.DeFrente : EntraEmpujando(partida, v.Via, v.Luego) ? Modo.SinEncerrarse : Modo.Parar;
         static bool EntraEmpujando(Partida partida, Tramo via, AlLlegar luego) => luego == AlLlegar.Soltar || (luego == AlLlegar.Cargar || luego == AlLlegar.Vaciar) && partida.CargaderosEn(via).Any(o => partida.Trazado.Ficha(o).AlFinal);
         // Si llegar así no sirve de nada: con la locomotora por delante, a una rampa no llega ningún vagón, y los que se sueltan la dejan sin salida.
         static bool Tapa(Partida partida, Corte tren, Viaje v) =>
@@ -268,7 +292,8 @@ namespace Trenes.Logica
         void Acabar(Marcha m, string aviso, bool mal = false)
         {
             if (m.Viaje.Recorrido is Recorrido r) { if (!mal) { Siguiente(m, r); return; } r.Parado = aviso; }
-            if (Aviso == null) AvisoMal = false; Dejar(m); Avisar(aviso, mal);
+            if (Aviso == null) AvisoMal = false; var v = m.Viaje; Dejar(m); Avisar(aviso, mal);
+            if (mal || !v.YSale) return; var faltas = partida.DarSalida(v.Locomotora); if (faltas.Count == 0) Avisar("Ahora se va por el túnel de salida", false); else Avisar("No se va todavía: " + faltas[0].Substring(0, 1).ToLowerInvariant() + faltas[0].Substring(1), true);
         }
         void Siguiente(Marcha m, Recorrido r)
         {
@@ -315,6 +340,10 @@ namespace Trenes.Logica
                     var mejor = ConTodoLibre(partida, v); if (mejor != null && (e.NoCabe && !mejor.NoCabe || e.Encerrada && !mejor.Encerrada)) { Aguardar(m, e.NoCabe ? $"Espera a que haya sitio en «{v.Donde}»" : EnMedio); return; }
                     if (e.Encerrada) { Acabar(m, Encerrada(p, v), true); return; }
                 }
+                if (v.SeVa && turno.Error != null) { Aguardar(m, "Espera a que haya vía libre hasta el túnel de salida"); return; }
+                // Ya está entero en la vía del túnel: solo le queda seguir hasta el fondo.
+                if (v.SeVa && turno.Etapa == null) { turno.Etapa = partida.HastaElFondo(tren) is double fondo ? Planificador.Mover(p, v.Locomotora, fondo) : null; if (turno.Etapa == null) { Esperar(m, "Espera a que quede libre el túnel de salida"); return; } }
+                if (v.SeVa) v.etapas = 1;
                 if (turno.Error == null && ++v.etapas > EtapasMaximas) turno.Error = $"No encuentra cómo llegar a «{v.Donde}»";
                 if (turno.Error != null) { Acabar(m, ConSuNombre(v, turno.Error), true); return; }
                 if (turno.Etapa == null) { v.Espera = null; v.aQuien.Clear(); Llegar(partida, m, tren); return; }

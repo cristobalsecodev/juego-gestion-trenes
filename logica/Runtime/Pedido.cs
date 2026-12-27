@@ -39,11 +39,16 @@ namespace Trenes.Logica
         /// <summary>Uno de los largos, que suelen necesitar dos locomotoras: ver <see cref="GeneradorPedidos.DeLosGrandes"/>.</summary>
         public bool Grande;
 
-        /// <summary>Se hace con coches, y no con vagones.</summary>
-        public bool DeViajeros => Lineas.Any(l => l.Coche != null);
+        /// <summary>La ficha de la unidad que se pide, que llega ya entera: solo hay que llevarla a por la gente. Null en los demás, que hay que formarlos.</summary>
+        public string Unidad;
+        /// <summary>Tiene que salir con gente dentro: es la carga de los trenes de viajeros, y la dan los pueblos.</summary>
+        public bool ConViajeros;
+
+        /// <summary>Se hace con coches o con una unidad, y no con vagones. Un pedido nunca mezcla las dos cosas.</summary>
+        public bool DeViajeros => Unidad != null || Lineas.Any(l => l.Coche != null);
 
         /// <summary>«3 vagones de carbón, 2 de grano», o «3 coches de segunda, 1 con cafetería».</summary>
-        public string Texto(Catalogo cat) => string.Join(", ", Lineas.Select((l, i) => l.Cantidad + (i > 0 ? "" : DeViajeros ? Coches(l.Cantidad) : l.Cantidad == 1 ? " vagón" : " vagones") + " " + l.De(cat)));
+        public string Texto(Catalogo cat) => Unidad != null ? $"la {cat.Unidades[Unidad].Nombre}, con viajeros" : string.Join(", ", Lineas.Select((l, i) => l.Cantidad + (i > 0 ? "" : DeViajeros ? Coches(l.Cantidad) : l.Cantidad == 1 ? " vagón" : " vagones") + " " + l.De(cat)));
         static string Coches(int n) => n == 1 ? " coche" : " coches";
 
         /// <summary>
@@ -52,7 +57,12 @@ namespace Trenes.Logica
         /// </summary>
         public List<string> Revisar(IReadOnlyList<Vehiculo> desdeCabeza, Catalogo cat)
         {
-            var faltas = new List<string>();
+            var faltas = new List<string>(); void Gente() { if (ConViajeros && desdeCabeza.Sum(v => v.Viajeros) == 0) faltas.Add("Faltan los viajeros: hay que parar en la estación de un pueblo para que suban"); }
+            if (Unidad != null)
+            {
+                var ella = desdeCabeza.FirstOrDefault(v => v.FichaId == Unidad); if (ella == null) faltas.Add($"Este tren no es la {cat.Unidades[Unidad].Nombre}, que es la que se ha pedido");
+                if (desdeCabeza.Any(v => v != ella)) faltas.Add("La unidad se va sola: hay que soltar lo demás"); Gente(); return faltas;
+            }
             string Cuenta(string verbo, int n) => $"{verbo}{(n == 1 ? "" : "n")} {n}{(DeViajeros ? Coches(n) : "")} ";
             var vagones = desdeCabeza.Where(v => !v.EsLocomotora).ToList();
             var deLinea = desdeCabeza.Where(v => v.EsLocomotora && !v.DeManiobras).ToList();
@@ -74,6 +84,7 @@ namespace Trenes.Logica
                 if (g.Key.Mercancia != null) faltas.Add(Cuenta("Sobra", g.Count()) + "de " + cat.NombreMercancia(g.Key.Mercancia, g.Key.Subtipo) + ", que no se ha pedido");
                 else faltas.Add(g.Count() == 1 ? "Hay un vagón vacío" : $"Hay {g.Count()} vagones vacíos");
 
+            Gente();
             if (faltas.Count == 0 && vagones.Sum(v => v.MasaT) > deLinea.Sum(l => Fisica.MasaMaxRemolcadaT(l.Locomotora, RampaMilesimas)))
                 faltas.Add("La locomotora no puede con tanto peso: hace falta otra más fuerte, o dos");
             if (faltas.Count == 0 && Orden != OrdenPedido.Libre)
@@ -201,6 +212,10 @@ namespace Trenes.Logica
 
         /// <summary>Uno de cada tres pedidos.</summary>
         public const int CadaCuantos = 3;
+        /// <summary>De los de viajeros, si hay un pueblo, uno sí y otro no es con una unidad: el primero, que es más sencillo, y luego uno con coches.</summary>
+        internal static bool TocaUnidad(int numero) => numero % (2 * CadaCuantos) == CadaCuantos;
+        /// <summary>Una unidad que ya viene hecha, y que se va cuando ha subido la gente.</summary>
+        internal static Pedido DeUnidad(int numero, string unidad, Azar azar) => new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = OrdenPedido.Libre, RampaMilesimas = azar.Entre(5, (int)RampaMaxima), Unidad = unidad, ConViajeros = true };
         const int CochesMax = 7, PrimerasMax = 2, LiterasMax = 2;
         /// <summary>Uno de cada cuatro trenes de viajeros es de noche.</summary>
         const int DeNoche = 4;
