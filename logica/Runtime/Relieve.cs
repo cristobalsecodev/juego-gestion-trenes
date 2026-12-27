@@ -10,6 +10,9 @@ namespace Trenes.Logica
     /// <summary>Un trozo de valle por el que se pasa entre los montes, en metros del plano.</summary>
     public sealed class Puerto { public int X, Y, HastaX, HastaY; }
 
+    /// <summary>Donde una de las líneas se mete bajo tierra para salir del mapa, en metros del plano: su punto del borde, hacia qué lado sigue y cuánto.</summary>
+    public sealed class Boca { public int X, Y, Hacia, LargoM; }
+
     /// <summary>
     /// El terreno de un mundo: las <see cref="Cuestas"/>, por las que la vía sube y baja, y encima los montes, que son demasiado empinados.
     /// Donde el monte es bajo se abre una trinchera y donde es alto, un túnel. No hay que pedirlos ni cuestan nada. Lo que no se puede es
@@ -27,6 +30,8 @@ namespace Trenes.Logica
         public List<Monte> Montes = new List<Monte>();
         public List<Llano> Llanos = new List<Llano>();
         public List<Puerto> Puertos = new List<Puerto>();
+        /// <summary>Las bocas de las dos líneas. Cada una tiene su monte, que empieza justo donde acaba el mapa. Vacío en los mundos de antes de que las hubiera.</summary>
+        public List<Boca> Bocas = new List<Boca>();
         /// <summary>Lo que sube y baja el suelo por el que van las vías. Null en los mundos de antes de que lo hubiera: son llanos.</summary>
         public Cuestas Cuestas;
         /// <summary>El río que lo cruza, si lo hay.</summary>
@@ -46,14 +51,16 @@ namespace Trenes.Logica
         const double PieM = 14;
         /// <summary>Lo llano que hay a cada lado del medio de un puerto.</summary>
         const double PuertoM = 54;
+        // El monte de una boca: lo que se extiende a cada lado de la vía, lo que sube nada más empezar y lo que acaba subiendo.
+        const double AntesDeBocaM = 110, BocaAnchoM = 95, BocaPronto = 15, BocaAltoM = 34;
 
         // ---- alturas
 
         /// <summary>La altura del terreno cada <see cref="PasoM"/>, de izquierda a derecha y de arriba abajo. Fuera de ella es llano.</summary>
         public sealed class Rejilla { public int X, Y, Columnas, Filas; public float[] Alturas; }
         Rejilla rejilla;
-        // De cada punto con monte: lo que subiría sin nada llano cerca, lo lejos que está de lo llano y lo que cambia por irregular.
-        float[] bruto, pie, grano;
+        // De cada punto con monte: lo que subiría sin nada llano cerca, lo lejos que está de lo llano y lo que cambia por irregular. Y lo que tiene que subir por estar sobre una boca.
+        float[] bruto, pie, grano, boca;
         public Rejilla Alturas() => rejilla = rejilla ?? Levantar();
 
         /// <summary>Metros sobre la vía en un punto del plano.</summary>
@@ -67,11 +74,12 @@ namespace Trenes.Logica
 
         Rejilla Levantar()
         {
-            var r = new Rejilla { Alturas = new float[0] }; if (Montes.Count == 0) return r;
+            var r = new Rejilla { Alturas = new float[0] }; if (Montes.Count == 0 && Bocas.Count == 0) return r;
             const double temblor = 34;      // lo que se tuercen las cumbres
             int Celda(double m) => (int)Math.Floor(m / PasoM);
-            r.X = Montes.Min(m => Celda(Math.Min(m.X, m.HastaX) - m.AnchoM - temblor)); r.Y = Montes.Min(m => Celda(Math.Min(m.Y, m.HastaY) - m.AnchoM - temblor));
-            r.Columnas = Montes.Max(m => Celda(Math.Max(m.X, m.HastaX) + m.AnchoM + temblor)) + 2 - r.X; r.Filas = Montes.Max(m => Celda(Math.Max(m.Y, m.HastaY) + m.AnchoM + temblor)) + 2 - r.Y;
+            var cajas = Montes.Select(m => (x0: Math.Min(m.X, m.HastaX) - m.AnchoM - temblor, y0: Math.Min(m.Y, m.HastaY) - m.AnchoM - temblor, x1: Math.Max(m.X, m.HastaX) + m.AnchoM + temblor, y1: Math.Max(m.Y, m.HastaY) + m.AnchoM + temblor))
+                .Concat(Bocas.Select(b => (x0: Math.Min(b.X, b.X + b.Hacia * (b.LargoM + BocaAnchoM)), y0: b.Y - BocaAnchoM, x1: Math.Max(b.X, b.X + b.Hacia * (b.LargoM + BocaAnchoM)), y1: b.Y + BocaAnchoM))).ToList();
+            r.X = cajas.Min(c => Celda(c.x0)); r.Y = cajas.Min(c => Celda(c.y0)); r.Columnas = cajas.Max(c => Celda(c.x1)) + 2 - r.X; r.Filas = cajas.Max(c => Celda(c.y1)) + 2 - r.Y;
             var h = r.Alturas = new float[r.Columnas * r.Filas]; var tx = new float[h.Length]; var ty = new float[h.Length]; var visto = new bool[h.Length];
             foreach (var m in Montes)
             {
@@ -87,12 +95,12 @@ namespace Trenes.Logica
                         double a = h[k], b = m.AltoM * (1 - t) * (1 - t); h[k] = (float)(Math.Max(a, b) + 0.35 * Math.Min(a, b));
                     }
             }
-            bruto = new float[h.Length]; pie = new float[h.Length]; grano = new float[h.Length];
+            bruto = new float[h.Length]; pie = new float[h.Length]; grano = new float[h.Length]; boca = new float[h.Length];
             for (int j = 0, k = 0; j < r.Filas; j++)
                 for (int i = 0; i < r.Columnas; i++, k++)
                 {
-                    if (h[k] <= 0) continue;
-                    double x = (i + r.X) * PasoM, y = (j + r.Y) * PasoM, n = Ruido(x, y, 75, 3) * 0.65 + Ruido(x, y, 31, 4) * 0.35;
+                    double x = (i + r.X) * PasoM, y = (j + r.Y) * PasoM; foreach (var b in Bocas) boca[k] = Math.Max(boca[k], (float)Math.Round(SobreLaBoca(b, x, y), 1)); if (h[k] <= 0) { h[k] = boca[k]; continue; }
+                    double n = Ruido(x, y, 75, 3) * 0.65 + Ruido(x, y, 31, 4) * 0.35;
                     double p = double.MaxValue; foreach (var l in Llanos) { double ex = Math.Max(0, Math.Max(l.X - x, x - l.HastaX)), ey = Math.Max(0, Math.Max(l.Y - y, y - l.HastaY)); p = Math.Min(p, ex * ex + ey * ey); }
                     grano[k] = (float)n; bruto[k] = (float)(h[k] * (0.65 + 0.7 * n)); pie[k] = (float)Math.Min(1e4, Math.Sqrt(p) - PieM - 14 * Ruido(x, y, 95, 5)); h[k] = Cota(k);
                 }
@@ -103,7 +111,14 @@ namespace Trenes.Logica
         float Cota(int k)
         {
             double p = Math.Max(0, pie[k]), alto = Math.Min(bruto[k], p * p / (p + 26) * (0.7 + 0.6 * grano[k])) - 1.5;
-            return (float)(alto <= 0 ? 0 : Math.Round(alto > 130 ? 130 + (alto - 130) * 0.35 : alto, 1));
+            return Math.Max(boca[k], (float)(alto <= 0 ? 0 : Math.Round(alto > 130 ? 130 + (alto - 130) * 0.35 : alto, 1)));
+        }
+
+        // Sube de golpe en el borde del mapa, para que la boca quede ahí, y sigue más despacio. Por los lados y por detrás de donde acaba la vía, baja hasta el suelo.
+        double SobreLaBoca(Boca b, double x, double y)
+        {
+            double d = (x - b.X) * b.Hacia; if (d <= 0) return 0; double fuera = Math.Max(0, d - b.LargoM), lado = (y - b.Y) * (y - b.Y) + fuera * fuera, t = 1 - lado / (BocaAnchoM * BocaAnchoM); if (t <= 0) return 0;
+            return Math.Min(BocaPronto * d / PasoM, BocaPronto + (BocaAltoM - BocaPronto) * Math.Min(1, d / 160)) * t * (0.9 + 0.25 * Ruido(x, y, 45, 6));
         }
 
         // Rebaja el monte alrededor de un trozo de puerto. Más lejos de lo que se mira, ya no se nota.
@@ -151,7 +166,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>Si en ese rectángulo hay algo más que llano.</summary>
-        internal bool HayMonte(Rectangulo r) => Montes.Count > 0 && r.Puntos(7).Any(p => Altura(p.x, p.y) > LlanoM);
+        internal bool HayMonte(Rectangulo r) => (Montes.Count > 0 || Bocas.Count > 0) && r.Puntos(7).Any(p => Altura(p.x, p.y) > LlanoM);
 
         // ---- inventarlo
 
@@ -159,15 +174,18 @@ namespace Trenes.Logica
         /// Pone montes alrededor de lo que tiene que quedar llano. Los primeros se atraviesan en el camino recto de la playa a cada zona.
         /// A todas se puede llegar también rodeando, sin ningún túnel. Con la misma semilla, al subir lo escarpado crecen los mismos montes.
         /// </summary>
-        internal static Relieve Inventar(int escarpado, Trazado.Terreno limites, (int x0, int y0, int x1, int y1) playa, (int x, int fila) punta, List<Zona> zonas, int mar, ulong semilla, Func<Zona, bool> alta = null, bool rio = false)
+        internal static Relieve Inventar(int escarpado, Trazado.Terreno limites, (int x0, int y0, int x1, int y1) playa, (int x, int fila) punta, List<Zona> zonas, int mar, ulong semilla, Func<Zona, bool> alta = null, bool rio = false, List<Boca> bocas = null)
         {
-            escarpado = Math.Max(0, Math.Min(100, escarpado)); if (escarpado == 0 && !rio) return null;
+            bocas = bocas ?? new List<Boca>(); escarpado = Math.Max(0, Math.Min(100, escarpado)); if (escarpado == 0 && !rio && bocas.Count == 0) return null;
             const double C = Trazado.CeldaM, F = Trazado.SeparacionM; const int lejos = 100000;
-            var azar = new Azar(semilla ^ 0x9E3779B97F4A7C15ul); var r = new Relieve { Escarpado = escarpado, Grano = azar.Entre(1, 1000000) }; double k = escarpado / 100.0;
+            var azar = new Azar(semilla ^ 0x9E3779B97F4A7C15ul); var r = new Relieve { Escarpado = escarpado, Grano = azar.Entre(1, 1000000), Bocas = bocas }; double k = escarpado / 100.0;
             Llano Rect(double x0, double y0, double x1, double y1) => new Llano { X = (int)Math.Round(x0), Y = (int)Math.Round(y0), HastaX = (int)Math.Round(x1), HastaY = (int)Math.Round(y1) };
             var laPlaya = Rect(playa.x0 * C, playa.y0 * F, lejos, playa.y1 * F); r.Llanos.Add(laPlaya); var suyas = zonas.Select(z => Rect(z.X * C, z.Fila * F, z.HastaX * C, z.HastaFila * F)).ToList(); r.Llanos.AddRange(suyas);
             if (mar != 0) r.Llanos.Add(mar > 0 ? Rect(-lejos, limites.FilaMax * F - 40, lejos, lejos) : Rect(-lejos, -lejos, lejos, limites.FilaMin * F + 40));
-            if (escarpado == 0) { r.Rio = Rio.Inventar(0, limites, laPlaya, suyas, mar, semilla, (x, y) => 0); r.Rio?.Ahondar(mar != 0, p => 0); return r.Rio == null ? null : r; }
+            // Delante de cada boca no hay más monte que el suyo, y el río no pasa por ahí.
+            var delante = bocas.Select(b => Rect(Math.Min(b.X, b.X - b.Hacia * AntesDeBocaM), b.Y - 14, Math.Max(b.X, b.X - b.Hacia * AntesDeBocaM), b.Y + 14)).ToList(); r.Llanos.AddRange(delante);
+            var sinRio = bocas.Select(b => Rect(Math.Min(b.X - b.Hacia * AntesDeBocaM, b.X + b.Hacia * (b.LargoM + BocaAnchoM)), b.Y - BocaAnchoM, Math.Max(b.X - b.Hacia * AntesDeBocaM, b.X + b.Hacia * (b.LargoM + BocaAnchoM)), b.Y + BocaAnchoM)).ToList();
+            if (escarpado == 0) { r.Rio = rio ? Rio.Inventar(0, limites, laPlaya, suyas, mar, semilla, (x, y) => 0, sinRio) : null; r.Rio?.Ahondar(mar != 0, p => 0); return r.Rio == null && bocas.Count == 0 ? null : r; }
             double Suerte(double a, double b) => a + (b - a) * azar.Entre(0, 1000) / 1000.0;
             void Poner(double x, double y, double angulo, double medioLargo, double ancho, double alto)
             {
@@ -189,9 +207,9 @@ namespace Trenes.Logica
                 double x = Suerte(limites.XMin * C, limites.XMax * C), y = Suerte(limites.FilaMin * F, limites.FilaMax * F), giro = Suerte(0, Math.PI), largo = Suerte(40, 260), ancho = Suerte(0.6, 1.2), alto = Suerte(0.5, 1.1);
                 if (i < estos) Poner(x, y, giro, largo * (0.5 + 0.5 * k), (80 + 120 * k) * ancho, (10 + 100 * k) * alto);
             }
-            r.AbrirPaso(limites, suyas); if (rio) r.Correr(Rio.Inventar(k, limites, laPlaya, suyas, mar, semilla, r.Altura));
+            r.AbrirPaso(limites, suyas); if (rio) r.Correr(Rio.Inventar(k, limites, laPlaya, suyas, mar, semilla, r.Altura, sinRio));
             // De lo que se guarda alrededor de la playa, solo se queda a nivel lo que está cerca de sus vías.
-            var fijos = r.Llanos.Where(l => !suyas.Contains(l) && l != laPlaya).ToList(); fijos.Insert(0, new Llano { X = laPlaya.X + 100, Y = laPlaya.Y + 30, HastaX = laPlaya.HastaX, HastaY = laPlaya.HastaY - 30 });
+            var fijos = r.Llanos.Where(l => !suyas.Contains(l) && !delante.Contains(l) && l != laPlaya).ToList(); fijos.Insert(0, new Llano { X = laPlaya.X + 100, Y = laPlaya.Y + 30, HastaX = laPlaya.HastaX, HastaY = laPlaya.HastaY - 30 });
             r.Cuestas = Cuestas.Inventar(k, limites, fijos, zonas.Select((z, i) => (suyas[i], alta != null && alta(z))).ToList(), r.Montes.Take(cerradas).ToList(), mar != 0, semilla, r.Rio); r.Rio?.Ahondar(mar != 0, p => r.Suelo(p.X, p.Y)); return r;
         }
 
@@ -199,7 +217,7 @@ namespace Trenes.Logica
         void Correr(Rio rio)
         {
             Rio = rio; if (rio == null) return;
-            for (int i = 0; i + 1 < rio.Puntos.Count; i += 2) { var (a, b) = (rio.Puntos[i], rio.Puntos[Math.Min(i + 2, rio.Puntos.Count - 1)]); var trozo = new Puerto { X = a.X, Y = a.Y, HastaX = b.X, HastaY = b.Y }; Puertos.Add(trozo); if (Montes.Count > 0) Abrir(Alturas(), trozo); }
+            for (int i = 0; i + 1 < rio.Puntos.Count; i += 2) { var (a, b) = (rio.Puntos[i], rio.Puntos[Math.Min(i + 2, rio.Puntos.Count - 1)]); var trozo = new Puerto { X = a.X, Y = a.Y, HastaX = b.X, HastaY = b.Y }; Puertos.Add(trozo); if (Alturas().Alturas.Length > 0) Abrir(Alturas(), trozo); }
         }
 
         // Si los montes cierran del todo el camino a una zona, se abre un puerto por donde menos cuesta.

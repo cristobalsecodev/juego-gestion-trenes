@@ -25,7 +25,7 @@ namespace Trenes.Logica.Pruebas
             for (ulong s = 1; s <= 8; s++)
             {
                 var mapas = new[] { 0, 20, 60, 100 }.Select(e => Mapa(s, "mediano", e)).ToList();
-                Assert.That(mapas[0].mundo.Relieve, Is.Null); Assert.That(mapas.Select(m => string.Join(" ", m.mundo.Zonas.Select(z => $"{z.Tipo} {z.X} {z.Fila}"))).Distinct().Count(), Is.EqualTo(1));
+                Assert.That(mapas[0].mundo.Relieve.Montes, Is.Empty); Assert.That(mapas[0].mundo.Relieve.Cuestas, Is.Null); Assert.That(mapas.Select(m => string.Join(" ", m.mundo.Zonas.Select(z => $"{z.Tipo} {z.X} {z.Fila}"))).Distinct().Count(), Is.EqualTo(1));
                 Assert.That(mapas.Select(m => m.trazado.AJson()).Distinct().Count(), Is.EqualTo(1), "tampoco cambian los edificios");
                 for (int i = 1; i < 4; i++) Assert.That(ConMonte(mapas[i].mundo), Is.GreaterThan(ConMonte(mapas[i - 1].mundo)), $"{s}");
                 Assert.That(Alto(mapas[1].mundo), Is.InRange(8, 55)); Assert.That(Alto(mapas[3].mundo), Is.InRange(70, 210));
@@ -40,8 +40,7 @@ namespace Trenes.Logica.Pruebas
             {
                 var (m, t) = Mapa(s, tamano, escarpado, s % 2 == 0 ? "patio_2" : "patio_linea"); var r = m.Relieve;
                 foreach (var z in m.Zonas) for (int x = z.X; x <= z.HastaX; x += 2) for (int f = z.Fila; f <= z.HastaFila; f += 3) Assert.That(r.Altura(x * C, f * F), Is.EqualTo(0), z.Nombre);
-                foreach (var p in t.Piezas) Assert.That(r.Altura(p.X * C, p.Fila * F), Is.EqualTo(0));
-                for (int x = 0; x < 3000; x += 50) Assert.That(r.Altura(t.Salida.X * C + x, 0), Is.EqualTo(0), "la línea general");
+                foreach (var p in t.DeLaPlaya()) Assert.That(r.Altura(p.X * C, p.Fila * F), Is.EqualTo(0));
                 if (m.Mar(Cat) != 0) for (int x = t.Limites.XMin; x < t.Limites.XMax; x += 3) Assert.That(r.Altura(x * C, m.Mar(Cat) > 0 ? t.Limites.FilaMax * F : t.Limites.FilaMin * F), Is.EqualTo(0), "la costa");
                 Assert.That(Rodeando(m, t), Is.EqualTo(m.Zonas.Count), $"{tamano} {s}");
             }
@@ -117,7 +116,7 @@ namespace Trenes.Logica.Pruebas
         {
             var (m, t) = Mapa(4, "pequeno", 70); var p = Partida.Nueva(Cat, t, 4, mundo: m); var q = Partida.Cargar(Cat, p.Guardar());
             Assert.That(q.Guardar(), Is.EqualTo(p.Guardar())); Assert.That(q.Trazado.Relieve.Alturas().Alturas, Is.EqualTo(t.Relieve.Alturas().Alturas)); Assert.That(q.Mundo.Relieve.Escarpado, Is.EqualTo(70));
-            var llana = Mapa(4, "pequeno", 0); Assert.That(Partida.Nueva(Cat, llana.trazado, 4, mundo: llana.mundo).Guardar(), Does.Not.Contain("relieve"));
+            var llana = Mapa(4, "pequeno", 0); Assert.That(Partida.Nueva(Cat, llana.trazado, 4, mundo: llana.mundo).Guardar(), Does.Not.Contain("cuestas")); Assert.That(llana.mundo.Relieve.Montes, Is.Empty);
         }
     }
 }

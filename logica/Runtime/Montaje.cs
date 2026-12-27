@@ -112,6 +112,8 @@ namespace Trenes.Logica
             string Traviesa(Pieza p) => t.Electrificada(p) ? "Hormigon" : "Madera";
             string De(Trazado.Punta p) => Traviesa(p.Pieza);
             string Mano(double giro) => giro > 0 ? "D" : "I";
+            // La vía sigue fuera del mapa: ahí no hay topera.
+            bool Sigue(int x, int fila) => t.Llegada != null ? t.EsBorde(x, fila) : fila == t.Salida.Fila && x > t.Salida.X;
             PiezaMontada Poner(string modelo, Postura p, string desvio = null) { var m = new PiezaMontada { Modelo = Vias + modelo, Postura = p, Desvio = desvio }; r.Add(m); return m; }
 
             foreach (var par in uniones)
@@ -152,8 +154,8 @@ namespace Trenes.Logica
                     while (j + 1 < c.Count && c[j + 1].Baja == c[j].Baja && uniones[c[j].Fin].Izquierda.Count == 1) largo += c[++j].LargoM;
                     double desde = Ocupa(c[i].Inicio, c[i], true), hasta = largo - Ocupa(c[j].Fin, c[j], false); double rumbo = Rumbo(c[i].Baja);
                     var inicio = EnPunto(c[i].X, c[i].Fila, rumbo);
-                    if (Suelto(uniones, c[i].Inicio)) desde -= Final(original, c[i].X, c[i].Fila, inicio.Mover(0, 0, 180), Poner);
-                    if (Suelto(uniones, c[j].Fin) && !(c[j].FinFila == t.Salida.Fila && c[j].FinX > t.Salida.X)) hasta += Final(original, c[j].FinX, c[j].FinFila, EnPunto(c[j].FinX, c[j].FinFila, rumbo), Poner);
+                    if (Suelto(uniones, c[i].Inicio) && !Sigue(c[i].X, c[i].Fila)) desde -= Final(original, c[i].X, c[i].Fila, inicio.Mover(0, 0, 180), Poner);
+                    if (Suelto(uniones, c[j].Fin) && !Sigue(c[j].FinX, c[j].FinFila)) hasta += Final(original, c[j].FinX, c[j].FinFila, EnPunto(c[j].FinX, c[j].FinFila, rumbo), Poner);
                     int a = i, b = j;
                     tiradas.Add(new Tirada(desde, hasta, s => inicio.Mover(0, s), p => Recta(inicio, p) is double s && s > desde && s < hasta ? s : (double?)null, (s0, s1) =>
                     {

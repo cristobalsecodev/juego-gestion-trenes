@@ -15,6 +15,8 @@ namespace Trenes.Logica
         PedidoServido,
         /// <summary>La locomotora que lleva el jugador ha acabado de repostar.</summary>
         RepostajeTerminado,
+        /// <summary>Un tren al que se le dio la salida ya está dentro de su túnel: no se le vuelve a ver.</summary>
+        TrenFuera,
     }
 
     /// <summary>Algo que ha pasado y que el juego puede contar o hacer sonar.</summary>
@@ -57,6 +59,8 @@ namespace Trenes.Logica
         public bool EnMarcha(Corte c) => marchas.Any(m => m.VelocidadMs > 0 && c.lista.Contains(m.Locomotora));
         /// <summary>La que mueve un corte sola, o null.</summary>
         internal Marcha Sola(Corte c) => marchas.FirstOrDefault(m => m.Viaje != null && c.lista.Contains(m.Locomotora));
+        /// <summary>Se le ha dado la salida y va hacia el túnel. Ya no es del jugador.</summary>
+        public bool SeVa(Corte c) => Sola(c)?.Viaje.SeVa == true;
         /// <summary>La locomotora que va a pasar sola por un desvío o por una vía, y que por eso no se pueden tocar. Null si ninguna.</summary>
         public Vehiculo ReservadoPor(Nodo n) => marchas.FirstOrDefault(m => m.Reserva(n))?.Locomotora;
         public Vehiculo ReservadoPor(Tramo t) => marchas.FirstOrDefault(m => m.Reserva(t))?.Locomotora;
@@ -129,7 +133,7 @@ namespace Trenes.Logica
 
         public bool Conducir(Vehiculo locomotora)
         {
-            if (AMano || !locomotora.EsLocomotora || !Vehiculos.Contains(locomotora)) return false;
+            if (AMano || !locomotora.EsLocomotora || !Vehiculos.Contains(locomotora) || SeVa(CorteDe(locomotora))) return false;
             var m = MarchaDe(locomotora); if (m.Viaje == null) { m.Sentido = 1; m.Parar(); }
             actual = m; marchas.RemoveAll(x => x != actual && x.Viaje == null); return true;
         }
@@ -350,10 +354,10 @@ namespace Trenes.Logica
 
         /// <summary>Si un corte puede irse por la salida tal como están las agujas; si no, qué se lo impide.</summary>
         public Motivo CaminoALaSalida(Corte c) => CaminoALaSalida(c, out _);
-        /// <summary>También dice por qué lado del tren se sale. Si no se puede, el que mira a la derecha del plano.</summary>
+        /// <summary>También dice por qué lado del tren se sale. Si no se puede, el que mira hacia el lado del plano por el que se sale.</summary>
         public Motivo CaminoALaSalida(Corte c, out bool deCabeza)
         {
-            var mejor = Motivo.Topera; deCabeza = c.LadoDeLaCabeza(c.lista[c.lista.Count / 2]) > 0;
+            var mejor = Motivo.Topera; deCabeza = c.LadoDeLaCabeza(c.lista[c.lista.Count / 2]) > 0 == Red.Definicion.Nodos.First(n => n.Tipo == TipoNodo.Salida).ALaDerecha;
             foreach (bool cabeza in new[] { true, false })
             {
                 var p = cabeza ? c.camino[c.camino.Count - 1] : c.camino[0].Inverso; var visto = new HashSet<(Tramo, bool)> { (p.Tramo, p.Directo) }; Motivo m;
@@ -372,7 +376,7 @@ namespace Trenes.Logica
                         if (!p.Tramo.Electrificado && c.lista.Any(v => v.EsLocomotora && v.Locomotora.EsElectrica)) { m = Motivo.SinCatenaria; break; }
                     }
                 if (m == Motivo.FinDeLinea) { deCabeza = cabeza; return Motivo.Ninguno; }
-                if (m != Motivo.Topera) mejor = m;
+                if (m != Motivo.Topera && m != Motivo.SoloLlegada) mejor = m;
             }
             return mejor;
         }

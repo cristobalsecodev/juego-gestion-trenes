@@ -50,7 +50,7 @@ namespace Trenes.Logica
     /// Para ir lejos, dar la vuelta o cambiar de dirección están las curvas, que solo empiezan y acaban en la cuadrícula.
     /// De ella se sacan los tramos y los desvíos que usan las reglas: <see cref="Compilar"/>.
     /// </summary>
-    public sealed class Trazado
+    public sealed partial class Trazado
     {
         public const double SeparacionM = 4.5, CeldaM = 13.5;
         public const int CeldasPorFila = 3;
@@ -68,7 +68,12 @@ namespace Trenes.Logica
 
         public sealed class Terreno { public int XMin, XMax, FilaMin, FilaMax; }
         public sealed class Punto { public int X, Fila; }
-        public sealed class PuntoSalida { public int X, Fila, ProtegidaDesdeX; }
+        public sealed class PuntoSalida
+        {
+            public int X, Fila, ProtegidaDesdeX;
+            /// <summary>Hacia qué lado del plano se sale por él: 1 a la derecha y -1 a la izquierda.</summary>
+            internal int Hacia => X < ProtegidaDesdeX ? -1 : 1;
+        }
         public sealed class Trazo { public int X, Fila, HastaX, HastaFila; public bool Electrificado; }
         /// <summary>El nombre de la vía que pasa por la pieza recta que empieza ahí o, si es una curva, por ella.</summary>
         public sealed class NombreVia { public string Id, Nombre, Curva; public int X, Fila; internal bool En(Pieza p) => Curva == null ? p.Equals(new Pieza(X, Fila, 0)) : p.Curva?.Clave == Curva; }
@@ -85,7 +90,7 @@ namespace Trenes.Logica
         {
             public string Id, Nombre;
             public double VelocidadMaxKmh = 30;
-            public Terreno Terreno; public PuntoSalida Salida; public Punto Maniobras;
+            public Terreno Terreno; public PuntoSalida Salida, Llegada; public Punto Maniobras;
             public List<Trazo> Trazos; public List<CurvaGuardada> Curvas; public List<NombreVia> Vias; public List<NombreDesvio> Desvios; public List<Objeto> Objetos;
         }
 
@@ -97,8 +102,10 @@ namespace Trenes.Logica
         public Terreno Limites { get; private set; }
         /// <summary>Los montes del mundo en el que está, o null si es llano. No se guarda con las vías, sino con el mundo.</summary>
         public Relieve Relieve { get; private set; }
-        /// <summary>Por donde llegan y se van los trenes. Desde su X protegida hasta ahí, la vía no se toca.</summary>
+        /// <summary>Por donde se van los trenes. Desde su X protegida hasta ahí, la vía no se toca.</summary>
         public PuntoSalida Salida { get; private set; }
+        /// <summary>Por donde llegan. Null en las partidas de antes de que hubiera dos vías, en las que llegan por la de salida. Ver Lineas.cs.</summary>
+        public PuntoSalida Llegada { get; private set; }
         /// <summary>Donde empieza la locomotora de maniobras.</summary>
         public Punto Maniobras { get; private set; }
         /// <summary>Cada pieza, y si tiene catenaria.</summary>
@@ -125,7 +132,7 @@ namespace Trenes.Logica
         {
             var f = Json.Leer<Fichero>(json);
             if (f?.Terreno == null || f.Salida == null || f.Maniobras == null || f.Trazos == null) throw new FormatException("Al trazado le faltan datos");
-            var t = new Trazado { Id = f.Id, Nombre = f.Nombre, VelocidadMaxKmh = f.VelocidadMaxKmh, Limites = f.Terreno, Salida = f.Salida, Maniobras = f.Maniobras, vias = f.Vias ?? new List<NombreVia>(), desvios = f.Desvios ?? new List<NombreDesvio>(), objetos = f.Objetos ?? new List<Objeto>(), construcciones = construcciones };
+            var t = new Trazado { Id = f.Id, Nombre = f.Nombre, VelocidadMaxKmh = f.VelocidadMaxKmh, Limites = f.Terreno, Salida = f.Salida, Llegada = f.Llegada, Maniobras = f.Maniobras, vias = f.Vias ?? new List<NombreVia>(), desvios = f.Desvios ?? new List<NombreDesvio>(), objetos = f.Objetos ?? new List<Objeto>(), construcciones = construcciones };
             foreach (var o in t.objetos) if (Malla.De(o.X) is var m && (m < 0 || m >= Malla.Cuantas)) throw new FormatException($"No hay ningún punto {o.X},{o.Fila}"); else if (construcciones == null || !construcciones.ContainsKey(o.Tipo)) throw new FormatException($"No se conoce la construcción {o.Tipo}");
             foreach (var z in f.Trazos)
             {
@@ -154,12 +161,12 @@ namespace Trenes.Logica
                 trazos.Add(new Trazo { X = p.X, Fila = p.Fila, HastaX = u.FinX, HastaFila = u.FinFila, Electrificado = piezas[p] });
             }
             var curvas = Curvas.Select(p => (c: p.Curva, hilo: piezas[p], nivel: Nivel(p))).OrderBy(x => x.c.Clave, StringComparer.Ordinal).Select(x => new CurvaGuardada { X = x.c.X, Fila = x.c.Fila, Hacia = x.c.Hacia, Baja = x.c.Baja, HastaX = x.c.HastaX, HastaFila = x.c.HastaFila, HastaHacia = x.c.HastaHacia, HastaBaja = x.c.HastaBaja, Forma = x.c.Forma, Electrificado = x.hilo, Nivel = x.nivel > 0 ? x.nivel : (int?)null }).ToList();
-            return Json.Escribir(new Fichero { Curvas = curvas.Count == 0 ? null : curvas, Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Terreno = Limites, Salida = Salida, Maniobras = Maniobras, Trazos = trazos, Vias = vias, Desvios = desvios, Objetos = objetos.Count == 0 ? null : objetos });
+            return Json.Escribir(new Fichero { Curvas = curvas.Count == 0 ? null : curvas, Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Terreno = Limites, Salida = Salida, Llegada = Llegada, Maniobras = Maniobras, Trazos = trazos, Vias = vias, Desvios = desvios, Objetos = objetos.Count == 0 ? null : objetos });
         }
 
         Trazado Copia()
         {
-            var t = new Trazado { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Limites = Limites, Relieve = Relieve, Salida = Salida, Maniobras = Maniobras, vias = vias.ToList(), desvios = desvios.ToList(), objetos = objetos.ToList(), construcciones = construcciones };
+            var t = new Trazado { Id = Id, Nombre = Nombre, VelocidadMaxKmh = VelocidadMaxKmh, Limites = Limites, Relieve = Relieve, Salida = Salida, Llegada = Llegada, Maniobras = Maniobras, vias = vias.ToList(), desvios = desvios.ToList(), objetos = objetos.ToList(), construcciones = construcciones };
             foreach (var p in piezas) t.piezas.Add(p.Key, p.Value); foreach (var p in niveles) t.niveles.Add(p.Key, p.Value);
             return t;
         }
@@ -305,7 +312,8 @@ namespace Trenes.Logica
             return t;
         }
 
-        internal Trazado ConRelieve(Relieve relieve) { if (relieve == Relieve) return this; var t = Copia(); t.Relieve = relieve; return t; }
+        /// <summary>Sobre ese terreno. En un mapa sin mundo no hay más monte que los de los túneles por los que llegan y se van los trenes.</summary>
+        internal Trazado ConRelieve(Relieve relieve) { if (relieve == null && Llegada != null) relieve = Relieve ?? new Relieve { Bocas = Bocas().ToList() }; if (relieve == Relieve) return this; var t = Copia(); t.Relieve = relieve; return t; }
 
         /// <summary>Por dónde va en túnel una vía, en metros desde su extremo A.</summary>
         public List<(double desde, double hasta)> Tuneles(Tramo t) => Relieve == null ? new List<(double, double)>() : Relieve.Tuneles(t.Piezas);
@@ -340,10 +348,6 @@ namespace Trenes.Logica
             string error = t.Error(); if (error != null) throw new InvalidOperationException(error);
             return t;
         }
-
-        // Una curva puede acabar donde empieza la parte protegida, pero no tocarla más allá ni cruzarla. Una vía de otra dirección, tampoco.
-        bool EnLinea(Pieza p) => Malla.De(p.X) != 0 && p.Curva == null ? new Rectangulo(0, Salida.ProtegidaDesdeX * CeldaM, Salida.Fila * SeparacionM, Math.Max(Salida.X, Limites.XMax) * CeldaM, Salida.Fila * SeparacionM).Distancia(p.Esquinas[0], p.Esquinas[1]) < EntreViasM
-            : p.Curva != null ? p.Curva.Muestras.Any(m => m.sitio.X > Salida.ProtegidaDesdeX * CeldaM + 0.1 && Math.Abs(m.sitio.Z + Salida.Fila * SeparacionM) < EntreViasM) : (p.Fila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX && (p.Baja == 0 || p.X > Salida.ProtegidaDesdeX)) || (p.FinFila == Salida.Fila && p.FinX > Salida.ProtegidaDesdeX);
 
         static List<Pieza> Camino(int x0, int fila0, int x1, int fila1, bool diagonalAntes)
         {
@@ -389,7 +393,8 @@ namespace Trenes.Logica
         public string Error()
         {
             foreach (var p in piezas.Keys)
-                if (p.Curva != null || Malla.De(p.X) != 0) { if (p.Esquinas.Any(e => e.x < Limites.XMin * CeldaM - 0.1 || e.x > Limites.XMax * CeldaM + 0.1 || e.y < Limites.FilaMin * SeparacionM - 0.1 || e.y > Limites.FilaMax * SeparacionM + 0.1)) return "Se sale del terreno"; }
+                if (BajoElBorde(p)) continue;
+                else if (p.Curva != null || Malla.De(p.X) != 0) { if (p.Esquinas.Any(e => e.x < Limites.XMin * CeldaM - 0.1 || e.x > Limites.XMax * CeldaM + 0.1 || e.y < Limites.FilaMin * SeparacionM - 0.1 || e.y > Limites.FilaMax * SeparacionM + 0.1)) return "Se sale del terreno"; }
                 else if (p.X < Limites.XMin || p.FinX > Limites.XMax || Math.Min(p.Fila, p.FinFila) < Limites.FilaMin || Math.Max(p.Fila, p.FinFila) > Limites.FilaMax) return "Se sale del terreno";
             var uniones = Uniones();
             foreach (var u in uniones.Values)
@@ -664,11 +669,11 @@ namespace Trenes.Logica
 
         /// <summary>
         /// El mismo trazado con la línea general más larga, para que se vea seguir más allá del terreno y los trenes no salgan
-        /// de la nada. Solo para dibujarlo.
+        /// de la nada. Solo para dibujarlo. Si las líneas acaban en un túnel, no hace falta.
         /// </summary>
         internal Trazado ConLinea(int celdas)
         {
-            celdas += Math.Max(0, Limites.XMax - Salida.X);
+            if (Llegada != null) return this; celdas += Math.Max(0, Limites.XMax - Salida.X);
             var t = Copia(); bool hilo = Electrificada(new Pieza(Salida.X - 1, Salida.Fila, 0));
             for (int i = 0; i < celdas; i++) t.piezas.Add(new Pieza(Salida.X + i, Salida.Fila, 0), hilo);
             return t;
@@ -781,7 +786,7 @@ namespace Trenes.Logica
                 var n = new Nodo { Id = $"n{x}_{fila}", X = x, Fila = fila };
                 if (total == 1)
                 {
-                    n.Tipo = x == Salida.X && fila == Salida.Fila ? TipoNodo.Salida : TipoNodo.Topera;
+                    n.Tipo = x == Salida.X && fila == Salida.Fila ? TipoNodo.Salida : EsBorde(x, fila) ? TipoNodo.Llegada : TipoNodo.Topera;
                     n.Tronco = Con(par.Value.Todas.First()); n.ALaDerecha = iz.Count == 1;
                 }
                 else if (total == 2)

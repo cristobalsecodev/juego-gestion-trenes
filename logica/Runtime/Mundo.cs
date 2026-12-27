@@ -34,7 +34,9 @@ namespace Trenes.Logica
 
         // Lo que se separan dos zonas, y lo que se deja libre alrededor de la playa, en celdas y filas.
         const int HuecoX = 6, HuecoFilas = 20, MargenX = 3, MargenFilas = 3, LadosPlaya = 14, AlrededorPlaya = 16;
-        const int Candidatos = 16, Vueltas = 60;
+        const int Candidatos = 16, Vueltas = 72, VueltasPorPareja = 3;
+        // Lo que se separa una zona de las dos líneas, en metros. Así el jugador puede llevar otra vía entre las dos.
+        const double JuntoALinea = 40;
         /// <summary>Al repartir las zonas, lo que hay entre dos pueblos cuenta como si fuera tantas veces menos: así quedan lejos, y entre ellos hay viaje.</summary>
         const double PueblosLejos = 2;
 
@@ -65,7 +67,7 @@ namespace Trenes.Logica
         /// <summary>
         /// Reparte por un mapa las zonas que se piden, alrededor de una playa ya hecha, y levanta lo que hay en ellas. Con la misma
         /// semilla sale siempre lo mismo. Los cargaderos que trajera la playa se quitan: los pone el jugador. «Escarpado», de 0 a 100, es
-        /// cuántos montes hay por medio, lo altos que son y lo empinadas que son las cuestas. No cambia dónde caen las zonas, ni tampoco que haya río. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
+        /// cuántos montes hay por medio, lo altos que son y lo empinadas que son las cuestas. No cambia dónde caen las zonas, ni tampoco que haya río. Los trenes llegan y se van por dos vías que salen por un túnel en dos esquinas, al azar. Los pueblos se pueden repetir, si el mapa es grande; las demás zonas no.
         /// </summary>
         public static (Mundo mundo, Trazado trazado) Inventar(Catalogo cat, Trazado playa, IEnumerable<string> zonas, string tamano, ulong semilla, int escarpado = 0, bool rio = false)
         {
@@ -73,18 +75,23 @@ namespace Trenes.Logica
             if (fichas.Count > t.Zonas) throw new ArgumentException($"En un mapa {t.Nombre.ToLowerInvariant()} caben {t.Zonas} zonas");
             if (fichas.Count(f => f.Viajeros) > t.Pueblos) throw new ArgumentException($"En un mapa {t.Nombre.ToLowerInvariant()} caben {t.Pueblos} pueblos");
             var azar = new Azar(semilla); int ancho = cat.Mundo.Celdas, alto = cat.Mundo.Filas;
-            // La salida se queda a la derecha. La playa cae más arriba o más abajo según el mapa.
-            int derecha = playa.Limites.XMax, arriba = -(int)(t.Filas * (0.42 + 0.01 * azar.Entre(0, 16)));
+            // La playa se queda a la derecha, y cae más arriba o más abajo según el mapa.
+            // Entre ella y el borde cabe la curva de una línea que vaya a cualquiera de sus dos esquinas.
+            int derecha = Math.Max(playa.Limites.XMax, playa.Salida.X + 40), arriba = -(int)(t.Filas * (0.42 + 0.01 * azar.Entre(0, 16)));
             var limites = new Trazado.Terreno { XMin = derecha - t.Celdas, XMax = derecha, FilaMin = arriba, FilaMax = arriba + t.Filas };
             var piezas = playa.Piezas.ToList();
             var ocupado = (x0: piezas.Min(p => p.X) - LadosPlaya, y0: piezas.Min(p => Math.Min(p.Fila, p.FinFila)) - AlrededorPlaya, x1: derecha, y1: piezas.Max(p => Math.Max(p.Fila, p.FinFila)) + AlrededorPlaya);
             var lugares = cat.Mundo.Lugares.ToList(); azar.Barajar(lugares);
             // Las de costa van primero, porque solo pueden ir en un borde; las demás, sin orden.
             azar.Barajar(fichas); fichas = fichas.OrderBy(f => f.Costa ? 0 : 1).ToList();
+            // En qué esquinas acaban las dos líneas. Tienen su propio azar. Si con unas no caben las zonas, se prueba con otras.
+            var vacio = playa.EnMundo(limites, Enumerable.Empty<Trazado.Objeto>()); var parejas = Esquina.Parejas(semilla);
+            var hechas = new Trazado[parejas.Count];
 
             for (int vuelta = 0; vuelta < Vueltas; vuelta++)
             {
-                var m = new Mundo { Tamano = tamano, Semilla = semilla.ToString() };
+                var m = new Mundo { Tamano = tamano, Semilla = semilla.ToString() }; int cual = vuelta / VueltasPorPareja % parejas.Count;
+                var con = hechas[cual] = hechas[cual] ?? vacio.ConTuneles(parejas[cual].llegada, parejas[cual].salida); if (con == null) continue; ocupado.x0 = con.Piezas.Where(p => p.Curva == null && p.Fila == playa.Salida.Fila).Min(p => p.X) - LadosPlaya; var lineas = con.PorDondeVanLasLineas().SelectMany(l => l).Where((p, i) => i % 4 == 0).ToList();
                 foreach (var f in fichas)
                 {
                     // De varios sitios al azar donde cabe, el que queda más lejos de lo ya puesto: así se reparten por todo el mapa.
@@ -95,6 +102,7 @@ namespace Trenes.Logica
                         int y = !f.Costa ? azar.Entre(limites.FilaMin + MargenFilas, limites.FilaMax - MargenFilas - alto) : girada ? limites.FilaMin : limites.FilaMax - alto;
                         if (x < ocupado.x1 && x + ancho > ocupado.x0 && y < ocupado.y1 && y + alto > ocupado.y0) continue;
                         if (m.Zonas.Any(z => x < z.HastaX + HuecoX && x + ancho > z.X - HuecoX && y < z.HastaFila + HuecoFilas && y + alto > z.Fila - HuecoFilas)) continue;
+                        if (lineas.Any(p => p.x > x * Trazado.CeldaM - JuntoALinea && p.x < (x + ancho) * Trazado.CeldaM + JuntoALinea && p.y > y * Trazado.SeparacionM - JuntoALinea && p.y < (y + alto) * Trazado.SeparacionM + JuntoALinea)) continue;
                         buenos++; double d = m.Zonas.Select(z => Metros(z.X - x, z.Fila - y) / (f.Viajeros && z.Tipo == f.Id ? PueblosLejos : 1)).DefaultIfEmpty(0).Min();
                         if (d > lejos) { lejos = d; mejor = new Zona { Tipo = f.Id, X = x, Fila = y, HastaX = x + ancho, HastaFila = y + alto, Girada = girada, Forma = m.Zonas.Count(z => z.Tipo == f.Id) }; }
                     }
@@ -103,8 +111,8 @@ namespace Trenes.Logica
                 }
                 if (m.Zonas.Count != fichas.Count) continue;
                 var punta = piezas.Where(p => p.Fila == playa.Salida.Fila && p.FinFila == p.Fila).OrderBy(p => p.X).First();
-                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla, z => cat.Mundo.Zona(z.Tipo).Alta, rio);
-                return (m, playa.EnMundo(limites, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
+                m.Relieve = Relieve.Inventar(escarpado, limites, ocupado, punta.Inicio, m.Zonas, m.Mar(cat), semilla, z => cat.Mundo.Zona(z.Tipo).Alta, rio, con.Bocas().ToList());
+                return (m, con.EnMundo(limites, m.Zonas.SelectMany(z => Levantar(z, cat.Mundo.Zona(z.Tipo), azar)).ToList()).ConRelieve(m.Relieve));
             }
             throw new InvalidOperationException("No se ha encontrado sitio para las zonas");
         }

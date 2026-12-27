@@ -52,9 +52,9 @@ namespace Trenes.Prototipo
         static bool gastan;
         /// <summary>Si las locomotoras gastan agua y combustible. Vale para todas las partidas.</summary>
         [JSExport] public static void Gastan(bool si) { gastan = si; if (partida != null) partida.Gastan = si; }
-        static void Empezar(Partida p) { partida = p; p.Gastan = gastan; conductor = new Conductor(); cede = null; obras.Clear(); if (p.Mundo == null) p.Construir(p.Trazado.ConTerreno(Leer(patio).Limites)); }
+        static void Empezar(Partida p) { partida = p; p.Gastan = gastan; conductor = new Conductor(); cede = null; obras.Clear(); if (p.Mundo == null && p.Trazado.Llegada == null) p.Construir(p.Trazado.ConTerreno(Leer(patio).Limites)); }
 
-        [JSExport] public static void Nueva(int semilla) => Empezar(Partida.Nueva(catalogo, Leer(patio), (ulong)semilla));
+        [JSExport] public static void Nueva(int semilla) => Empezar(Partida.Nueva(catalogo, Leer(patio).ConTuneles((ulong)semilla), (ulong)semilla));
 
         // ---- el mundo
 
@@ -70,8 +70,10 @@ namespace Trenes.Prototipo
         public static string Boceto(string zonas, string tamano, int semilla, int escarpado, bool conRio, bool conPlaya)
         {
             boceto = Mundo.Inventar(catalogo, Leer(conPlaya ? patio : soloLinea), zonas.Split(',', StringSplitOptions.RemoveEmptyEntries), tamano, (ulong)semilla, escarpado, conRio); var t = boceto.trazado;
-            return Json.Escribir(new { celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, mundo = Paisaje(boceto.mundo, t), lineas = t.Piezas.Select(Linea), huellas = t.Objetos.SelectMany(o => t.Huella(o)).Select(Lados) });
+            return Json.Escribir(new { celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, bocas = Bocas(t), playa = t.Piezas.Where(p => p.Curva == null && p.Fila != t.Salida.Fila && p.Fila != t.Llegada.Fila).Average(p => p.X) * Trazado.CeldaM, mundo = Paisaje(boceto.mundo, t), lineas = t.Piezas.Select(Linea), huellas = t.Objetos.SelectMany(o => t.Huella(o)).Select(Lados) });
         }
+        // Dónde se mete en su túnel cada una de las dos líneas, y si es por la que se llega. Vacío en las partidas de antes de que las hubiera.
+        static object Bocas(Trazado t) => t.Llegada == null ? new object[0] : new[] { t.Llegada, t.Salida }.Select(b => (object)new { llegada = b == t.Llegada, x = Math.Round((b.X > b.ProtegidaDesdeX ? t.Limites.XMax : t.Limites.XMin) * Trazado.CeldaM, 2), y = Math.Round(b.Fila * Trazado.SeparacionM, 2), derecha = b.X > b.ProtegidaDesdeX }).ToArray();
         /// <summary>Empieza a jugar en el mundo del último boceto.</summary>
         [JSExport] public static void NuevaEnMundo(int semilla) => Empezar(Partida.Nueva(catalogo, boceto.trazado, (ulong)semilla, mundo: boceto.mundo));
 
@@ -82,7 +84,7 @@ namespace Trenes.Prototipo
         [JSExport]
         public static double[] Relieve(bool delBoceto)
         {
-            var r = (delBoceto ? boceto.mundo : partida.Mundo)?.Relieve?.Alturas(); return r == null ? new double[0] : EnLista(r);
+            var r = (delBoceto ? boceto.mundo?.Relieve : partida.Trazado.Relieve)?.Alturas(); return r == null ? new double[0] : EnLista(r);
         }
 
         /// <summary>Lo mismo con el suelo sobre el que va todo. También puede bajar de cero, que es la altura de la playa.</summary>
@@ -118,7 +120,7 @@ namespace Trenes.Prototipo
             {
                 var g = Newtonsoft.Json.Linq.JObject.Parse(json); Trazado vias = null; Mundo mundo = null;
                 try { if (g["trazado"] != null) { vias = Leer((string)g["trazado"]); if (g["mundo"] != null) mundo = Json.Leer<Mundo>(g["mundo"].ToString()); } } catch (Exception) { }
-                Empezar(Partida.Nueva(catalogo, vias ?? Leer(patio), (ulong)semilla, pedidosCumplidos: (int)g["pedidos_cumplidos"], estrellas: (int)g["estrellas"], mundo: mundo));
+                Empezar(Partida.Nueva(catalogo, vias ?? Leer(patio).ConTuneles((ulong)semilla), (ulong)semilla, pedidosCumplidos: (int)g["pedidos_cumplidos"], estrellas: (int)g["estrellas"], mundo: mundo));
                 return true;
             }
             catch (Exception) { return false; }
@@ -241,6 +243,7 @@ namespace Trenes.Prototipo
         [JSExport]
         public static string DarSalida(bool sinContar)
         {
+            if (partida.Trazado.Llegada != null) return string.Join("\n", partida.DarSalida(sinContar));      // se va él solo
             var c = P.CorteDe(P.Conducida); double largo = c.LongitudM; var tren = c.Vehiculos.Select(v => (v, centro: c.InicioDe(v) + v.LongitudM / 2, directo: !v.Girado)).ToList();
             var (camino, inicio, deCabeza) = P.HastaLaSalida(c); if (!deCabeza) tren = tren.Select(t => (t.v, largo - t.centro, !t.directo)).ToList();
             var (eje, cola) = Eje.De(P.Red, camino, inicio); var alzado = Colocacion.Alzado(camino, cola - inicio);
@@ -417,8 +420,8 @@ namespace Trenes.Prototipo
             var d = P.Red.Definicion; var t = partida.Trazado;
             return Json.Escribir(new
             {
-                celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, linea = partida.Linea.Id, velocidad = t.VelocidadMaxKmh, recta = t.VelocidadRectaKmh, mundo = Paisaje(partida.Mundo, t),
-                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, largo = v.LongitudM, hilo = v.Electrificado, carga = v.Nombre == null ? null : partida.SeCargaEn(v).Select(x => catalogo.NombreMercancia(x.mercancia)).Distinct(), vacia = v.Nombre == null ? null : partida.SeVaciaEn(v).Select(m => catalogo.NombreMercancia(m)), repone = v.Nombre == null ? null : partida.SeReponeEn(v).Select(Depositos.Nombre), curva = v.Piezas[0].Curva != null, nivel = t.Nivel(v.Piezas[0]), altos = Altos(t, v.Piezas[0]), tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), puentes = t.Puentes(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
+                celda = Trazado.CeldaM, fila = Trazado.SeparacionM, terreno = t.Limites, salida = t.Salida, llegada = t.Llegada, bocas = Bocas(t), linea = partida.Linea.Id, velocidad = t.VelocidadMaxKmh, recta = t.VelocidadRectaKmh, mundo = Paisaje(partida.Mundo, t),
+                tramos = d.Tramos.Select(v => new { id = v.Id, nombre = v.Nombre, fuera = partida.EsTunel(v), largo = v.LongitudM, hilo = v.Electrificado, carga = v.Nombre == null ? null : partida.SeCargaEn(v).Select(x => catalogo.NombreMercancia(x.mercancia)).Distinct(), vacia = v.Nombre == null ? null : partida.SeVaciaEn(v).Select(m => catalogo.NombreMercancia(m)), repone = v.Nombre == null ? null : partida.SeReponeEn(v).Select(Depositos.Nombre), curva = v.Piezas[0].Curva != null, nivel = t.Nivel(v.Piezas[0]), altos = Altos(t, v.Piezas[0]), tuneles = t.Tuneles(v).Select(x => new[] { x.desde, x.hasta }), puentes = t.Puentes(v).Select(x => new[] { x.desde, x.hasta }), piezas = v.Piezas.Select(p => new { id = p.ToString(), linea = Linea(p) }) }),
                 desvios = d.Nodos.Where(n => n.Tipo == TipoNodo.Desvio).Select(n => new { id = n.Id, x = n.X, fila = n.Fila, tronco = n.Tronco.Split('.'), recta = n.Recta.Split('.'), desviada = n.Desviada.Split('.') }),
                 objetos = t.Objetos.Select(o => new { nombre = t.Ficha(o).Nombre, grupo = t.Ficha(o).Grupo, de_zona = t.Ficha(o).Grupo != "Para cargar y descargar" && partida.Mundo?.ZonaEn(o.X, o.Fila) != null, huella = Huella(t, o), anden = Suelo(t, o), foso = t.Ficha(o).RadioM, x = o.X, fila = o.Fila }),
                 cruces = d.Cruces.Select(x => new[] { Math.Round(x.PorUna.X, 2), Math.Round(-x.PorUna.Z, 2) }),
@@ -471,7 +474,7 @@ namespace Trenes.Prototipo
                 // Los trenes que van solos: adónde, a qué esperan si esperan, y lo que les queda por andar antes de parar o de dar la vuelta.
                 viajes = P.Viajes.OrderBy(w => w.Locomotora.Id, StringComparer.Ordinal).Select(w => new
                 {
-                    loco = w.Locomotora.Id, nombre = P.NombreDe(w.Locomotora), via = w.Donde, destino = w.Via.Id, estacion = w.Estacion, hacia = w.Hacia, luego = w.Luego.ToString(), espera = w.Espera, para = w.Parando, aparte = w.Aparte?.Nombre, trabaja = w.Trabajando, hechos = w.Hechos, de_cuantos = w.DeCuantos, recorrido = w.Recorrido != null, velocidad = w.VelocidadKmh,
+                    loco = w.Locomotora.Id, nombre = P.NombreDe(w.Locomotora), via = w.Donde, destino = w.Via.Id, estacion = w.Estacion, hacia = w.Hacia, luego = w.Luego.ToString(), se_va = w.SeVa, espera = w.Espera, para = w.Parando, aparte = w.Aparte?.Nombre, trabaja = w.Trabajando, hechos = w.Hechos, de_cuantos = w.DeCuantos, recorrido = w.Recorrido != null, velocidad = w.VelocidadKmh,
                     camino = P.PorRecorrer(w).Select(t => new object[] { t.tramo.Id, Math.Round(t.desde, 1), Math.Round(t.hasta, 1) }),
                 }),
                 recorridos = partida.Recorridos.Where(r => P.Vehiculos.Contains(r.Locomotora)).OrderBy(r => r.Locomotora.Id, StringComparer.Ordinal).Select(r => new

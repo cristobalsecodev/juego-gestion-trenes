@@ -28,7 +28,7 @@ namespace Trenes.Logica.Pruebas
             {
                 var (m, t) = Mapa(s, tamano, escarpado); var rio = m.Relieve?.Rio; if (rio == null) continue; hay++; var c = rio.Cauce; var l = t.Limites; string donde = $"{tamano} {escarpado} {s}"; int mar = m.Mar(Cat);
                 foreach (var z in m.Zonas) foreach (var p in c) Assert.That(Lejos((p.x, p.y), z.X * C, z.Fila * F, z.HastaX * C, z.HastaFila * F), Is.GreaterThan(Rio.MedioM(p.hondo)), $"{donde}: {z.Nombre}");
-                foreach (var p in t.Piezas) foreach (var e in p.Esquinas) Assert.That(rio.Dentro(e.x, e.y), Is.EqualTo(0), donde); for (int x = 0; x < 3000; x += 40) Assert.That(rio.Dentro(t.Salida.X * C + x, t.Salida.Fila * F), Is.EqualTo(0), $"{donde}: la línea general");
+                foreach (var p in t.Piezas.Where(p => p.Curva == null)) foreach (var e in p.Esquinas) Assert.That(rio.Dentro(e.x, e.y), Is.EqualTo(0), donde);
                 foreach (var p in c) for (int lado = -1; lado <= 1; lado++) Assert.That(m.Relieve.Altura(p.x + lado * 20, p.y), Is.LessThan(1), $"{donde}: hay un monte encima");
                 bool Fuera((double x, double y, double hondo) p) => p.x < l.XMin * C || p.y < l.FilaMin * F || p.y > l.FilaMax * F; Assert.That(Fuera(c[0]) && Fuera(c[c.Count - 1]), donde); Assert.That(c.All(p => p.x < l.XMax * C), $"{donde}: por la derecha no");
                 if (mar != 0) { Assert.That(mar > 0 ? c[0].y > l.FilaMax * F : c[0].y < l.FilaMin * F, $"{donde}: acaba en el mar"); Assert.That(c[0].hondo, Is.LessThan(1.6)); }

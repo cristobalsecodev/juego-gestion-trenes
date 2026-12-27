@@ -12,6 +12,7 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
+- Los trenes no aparecen sin más: llegan por una vía desde fuera del mapa, saliendo de un túnel, y se van por otra. Cada una puede estar en cualquier esquina: ver [Por dónde llegan y se van](#por-dónde-llegan-y-se-van).
 - El jugador construye sus propias vías de maniobra, y es gratis.
 - No hay dinero: ni se gana ni se gasta.
 - Los edificios se ponen donde el jugador quiera.
@@ -24,10 +25,10 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 ## Una vuelta completa
 
 1. Hay un pedido y uno o más trenes esperando fuera. De cada uno se ve qué vagones trae y cuáles sirven.
-2. Se da entrada a un tren. Aparece en la línea y se conduce su locomotora hasta la vía que se quiera.
+2. Se da entrada a un tren. Sale del túnel de llegada, viene solo hasta la playa y, desde ahí, se conduce su locomotora hasta la vía que se quiera.
 3. Su locomotora se suelta y se aparta, para llevarse luego el pedido. Si no hace falta, se puede ir sola.
 4. Con la locomotora de maniobras se junta el pedido **en la vía que se quiera**. Si algún vagón ha venido vacío, antes se carga: ver [Cargar vagones](#cargar-vagones).
-5. Se engancha una locomotora de línea por el lado de la salida, se ponen las agujas hacia la línea y se da la salida. Si algo está mal, el tren no sale y el juego dice qué falla. Se corrige y se vuelve a intentar.
+5. Se engancha una locomotora de línea por el lado de la salida, se ponen las agujas hacia la vía de salida y se da la salida. Si algo está mal, el tren no sale y el juego dice qué falla. Se corrige y se vuelve a intentar. Si está bien, se va solo por su túnel.
 6. Aparece el siguiente pedido y, si hay sitio, llegan más trenes. Lo que no se usó sigue donde se dejó.
 
 **Propuesto:**
@@ -35,6 +36,20 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 - Los trenes esperan el tiempo que haga falta: no hay prisa. Esperan uno, dos o tres según el nivel, y se puede pedir que venga otro.
 - El juego solo trae vagones hasta llenar un 30 % de las vías, para que quede sitio donde maniobrar. Con más vías construidas, llegan más. Pidiendo trenes se puede pasar de ahí.
 - Vale cualquier locomotora de línea que pueda con el peso, o varias. Siempre hay una que puede, en la playa o esperando.
+
+## Por dónde llegan y se van
+
+**Decidido:** hay dos vías que siguen fuera del mapa, una de llegada y otra de salida. Cada una sale de un túnel, y puede estar en cualquier esquina. **Propuesto** lo demás:
+
+- **Las esquinas las echa a suertes el mapa,** y siempre son dos distintas. Se ven en la muestra de antes de empezar, y «Otro mapa» las cambia. También las hay si se juega sin zonas.
+- **El tren que espera está dentro del túnel,** donde no se ve. Al darle entrada sale con la locomotora por delante, recorre la vía de llegada y se para solo antes del primer desvío. Con el ritmo del juego en «Muy rápido» tarda medio minuto en un mapa pequeño y tres cuartos en uno grande.
+- **Mientras viene se puede hacer otra cosa:** se cambia de locomotora y se sigue con lo de antes. O se coge ese tren a medio camino, con ◀ o ▶.
+- **Llegan de uno en uno.** Si la vía de llegada está ocupada, antes hay que apartar lo que haya en ella.
+- **Al dar la salida, el pedido ya cuenta como hecho.** El tren se va solo, el jugador vuelve a la locomotora de maniobras, y desaparece cuando está entero dentro del túnel. A un tren que se va ya no se le puede mandar nada.
+- **La locomotora va del lado por el que se sale,** que puede ser la izquierda o la derecha. Si llega por el otro, hay que darle la vuelta al tren por una vía libre.
+- **Lo que hay junto a cada boca no se toca.** El resto de las dos vías es del jugador: puede quitarlas y llevarlas por otro sitio. Si corta la de llegada, el juego le dice que la vuelva a unir.
+- A los lados de la playa quedan dos mangos, uno a la izquierda y otro a la derecha, para maniobrar sin meterse en las líneas.
+- Las partidas que ya estaban empezadas siguen con su línea de siempre, a la derecha.
 
 ## Elegir el mundo
 
@@ -72,7 +87,7 @@ Lo que pide cada una está contado en [Lo que piden las zonas](#lo-que-piden-las
 - Si se eligen más zonas o más pueblos de los que caben, el mapa crece solo. «Otro mapa» inventa otro con lo mismo.
 - Cada zona mide unos 600 × 300 m y tiene una parte libre para las vías y los cargaderos. El puerto siempre está en un borde, junto al mar.
 - **Dónde se carga:** un cargadero carga lo que da la zona donde está. Al ponerlo, el juego dice qué cargará y qué se puede vaciar. Para vaciar vagones sirve en cualquier parte. Las partidas que empezaron con la carga en cualquier sitio siguen así.
-- Se empieza con la playa de vías hecha, o solo con la línea para hacerla uno mismo.
+- Se empieza con la playa de vías hecha, o solo con las dos líneas y un apartadero, para hacerla uno mismo.
 - Todos los trenes traen algo de lo que dan las zonas, y los pedidos lo prefieren.
 - Se va más deprisa que en la playa: ver [Velocidad](#velocidad).
 - Los edificios de las zonas se pueden quitar, y también poner otros.
@@ -90,7 +105,7 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 - **En túnel o en trinchera, sin elegirlo.** Donde el monte sube 9 m o más, va en túnel; donde sube menos, se abre una trinchera. Las bocas salen solas, y al trazar la vía se ve cuántos metros irán en túnel.
 - **Rodear siempre se puede.** A cada zona se llega sin túneles, por lo llano o por un puerto entre los montes, aunque se tarde más.
 - Un túnel no cuesta nada ni tiene largo máximo, como el resto de lo que se construye. Puede llevar curvas y desvíos dentro.
-- La playa de vías, las zonas y la línea general no tienen montes encima. En una ladera no se pueden poner edificios.
+- La playa de vías, las zonas y la salida de los dos túneles no tienen montes encima. Las dos líneas sí pueden pasar por alguno, y lo atraviesan en túnel. En una ladera no se pueden poner edificios.
 - En el plano, los túneles van a rayas y los trenes que van dentro se ven más claros. Desde la cabina se ve el túnel por dentro.
 
 ### Cuestas
@@ -98,7 +113,7 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 **Decidido:** las vías suben y bajan. **Propuesto** cómo:
 
 - **La vía va pegada al suelo,** menos en un [paso elevado](#pasos-elevados), y el suelo sube y baja tan poco a poco que cualquier tren puede con él. No hay que elegir alturas ni hacer rampas: se tiende la vía como siempre, y las cuestas nuevas no impiden construir nada.
-- **La playa, la línea general y la costa están a la misma altura, y cada zona a la suya.** El monte maderero, la mina y la cantera suelen quedar en alto. El suelo de cada zona es llano. En un mapa pequeño quedan tan cerca de la playa que no da tiempo a subir mucho: ahí lo que hay son lomas por el camino.
+- **La playa y la costa están a la misma altura, y cada zona a la suya.** El monte maderero, la mina y la cantera suelen quedar en alto. El suelo de cada zona es llano. En un mapa pequeño quedan tan cerca de la playa que no da tiempo a subir mucho: ahí lo que hay son lomas por el camino.
 - **La misma barra de los montes dice cuánto.** En llano no hay cuestas. Con la barra a la mitad son de 28 milésimas como mucho, es decir, 28 metros por kilómetro, y en lo más escarpado, de 46. Entre el sitio más alto y el más bajo suele haber unos 14 metros en un mapa pequeño y 25 en los demás; en lo más escarpado, 23 y unos 40.
 - **Los montes van encima,** con sus túneles y sus trincheras, y un túnel puede ir en cuesta. Rodear también sirve para subir más despacio.
 - **Cuesta arriba, un tren cargado tarda más en coger velocidad;** cuesta abajo, menos. Con 20 vagones y una cuesta de 25 milésimas, 1350 m se hacen en casi 4 minutos en lugar de 2 y pico. A una locomotora sola casi no le afecta.
@@ -115,7 +130,7 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 - **Encima se puede hacer lo mismo que en tierra:** curvas, desvíos, cruces, catenaria y varias vías juntas. Los trenes no van más despacio.
 - **De hierro o de piedra, según el sitio.** Una vía recta y sola sobre un valle poco hondo va por un puente de hierro. Las demás van por arcos de piedra, más altos cuanto más hondo es el valle.
 - **El valle depende de la barra del terreno.** En llano, el agua va casi a ras de suelo. En lo más escarpado, el valle puede tener más de 20 metros de hondo. Cerca del mar siempre es bajo.
-- La playa de vías, las zonas y la línea general quedan fuera del río. Dentro de él no se pueden poner edificios, y un andén acaba antes de llegar.
+- La playa de vías, las zonas y las bocas de los dos túneles quedan fuera del río. Las dos líneas sí pueden cruzarlo, por un puente. Dentro de él no se pueden poner edificios, y un andén acaba antes de llegar.
 - El río se ve en el plano, en el mapa pequeño y en la muestra de antes de empezar.
 - Las partidas que ya estaban empezadas siguen sin río.
 
@@ -124,7 +139,7 @@ Las zonas y los tamaños están en [`datos/mundo.json`](../datos/mundo.json).
 Así empieza:
 
 ```
-topera ── mango ──D1─────────── vía 1 ───────────────────D5──D6── línea ──► salida
+topera ── mango ──D1─────────── vía 1 ───────────────────D5──D6── mango derecho ── topera
                     └D2──────── vía 2 ───────────────────┘    └── apartadero
                        └D3───── vía 3 ── topera
                           └D4── vía 4 ── topera
@@ -132,7 +147,7 @@ topera ── mango ──D1─────────── vía 1 ───�
                                 └── vía 6, con el silo de grano y el cargadero de carbón ── topera
 ```
 
-El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. La vía 6 no cuenta como sitio para guardar vagones. Está en [`datos/patios/patio_2.json`](../datos/patios/patio_2.json): otra playa es otro fichero, sin tocar código. `patio_1.json` es la misma sin la vía 6; las partidas empezadas con ella siguen valiendo.
+El **mango** es la vía sin salida donde la locomotora retrocede con los vagones para pasar de una vía a otra. Las dos líneas, la de llegada y la de salida, salen con un desvío del final del mango o del final del mango derecho, según a qué esquina vayan. La vía 6 no cuenta como sitio para guardar vagones. Está en [`datos/patios/patio_2.json`](../datos/patios/patio_2.json): otra playa es otro fichero, sin tocar código. `patio_1.json` es la misma sin la vía 6; las partidas empezadas con ella siguen valiendo.
 
 El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. Las partidas empezadas con menos ganan el resto al abrirlas. **Propuesto** el tamaño.
 
@@ -192,7 +207,7 @@ El terreno mide unos 3000 × 855 m, con las vías del principio en el centro. La
 - Van a la derecha de la vía, y a la izquierda si no caben. No las hay en túneles, en puentes ni en lo alto de un paso elevado, ni donde no queda sitio para esperar.
 - En 3D, la que se ve por detrás lleva un punto con su color, salvo las blancas.
 
-Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos la línea general, y se conservan aunque se siga construyendo.
+Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin repetir. Valen para cualquier vía, de desvío a desvío y también las curvas, menos los dos túneles por los que se llega y se sale, y se conservan aunque se siga construyendo.
 
 ## Lo que piden las zonas
 
@@ -203,7 +218,7 @@ Los nombres se ponen en «Construir», con «Nombres»: hasta 20 letras, sin rep
 - **Se vacían en la zona,** en un edificio que descargue eso y que pone el jugador. Al ponerlo, el juego dice si allí se puede vaciar algo que haga falta.
 - **Lo que llega antes de tiempo se guarda** y cuenta cuando le toque. Si se lleva algo que la zona no necesita, se vacía igual, pero no cuenta.
 - **«Zonas» lo cuenta todo:** qué pide cada una y para qué, quién lo da, qué edificio falta y cuántos pedidos ha completado. Desde ahí se puede ir a verla y **traer vagones vacíos** para llevarlo: de 4 a 8 iguales, con una locomotora que puede con ellos llenos. También se lee en el mapa, debajo de su nombre.
-- **El arrabio va en vagones torpedo,** que pesan 300 t llenos. No salen a la línea general: ni vienen en los trenes que llegan ni se piden para otra ciudad. Solo vienen con «traer vagones vacíos», y menos de los que se pidan, porque una locomotora no puede con más.
+- **El arrabio va en vagones torpedo,** que pesan 300 t llenos. No salen del mapa: ni vienen en los trenes que llegan ni se piden para otra ciudad. Solo vienen con «traer vagones vacíos», y menos de los que se pidan, porque una locomotora no puede con más.
 - **Una zona da siempre lo suyo,** aunque no reciba nada, y esto está decidido: la acería da acero aunque no le llegue carbón. Así nunca falta qué cargar.
 - **No hay prisa ni castigo.** Si no se le hace caso, una zona se queda como está. No da estrellas.
 - Al elegir el mundo se ve qué pedirá cada zona. Las partidas de antes también lo tienen, y las que empezaron cuando las zonas crecían conservan los edificios que salieron.
@@ -221,7 +236,7 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
 - **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo. Tarda unos 8 minutos. En el primero viven unas 200 personas, que llenan un tren de cercanías, pero no un AVE; en el segundo, unas 600, que sí lo llenan; y en el de chalés, unas 170. Si el jugador pone más casas, hay más gente.
 - **Cada pueblo manda a los suyos,** así que un tren va lleno de gente en los dos sentidos. Si se bajan en una estación de fuera, quieren volver al cabo de un par de minutos. Un viaje entre dos pueblos cuenta en los dos. Nadie se enfada ni se va, por mucho que tarde el tren.
-- **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por la línea, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
+- **Los trenes de viajeros se piden** en «Zonas», en la ficha del pueblo, con «Traer un tren de viajeros», y llegan ya formados, por el túnel, como los demás. Esperan tres como mucho, y no quitan sitio a los de los pedidos.
 - **Llevándolo a mano,** se para en el andén y se pulsa «Abrir las puertas». Basta con que queden 10 m de tren junto al andén: un tren más largo que el andén abre solo los coches que tiene delante. Suben y bajan en 8 segundos, más un poco por cada persona, hasta 40. Si el tren se mueve antes, nadie sube ni baja.
 - **Yendo solo,** en «Mandar un tren» se elige una estación en vez de una vía: para centrado en el andén y abre él. También sirve de parada en un recorrido que se repite, y entonces la gente va a donde el tren para.
 - Las eléctricas necesitan catenaria hasta el andén.
@@ -242,7 +257,7 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 
 La lista está en [`datos/trenes_viajeros.json`](../datos/trenes_viajeros.json). Una unidad no se parte; de una locomotora sí se sueltan los coches. El Talgo se engancha y se suelta entero, porque sus coches comparten las ruedas, y por eso no sirve para los pedidos de viajeros.
 
-Los rápidos corren más que los demás en las rectas largas: ver [Velocidad](#velocidad). Un tren de 200 m cabe en la línea y en casi todas las vías de la playa.
+Los rápidos corren más que los demás en las rectas largas: ver [Velocidad](#velocidad). Un tren de 200 m cabe en la vía de llegada y en casi todas las vías de la playa.
 
 ## Construir vías
 
@@ -258,7 +273,7 @@ Las vías van sobre una cuadrícula que sale de las [piezas de vía](contrato_mo
 - **Curva:** une dos puntos cualesquiera; ver [Curvas](#curvas).
 - **Quitar:** una vía entera, de desvío a desvío, o solo un trozo.
 - **Catenaria:** se pone y se quita en cada vía.
-- **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar la línea general, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
+- **No se puede:** meter desvíos más juntos de lo que miden, salirse del terreno, tocar lo que hay junto a los dos túneles, ni cambiar una vía que tiene un vehículo encima. El juego dice por qué.
 - Las vías rectas de unos 70 m o más reciben un número.
 
 ### En cualquier dirección
@@ -280,7 +295,7 @@ Con ellas se llega a cualquier sitio del terreno y se da la vuelta. **Propuesto*
 - Se arrastra de un punto a otro. Si se empieza o se acaba donde termina una vía, la continúa; si es en medio, se pone el desvío solo.
 - El juego busca el camino más corto que cabe, con arcos de 190 m de radio, el de las piezas de vía. «Otra forma» prueba otro recorrido entre los mismos puntos.
 - Cada una es una vía con su nombre, «Curva 1», que se puede cambiar. Se le puede poner catenaria y mandar allí un tren.
-- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca, o pasar por encima de ellas. La línea general, no. Ver [Cruces](#cruces) y [Pasos elevados](#pasos-elevados).
+- Puede cruzar otras vías si no van casi en paralelo ni hay un desvío cerca, o pasar por encima de ellas. Junto a las bocas de los dos túneles, no. Ver [Cruces](#cruces) y [Pasos elevados](#pasos-elevados).
 - Una media vuelta ocupa 380 m de ancho. Por eso el terreno es ahora más grande.
 - Las flechas mueven el tren hacia ese lado de la pantalla. Si a mitad de curva cambia de dirección, sigue avanzando hasta que se para.
 - Sus extremos pueden mirar a cualquiera de las [doce direcciones](#en-cualquier-dirección), y así se llega a una playa en diagonal.
@@ -382,7 +397,7 @@ Propuestas todas, salvo las de las agujas y la del tiempo, que están decididas.
 | Aguja en contra | El tren se para solo al llegar al desvío |
 | Aguja con vehículos encima | No se mueve |
 | Vagón parado cerca de un desvío | No molesta a la vía de al lado. En 3D dos vagones podrían llegar a rozarse; se acepta |
-| Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero y la línea |
+| Locomotora eléctrica | No pasa de donde acaba la catenaria. Al principio solo la hay en el mango, las vías 1 y 2, el apartadero, el mango derecho y las dos líneas |
 | Velocidad | 30 km/h como mucho si se juega sin zonas. En un mundo, más: ver [Velocidad](#velocidad) |
 | Peso | Un tren pesado tarda más en arrancar y en frenar, y más todavía en coger velocidad cuesta arriba: ver [Cuestas](#cuestas) |
 | Lluvia, nieve o tormenta de arena | Se ven y se oyen, pero los trenes arrancan y frenan igual. Por ahora no se busca tanto realismo |

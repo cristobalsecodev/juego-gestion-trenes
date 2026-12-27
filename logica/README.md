@@ -22,6 +22,7 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 | `Runtime/Relieve.cs` | Los montes: dónde están, qué altura tienen y qué parte de una vía va en túnel |
 | `Runtime/Rio.cs` | El río: por dónde pasa, qué hondo es su valle y qué parte de una vía va por un puente |
 | `Runtime/Cuestas.cs` | El suelo que sube y baja: a qué altura está cada punto del mapa y, con eso, cada vía |
+| `Runtime/Lineas.cs` | Las vías de llegada y de salida: en qué esquina acaba cada una, su túnel y cómo se unen a la playa |
 | `Runtime/Red.cs` | Tramos de vía, desvíos, toperas y salidas |
 | `Runtime/Cruce.cs` | Dónde se cruzan dos vías, con qué ángulo y qué vehículos están encima |
 | `Runtime/Alzado.cs` | Los pasos elevados: qué altura tiene cada curva que pasa por encima de otras vías |
@@ -51,13 +52,13 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 ```csharp
 var catalogo = Catalogo.DesdeCarpeta("datos");
 var trazado = Trazado.DesdeJson(File.ReadAllText("datos/patios/patio_2.json"), catalogo.Construcciones);
-var partida = Partida.Nueva(catalogo, trazado, semilla: 1);
+var partida = Partida.Nueva(catalogo, trazado.ConTuneles(1), semilla: 1);     // con las vías de llegada y de salida en dos esquinas al azar. Sin eso, los trenes aparecen en la línea de la derecha
 
-// O en un mundo inventado, con las zonas de datos/mundo.json. "pueblo" se puede repetir: dos veces en uno mediano y tres en uno grande:
+// O en un mundo inventado, con las zonas de datos/mundo.json. Ya trae sus túneles. "pueblo" se puede repetir: dos veces en uno mediano y tres en uno grande:
 var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, escarpado: 40);
 var otra = Partida.Nueva(catalogo, conZonas, semilla: 1, mundo: mundo);
 
-partida.DarEntrada(partida.Esperan[0].Numero);   // devuelve por qué no puede, o null
+partida.DarEntrada(partida.Esperan[0].Numero);   // devuelve por qué no puede, o null. Con túneles, el tren viene solo: lo lleva el Conductor, como a los demás
 
 partida.Patio.PonerAguja("d1", true);
 partida.Patio.Regulador = 0.5;
@@ -128,7 +129,7 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar. Y otra pone tres trenes a repetir viaje por vías que se cruzan, y comprueba que esperan y que ninguno se atasca.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. En los mapas con túneles forma 240 pedidos más, en 40 mapas con las líneas en esquinas distintas: espera a que lleguen los trenes y a que se vayan. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar. Y otra pone tres trenes a repetir viaje por vías que se cruzan, y comprueba que esperan y que ninguno se atasca.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 

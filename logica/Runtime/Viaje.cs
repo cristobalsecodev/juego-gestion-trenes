@@ -21,6 +21,8 @@ namespace Trenes.Logica
         /// <summary>La vía de destino.</summary>
         public Tramo Via { get; internal set; }
         public AlLlegar Luego { get; internal set; }
+        /// <summary>Se va del mapa: ya no se le puede mandar nada, y desaparece al meterse en el túnel.</summary>
+        public bool SeVa { get; internal set; }
         /// <summary>Lo que carga o vacía allí; null si vale cualquier cosa. Si puede elegir, mejor lo que después pueda vaciar.</summary>
         public string Mercancia { get; internal set; }
         public string Subtipo { get; internal set; }
@@ -188,9 +190,9 @@ namespace Trenes.Logica
         List<Paso> Sitio(Paso p, double metros, double dentro = 0, bool hilo = true)
         {
             if (hilo && !ConHilo(p) || prohibidos.Contains(p.Tramo) && !tren.Camino.Any(x => x.Tramo == p.Tramo)) return null;
-            double l = p.Tramo.LongitudM, libre = Libre(p, dentro); var tipo = p.NodoFinal.Tipo;
+            double l = p.Tramo.LongitudM, libre = Libre(p, dentro); bool final = p.NodoFinal.EsFinal;
             if (libre < l) return libre - AntesDeVagonesM >= metros ? new List<Paso> { p } : null;
-            if (l - (tipo == TipoNodo.Topera || tipo == TipoNodo.Salida ? AntesDelFinalM : 0) >= metros) return new List<Paso> { p };
+            if (l - (final ? AntesDelFinalM : 0) >= metros) return new List<Paso> { p };
             foreach (var s in red.Salidas(p)) if (Pasa(p, s) && Sitio(s, metros - l, 0, hilo) is List<Paso> r) { r.Insert(0, p); return r; }
             return null;
         }
@@ -217,7 +219,7 @@ namespace Trenes.Logica
         bool TocaCruce(Paso p, double libre) => libre < p.Tramo.LongitudM && ocupado.Any(o => o.corte == null && o.tramo == p.Tramo && Math.Abs((p.Directo ? o.desde : p.Tramo.LongitudM - o.hasta) - libre) < 1e-3);
 
         // Si al soltar los vagones en ese paso, la locomotora se queda entre ellos y algo por donde no se puede salir.
-        bool Encierra(Paso p, double libre, bool deCabeza) => p.Tramo == meta && modo.HasFlag(p.Directo ? Modo.DesdeB : Modo.DesdeA) || sinEncerrarse && Delante(!deCabeza) > DelanteMinimoM && (libre < p.Tramo.LongitudM || p.NodoFinal.Tipo == TipoNodo.Topera || p.NodoFinal.Tipo == TipoNodo.Salida);
+        bool Encierra(Paso p, double libre, bool deCabeza) => p.Tramo == meta && modo.HasFlag(p.Directo ? Modo.DesdeB : Modo.DesdeA) || sinEncerrarse && Delante(!deCabeza) > DelanteMinimoM && (libre < p.Tramo.LongitudM || p.NodoFinal.EsFinal);
 
         // Un tramo al que se puede pasar: vacío, o el último si es la vía de destino o lo que hay en él llega hasta allí.
         void Pasar(Estado antes, Paso p, double coste, List<Paso> tras = null, int pisados = -1)
@@ -275,8 +277,8 @@ namespace Trenes.Logica
                 if (libre < l) hasta = enganchar ? libre + 0.5 : libre - AntesDeVagonesM;
                 else
                 {
-                    var tipo = fin.Paso.NodoFinal.Tipo; double sobra = l - largo;
-                    hasta = l - (tipo == TipoNodo.Topera || tipo == TipoNodo.Salida ? AntesDelFinalM : sobra >= 2 * LibreDeDesvioM ? LibreDeDesvioM : Math.Max(AntesDelFinalM, sobra / 2));
+                    double sobra = l - largo;
+                    hasta = l - (fin.Paso.NodoFinal.EsFinal ? AntesDelFinalM : sobra >= 2 * LibreDeDesvioM ? LibreDeDesvioM : Math.Max(AntesDelFinalM, sobra / 2));
                 }
                 double antesDe = via.Take(via.Count - 1).Sum(p => p.Tramo.LongitudM); if (!enganchar) hasta = FueraDeCruces(fin.Paso, hasta, libre < l ? libre - AntesDeVagonesM : l - AntesDelFinalM, salida.InicioM + largo - antesDe);
                 r.MetrosM = Math.Max(0, antesDe + hasta - salida.InicioM - largo);

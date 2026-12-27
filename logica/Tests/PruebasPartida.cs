@@ -8,7 +8,7 @@ namespace Trenes.Logica.Pruebas
     /// <summary>
     /// Un jugador automático para las playas 1 y 2, que solo usa las órdenes del jugador. Si él puede, el pedido se puede cumplir.
     /// Recibe los trenes en la vía 2, guarda los vagones en la 3, la 4 y la 5, y forma el pedido en la 1.
-    /// En la playa 2, los vagones vacíos los carga en la 6.
+    /// En la playa 2, los vagones vacíos los carga en la 6. En los mapas con túneles, espera a que lleguen los trenes y manda solas a sus locomotoras.
     /// </summary>
     sealed class Maniobrista
     {
@@ -22,10 +22,10 @@ namespace Trenes.Logica.Pruebas
         };
         public int Viajes, Recibidos, Cargados;
         readonly bool conCargaderos;
-        public Maniobrista(Partida partida) { p = partida; conCargaderos = p.Cargaderos.Any(); }
+        public Maniobrista(Partida partida) { p = partida; conCargaderos = p.Cargaderos.Any(); mangos.Add("mango"); if (Tuneles) for (var x = new Paso(t.Red.Tramos["mango"], Final("mango", true).X < Final("mango", false).X); ;) { var n = x.NodoFinal; if (n.Tipo != TipoNodo.Desvio) break; Rectas(); Assert.That(t.Red.Siguiente(x, out x, out _)); mangos.Add(x.Tramo.Id); } }
 
         void Aguja(string d, bool desviada) => Assert.That(t.PonerAguja(d, desviada), Is.True, $"aguja {d}");
-        void Agujas(string via) { if (conCargaderos && via == "v5") Aguja("d7", true); foreach (var (d, desv) in Rutas[via]) Aguja(d, desv); }
+        void Agujas(string via) { Rectas(); if (conCargaderos && via == "v5") Aguja("d7", true); foreach (var (d, desv) in Rutas[via]) Aguja(d, desv); }
         Corte Mio => t.CorteDe(t.Conducida);
         int Signo(int lado) => Mio.Camino[0].Directo != t.Conducida.Girado ? lado : -lado;
         void Mover(int lado, double metros) => t.Desplazar(Signo(lado) * metros);
@@ -34,7 +34,31 @@ namespace Trenes.Logica.Pruebas
         double Hasta(string via) => Mio.Ocupacion().Where(o => o.tramo.Id == via).Select(o => o.hasta).DefaultIfEmpty(0).Max();
         bool EnteroEn(string via) => Mio.Ocupacion().All(o => o.tramo.Id == via);
         void HastaCaberEn(string via, int lado) { for (int i = 0; i < 1000 && !EnteroEn(via); i++) Mover(lado, 1); Assert.That(EnteroEn(via), $"no llega a {via}: {Mio}"); }
-        void AlMango() { Mover(-1, 2000); Assert.That(EnteroEn("mango"), $"no cabe en el mango: {Mio}"); }
+        void AlMango() { Rectas(); Mover(-1, 2000); Assert.That(Mio.Ocupacion().All(o => mangos.Contains(o.tramo.Id)), $"no cabe en el mango: {Mio}"); }
+
+        // ---- con túneles
+
+        bool Tuneles => p.Trazado.Llegada != null;
+        // Las vías que quedan más allá del primer desvío de la playa. Si por ahí sale alguna línea, al final hay un trozo donde la de maniobras no estorba.
+        readonly HashSet<string> mangos = new HashSet<string>();
+        Nodo Final(string via, bool b) => new Paso(t.Red.Tramos[via], b).NodoFinal;
+        Nodo DesvioDe(string via) { return new[] { Final(via, true), Final(via, false) }.Single(n => n.Tipo == TipoNodo.Desvio); }
+        static bool EsDesviada(Nodo n, string via) => n.Desviada.Split('.')[0] == via;
+        IEnumerable<string> DeLinea => Tuneles ? new[] { "via_llegada", "via_salida" } : new string[0];
+        void Rectas() { foreach (string v in DeLinea) { var n = DesvioDe(v); Assert.That(EsDesviada(n, v)); if (n.ADesviada) Aguja(n.Id, false); } }
+        void HaciaLaSalida() { Rectas(); Aguja(DesvioDe("via_salida").Id, true); }
+        void Esperar(Func<bool> hasta, Conductor c) { for (int i = 0; i < 20000 && !hasta(); i++) { c.Mandar(p); p.Avanzar(0.1); } Assert.That(hasta(), c.Aviso ?? "no acaba"); Assert.That(c.AvisoMal, Is.False, c.Aviso); }
+        void Mandar(Vehiculo loco, string via, AlLlegar luego = AlLlegar.Parar) { var c = new Conductor { VelocidadKmh = 60 }; Assert.That(c.Enviar(p, loco, via, luego), Is.Null, $"{loco} a {via}"); Esperar(() => !t.Viajes.Any(), c); }
+        void Apartarse() { Assert.That(t.Conducir(p.Maniobras), Is.True); AlMango(); }
+        void SeVa() { var loco = t.Conducida; Assert.That(p.DarSalida(), Is.Empty); Assert.That(t.Conducida, Is.EqualTo(p.Maniobras)); Esperar(() => !t.Vehiculos.Contains(loco), new Conductor()); }
+        void MandarFuera(Vehiculo loco) { Apartarse(); Mandar(loco, "via_salida"); Assert.That(t.Conducir(loco), Is.True); SeVa(); }
+        // El tren llega solo hasta la playa. Luego se le manda a la vía 2, donde deja sus vagones, y su locomotora se aparta o se va.
+        void Llega(TrenEntrante tren)
+        {
+            Apartarse(); Assert.That(p.DarEntrada(tren.Numero), Is.Null); var loco = tren.Vehiculos[0]; Assert.That(t.Conducida, Is.EqualTo(loco)); Esperar(() => !t.Viajes.Any(), new Conductor());
+            if (tren.Vehiculos.Count > 1) { Mandar(loco, "v2", AlLlegar.Soltar); Assert.That(t.CorteDe(loco).Vehiculos.Count, Is.EqualTo(1)); }
+            if (Espera() != null) MandarFuera(loco); else Mandar(loco, "apartadero");
+        }
         // Avanza hasta que lo más adelantado que lleva queda a esos metros del extremo A de la vía.
         void Meter(string via, double hasta)
         {
@@ -50,20 +74,13 @@ namespace Trenes.Logica.Pruebas
         bool Puede(Vehiculo l) => Fisica.MasaMaxRemolcadaT(l.Locomotora, 15) >= GeneradorPedidos.MasaMaxT(p.Nivel);
         Vehiculo Espera() => En("apartadero").LastOrDefault();
 
-        void Despedir() { Assert.That(t.Conducir(Espera()), Is.True); Aguja("d6", true); Assert.That(p.DarSalida(), Is.Empty); }
+        void Despedir() { if (Tuneles) { MandarFuera(Espera()); return; } Assert.That(t.Conducir(Espera()), Is.True); Aguja("d6", true); Assert.That(p.DarSalida(), Is.Empty); }
 
         // La que acaba de dejar su tren sale por el mango y la vía 1 hasta el apartadero, o se va si ya hay otra.
         void Recibir(TrenEntrante tren)
         {
             Recibidos++;
-            Assert.That(p.DarEntrada(tren.Numero), Is.Null); var loco = t.Conducida; var vagones = tren.Vehiculos.Skip(1).ToList();
-            if (vagones.Count > 0)
-            {
-                Aguja("d6", false); Aguja("d5", true); HastaCaberEn("v2", -1); Soltar(loco, vagones[0]);
-                Aguja("d2", true); Aguja("d1", true); HastaCaberEn("mango", -1);
-                Agujas("v1"); Aguja("d5", false); HastaCaberEn("linea", 1);
-            }
-            if (Espera() != null) Assert.That(p.DarSalida(), Is.Empty); else { Aguja("d6", true); HastaCaberEn("apartadero", -1); }
+            var vagones = tren.Vehiculos.Skip(1).ToList(); if (Tuneles) Llega(tren); else { Assert.That(p.DarEntrada(tren.Numero), Is.Null); Aparcar(t.Conducida, vagones); }
             Assert.That(t.Conducir(p.Maniobras), Is.True);
             if (vagones.Count == 0) return;
             Agujas("v2"); while (En("v2").Count > 0 && !Llevo().Contains(vagones[vagones.Count - 1])) Coger("v2");
@@ -76,6 +93,17 @@ namespace Trenes.Logica.Pruebas
                 Agujas(via); if (En(via).Count > 0) Coger(via); else Meter(via, t.Red.Tramos[via].LongitudM - 5);
                 llevo = Llevo(); Soltar(llevo[n - 1], llevo[n]); AlMango();
             }
+        }
+
+        void Aparcar(Vehiculo loco, List<Vehiculo> vagones)
+        {
+            if (vagones.Count > 0)
+            {
+                Aguja("d6", false); Aguja("d5", true); HastaCaberEn("v2", -1); Soltar(loco, vagones[0]);
+                Aguja("d2", true); Aguja("d1", true); HastaCaberEn("mango", -1);
+                Agujas("v1"); Aguja("d5", false); HastaCaberEn("linea", 1);
+            }
+            if (Espera() != null) Assert.That(p.DarSalida(), Is.Empty); else { Aguja("d6", true); HastaCaberEn("apartadero", -1); }
         }
 
         bool SePuedeCargar(Vehiculo v, LineaPedido l) => v.Vacio && p.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo));
@@ -113,6 +141,7 @@ namespace Trenes.Logica.Pruebas
                 Assert.That(tren, Is.Not.Null, "faltan vagones y no espera ningún tren"); Recibir(tren);
             }
             var pedidos = p.Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l, l.Cantidad)).ToList();
+            if (Tuneles && p.Trazado.Salida.X < 0) pedidos.Reverse();     // la locomotora irá en la otra punta
             bool primero = true;
             foreach (var linea in pedidos)
             {
@@ -138,10 +167,14 @@ namespace Trenes.Logica.Pruebas
                     AlMango();
                 }
             }
-            // La locomotora de línea sale del apartadero y retrocede hasta el tren.
-            Assert.That(t.Conducir(Espera()), Is.True);
-            Aguja("d6", true); Aguja("d5", false); HastaCaberEn("linea", 1); Aguja("d6", false);
-            Acercarse(-1); Assert.That(Mio.Vehiculos.Count, Is.EqualTo(pedidos.Count + 1));
+            // La locomotora de línea sale del apartadero y retrocede hasta el tren. Si se van por la izquierda, antes le da la vuelta por la vía 2.
+            var suya = Espera(); if (Tuneles) Apartarse(); Assert.That(t.Conducir(suya), Is.True);
+            if (Tuneles && p.Trazado.Salida.X < 0)
+            {
+                Mandar(suya, "mango"); Agujas("v1"); Acercarse(1); Assert.That(Mio.Vehiculos.Count, Is.EqualTo(pedidos.Count + 1)); HaciaLaSalida(); SeVa(); return;
+            }
+            Aguja("d6", true); Aguja("d5", false); HastaCaberEn(Tuneles ? "mango2" : "linea", 1); Aguja("d6", false);
+            Acercarse(-1); Assert.That(Mio.Vehiculos.Count, Is.EqualTo(pedidos.Count + 1)); if (Tuneles) { HaciaLaSalida(); SeVa(); return; }
             Assert.That(p.DarSalida(), Is.Empty);
             Assert.That(t.Conducir(p.Maniobras), Is.True);
         }

@@ -30,7 +30,7 @@ namespace Trenes.Logica.Pruebas
                 for (int j = 0; j + 1 < r.Filas; j++) for (int i = 0; i + 1 < r.Columnas; i++) { double h = a[j * r.Columnas + i], dx = a[j * r.Columnas + i + 1] - h, dy = a[(j + 1) * r.Columnas + i] - h; peor = Math.Max(peor, Math.Sqrt(dx * dx + dy * dy) / Relieve.PasoM); }
                 Assert.That(peor * 1000, Is.LessThan(q.Milesimas * 1.03), $"{tamano} {s}");
                 foreach (var z in m.Zonas) { double alto = Altura(m, z); for (int x = z.X; x <= z.HastaX; x += 2) for (int f = z.Fila; f <= z.HastaFila; f += 3) Assert.That(q.Altura(x * C, f * F), Is.EqualTo(alto).Within(0.12), z.Nombre); }
-                foreach (var p in t.Piezas) Assert.That(q.Altura(p.X * C, p.Fila * F), Is.EqualTo(0), "la playa"); for (int x = 0; x < 6000; x += 50) Assert.That(q.Altura(t.Salida.X * C + x, 0), Is.EqualTo(0), "la línea general");
+                foreach (var p in t.DeLaPlaya()) Assert.That(q.Altura(p.X * C, p.Fila * F), Is.EqualTo(0), "la playa");
                 int mar = m.Mar(Cat); if (mar == 0) continue;
                 for (int x = t.Limites.XMin; x < t.Limites.XMax; x += 3) Assert.That(q.Altura(x * C, mar > 0 ? t.Limites.FilaMax * F : t.Limites.FilaMin * F), Is.EqualTo(0).Within(0.12), "la costa"); Assert.That(a.Min(), Is.GreaterThan(-0.12), "nada por debajo del mar");
             }
@@ -42,7 +42,7 @@ namespace Trenes.Logica.Pruebas
             var altas = new List<double>(); var otras = new List<double>(); var diferencias = new List<double>();
             for (ulong s = 1; s <= 24; s++)
             {
-                var poco = Mapa(s, "grande", 20).mundo; var (m, _) = Mapa(s, "grande", 70); var mucho = Mapa(s, "grande", 100).mundo; Assert.That(Mapa(s, "grande", 0).mundo.Relieve, Is.Null);
+                var poco = Mapa(s, "grande", 20).mundo; var (m, _) = Mapa(s, "grande", 70); var mucho = Mapa(s, "grande", 100).mundo; Assert.That(Mapa(s, "grande", 0).mundo.Relieve.Cuestas, Is.Null);
                 Assert.That(new[] { poco, m, mucho }.Select(x => x.Relieve.Cuestas.Milesimas), Is.Ordered); Assert.That(mucho.Relieve.Cuestas.Alturas().Alturas.Max(), Is.GreaterThan(poco.Relieve.Cuestas.Alturas().Alturas.Max()));
                 foreach (var z in m.Zonas.Where(z => !Cat.Mundo.Zona(z.Tipo).Costa)) (Cat.Mundo.Zona(z.Tipo).Alta ? altas : otras).Add(Altura(m, z)); diferencias.Add(m.Zonas.Max(z => Altura(m, z)) - m.Zonas.Min(z => Altura(m, z)));
             }
