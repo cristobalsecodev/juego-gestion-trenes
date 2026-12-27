@@ -110,7 +110,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void El_que_lleva_el_jugador_espera_a_tiempo_antes_de_una_via_reservada()
         {
-            var (p, ida, _, _) = Mundo_con_rectas(); int x = ida.Piezas[215].X, fila = ida.Piezas[0].Fila; var t = Bien(p.Trazado.Tender(x, fila, x - 60, fila + 8, true)); Assert.That(p.Construir(Bien(t.Renombrar(new Pieza(x - 55, fila + 8, 0), "Lado"))), Is.Null); var red = p.Patio.Red.Tramos.Values;
+            var (p, ida, _, _) = Mundo_con_rectas(); int x = ida.Piezas[ida.Piezas.Count * 7 / 10].X, fila = ida.Piezas[0].Fila; var t = Bien(p.Trazado.Tender(x, fila, x - 60, fila + 8, true)); Assert.That(p.Construir(Bien(t.Renombrar(new Pieza(x - 55, fila + 8, 0), "Lado"))), Is.Null); var red = p.Patio.Red.Tramos.Values;
             var antes = red.Single(v => v.Nombre == "Ida"); var despues = p.Patio.Red.Definicion.Tramos.Single(v => v.Piezas.Contains(new Pieza(x + 30, fila, 0))); var lado = red.Single(v => v.Nombre == "Lado"); if (despues.Nombre == null) Assert.Fail("sin nombre");
             Assert.That(antes.Rectas.Concat(despues.Rectas).Sum(r => r.hasta - r.desde), Is.EqualTo(antes.LongitudM + despues.LongitudM - 20.25).Within(0.1), "un desvío no corta la recta"); Assert.That(lado.Rectas, Is.Empty);
             var ave = Tren("ave_103"); p.Patio.Colocar(ave, antes.Id, 30); var otro = Datos.Loco("O", "renfe_303", false); p.Patio.Colocar(new[] { otro, Datos.Vagon("a"), Datos.Vagon("b") }, lado.Id, 5); var c = new Conductor { VelocidadKmh = 5 };
@@ -121,7 +121,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Si_se_cambia_la_aguja_delante_de_un_tren_que_corre_frena_de_apuro()
         {
-            var (p, ida, _, _) = Mundo_con_rectas(); int x = ida.Piezas[215].X, fila = ida.Piezas[0].Fila; Assert.That(p.Construir(Bien(p.Trazado.Tender(x, fila, x + 60, fila + 8, true))), Is.Null); var n = p.Patio.Red.Nodos.Values.Single(o => o.X == x && o.Fila == fila);
+            var (p, ida, _, _) = Mundo_con_rectas(); int x = ida.Piezas[ida.Piezas.Count * 7 / 10].X, fila = ida.Piezas[0].Fila; Assert.That(p.Construir(Bien(p.Trazado.Tender(x, fila, x + 60, fila + 8, true))), Is.Null); var n = p.Patio.Red.Nodos.Values.Single(o => o.X == x && o.Fila == fila);
             var ave = Tren("ave_103"); p.Patio.Colocar(ave, p.Patio.Red.Tramos.Values.Single(v => v.Nombre == "Ida").Id, 30); p.Patio.Conducir(ave[0]); var c = new Conductor { VelocidadKmh = 160, Hacia = 1, Ayuda = false }; double antes = 0; bool cambiada = false;
             for (int i = 0; i < 6000 && !(cambiada && Va(p, ave[0]) == 0); i++)
             {

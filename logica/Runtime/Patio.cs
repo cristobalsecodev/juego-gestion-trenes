@@ -183,12 +183,12 @@ namespace Trenes.Logica
                 {
                     if (m.VelocidadMs == 0 && m.Regulador == 0) continue;
                     var c = CorteDe(m.Locomotora); if (c == quieto) continue;
-                    double dt = Math.Min(t, paso), masa = c.MasaT, v = m.VelocidadMs; var l = m.Locomotora.Locomotora;
-                    double empuje = m.Regulador * Fisica.EsfuerzoN(l, v);
+                    double dt = Math.Min(t, paso), masa = c.MasaT, v = m.VelocidadMs; var tiran = Tiran(m.Locomotora, c);
+                    double empuje = m.Regulador * tiran.Sum(l => Fisica.EsfuerzoN(l.Locomotora, v));
                     double resistencia = masa * (v > 0 ? Fisica.ResistenciaRodarNt : Fisica.ResistenciaArranqueNt) + m.Freno * Fisica.FrenadaMax * masa * 1000;
                     double sube = EnCuesta(m, (empuje - resistencia) / (masa * 1000), v);
                     if (EchanArena && m.Freno == 0 && m.Regulador > 0.5 && v < Depositos.HastaMs && sube < Depositos.LeCuestaMs2 && m.Locomotora.Depositos[Depositos.Arena] > 0)
-                    { sube = EnCuesta(m, (m.Regulador * Fisica.EsfuerzoN(l, v, true) - resistencia) / (masa * 1000), v); m.ArenaS += dt; }
+                    { sube = EnCuesta(m, (m.Regulador * tiran.Sum(l => Fisica.EsfuerzoN(l.Locomotora, v, l.Depositos[Depositos.Arena] > 0)) - resistencia) / (masa * 1000), v); m.ArenaS += dt; }
                     if (m.Locomotora.Agotada && v > Depositos.AgotadaKmh / 3.6) sube = Math.Min(sube, 0);
                     double tope = Math.Max(Tope(m, Fisica.FrenadaMax, v + 0.1), v - Fisica.FrenadaDeApuro * dt);
                     m.VelocidadMs = Math.Max(0, Math.Min(tope, v + sube * dt));
@@ -196,6 +196,9 @@ namespace Trenes.Logica
                 }
             return eventos;
         }
+
+        /// <summary>Las que hacen fuerza en un tren: la que se conduce y, si es de línea, las demás de línea que lleve. La de maniobras solo arrastra.</summary>
+        internal static List<Vehiculo> Tiran(Vehiculo conducida, Corte tren) => tren.lista.Where(v => v == conducida || !conducida.DeManiobras && v.EsLocomotora && !v.DeManiobras && !v.Agotada).ToList();
 
         // Lo que cambia la velocidad con la cuesta, sabiendo lo que cambiaría en llano. Al frenar, los frenos de todo el tren ya cuentan con ella: se para
         // en los mismos metros. Y subiendo, un tren que arranca en llano no se queda nunca parado: como poco, coge poco a poco la velocidad mínima.

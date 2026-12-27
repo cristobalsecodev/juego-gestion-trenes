@@ -2,9 +2,9 @@
 	"celdas": 44, "filas": 66,
 	"lugares": ["Valdehierro", "Robledal", "Peñalba", "Fuentelarga", "Montejo", "Arroyohondo", "Castrillo", "Navalcorta", "Villarquemada", "Torremocha", "Salinas", "Encinar", "Matagrande", "Cerrillo", "Valdeluz", "Pozohondo", "Riofrío", "Campillo", "Hontanar", "Quintanar", "Piedrahíta", "Almendral", "Ribera", "Olmedilla"],
 	"tamanos": [
-		{"id": "pequeno", "nombre": "Pequeño", "celdas": 192, "filas": 244, "zonas": 3, "pueblos": 1},
-		{"id": "mediano", "nombre": "Mediano", "celdas": 266, "filas": 356, "zonas": 6, "pueblos": 2},
-		{"id": "grande", "nombre": "Grande", "celdas": 356, "filas": 488, "zonas": 9, "pueblos": 3}
+		{"id": "pequeno", "nombre": "Pequeño", "celdas": 320, "filas": 480, "zonas": 14, "pueblos": 1},
+		{"id": "mediano", "nombre": "Mediano", "celdas": 400, "filas": 600, "zonas": 15, "pueblos": 2},
+		{"id": "grande", "nombre": "Grande", "celdas": 480, "filas": 720, "zonas": 16, "pueblos": 3}
 	],
 	"zonas": [
 		{"id": "monte", "nombre": "Monte maderero", "rotulo": "Monte de {0}", "alta": true, "mercancias": ["madera"],

@@ -36,6 +36,8 @@ namespace Trenes.Logica
         public List<LineaPedido> Lineas = new List<LineaPedido>();
         /// <summary>La rampa más dura del camino. Decide cuánto puede llevar cada locomotora.</summary>
         public double RampaMilesimas;
+        /// <summary>Uno de los largos, que suelen necesitar dos locomotoras: ver <see cref="GeneradorPedidos.DeLosGrandes"/>.</summary>
+        public bool Grande;
 
         /// <summary>Se hace con coches, y no con vagones.</summary>
         public bool DeViajeros => Lineas.Any(l => l.Coche != null);
@@ -141,6 +143,58 @@ namespace Trenes.Logica
             for (int i = 0; i < grupos.Count; i++)
                 if (cuantos[i] > 0) pedido.Lineas.Add(new LineaPedido { Mercancia = grupos[i][0].Mercancia, Subtipo = grupos[i][0].Subtipo, Cantidad = cuantos[i] });
             return pedido;
+        }
+
+        // ---- trenes grandes
+
+        /// <summary>El primero grande es el octavo pedido, y luego lo es uno de cada seis. Nunca coincide con uno de viajeros.</summary>
+        const int PrimerGrande = 8, CadaCuantosGrandes = 6;
+        /// <summary>Lo más que mide un tren en Europa, con sus locomotoras, y lo menos que mide uno de estos si se hace con los vagones más largos.</summary>
+        public const double LargoMaxM = 750, GrandeMinM = 550;
+        /// <summary>Lo más que pesan sus vagones. Con eso pueden siempre dos locomotoras de las que llegan entonces.</summary>
+        public const double MasaGrandeMaxT = 2400;
+        /// <summary>El sitio que se deja para ellas. Caben dos cualesquiera.</summary>
+        const double DosLocomotorasM = 73;
+        /// <summary>Lo menos que lleva de cada mercancía, y la rampa más suave de su camino: con una más suave le bastaría casi siempre una locomotora.</summary>
+        const int GrupoMinimo = 4, RampaDeGrande = 12;
+
+        public static bool TocaGrande(int numero) => numero >= PrimerGrande && (numero - PrimerGrande) % CadaCuantosGrandes == 0;
+
+        /// <summary>Los vagones en los que viene una mercancía cuando se pide a lo grande: los más largos de los que la llevan.</summary>
+        internal static List<FichaVagon> LosLargos(Catalogo cat, string mercancia) { var v = DeLinea(cat, mercancia); double max = v.Max(x => x.LongitudM); return v.Where(x => x.LongitudM >= 0.9 * max).ToList(); }
+        static List<FichaVagon> DeLinea(Catalogo cat, string mercancia) => cat.Vagones.Values.Where(v => !v.SoloAPeticion && v.Mercancias.Contains(mercancia)).ToList();
+
+        /// <summary>Lo que medirá y pesará como mucho, sin las locomotoras, con cualquiera de los vagones que valen.</summary>
+        public static (double largoM, double masaT) Medidas(Pedido p, Catalogo cat) => (p.Lineas.Sum(l => l.Cantidad * Medidas(cat, l.Mercancia).largo), p.Lineas.Sum(l => l.Cantidad * Medidas(cat, l.Mercancia).masa));
+        static (double largo, double masa) Medidas(Catalogo cat, string mercancia) { var v = DeLinea(cat, mercancia); return (v.Max(x => x.LongitudM), v.Max(x => x.TaraT + x.CargaMaxT)); }
+
+        /// <summary>
+        /// Un tren largo de verdad, que se tiene que poder formar en una vía de «largoMaxM». Lleva pocas mercancías y muchos vagones de cada una. No mira los
+        /// que hay: los que falten llegan después. Null si en esa vía no cabe ninguno, o si ninguno «vale».
+        /// </summary>
+        public static Pedido DeLosGrandes(int numero, int nivel, Catalogo cat, double largoMaxM, Azar azar, IReadOnlyList<string> mejor = null, IEnumerable<Vehiculo> hay = null, Func<Pedido, bool> vale = null)
+        {
+            int cabe = (int)Math.Min(LargoMaxM, largoMaxM); if (cabe < GrandeMinM) return null; var n = Datos(nivel);
+            var todas = cat.Vagones.Values.Where(v => !v.SoloAPeticion).SelectMany(v => v.Mercancias).Distinct().ToList(); const int intentos = 200;
+            for (int i = 0; i < intentos; i++)
+            {
+                // Con las mercancías que pesan mucho no se llega al largo: entonces se prueba con otras. Las de «mejor» van por delante, en su orden, casi siempre.
+                azar.Barajar(todas); var elegidas = (mejor != null && i % 4 != 3 ? mejor.Where(todas.Contains).Concat(todas.Where(m => !mejor.Contains(m))) : todas).Take(azar.Entre(1, Math.Max(1, n.grupos - 1))).ToList();
+                var mide = elegidas.Select(m => Medidas(cat, m)).ToList(); var cuantos = elegidas.Select(_ => GrupoMinimo).ToArray(); double quiero = azar.Entre((int)GrandeMinM, cabe) - DosLocomotorasM;
+                // Del que más haya, si hay varias clases.
+                string Subtipo(string m) => (hay?.Where(v => v.Mercancia == m && v.Subtipo != null).GroupBy(v => v.Subtipo).OrderByDescending(g => g.Count()).Select(g => g.Key) ?? new string[0]).FirstOrDefault(s => LosLargos(cat, m).Any(f => Cargador.Elegir(f, m, s, cat, azar) != null)) ?? Cargador.Elegir(azar.Elegir(LosLargos(cat, m)), m, null, cat, azar)?.Subtipo;
+                double Suma(Func<(double largo, double masa), double> que) => cuantos.Select((c, k) => c * que(mide[k])).Sum(); double Largo() => Suma(x => x.largo);
+                while (Largo() < quiero)
+                {
+                    var caben = Enumerable.Range(0, cuantos.Length).Where(k => Largo() + mide[k].largo <= cabe - DosLocomotorasM && Suma(x => x.masa) + mide[k].masa <= MasaGrandeMaxT).ToList();
+                    if (caben.Count == 0) break; cuantos[azar.Elegir(caben)]++;
+                }
+                if (Largo() < GrandeMinM - DosLocomotorasM || Suma(x => x.masa) > MasaGrandeMaxT) continue;
+                var pedido = new Pedido { Numero = numero, Destino = azar.Elegir(Destinos), Orden = elegidas.Count == 1 ? OrdenPedido.Libre : n.orden, RampaMilesimas = azar.Entre(RampaDeGrande, (int)RampaMaxima), Grande = true };
+                for (int k = 0; k < elegidas.Count; k++) pedido.Lineas.Add(new LineaPedido { Mercancia = elegidas[k], Subtipo = Subtipo(elegidas[k]), Cantidad = cuantos[k] });
+                if (vale == null || vale(pedido)) return pedido;
+            }
+            return null;
         }
 
         // ---- trenes de viajeros

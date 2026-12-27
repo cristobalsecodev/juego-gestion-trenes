@@ -366,6 +366,8 @@ namespace Trenes.Prototipo
             var con = c.Resultado ?? t; return Json.Escribir(new { error, lineas = c.Piezas.Select(Linea), hilo = c.Resultado != null && c.Piezas.Any(c.Resultado.Electrificada), tunel = Math.Round(t.MetrosDeTunel(c.Piezas)), puente = Math.Round(t.Puentes(c.Piezas).Sum(x => x.hasta - x.desde)), largo = c.Piezas.Sum(p => p.LargoM), perfil = con.Perfil(c.Piezas), altos = c.Piezas.Count == 1 ? Altos(con, c.Piezas[0]) : null, pasa = c.Piezas.SelectMany(p => Pasos(con, p)).Count() });
         }
         /// <summary>Lo que se levanta del suelo una pieza, a trozos iguales de unos 8 metros. Null si va por él.</summary>
+        /// <summary>Lo que medirá y pesará más o menos un pedido grande, sin las locomotoras, y en qué vía cabe entero, si hay alguna.</summary>
+        static object Grande(Pedido p) { var (largo, masa) = GeneradorPedidos.Medidas(p, catalogo); return new { largo = Math.Round(largo / 50) * 50, masa = Math.Round(masa / 100) * 100, donde = partida.Patio.Red.Definicion.Tramos.FirstOrDefault(t => t.Id == "larga" && t.LongitudM > GeneradorPedidos.LargoMaxM)?.Nombre }; }
         static double[] Altos(Trazado t, Pieza p) { if (t.Nivel(p) == 0) return null; int n = (int)Math.Ceiling(p.LargoM / 8); var h = Enumerable.Range(0, n + 1).Select(i => Math.Round(t.AltoSobreElSuelo(p, p.LargoM * i / n), 2)).ToArray(); return h.All(x => x == 0) ? null : h; }
         /// <summary>Dónde pasa una curva por encima de otras vías, o de sí misma: X, Y del plano y a qué altura.</summary>
         static IEnumerable<double[]> Pasos(Trazado t, Pieza p) => t.Nivel(p) == 0 ? new double[0][] : Alzado.Cruces(p, t.Piezas.Where(z => t.Nivel(z) < t.Nivel(p))).Select(x => x.donde).Concat(Alzado.Bucles(p).Select(q => t.AltoSobreElSuelo(p, q.a) > t.AltoSobreElSuelo(p, q.b) ? q.a : q.b))
@@ -515,7 +517,7 @@ namespace Trenes.Prototipo
                 caben = partida.Esperan.Count(t => !t.DeViajeros) < Partida.EsperaMaxima, caben_viajeros = partida.Esperan.Count(t => t.DeViajeros) < Partida.EsperaMaxima,
                 pedido = new
                 {
-                    numero = p.Numero, destino = p.Destino, orden = p.Orden.ToString(), viajeros = p.DeViajeros,
+                    numero = p.Numero, destino = p.Destino, orden = p.Orden.ToString(), viajeros = p.DeViajeros, grande = p.Grande ? Grande(p) : null,
                     lineas = p.Lineas.Select(l => new { mercancia = l.Coche ?? l.Mercancia, subtipo = l.Subtipo, nombre = l.De(catalogo), cantidad = l.Cantidad, hay = tren?.Vehiculos.Count(l.Vale) ?? 0, playa = libres.Count(l.Vale), vacios = l.Cantidad <= libres.Count(l.Vale) ? 0 : libres.Concat(partida.Esperan.SelectMany(t => t.Vehiculos)).Count(v => v.Vacio && partida.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo))), llenos = partida.Esperan.SelectMany(t => t.Vehiculos).Count(l.Vale) }),
                 },
                 sobran = tren == null ? 0 : tren.Vehiculos.Count(v => !v.EsLocomotora && (p.DeViajeros || !v.EsCoche) && Sirve(v) == 0),

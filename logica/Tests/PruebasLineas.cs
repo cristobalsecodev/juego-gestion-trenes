@@ -93,6 +93,29 @@ namespace Trenes.Logica.Pruebas
             Pasar(p, c, 600, () => !p.Patio.Viajes.Any()); Assert.That(p.Patio.CorteDe(loco).Ocupacion().Single().tramo, Is.Not.EqualTo(p.TunelDeLlegada), c.Aviso);
         }
 
+        // ---- la vía larga
+
+        /// <summary>En todos los mapas y con cualquier pareja de esquinas cabe un tren de 750 m sin pisar ninguna aguja, y las locomotoras pueden pasar de una punta a la otra.</summary>
+        [Test]
+        public void En_la_via_larga_cabe_entero_un_tren_de_750_metros([Values("pequeno", "mediano", "grande")] string tamano, [Values("patio_1", "patio_2", "patio_linea")] string playa)
+        {
+            var esquinas = new HashSet<string>(); var maq = Cat.Locomotoras["renfe_333"]; var ficha = Cat.Vagones.Values.Where(v => v.Mercancias.Contains("carbon") && !v.SoloAPeticion).OrderByDescending(v => v.LongitudM).First();
+            for (ulong s = 1; s <= 14; s++)
+            {
+                var pat = Trazado.DesdeJson(System.IO.File.ReadAllText(System.IO.Path.Combine(Datos.Carpeta, "patios", playa + ".json")), Cat.Construcciones); var (m, t) = Mundo.Inventar(Cat, pat, new[] { "monte", "mina" }, tamano, s, 40, true);
+                string donde = t.Donde(t.Llegada) + " / " + t.Donde(t.Salida); if (!esquinas.Add(donde)) continue; var p = Partida.Nueva(Cat, t, s, mundo: m); var via = Via(p, "larga"); Assert.That(via.Electrificado); Assert.That(p.Patio.Red.Definicion.Tramos.Any(x => x.Nombre == "Vía 7"), Is.False);
+                var tren = new List<Vehiculo>(); while (tren.Sum(v => v.LongitudM) + ficha.LongitudM <= 750) tren.Add(Vehiculo.Nuevo("c" + tren.Count, ficha, "carbon", null, 40, new string[0])); double largo = tren.Sum(v => v.LongitudM); Assert.That(largo, Is.GreaterThan(730));
+                p.Patio.Colocar(tren, "larga", (via.LongitudM - largo) / 2); foreach (var n in p.Patio.Red.Definicion.Nodos.Where(n => n.Tipo == TipoNodo.Desvio)) foreach (bool d in new[] { true, false }) Assert.That(p.Patio.PonerAguja(n.Id, d), Is.True, $"{donde}: {n.Id}");
+                p.Patio.Quitar(p.Patio.CorteDe(p.Maniobras)); var c = new Conductor(); var l = Vehiculo.Nueva("L", maq, false); p.Patio.Colocar(new[] { l }, "v1", 100); int lados = 0; foreach (string otra in new[] { "mango", "mango2" })
+                {
+                    Assert.That(c.Enviar(p, l, otra, AlLlegar.Parar), Is.Null, donde); Pasar(p, c, 300, () => !p.Patio.Viajes.Any()); Assert.That(c.Enviar(p, l, "larga", AlLlegar.Enganchar), Is.Null, $"{donde}, desde {otra}"); Pasar(p, c, 600, () => !p.Patio.Viajes.Any());
+                    var v = p.Patio.CorteDe(l).Vehiculos; Assert.That(v.Count, Is.EqualTo(tren.Count + 1), c.Aviso); lados += v[1] == tren[0] || v[v.Count - 2] == tren[0] ? 1 : 2; Assert.That(p.Patio.Desenganchar(v[0] == l ? v[0] : v[v.Count - 2], v[0] == l ? v[1] : v[v.Count - 1]), Is.True);
+                }
+                Assert.That(lados, Is.EqualTo(3), $"{donde}: por los dos lados");
+            }
+            Assert.That(esquinas.Count, Is.GreaterThan(5));
+        }
+
         // ---- los trenes
 
         /// <summary>Nadie lo ve aparecer: está ya dentro del túnel. Sale solo y se para antes del primer desvío, entero en la vía de llegada.</summary>

@@ -25,6 +25,8 @@ namespace Trenes.Logica
         const int VersionGuardado = 3;
         /// <summary>Parte de las vías que se llena sola de vagones. El resto hace falta para maniobrar. El jugador puede pedir más trenes.</summary>
         const double Ocupacion = 0.3;
+        /// <summary>Con un pedido grande, la parte de ese sitio que pueden ocupar los vagones que no le sirven. Si hay más, toca uno normal: no cabría todo.</summary>
+        const double SobraConGrande = 0.6;
         /// <summary>Mercancías distintas entre las que se elige al traer vagones. Con pocas, hay varios vagones de cada una.</summary>
         const int Surtido = 6;
         const int PedidosPorNivel = 2;
@@ -163,7 +165,7 @@ namespace Trenes.Logica
         }
 
         /// <summary>El jugador quiere más vagones, o más coches si el pedido es de viajeros. Falso si ya esperan demasiados trenes.</summary>
-        public bool PedirTren() { if (ParaPedidos >= EsperaMaxima) return false; if (Pedido.DeViajeros) LleganCoches(Pedido.Lineas.Select(l => l.Coche), CochesDeMas); else LlegaTren(); return true; }
+        public bool PedirTren() { if (ParaPedidos >= EsperaMaxima) return false; if (Pedido.DeViajeros) LleganCoches(Pedido.Lineas.Select(l => l.Coche), CochesDeMas); else if (!Pedido.Grande || !LleganParaElGrande()) LlegaTren(); return true; }
 
         /// <summary>
         /// Se va el tren que se conduce. Si es el del pedido y está bien, cuenta y llega el siguiente pedido. Una locomotora
@@ -227,13 +229,14 @@ namespace Trenes.Logica
             var sueltos = Todos.Where(v => v.EsCoche && !suyas.Contains(v)).ToList(); var coches = sueltos.Where(v => !v.EsRama).ToList();
             if (Pedido == null)
             {
-                double largo = Math.Min(300, Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t)).Select(t => t.LongitudM).DefaultIfEmpty(0).Max() - 20); int numero = PedidosCumplidos + 1;
+                double cabe = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t)).Select(t => t.LongitudM).DefaultIfEmpty(0).Max() - 20, largo = Math.Min(300, cabe); int numero = PedidosCumplidos + 1;
                 if (TocanViajeros(numero))
                 {
                     // Que no sea igual que uno de los trenes de viajeros que se pueden pedir: vendría hecho.
                     int veces = 0; do Pedido = GeneradorPedidos.DeViajeros(numero, Nivel, Catalogo.Coches.Values.Max(c => c.LongitudM), largo, azar); while (VieneHecho(Pedido) && ++veces < 50);
                     var faltan = Pedido.Lineas.SelectMany(l => Enumerable.Repeat(l.Coche, Math.Max(0, l.Cantidad - coches.Count(l.Vale)))).ToList(); if (faltan.Count > 0) LleganCoches(faltan, CochesDeMas - (coches.Count + faltan.Count - Pedido.Lineas.Sum(l => l.Cantidad)));
                 }
+                else if (GeneradorPedidos.TocaGrande(numero) && GeneradorPedidos.DeLosGrandes(numero, Nivel, Catalogo, cabe, azar, LasQueSobran(), Disponibles, x => Disponibles.Where(v => !x.Lineas.Any(l => l.Vale(v))).Sum(v => v.LongitudM) <= sitio * SobraConGrande) is Pedido grande) { Pedido = grande; LleganParaElGrande(); }
                 else
                 {
                     while (ParaPedidos < quiero && SinServicio.Concat(sueltos).Sum(v => v.LongitudM) < sitio || Disponibles.Count() < GeneradorPedidos.VagonesMax(Nivel) || !GeneradorPedidos.Alcanza(Nivel, ComoSiCargados())) LlegaTren();
@@ -241,8 +244,10 @@ namespace Trenes.Logica
                 }
                 GolpesEnEstePedido = 0; RevisionesFallidas = 0;
             }
-            // Siempre tiene que haber una locomotora que pueda con el pedido.
-            if (!Todos.Any(v => v.EsLocomotora && !v.Locomotora.EsUnidad && !v.DeManiobras && !suyas.Contains(v) && Puede(v.Locomotora))) esperan.Add(new TrenEntrante { Numero = siguienteTren++, Vehiculos = { NuevaLocomotora() } });
+            // Siempre tiene que haber una locomotora que pueda con el pedido. Con uno grande, entre dos.
+            var deLinea = Todos.Where(v => v.EsLocomotora && !v.Locomotora.EsUnidad && !v.DeManiobras && !suyas.Contains(v)).Select(v => v.Locomotora).ToList();
+            if (Pedido.Grande) for (int i = 0; i < 2 && deLinea.Select(Arrastra).OrderByDescending(t => t).Take(2).Sum() < GeneradorPedidos.Medidas(Pedido, Catalogo).masaT; i++) { var otra = NuevaLocomotora(); deLinea.Add(otra.Locomotora); esperan.Add(new TrenEntrante { Numero = siguienteTren++, Vehiculos = { otra } }); }
+            else if (!deLinea.Any(Puede)) esperan.Add(new TrenEntrante { Numero = siguienteTren++, Vehiculos = { NuevaLocomotora() } });
         }
 
         bool VieneHecho(Pedido p) => p.Orden == OrdenPedido.Libre && Catalogo.TrenesViajeros.Any(t => t.Coches.Count == p.Lineas.Sum(l => l.Cantidad) && p.Lineas.All(l => t.Coches.Count(c => Catalogo.Remolque(c).TipoDeCoche == l.Coche) == l.Cantidad));
@@ -261,17 +266,48 @@ namespace Trenes.Logica
             azar.Barajar(vienen); tren.Vehiculos.AddRange(vienen); esperan.Add(tren);
         }
 
-        bool Puede(FichaLocomotora l) => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima) >= GeneradorPedidos.MasaMaxT(Nivel);
+        // Las mercancías de los vagones que ya hay, primero las que más ocupan, y luego las de las zonas: un pedido grande se lleva lo que ha ido sobrando, y así cabe el resto.
+        List<string> LasQueSobran() => Disponibles.Where(v => v.Mercancia != null).GroupBy(v => (v.Mercancia, v.Subtipo)).OrderByDescending(g => g.Sum(v => v.LongitudM)).Select(g => g.Key.Mercancia).Concat(DeLasZonas()).Distinct().ToList();
 
-        // Llegan mirando a la playa.
-        Vehiculo NuevaLocomotora() => Vehiculo.Nueva(NuevoId(), azar.Elegir(Catalogo.Locomotoras.Values.Where(Puede).ToList()), false, true);
+        // Los vagones que faltan para un pedido grande, repartidos en trenes. Los de cada mercancía vienen seguidos y en el orden del pedido, para que no haya que guardar
+        // tantos mientras se forma. En la mitad de los trenes hay uno que no se ha pedido. Falso si no falta ninguno.
+        bool LleganParaElGrande()
+        {
+            var vienen = new List<Vehiculo>();
+            foreach (var l in Pedido.Lineas)
+                for (int i = l.Cantidad - Disponibles.Count(l.Vale); i > 0; i--)
+                {
+                    var (ficha, lleva) = azar.Elegir(GeneradorPedidos.LosLargos(Catalogo, l.Mercancia).Select(f => (f, lleva: Cargador.Elegir(f, l.Mercancia, l.Subtipo, Catalogo, azar))).Where(x => x.lleva != null).ToList());
+                    vienen.Add(Vehiculo.Nuevo(NuevoId(), ficha, lleva.Mercancia, lleva.Subtipo, lleva.MasaT, lleva.Cargas, azar.Entre(0, 1) == 1));
+                }
+            if (vienen.Count == 0) return false; var otras = DeLinea.SelectMany(v => v.Mercancias).Distinct().Where(m => Pedido.Lineas.All(l => l.Mercancia != m)).ToList();
+            for (int i = 0; i < vienen.Count;)
+            {
+                Vehiculo suelto = null; bool conOtro = azar.Entre(0, 1) == 0; while (conOtro && suelto == null) { string m = azar.Elegir(otras); suelto = Cargador.Cargar(NuevoId(), azar.Elegir(DeLinea.Where(v => v.Mercancias.Contains(m)).ToList()), m, Catalogo, azar); }
+                var tren = new TrenEntrante { Numero = siguienteTren++, Vehiculos = { NuevaLocomotora() } }; double largo = tren.LongitudM + (suelto?.LongitudM ?? 0); int desde = i;
+                while (i < vienen.Count && (i == desde || largo + vienen[i].LongitudM <= TrenMaximoM)) { tren.Vehiculos.Add(vienen[i]); largo += vienen[i++].LongitudM; }
+                if (conOtro) tren.Vehiculos.Insert(azar.Entre(1, tren.Vehiculos.Count), suelto); esperan.Add(tren);
+            }
+            return true;
+        }
+
+        static double Arrastra(FichaLocomotora l) => Fisica.MasaMaxRemolcadaT(l, GeneradorPedidos.RampaMaxima);
+        // Las que llegan pueden solas con el pedido o, si es de los grandes, con la mitad.
+        bool Puede(FichaLocomotora l) => Arrastra(l) >= (Pedido?.Grande == true ? Math.Max(GeneradorPedidos.MasaMaxT(Nivel), GeneradorPedidos.Medidas(Pedido, Catalogo).masaT / 2) : GeneradorPedidos.MasaMaxT(Nivel));
+
+        // Llegan mirando a la playa. Para un pedido grande vienen, si las hay, de las que no pueden solas con él ni aunque pese algo menos de lo previsto: así suele haber que poner dos.
+        Vehiculo NuevaLocomotora()
+        {
+            var pueden = Catalogo.Locomotoras.Values.Where(Puede).ToList(); if (Pedido?.Grande == true) { double masa = GeneradorPedidos.Medidas(Pedido, Catalogo).masaT; var justas = pueden.Where(l => Fisica.MasaMaxRemolcadaT(l, Pedido.RampaMilesimas) < 0.8 * masa).ToList(); if (justas.Count > 0) pueden = justas; }
+            return Vehiculo.Nueva(NuevoId(), azar.Elegir(pueden), false, true);
+        }
 
         double SitioParaVagones()
         {
-            // Sin contar la línea, las curvas, las vías de los edificios que cargan, las de las estaciones ni las dos más largas, que hacen falta para moverse y para formar el tren.
+            // Sin contar la línea, las curvas, las vías de los edificios que cargan, las de las estaciones ni las dos más largas, que hacen falta para moverse y para formar el tren. La vía larga, si la hay, tampoco: es para los trenes grandes.
             var conEdificio = new HashSet<Tramo>(Cargaderos.SelectMany(o => Patio.Red.Definicion.Tramos.Where(t => Corte.MetrosHasta(new[] { new Paso(t, true) }, 0, o.X, o.Fila).HasValue)).Concat(Estaciones.Where(e => e.Sirve).Select(e => e.Via)));
-            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t) && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).Skip(2);
-            return vias.Sum() * Ocupacion;
+            var vias = Patio.Red.Definicion.Tramos.Where(t => t != Linea && !EsTunel(t) && t.Piezas[0].Curva == null && !conEdificio.Contains(t)).Select(t => t.LongitudM).OrderByDescending(l => l).ToList();
+            return vias.Skip(vias.Count > 0 && vias[0] >= GeneradorPedidos.LargoMaxM ? 3 : 2).Sum() * Ocupacion;
         }
 
         List<string> DeLasZonas() => Mundo == null ? new List<string>() : Mundo.Zonas.SelectMany(z => Catalogo.Mundo.Zona(z.Tipo).Mercancias).ToList();
@@ -382,7 +418,7 @@ namespace Trenes.Logica
         /// <summary>Sigue una partida guardada. Un tren que estuviera en marcha queda parado, y los que iban solos vuelven a salir.</summary>
         public static Partida Cargar(Catalogo cat, string json)
         {
-            var g = Json.Leer<Guardado>(json);
+            var g = Json.Leer<Guardado>(json); foreach (var b in g.Mundo?.Relieve?.Bocas ?? new List<Boca>()) b.LargoM = Trazado.LargoDeTunelM;
             if (g.Version != VersionGuardado) throw new NotSupportedException($"Partida guardada con la versión {g.Version}");
             var p = new Partida(cat, Trazado.DesdeJson(g.Trazado, cat.Construcciones), new Azar(ulong.Parse(g.Azar)), g.Mundo)
             { siguienteId = g.SiguienteId, siguienteTren = g.SiguienteTren, Pedido = g.Pedido, PedidosCumplidos = g.PedidosCumplidos, Estrellas = g.Estrellas, GolpesEnEstePedido = g.Golpes, RevisionesFallidas = g.RevisionesFallidas };
@@ -410,6 +446,7 @@ namespace Trenes.Logica
                 p.Patio.MarchaDe(l).Viaje = r != null ? Viaje.De(r) : new Viaje { Locomotora = l, Via = via, Luego = v.Luego, Mercancia = v.Mercancia, Subtipo = v.Subtipo, Estacion = v.Estacion, VelocidadKmh = v.VelocidadKmh, SeVa = v.SeVa, etapas = 1 }; p.Patio.MarchaDe(l).Viaje.hechos = v.Hechos;
             }
             if (g.Conducida != null) p.Patio.Conducir(p.Patio.Vehiculos.First(v => v.Id == g.Conducida));
+            var largos = p.Trazado.ConTunelesLargos(); if (largos != p.Trazado) p.Construir(largos);
             return p;
         }
 

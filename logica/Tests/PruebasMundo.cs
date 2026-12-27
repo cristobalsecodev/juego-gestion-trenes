@@ -12,10 +12,12 @@ namespace Trenes.Logica.Pruebas
         static readonly FichaMundo Ficha = Cat.Mundo;
         static Trazado Playa(string id) => Trazado.DesdeJson(File.ReadAllText(Path.Combine(Datos.Carpeta, "patios", id + ".json")), Cat.Construcciones);
 
+        // Una de cada y, donde caben más, otros pueblos.
+        static IEnumerable<string> Todas(List<string> ids) => ids.Concat(Enumerable.Repeat("pueblo", Ficha.Tamanos.Max(t => t.Pueblos) - 1));
         static (Mundo mundo, Trazado trazado) Al_azar(ulong semilla, string tamano, string playa = "patio_2")
         {
             var azar = new Azar(semilla); var ids = Ficha.Zonas.Select(z => z.Id).ToList(); azar.Barajar(ids);
-            return Mundo.Inventar(Cat, Playa(playa), ids.Take(Ficha.Tamanos.First(t => t.Id == tamano).Zonas), tamano, semilla);
+            return Mundo.Inventar(Cat, Playa(playa), Todas(ids).Take(Ficha.Tamanos.First(t => t.Id == tamano).Zonas), tamano, semilla);
         }
 
         /// <summary>Una zona de cada tipo por cada lado, en mapas distintos.</summary>
@@ -46,8 +48,8 @@ namespace Trenes.Logica.Pruebas
                     Assert.That(piezas.Any(p => z.Contiene(p.X, p.Fila)), Is.False, "encima de la playa");
                     Assert.That(m.Zonas.Any(o => o != z && z.X <= o.HastaX && o.X <= z.HastaX && z.Fila <= o.HastaFila && o.Fila <= z.HastaFila), Is.False, "dos zonas juntas");
                     // Ha cabido todo lo suyo, y nada se sale.
-                    var suyos = v.Objetos.Where(o => z.Contiene(o.X, o.Fila)).ToList(); int fijos = Ficha.Zona(z.Tipo).Objetos.Count(o => o.HastaFila == 0);
-                    Assert.That(suyos.Count, fijos == Ficha.Zona(z.Tipo).Objetos.Count ? Is.EqualTo(fijos) : Is.GreaterThan(fijos + 30), z.Tipo);
+                    var suyos = v.Objetos.Where(o => z.Contiene(o.X, o.Fila)).ToList(); var hay = Ficha.Zona(z.Tipo).De(z).Objetos; int fijos = hay.Count(o => o.HastaFila == 0);     // el segundo pueblo y el tercero tienen menos casas
+                    Assert.That(suyos.Count, fijos == hay.Count ? Is.EqualTo(fijos) : Is.GreaterThan(fijos + (z.Forma == 0 ? 30 : 10)), z.Tipo);
                     foreach (var h in suyos.SelectMany(v.Huella)) Assert.That(h.x0 >= z.X * Trazado.CeldaM && h.x1 <= z.HastaX * Trazado.CeldaM && h.y0 >= z.Fila * Trazado.SeparacionM && h.y1 <= z.HastaFila * Trazado.SeparacionM, z.Tipo);
                 }
                 Assert.That(v.Objetos.Any(o => v.Ficha(o).Carga != null), Is.False);
@@ -62,7 +64,15 @@ namespace Trenes.Logica.Pruebas
             var (a, t) = Al_azar(7, "grande"); var (b, u) = Al_azar(7, "grande");
             Assert.That(Json.Escribir(a), Is.EqualTo(Json.Escribir(b))); Assert.That(t.AJson(), Is.EqualTo(u.AJson()));
             Assert.That(Trazado.DesdeJson(t.AJson(), Cat.Construcciones).AJson(), Is.EqualTo(t.AJson()));
-            Assert.Throws<ArgumentException>(() => Mundo.Inventar(Cat, Playa("patio_2"), Ficha.Zonas.Select(z => z.Id), "pequeno", 1));
+            Assert.Throws<ArgumentException>(() => Mundo.Inventar(Cat, Playa("patio_2"), Ficha.Zonas.Select(z => z.Id).Append("pueblo"), "pequeno", 1));
+        }
+
+        /// <summary>También en el pequeño se puede elegir una zona de cada, y con montes y río. Si se añade un tipo de zona, tiene que seguir cabiendo.</summary>
+        [Test]
+        public void En_cualquier_mapa_caben_todas_las_zonas([Values("pequeno", "mediano", "grande")] string tamano, [Values("patio_2", "patio_linea")] string playa)
+        {
+            for (ulong s = 1; s <= 20; s++) { var (m, _) = Mundo.Inventar(Cat, Playa(playa), Ficha.Zonas.Select(z => z.Id), tamano, s, new[] { 0, 40, 100 }[s % 3], true); Assert.That(m.Zonas.Select(z => z.Tipo), Is.EquivalentTo(Ficha.Zonas.Select(z => z.Id))); }
+            Assert.That(Ficha.Tamanos.Zip(Ficha.Tamanos.Skip(1), (a, b) => a.Celdas < b.Celdas && a.Filas < b.Filas && a.Zonas <= b.Zonas), Is.All.True);
         }
 
         [Test]
@@ -139,7 +149,7 @@ namespace Trenes.Logica.Pruebas
         public void El_mundo_se_guarda_con_la_partida_y_las_de_antes_siguen_sin_el()
         {
             var (m, t) = Al_azar(5, "mediano"); var p = Partida.Nueva(Cat, t, 5, mundo: m); string s = p.Guardar(); var q = Partida.Cargar(Cat, s);
-            Assert.That(q.Guardar(), Is.EqualTo(s)); Assert.That(q.Mundo.Zonas.Count, Is.EqualTo(6)); Assert.That(q.Trazado.Limites.XMin, Is.EqualTo(t.Limites.XMin));
+            Assert.That(q.Guardar(), Is.EqualTo(s)); Assert.That(q.Mundo.Zonas.Count, Is.EqualTo(m.Zonas.Count)); Assert.That(q.Trazado.Limites.XMin, Is.EqualTo(t.Limites.XMin));
             var vieja = Partida.Nueva(Cat, Datos.Trazado(2), 5); Assert.That(vieja.Mundo, Is.Null); Assert.That(vieja.Guardar(), Does.Not.Contain("mundo"));
         }
 

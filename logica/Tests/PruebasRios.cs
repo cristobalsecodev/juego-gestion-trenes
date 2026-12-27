@@ -32,11 +32,11 @@ namespace Trenes.Logica.Pruebas
                 foreach (var p in c) for (int lado = -1; lado <= 1; lado++) Assert.That(m.Relieve.Altura(p.x + lado * 20, p.y), Is.LessThan(1), $"{donde}: hay un monte encima");
                 bool Fuera((double x, double y, double hondo) p) => p.x < l.XMin * C || p.y < l.FilaMin * F || p.y > l.FilaMax * F; Assert.That(Fuera(c[0]) && Fuera(c[c.Count - 1]), donde); Assert.That(c.All(p => p.x < l.XMax * C), $"{donde}: por la derecha no");
                 if (mar != 0) { Assert.That(mar > 0 ? c[0].y > l.FilaMax * F : c[0].y < l.FilaMin * F, $"{donde}: acaba en el mar"); Assert.That(c[0].hondo, Is.LessThan(1.6)); }
-                // El fondo del valle, desde donde acaba: no baja nunca más que un palmo de lo que ya había subido.
-                double alto = double.MinValue; foreach (var p in c) { double fondo = m.Relieve.Suelo(p.x, p.y) - p.hondo; Assert.That(fondo, Is.GreaterThan(alto - 1), donde); alto = Math.Max(alto, fondo); Assert.That(p.hondo, Is.InRange(0.9, 22.6)); }
+                // El fondo del valle, desde donde acaba: no baja nunca más que un poco de lo que ya había subido. Con catorce zonas a alturas distintas en lo más escarpado, algo más de un metro en varios kilómetros.
+                double alto = double.MinValue; foreach (var p in c) { double fondo = m.Relieve.Suelo(p.x, p.y) - p.hondo; Assert.That(fondo, Is.GreaterThan(alto - 1.3), donde); alto = Math.Max(alto, fondo); Assert.That(p.hondo, Is.InRange(0.9, 22.6)); }
                 if (m.Zonas.Any(z => rio.Separa(l.XMax * C, 0, (z.X + z.HastaX) * C / 2, (z.Fila + z.HastaFila) * F / 2))) separan++;
             }
-            Assert.That(hay, Is.GreaterThanOrEqualTo(mapas - 1)); Assert.That(separan, Is.GreaterThanOrEqualTo(tamano == "pequeno" ? 3 : mapas - 1));
+            Assert.That(hay, Is.GreaterThanOrEqualTo(mapas - 1)); Assert.That(separan, Is.GreaterThanOrEqualTo(mapas - 1));
         }
 
         /// <summary>Sus dos orillas no se cruzan en las curvas.</summary>
