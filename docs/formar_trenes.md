@@ -6,13 +6,16 @@ Estado de cada cosa: **decidido** (lo ha elegido el responsable del proyecto), *
 
 ## La idea
 
-Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía deja cada uno y, con los vagones que han traído, le hacen un pedido: «3 vagones de carbón, 2 de grano y 5 de madera, para Sevilla». Uno de cada tres es un tren de viajeros, que se hace igual pero con coches. Conduce la locomotora de maniobras, cambia agujas, engancha, empuja y suelta hasta formar el tren. Luego le pone una locomotora de línea, da la salida, y llega el siguiente pedido. Si las vías se le quedan cortas, construye otras.
+Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía deja cada uno, carga los que vienen vacíos y, con ellos, le hacen un pedido: «3 vagones de carbón, 2 de grano y 5 de madera, para Sevilla». Uno de cada tres es de viajeros: una unidad que recoge gente en el pueblo y se va, o un tren de coches que se forma igual que los demás. Conduce la locomotora de maniobras, cambia agujas, engancha, empuja y suelta hasta formar el tren. Luego le pone una locomotora de línea, da la salida, y llega el siguiente pedido. Si las vías se le quedan cortas, construye otras.
 
 **Decidido:**
 
+- El objetivo es cargar los vagones de los trenes que llegan, montar cuando se quiera el tren que se pide, y mandarlo a la salida, a mano o solo.
 - Maniobras de verdad, no elegir los vagones de una lista.
 - Los trenes llegan con vagones al azar y el pedido sale de los vagones que hay. Pueden llegar varios, y el jugador elige dónde dejarlos.
 - Los trenes no aparecen sin más: llegan por una vía desde fuera del mapa, saliendo de un túnel, y se van por otra. Cada una puede estar en cualquier esquina: ver [Por dónde llegan y se van](#por-dónde-llegan-y-se-van).
+- Ninguno de los dos túneles está unido a la playa al empezar: la vía la hace el jugador.
+- Un tren es de mercancías o de viajeros, nunca las dos cosas.
 - El jugador construye sus propias vías de maniobra, y es gratis.
 - No hay dinero: ni se gana ni se gasta.
 - Los edificios se ponen donde el jugador quiera.
@@ -24,11 +27,13 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 ## Una vuelta completa
 
+Al empezar, antes de nada, se une cada túnel a la playa.
+
 1. Hay un pedido y uno o más trenes esperando fuera. De cada uno se ve qué vagones trae y cuáles sirven.
-2. Se da entrada a un tren. Sale del túnel de llegada, viene solo hasta la playa y, desde ahí, se conduce su locomotora hasta la vía que se quiera.
+2. Se da entrada a un tren. Sale del túnel de llegada, viene solo hasta la playa y, desde ahí, se conduce su locomotora hasta la vía que se quiera. O se le manda derecho a una vía, y va solo.
 3. Su locomotora se suelta y se aparta, para llevarse luego el pedido. Si no hace falta, se puede ir sola.
-4. Con la locomotora de maniobras se junta el pedido **en la vía que se quiera**. Si algún vagón ha venido vacío, antes se carga: ver [Cargar vagones](#cargar-vagones).
-5. Se engancha una locomotora de línea por el lado de la salida, se ponen las agujas hacia la vía de salida y se da la salida. Si algo está mal, el tren no sale y el juego dice qué falla. Se corrige y se vuelve a intentar. Si está bien, se va solo por su túnel.
+4. Con la locomotora de maniobras se junta el pedido **en la vía que se quiera**. Los vagones que han venido vacíos, antes se cargan en su zona: ver [Cargar vagones](#cargar-vagones).
+5. Se engancha una locomotora de línea por el lado de la salida y se da la salida, o se lleva el tren a mano hasta el túnel. Si algo está mal, el tren no sale y el juego dice qué falla. Se corrige y se vuelve a intentar.
 6. Aparece el siguiente pedido y, si hay sitio, llegan más trenes. Lo que no se usó sigue donde se dejó.
 
 **Propuesto:**
@@ -39,17 +44,28 @@ Llegan trenes de mercancías con vagones al azar. El jugador decide en qué vía
 
 ## Por dónde llegan y se van
 
-**Decidido:** hay dos vías que siguen fuera del mapa, una de llegada y otra de salida. Cada una sale de un túnel, y puede estar en cualquier esquina. **Propuesto** lo demás:
+**Decidido:** hay dos vías que siguen fuera del mapa, una de llegada y otra de salida. Cada una sale de un túnel, y puede estar en cualquier esquina. Además:
 
+- **Ninguno de los dos túneles está unido a la playa.** La vía la hace el jugador.
+- **Al dejar pasar un tren que espera, se le puede mandar derecho a una vía,** si se quiere.
+- **El tren acabado se manda a la salida a mano o automáticamente.**
+
+**Propuesto** lo demás:
+
+- **De cada túnel asoma un trozo de vía,** y la playa acaba en un mango por cada lado. Falta la vía de en medio. Mientras falte, abajo lo dice, con un botón «Tender su vía» que abre «Construir» con la curva y la catenaria ya elegidas y enseña de dónde a dónde hay que arrastrar. Con una curva por túnel basta, en cualquier mapa.
+- **La vía que llega a cada túnel se llama sola** «Vía de llegada» o «Vía de salida», se haga como se haga. Sin catenaria, los trenes eléctricos no entran, y el juego lo dice.
+- **Al mandarlo derecho a una vía** se elige lo mismo que con cualquier otro: que pare, enganche, suelte los vagones o los cargue, o que vaya a una estación. Si algo se lo impide, sigue esperando fuera, o entra y espera a que se quite.
+- **Salida automática:** con «Dar la salida», el tren va solo desde la vía en la que esté. Pone las agujas y espera a los que pasen.
+- **Salida a mano:** se lleva el tren al túnel. Al llegar a la boca se revisa sin pararlo y, si está bien, sigue y cuenta igual. Si no, se para y dice qué le falta. La de maniobras puede entrar y volver.
 - **Las esquinas las echa a suertes el mapa,** y siempre son dos distintas. Se ven en la muestra de antes de empezar, y «Otro mapa» las cambia. También las hay si se juega sin zonas.
-- **El tren que espera está dentro del túnel,** donde no se ve. Al darle entrada sale con la locomotora por delante, recorre la vía de llegada y se para solo antes del primer desvío. Con el ritmo del juego en «Muy rápido» suele tardar unos 40 segundos en un mapa pequeño y un minuto en uno grande.
+- **El tren que espera está dentro del túnel,** donde no se ve. Al darle entrada sale con la locomotora por delante, recorre la vía de llegada y, si no se le ha dado otro destino, se para solo antes del primer desvío. Con el ritmo del juego en «Muy rápido» suele tardar unos 40 segundos en un mapa pequeño y un minuto en uno grande.
 - **Mientras viene se puede hacer otra cosa:** se cambia de locomotora y se sigue con lo de antes. O se coge ese tren a medio camino, con ◀ o ▶.
 - **Llegan de uno en uno.** Si la vía de llegada está ocupada, antes hay que apartar lo que haya en ella.
 - **Al dar la salida, el pedido ya cuenta como hecho.** El tren se va solo, el jugador vuelve a la locomotora de maniobras, y desaparece cuando está entero dentro del túnel. A un tren que se va ya no se le puede mandar nada.
 - **La locomotora va del lado por el que se sale,** que puede ser la izquierda o la derecha. Si llega por el otro, hay que darle la vuelta al tren por una vía libre.
-- **Lo que hay junto a cada boca no se toca.** El resto de las dos vías es del jugador: puede quitarlas y llevarlas por otro sitio. Si corta la de llegada, el juego le dice que la vuelva a unir.
+- **Lo que hay junto a cada boca no se toca.** El resto es del jugador: puede quitar esas vías cuando quiera y llevarlas por otro sitio.
 - A los lados de la playa quedan dos mangos, uno a la izquierda y otro a la derecha, para maniobrar sin meterse en las líneas.
-- Las partidas que ya estaban empezadas siguen con su línea de siempre, a la derecha.
+- Las partidas que ya estaban empezadas siguen con las vías que tenían.
 
 ## Elegir el mundo
 
@@ -234,12 +250,12 @@ Lo que hay en cada zona y lo que pide está en [`datos/mundo.json`](../datos/mun
 
 ## El pueblo y los viajeros
 
-**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. En los mapas medianos y grandes puede haber varios, y la gente viaja de uno a otro. **Propuesto** todo lo demás:
+**Decidido:** el pueblo es una zona más del mapa. Se genera con sus casas y su estación, y da viajeros como la mina da carbón. En los mapas medianos y grandes puede haber varios, y la gente viaja de uno a otro. Los viajeros son la carga de los trenes de viajeros, y el pueblo, con su estación, el sitio donde se cargan. **Propuesto** todo lo demás:
 
 - **Es la única zona que se puede repetir:** hasta dos pueblos en un mapa mediano y tres en uno grande. Al elegir el pueblo sale debajo «Cuántos pueblos».
 - **Quedan lejos unos de otros:** siempre a más de 1 km, y lo normal son casi 3. Así hay viaje, y rectas para los trenes rápidos.
 - **No son iguales.** El primero es el de siempre. El segundo es más grande, con pisos y casas con soportales, y el tercero es de chalés. Tampoco empiezan pidiendo lo mismo.
-- **Hacen falta dos estaciones con vía.** Cada pueblo ya viene con la suya: basta con una vía que pase por las de dos pueblos. Si solo hay uno, la otra se pone donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
+- **Con una estación con vía basta.** Cada pueblo ya viene con la suya: la gente que sube se va por el túnel de salida. Con dos, además, va de una a otra. La otra puede ser la de otro pueblo o ponerse donde se quiera, al lado de una vía. Hay tres: apeadero, estación de pueblo y estación grande, con andenes de 48, 84 y 120 m.
 - **Una estación se llama como su pueblo** o, si está fuera, como la vía que pasa por ella. El nombre sale en sus carteles.
 - **La gente llega sola al andén,** hasta que esperan tantos como viven en el pueblo. Tarda unos 8 minutos. En el primero viven unas 200 personas, que llenan un tren de cercanías, pero no un AVE; en el segundo, unas 600, que sí lo llenan; y en el de chalés, unas 170. Si el jugador pone más casas, hay más gente.
 - **Cada pueblo manda a los suyos,** así que un tren va lleno de gente en los dos sentidos. Si se bajan en una estación de fuera, quieren volver al cabo de un par de minutos. Un viaje entre dos pueblos cuenta en los dos. Nadie se enfada ni se va, por mucho que tarde el tren.
@@ -346,11 +362,13 @@ También se ponen y se quitan edificios, con sus modelos: silos, cargaderos, gr�
 
 ## Cargar vagones
 
-**Decidido:** algunos vagones llegan vacíos y hay que ponerlos bajo la tolva o la grúa y cargarlos antes de formar el tren.
+**Decidido:** los vagones de los trenes que llegan se cargan: hay que ponerlos bajo la tolva o la grúa antes de formar el tren.
 
 **Propuesto** todo lo demás:
 
-- El primer pedido viene siempre cargado. Desde el segundo pueden llegar vacíos, pero solo de los que se puedan cargar en algún edificio de la playa. Sin edificios de carga, todo llega cargado, como antes.
+- **En un mundo, todo lo que da alguna zona llega vacío,** desde el primer pedido, y el pedido cuenta con que se cargue allí. Lo que no da ninguna llega cargado, porque no habría dónde. Con el pedido delante, el juego dice en qué zona se carga y si falta el cargadero.
+- Los que faltan para un [pedido grande](#trenes-grandes) siguen llegando cargados.
+- Jugando sin zonas, el primer pedido viene siempre cargado. Desde el segundo pueden llegar vacíos, pero solo de los que se puedan cargar en algún edificio de la playa.
 - Al principio hay dos edificios: el silo de grano y abono, y el cargadero de carbón, balasto y mineral. Los demás se construyen, y a partir de ahí también llegan vacíos sus vagones.
 - La ayuda para el tren sola cuando el vagón está en su sitio. Entonces salen los botones para cargar, con lo que pide el pedido delante.
 - Cargar tarda de 25 a 45 segundos del juego. Si el vagón se mueve antes de acabar, se queda como estaba.
@@ -470,9 +488,12 @@ Un pedido siempre se puede cumplir con los vagones que hay en la playa y los de 
 
 ### Trenes de viajeros
 
-Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo». Se maniobra igual que con los vagones. **Propuesto:**
+**Decidido:** hay dos clases. Las **unidades** son lo sencillo: se mandan al pueblo y luego se van. Y un pedido también puede ser de **coches que no son de ninguna unidad**, como «3 coches de segunda, 1 de primera y 1 con cafetería, para Vigo», que se maniobra igual que con los vagones. Los trenes son de mercancías o de viajeros, nunca mezclados. **Propuesto:**
 
-- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido algún pueblo. Jugando solo en la playa, siempre.
+- **Son uno de cada tres pedidos:** el tercero, el sexto, el noveno… En un mundo con zonas, solo si se ha elegido algún pueblo. Jugando solo en la playa, siempre, y son todos de coches.
+- **Se turnan:** el tercer pedido es una unidad, el sexto de coches, el noveno otra unidad… Las unidades son de cercanías hasta el nivel 3, y luego de cualquier clase, también un AVE.
+- **La unidad que se pide llega de fuera.** Al darle entrada, o en «Mandar un tren», se elige la estación y si después **se queda o se va**. Si se va, no hay que hacer nada más: sube la gente, se le da la salida y el pedido cuenta. También se puede llevar a mano. Si se marcha vacía y sin contar, viene otra igual.
+- **En un mundo, los dos tienen que llevar gente:** con que haya subido alguien en alguna estación, vale.
 - **Hay cinco tipos de coche:** de primera, de segunda, con cafetería, de literas y de camas. Un coche restaurante cuenta como cafetería. La decoración y el país dan igual: que los colores se mezclan está decidido, y los coches franceses y alemanes entran igual que los de Renfe.
 - **Son tan difíciles como los de mercancías de su nivel,** con dos o tres tipos de coche y siete coches como mucho. Siempre hay alguno de segunda, dos de primera como mucho y no más de uno con cafetería.
 - **Uno de cada cuatro es de noche:** lleva coches de literas, dos como mucho, y uno de camas si es de tres tipos, en lugar de primera y cafetería. Los demás son de segunda.
@@ -487,4 +508,5 @@ Un pedido puede ser «3 coches de segunda, 1 de primera y 1 con cafetería, para
 
 ## Abierto
 
+- **Los vagones de los pedidos grandes:** llegan ya cargados. Si también hay que ir a cargarlos, son unos treinta por pedido.
 - **Los demás edificios:** las casetas, los montones y las fábricas siguen siendo de adorno.

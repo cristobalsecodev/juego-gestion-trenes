@@ -52,9 +52,9 @@ La ruta es relativa a la carpeta `Packages` del proyecto. **Todavía no se ha pr
 ```csharp
 var catalogo = Catalogo.DesdeCarpeta("datos");
 var trazado = Trazado.DesdeJson(File.ReadAllText("datos/patios/patio_2.json"), catalogo.Construcciones);
-var partida = Partida.Nueva(catalogo, trazado.ConTuneles(1), semilla: 1);     // con las vías de llegada y de salida en dos esquinas al azar. Sin eso, los trenes aparecen en la línea de la derecha
+var partida = Partida.Nueva(catalogo, trazado.ConTuneles(1), semilla: 1);     // con las vías de llegada y de salida en dos esquinas al azar, ya unidas. Con .SinUnir() las une el jugador. Sin túneles, los trenes aparecen en la línea de la derecha
 
-// O en un mundo inventado, con las zonas de datos/mundo.json. Ya trae sus túneles. "pueblo" se puede repetir: dos veces en uno mediano y tres en uno grande:
+// O en un mundo inventado, con las zonas de datos/mundo.json. Ya trae sus túneles, sin unir a la playa: LlegadaUnida y SalidaUnida dicen si ya lo están. "pueblo" se puede repetir: dos veces en uno mediano y tres en uno grande:
 var (mundo, conZonas) = Mundo.Inventar(catalogo, trazado, new[] { "monte", "puerto" }, "pequeno", semilla: 1, escarpado: 40);
 var otra = Partida.Nueva(catalogo, conZonas, semilla: 1, mundo: mundo);
 
@@ -63,7 +63,7 @@ partida.DarEntrada(partida.Esperan[0].Numero);   // devuelve por qué no puede, 
 partida.Patio.PonerAguja("d1", true);
 partida.Patio.Regulador = 0.5;
 var eventos = partida.Avanzar(Time.deltaTime);   // enganches, golpes, paradas
-var faltas = partida.DarSalida();                // vacía si el tren está bien
+var faltas = partida.DarSalida();                // vacía si el tren está bien. Con túneles, va solo desde donde esté
 
 foreach (var o in partida.Ofertas()) { }                       // qué se puede cargar o vaciar con el tren donde está
 var mal = partida.Cargar(vagon, "grano");                      // sin mercancía, lo vacía
@@ -81,6 +81,9 @@ conductor.Mandar(partida, 0.05); partida.Avanzar(0.05);                     // e
 foreach (var viaje in partida.Patio.Viajes) { }                             // adónde va cada uno y, en Espera, a qué espera
 if (conductor.Aviso != null) { }                                            // alguno ha acabado: cómo, y si ha ido mal
 
+no = conductor.DarEntrada(partida, partida.Esperan[0].Numero, "v2", AlLlegar.Soltar);   // uno que espera fuera, derecho a una vía. Si no puede, sigue esperando
+if (conductor.Faltas != null) { }                                           // el jugador ha llevado su tren hasta el túnel de salida, y le falta algo
+
 var r = new[] { new Parada(partida.Patio.Red.Tramos["v6"], AlLlegar.Cargar), new Parada(partida.Patio.Red.Tramos["v1"], AlLlegar.Vaciar) };
 no = conductor.Repetir(partida, locomotora, r);                             // da vueltas hasta que se le diga; Cancelar lo para y Seguir lo continúa
 foreach (var recorrido in partida.Recorridos) { }                           // por qué parada va, cuántas vueltas y, si se ha parado, por qué
@@ -92,7 +95,7 @@ Con zonas, y con viajeros si hay un pueblo:
 ```csharp
 partida.PedirTrenDeViajeros("camello");                                     // de datos/trenes_viajeros.json; espera fuera como los demás
 foreach (var e in partida.Estaciones) { }                                   // por qué vía pasa, si sirve y cuánta gente espera
-no = conductor.Enviar(partida, unidad, partida.Estaciones[0]);              // va sola, para en el andén y abre las puertas
+no = conductor.Enviar(partida, unidad, partida.Estaciones[0]);              // va sola, para en el andén y abre las puertas. Con ySale: true, cuando sube la gente se va por el túnel de salida
 no = partida.Subir(partida.Patio.CorteDe(unidad), partida.Estaciones[0]);   // lo mismo, si se ha parado a mano
 foreach (var c in partida.Clientes) { }                                     // de cada zona, qué pide, para qué y cuánto tiene
 partida.PedirVagones("carbon", 4);                                          // vagones vacíos para llevarlo, con una locomotora que puede con ellos
@@ -129,7 +132,7 @@ Con el SDK de .NET 8 (en Ubuntu, `apt-get install dotnet-sdk-8.0`):
 dotnet test logica/dotnet~/Trenes.Logica.Pruebas
 ```
 
-Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. En los mapas con túneles forma 240 pedidos más, en 40 mapas con las líneas en esquinas distintas: espera a que lleguen los trenes y a que se vayan. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar. Y otra pone tres trenes a repetir viaje por vías que se cruzan, y comprueba que esperan y que ninguno se atasca. Otra hace lo mismo con los pedidos grandes: forma cada tren por partes, con dos locomotoras si hacen falta, en veinte mapas.
+Una de ellas es un jugador automático que cumple 3600 pedidos, en 200 partidas y de todos los niveles, la mitad en una playa con cargaderos. Uno de cada tres es de viajeros. Da entrada a los trenes, los aparta, cambia agujas, engancha, carga y suelta como el jugador, pero mueve la locomotora metro a metro, sin regulador ni freno; la conducción se prueba aparte. Sirve para comprobar que los pedidos tienen solución con las vías del principio. En los mapas con túneles forma 240 pedidos más, en 40 mapas con las líneas en esquinas distintas: espera a que lleguen los trenes y a que se vayan. Ahí une antes los túneles, como el jugador, y da por hecho el viaje de cada vagón a su zona y el de los coches al pueblo: esos viajes se prueban aparte. Otra construye y quita vías al azar con vagones encima, y comprueba que nada se mueve de su sitio. Y otra manda trenes al azar durante horas de juego, hasta cinco a la vez, y comprueba que ninguno se toca y que el que se para dice por qué. Lo mismo con recorridos que cargan y vacían sin parar. Y otra pone tres trenes a repetir viaje por vías que se cruzan, y comprueba que esperan y que ninguno se atasca. Otra hace lo mismo con los pedidos grandes: forma cada tren por partes, con dos locomotoras si hacen falta, en veinte mapas.
 
 Unity no mira las carpetas acabadas en `~`, así que `dotnet~` no le estorba.
 

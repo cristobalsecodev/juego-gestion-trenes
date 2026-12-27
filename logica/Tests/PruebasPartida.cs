@@ -117,7 +117,7 @@ namespace Trenes.Logica.Pruebas
             if (Espera() != null) Assert.That(p.DarSalida(), Is.Empty); else { Aguja("d6", true); HastaCaberEn("apartadero", -1); }
         }
 
-        bool SePuedeCargar(Vehiculo v, LineaPedido l) => v.Vacio && p.SePuedeCargar(v.Vagon).Contains((l.Mercancia, l.Subtipo));
+        bool SePuedeCargar(Vehiculo v, LineaPedido l) => v.Vacio && (p.Mundo != null ? p.SePodraCargar(v.Vagon) : p.SePuedeCargar(v.Vagon)).Contains((l.Mercancia, l.Subtipo));
 
         // Lo que falta después de repartir los vagones: primero los ya cargados y, si no bastan, los vacíos que se pueden cargar.
         List<LineaPedido> Faltan(List<Vehiculo> hay)
@@ -131,10 +131,10 @@ namespace Trenes.Logica.Pruebas
             return huecos.Where((l, i) => !Buscar(i, new HashSet<Vehiculo>())).Distinct().ToList();
         }
 
-        // Lleva el último vagón hasta su cargadero, lo carga y vuelve al mango.
+        // Lleva el último vagón hasta su cargadero, lo carga y vuelve al mango. En un mundo, como si ya hubiera ido y vuelto de su zona.
         void Cargar(Vehiculo v, LineaPedido l)
         {
-            Cargados++; Agujas("v6"); int i = 0;
+            Cargados++; if (p.Mundo != null) { v.Llenar(l.Mercancia, l.Subtipo); Assert.That(l.Vale(v)); return; } Agujas("v6"); int i = 0;
             while (!p.Ofertas().Any(o => o.Vagon == v && o.Mercancia == l.Mercancia)) { Mover(1, 2); Assert.That(++i, Is.LessThan(500), $"no llega al cargadero: {Mio}"); }
             Assert.That(p.Cargar(v, l.Mercancia, l.Subtipo), Is.Null); var e = new List<Evento>(); for (int s = 0; s < 60 && e.Count == 0; s++) e.AddRange(p.Avanzar(1));
             Assert.That(e.Single().Tipo, Is.EqualTo(TipoEvento.CargaTerminada)); Assert.That(l.Vale(v)); AlMango();
@@ -213,6 +213,7 @@ namespace Trenes.Logica.Pruebas
         public void Formar()
         {
             if (p.Pedido.Grande) { FormarGrande(); return; }
+            if (p.Pedido.Unidad != null) { var ella = p.Esperan.Single(x => x.Vehiculos[0].FichaId == p.Pedido.Unidad); Apartarse(); Assert.That(p.DarEntrada(ella.Numero), Is.Null); Esperar(() => !t.Viajes.Any(), new Conductor()); ella.Vehiculos[0].SubeGente(); SeVa(); return; }
             while (true)
             {
                 if (Espera() is Vehiculo e && !Puede(e)) { Despedir(); t.Conducir(p.Maniobras); }
@@ -227,7 +228,7 @@ namespace Trenes.Logica.Pruebas
             Juntar(pedidos);
             // La locomotora de línea sale del apartadero y retrocede hasta el tren.
             var suya = Espera(); if (Tuneles) Apartarse(); APorEl(suya, Tuneles && p.Trazado.Salida.X < 0);
-            Assert.That(Mio.Vehiculos.Count, Is.EqualTo(pedidos.Count + 1)); if (Tuneles) { HaciaLaSalida(); SeVa(); return; }
+            Assert.That(Mio.Vehiculos.Count, Is.EqualTo(pedidos.Count + 1)); if (p.Pedido.ConViajeros) Mio.Vehiculos.First(v => v.EsCoche).SubeGente(); if (Tuneles) { HaciaLaSalida(); SeVa(); return; }
             Assert.That(p.DarSalida(), Is.Empty);
             Assert.That(t.Conducir(p.Maniobras), Is.True);
         }

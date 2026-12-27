@@ -6,6 +6,7 @@ h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;l
 h1{font-size:26px}h2{font-size:30px}p{margin:0}
 header{background:var(--y);color:var(--k);display:flex;justify-content:space-between;gap:10px 20px;padding:10px max(16px,2vw);align-items:center}
 #pedido p{font-weight:500;font-size:15px}
+#pedido .toca{margin-top:6px;max-width:62ch}
 .lineas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .lineas span{display:inline-flex;align-items:center;gap:7px;background:var(--b);border-radius:4px;padding:3px 9px 3px 4px}
 .lineas i{display:grid;place-items:center;width:26px;height:24px;border-radius:3px;border:1px solid #0004;font-style:normal;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}

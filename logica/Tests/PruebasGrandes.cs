@@ -13,7 +13,7 @@ namespace Trenes.Logica.Pruebas
         static Partida Nueva(ulong semilla, int hechos = 7, string tamano = null)
         {
             if (tamano == null) return Partida.Nueva(Cat, Datos.Trazado(2).ConTuneles(semilla), semilla, pedidosCumplidos: hechos);
-            var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(2), new[] { "monte", "mina" }, tamano, semilla, 40, true); return Partida.Nueva(Cat, t, semilla, pedidosCumplidos: hechos, mundo: m);
+            var (m, t) = Mundo.Inventar(Cat, Datos.Trazado(2), new[] { "monte", "mina" }, tamano, semilla, 40, true).Unidos(); return Partida.Nueva(Cat, t, semilla, pedidosCumplidos: hechos, mundo: m);
         }
         static double Arrastra(Vehiculo l) => Fisica.MasaMaxRemolcadaT(l.Locomotora, GeneradorPedidos.RampaMaxima);
 

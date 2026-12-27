@@ -110,7 +110,8 @@ namespace Trenes.Logica
             var r = new List<string>(); if (bajan > 0) r.Add($"{(bajan == 1 ? "ha" : "han")} bajado {bajan}"); if (suben > 0) r.Add($"{(suben == 1 ? "ha" : "han")} subido {suben}");
             return $"En «{e.Nombre}» " + (r.Count == 0 ? "no ha subido nadie" : string.Join(" y ", r) + ((suben > 0 ? suben : bajan) == 1 ? " viajero" : " viajeros")) + (suben == 0 && !HayOtra(e) ? ": hace falta otra estación a la que ir" : "");
         }
-        bool HayOtra(Estacion e) => Estaciones.Any(x => x != e && x.Sirve);
+        // Si hay túneles, siempre hay a dónde ir: a otra ciudad.
+        bool HayOtra(Estacion e) => Trazado.Llegada != null || Estaciones.Any(x => x != e && x.Sirve);
 
         /// <summary>
         /// La gente empieza a subir y bajar del tren que está parado en una estación. Lleva un rato, y al acabar puede seguir. Los que
@@ -170,10 +171,14 @@ namespace Trenes.Logica
         /// <summary>El jugador quiere un tren de viajeros, de los de <see cref="Catalogo.TrenesViajeros"/>. Espera fuera, como los demás. Falso si ya esperan demasiados.</summary>
         public bool PedirTrenDeViajeros(string id)
         {
-            if (esperan.Count(t => t.DeViajeros) >= EsperaMaxima) return false; var f = Catalogo.TrenesViajeros.First(x => x.Id == id); var tren = new TrenEntrante { Numero = siguienteTren++ };
+            if (esperan.Count(t => t.DeViajeros) >= EsperaMaxima) return false; Llega(Catalogo.TrenesViajeros.First(x => x.Id == id)); return true;
+        }
+        void Llega(FichaTrenViajeros f)
+        {
+            var tren = new TrenEntrante { Numero = siguienteTren++ };
             tren.Vehiculos.Add(Vehiculo.Nueva(NuevoId(), f.Unidad != null ? Catalogo.Unidades[f.Unidad] : Catalogo.Locomotoras[f.Locomotora], false, true));
             foreach (string c in f.Coches) tren.Vehiculos.Add(Vehiculo.SinCarga(NuevoId(), Catalogo.Remolque(c), true));
-            esperan.Add(tren); return true;
+            esperan.Add(tren);
         }
     }
 }

@@ -161,7 +161,7 @@ namespace Trenes.Logica.Pruebas
             {
                 var (m, t) = Mundo.Inventar(Cat, Playa("patio_2"), new[] { "campo", "aceria", "mina" }, "pequeno", s); var p = Partida.Nueva(Cat, t, s, mundo: m);
                 var llegan = p.Esperan.SelectMany(e => e.Vehiculos).Where(v => !v.EsLocomotora).ToList(); todos += llegan.Count;
-                suyos += llegan.Count(v => m.Zonas.Any(z => Ficha.Zona(z.Tipo).Mercancias.Contains(v.Mercancia)));
+                suyos += llegan.Count(v => m.Zonas.Any(z => v.Vacio && Ficha.Zona(z.Tipo).Mercancias.Any(v.Vagon.Mercancias.Contains)));
             }
             Assert.That(suyos, Is.GreaterThan(todos / 2));
         }
@@ -175,7 +175,7 @@ namespace Trenes.Logica.Pruebas
                 for (ulong s = 1; s <= 10; s++)
                 {
                     var (m, t) = Mundo.Inventar(Cat, Playa("patio_2"), new[] { zona }, "pequeno", s); var p = Partida.Nueva(Cat, t, s, mundo: m); string suya = Ficha.Zona(zona).Mercancias[0];
-                    foreach (var e in p.Esperan) Assert.That(e.Vehiculos.Any(v => v.Mercancia == suya), $"{zona} {s}");
+                    foreach (var e in p.Esperan) Assert.That(e.Vehiculos.Any(v => !v.EsLocomotora && v.Vacio && v.Vagon.Mercancias.Contains(suya)), $"{zona} {s}");
                     if (p.Pedido.Lineas.Any(l => l.Mercancia == suya)) pedidos++;
                 }
             Assert.That(pedidos, Is.GreaterThanOrEqualTo(28), "de 40");
@@ -185,7 +185,7 @@ namespace Trenes.Logica.Pruebas
         [TestCase("mina", 1ul), TestCase("puerto", 2ul), TestCase("aceria", 3ul)]
         public void Con_una_sola_zona_no_se_atasca(string zona, ulong semilla)
         {
-            var (m, t) = Mundo.Inventar(Cat, Playa("patio_1"), new[] { zona }, "pequeno", semilla); var p = Partida.Nueva(Cat, t, semilla, mundo: m); var quien = new Maniobrista(p);
+            var (m, t) = Mundo.Inventar(Cat, Playa("patio_1"), new[] { zona }, "pequeno", semilla).Unidos(); var p = Partida.Nueva(Cat, t, semilla, mundo: m); var quien = new Maniobrista(p);
             for (int i = 0; i < 20; i++) { quien.Formar(); Assert.That(p.PedidosCumplidos, Is.EqualTo(i + 1)); }
         }
 
@@ -209,7 +209,7 @@ namespace Trenes.Logica.Pruebas
         [Test]
         public void Se_forman_trenes_en_la_playa_de_un_mundo()
         {
-            var (m, t) = Al_azar(11, "mediano", "patio_1"); var p = Partida.Nueva(Cat, t, 11, mundo: m); var quien = new Maniobrista(p);
+            var (m, t) = Al_azar(11, "mediano", "patio_1").Unidos(); var p = Partida.Nueva(Cat, t, 11, mundo: m); var quien = new Maniobrista(p);
             for (int i = 0; i < 4; i++) { quien.Formar(); Assert.That(p.PedidosCumplidos, Is.EqualTo(i + 1)); }
         }
 
@@ -218,7 +218,7 @@ namespace Trenes.Logica.Pruebas
         {
             for (ulong s = 1; s <= 10; s++)
             {
-                var (m, t) = Al_azar(s, "pequeno", "patio_linea"); var p = Partida.Nueva(Cat, t, s, mundo: m);
+                var (m, t) = Al_azar(s, "pequeno", "patio_linea").Unidos(); var p = Partida.Nueva(Cat, t, s, mundo: m);
                 Assert.That(p.Pedido, Is.Not.Null); Assert.That(p.DarEntrada(p.Esperan[0].Numero), Is.Null);
             }
         }
