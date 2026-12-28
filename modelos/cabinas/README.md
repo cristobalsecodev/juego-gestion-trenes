@@ -125,4 +125,4 @@ Hace falta Python con `bpy`, `numpy`, `scipy`, `Pillow` y `shapely`.
 
 ## Comprobaciones
 
-`verificar.py` mira 3 000 direcciones desde los ojos del maquinista y falla si alguna se escapa por un agujero o da en la espalda de una pared. También comprueba que se ve la vía y el velocímetro, que están los mandos con su animación, el tamaño, y que toda locomotora y todo coche con cabina de `datos/` tiene la suya. Pasan las 54.
+`verificar.py` mira 40 000 direcciones desde los ojos del maquinista y falla si se escapan por un agujero, si dan en la espalda de una pared o si la caldera o la caja del tren asoman por dentro de la cabina. También comprueba que se ve la vía y el velocímetro, que están los mandos con su animación, el tamaño, y que toda locomotora y todo coche con cabina de `datos/` tiene la suya. Pasan las 54.

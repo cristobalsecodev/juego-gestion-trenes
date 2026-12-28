@@ -10,8 +10,9 @@ class Ventana:
 
 def _grupos(bm):
     libres = set(bm.faces)
-    while libres:
-        pila, g = [libres.pop()], []
+    for f0 in bm.faces:                                                                # en su orden, no en el del conjunto, que cambia de una vez a otra
+        if f0 not in libres: continue
+        libres.remove(f0); pila, g = [f0], []
         while pila:
             f = pila.pop(); g.append(f)
             for e in f.edges:
@@ -37,6 +38,37 @@ def _repasa(L, n, area, vs, tris):
     if abs(Polygon([q(p) for p in L]).area-area) < .12*area: return L
     u = unary_union([Polygon([q(vs[i]) for i in t]).buffer(.002, join_style='mitre') for t in tris]).buffer(-.002, join_style='mitre').simplify(.001); u = max(getattr(u, 'geoms', [u]), key=lambda k: k.area); return [c+e*x+g*y for x, y in u.exterior.coords[:-1]]
 
+def _mezcla(a, b, k):
+    """punto a k del camino entre dos vertices (posicion, uv, normal)"""
+    return a[0].lerp(b[0], k), tuple(p+(q-p)*k for p, q in zip(a[1], b[1])), a[2].lerp(b[2], k).normalized()
+def _cruce(a, b, dentro):
+    """donde la arista de a a b cruza la pared: uno de los dos esta dentro y el otro no"""
+    lado, k0, k1 = dentro(a[0]), 0., 1.
+    for _ in range(12):
+        k = (k0+k1)/2
+        if dentro(a[0].lerp(b[0], k)) == lado: k0 = k
+        else: k1 = k
+    return _mezcla(a, b, (k0+k1)/2)
+def _fuera(t, dentro, lo, hi, paso):
+    """trozos del triangulo t que quedan fuera de la cabina; [t], el mismo, si no la toca"""
+    if any(max(v[0][i] for v in t) < lo[i] or min(v[0][i] for v in t) > hi[i] for i in range(3)): return [t]
+    largo, i = max(((t[i][0]-t[(i+1) % 3][0]).length, i) for i in range(3))
+    if largo > paso:                                                                   # los grandes se parten antes: la pared no es plana
+        a, b, c = t[i], t[(i+1) % 3], t[(i+2) % 3]; m = _mezcla(a, b, .5); mitades = (a, m, c), (m, b, c)
+        trozos = [_fuera(h, dentro, lo, hi, paso) for h in mitades]
+        return [t] if all(len(q) == 1 and q[0] is h for q, h in zip(trozos, mitades)) else trozos[0]+trozos[1]
+    d = [dentro(v[0]) for v in t]; n = sum(d)
+    if n in (0, 3): return [] if n else [t]
+    i = d.index(n == 1); a, b, c = t[i], t[(i+1) % 3], t[(i+2) % 3]; p, q = _cruce(a, b, dentro), _cruce(a, c, dentro)      # a es el que esta solo a su lado de la pared
+    return [(p, b, c), (p, c, q)] if n == 1 else [(a, p, q)]
+
+def _sin_dobles(ventanas):
+    """el cristal de doble cara cuenta una vez, y vale la de fuera: con la de dentro la pared se ajustaria del reves"""
+    centro = sum((w.c for w in ventanas), V())/max(1, len(ventanas)); out = []
+    for w in sorted(ventanas, key=lambda w: w.n.dot(w.c-centro) <= 0):
+        if all((w.c-o.c).length >= .02 for o in out): out.append(w)
+    return out
+
 class Exterior:
     def __init__(s, ruta):
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=ruta); bpy.context.view_layer.update()
@@ -55,7 +87,7 @@ class Exterior:
             for t in me.loop_triangles:
                 s.tv.append([co[i] for i in t.vertices]); s.tuv.append([tuple(uv[l].uv) for l in t.loops] if uv else [(0, 0)]*3); s.tn.append([(r3 @ me.corner_normals[l].vector).normalized() for l in t.loops]); s.tim.append(me.materials[t.material_index].name)
         s.piel = BVHTree.FromPolygons(piel_v, piel_f); s.y0 = min(p.y for p in piel_v); s.y1 = max(p.y for p in piel_v)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4); s.ventanas = []; cs = []
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4); todas = []
         for g in _grupos(bm):
             n = sum((f.normal*f.calc_area() for f in g), V()); a = sum(f.calc_area() for f in g)
             if a < .05 or n.length < 1e-6: continue
@@ -65,9 +97,8 @@ class Exterior:
             for f in g:
                 q = [idx.setdefault(v, len(idx)) for v in f.verts]; tr += [(q[0], q[i], q[i+1]) for i in range(1, len(q)-1)]
             L = _repasa(L, n, a, [v.co for v in idx], tr); w = Ventana(L, n, [v.co.copy() for v in idx], tr); w.area = a
-            if any((w.c-c).length < .02 for c in cs): continue                      # el cristal de doble cara cuenta una vez
-            cs.append(w.c.copy()); s.ventanas.append(w)
-        bm.free(); s.tmp = {}
+            todas.append(w)
+        s.ventanas = _sin_dobles(todas); bm.free(); s.tmp = {}
         for n, i in s.img.items():                                                    # la textura de color se guarda pequena, para lo que se ve fuera
             if i: a = np.empty(i.size[0]*i.size[1]*4, np.float32); i.pixels.foreach_get(a); s.tmp[n] = a.reshape(i.size[1], i.size[0], 4)[::-1, :, :3]
 
@@ -92,3 +123,12 @@ class Exterior:
         for _ in range(3):                                                             # y sus vecinos, para que nada quede cortado a dientes
             pun = {q for j in ve for q in T[j]}; ve |= {j for j in range(len(k)) if cara[j] and sum(q in pun for q in T[j]) >= 2}
         return [k[j] for j in sorted(ve)]
+
+    def recorta(s, elegidos, dentro, lo, hi, paso=.05):
+        """posiciones, uv, normales y materiales de los triangulos elegidos, sin lo que se mete en la cabina: el que cruza la pared se parte por ella,
+        porque entero asomaria por dentro. Va despues de visible(), que con trozos tan pequenos se dejaria alguno. lo y hi encierran la cabina"""
+        tv, tuv, tn, tim = [], [], [], []
+        for i in elegidos:
+            for q in _fuera(tuple(zip(s.tv[i], s.tuv[i], s.tn[i])), dentro, lo, hi, paso):
+                p, u, n = zip(*q); tv.append(p); tuv.append(u); tn.append(n); tim.append(s.tim[i])
+        return tv, tuv, tn, tim

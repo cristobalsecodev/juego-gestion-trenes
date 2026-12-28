@@ -54,6 +54,9 @@ class Cascara:
     def dentro(s, q, m=.18):
         if not s.zs-.15 < q.z < s.zt+.35: return False
         t = math.atan2(q.x, s.cy-q.y); return math.hypot(q.x, q.y-s.cy) < s.r(t, min(max(q.z, s.zs), s.zt))+m
+    def limites(s, m=.18):
+        """esquinas de una caja en la que cabe todo lo que dentro(q, m) da por bueno"""
+        r = s.R.max(0)+m; x = r*np.sin(s.TH); y = s.cy-r*np.cos(s.TH); return V((x.min(), y.min(), s.zs-.15)), V((x.max(), y.max(), s.zt+.35))
 
     def esquinas(s, z):
         """angulos donde la pared hace esquina a esa altura"""
