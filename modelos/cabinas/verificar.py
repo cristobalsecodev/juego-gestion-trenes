@@ -1,5 +1,5 @@
 """Comprueba las cabinas exportadas. Uso: python verificar.py [Renfe_269 ...]     Sin nombres, todas. Sale con error si alguna falla.
-Lo importante se mide desde los ojos del maquinista: que no haya agujeros, que ninguna cara este del reves y que se vea la via y el velocimetro."""
+Lo importante se mide desde los ojos del maquinista: que no haya agujeros, que ninguna cara este del reves, que lo de fuera no asome dentro y que se vea la via y el velocimetro."""
 import bpy, os, sys, math, json, struct
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, '../..')); sys.path.insert(0, AQUI)
 from mathutils import Vector as V
@@ -27,18 +27,30 @@ def revisa(n):
             if h[2].dot(d) < 0: return k, luna, esp
             esp += k == 'Cabina' and not luna
         return None, luna, esp
-    N = 3000; fuga = esp = 0                                                               # esfera entera alrededor de los ojos
+    def asoma_en(d):
+        """lo de fuera se ve antes que el cristal y tapa algo de la cabina a mas de 1 cm. Mas cerca es la chapa de una ventana contra su jamba, y no se nota"""
+        o = ojo.copy(); fuera = None
+        for _ in range(40):
+            h = sc.ray_cast(dg, o, d)
+            if not h[0]: return False
+            k = h[4].name.split('.')[0]; o = h[1]+d*1e-4
+            if k in LUNA: return False
+            if h[2].dot(d) >= 0: continue
+            if k != 'Exterior': return fuera is not None and (h[1]-fuera).length > .01
+            fuera = fuera or h[1].copy()
+        return False
+    N = 40000; fuga = esp = asoma = 0                                                      # esfera entera alrededor de los ojos: una mirada por grado cuadrado, que lo que asoma son lineas finas
     for i in range(N):
         z = 1-2*(i+.5)/N; a = i*2.399963; r = math.sqrt(1-z*z); d = V((r*math.cos(a), r*math.sin(a), z)); k, luna, e = mira(d)
         if abierta and d.y > .05: continue
-        fuga += k is None and not luna; esp += e > 0 and not luna and k in (None, 'Exterior')
-    di(fuga <= N*.002, f'{fuga} de {N} miradas se escapan por un agujero'); di(esp <= N*.002, f'{esp} de {N} miradas ven la espalda de la pared')
+        fuga += k is None and not luna; esp += e > 0 and not luna and k in (None, 'Exterior'); asoma += k == 'Exterior' and not luna and asoma_en(d)
+    di(fuga <= N*.002, f'{fuga} de {N} miradas se escapan por un agujero'); di(esp <= N*.002, f'{esp} de {N} miradas ven la espalda de la pared'); di(not asoma, f'lo de fuera asoma dentro de la cabina en {asoma} de {N} miradas')
     via = [mira(V((math.tan(math.radians(a)), -1, math.tan(math.radians(e)))).normalized()) for a in range(-12, 13, 2) for e in range(-5, 3)] ; libre = sum(l for _, l, _ in via)/len(via)
     if f['familia'] == 'vapor': libre = max(sum(mira(V((math.tan(math.radians(c+a)), -1, math.tan(math.radians(e)))).normalized())[1] for a in range(-5, 6, 2) for e in range(-5, 3))/48 for c in range(-14, 15, 2))          # por la ventanilla de delante, no por la del costado
     # la 100 lleva el maquinista en el centro y el montante de sus dos lunas delante
     di(libre > (.45 if n == 'Renfe_100_M' else .6), f'solo se ve por delante el {libre:.0%}')
     ag = bpy.data.objects['Aguja_Velocidad'].matrix_world.translation; h = sc.ray_cast(dg, ojo, (ag-ojo).normalized()); di(h[0] and (h[1]-ag).length < .05, f'el velocimetro no se ve: lo tapa {h[4].name if h[0] else "nada"}'); baja = math.degrees(math.atan2(ojo.z-ag.z, math.hypot(ojo.x-ag.x, ojo.y-ag.y)))
-    print(f'{"MAL " if mal else "bien"} {n}: {tr} triangulos, via {libre:.0%}, velocimetro {baja:.0f} grados abajo, fugas {fuga}, espaldas {esp}'+''.join('\n       - '+m for m in mal), flush=True); return not mal
+    print(f'{"MAL " if mal else "bien"} {n}: {tr} triangulos, via {libre:.0%}, velocimetro {baja:.0f} grados abajo, fugas {fuga}, espaldas {esp}, asoma {asoma}'+''.join('\n       - '+m for m in mal), flush=True); return not mal
 def fichas():
     """todo tren con puesto de conduccion dice en datos/ cual es su cabina, y el fichero esta"""
     mal = []; n = 0; escala = {f['de']+'_Cabina': f['velocimetro'] for f in CABINAS.values()}
