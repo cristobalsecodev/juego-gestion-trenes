@@ -453,10 +453,9 @@ namespace Trenes.Prototipo
         {
             var l = partida.Pedido.Lineas; if (v.EsLocomotora) return 0; if (!v.Vacio) return l.FindIndex(x => x.Vale(v)) + 1;
             if (EnFaena(v)?.Contenido is Contenido q) return l.FindIndex(x => x.Mercancia == q.Mercancia && x.Subtipo == q.Subtipo) + 1;
-            if (!puedeCargarse.TryGetValue(v.Vagon.Id, out var puede)) puedeCargarse[v.Vagon.Id] = puede = partida.SePodraCargar(v.Vagon).ToList();
+            var puede = partida.SePodraCargar(v.Vagon);
             return l.FindIndex(x => puede.Contains((x.Mercancia, x.Subtipo)) && P.Vehiculos.Count(x.Vale) < x.Cantidad) + 1;
         }
-        static readonly Dictionary<string, List<(string, string)>> puedeCargarse = new Dictionary<string, List<(string, string)>>();
         static string NombreDe(string mercancia, string subtipo) => mercancia == null ? "vacío" : catalogo.NombreMercancia(mercancia, subtipo);
         static object Pintado(Vehiculo v)
         {
@@ -481,7 +480,7 @@ namespace Trenes.Prototipo
         [JSExport]
         public static string Estado()
         {
-            var p = partida.Pedido; puedeCargarse.Clear();
+            var p = partida.Pedido;
             int Buenos(Corte c) => p.Lineas.Sum(l => Math.Min(l.Cantidad, c.Vehiculos.Count(l.Vale)));
             int Sobran(Corte c) => c.Vehiculos.Count(v => !v.EsLocomotora && (p.DeViajeros || !v.EsCoche)) - Buenos(c);
             // El tren a medio formar: el corte con más vagones del pedido y menos de los otros. Los que hacen un recorrido no cuentan para el pedido.

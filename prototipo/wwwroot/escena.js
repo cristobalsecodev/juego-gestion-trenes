@@ -133,13 +133,23 @@ export function crearEscena(lienzo) {
   function rotular(modelos, piezas, nombres) {
     for (const o of [...carteles.children]) { carteles.remove(o); o.geometry.dispose() }
     for (const p of piezas) { const m = nombres[p[8]] && modelos.get(p[0]); if (m) for (const q of m.placas ??= placasDe(m)) { const o = new T.Mesh(new T.PlaneGeometry(q.an, q.al), placa(nombres[p[8]], q.an / q.al)); o.matrixAutoUpdate = false; o.matrix.copy(matriz(p)).multiply(q.m); o.receiveShadow = true; carteles.add(o) } }
+    soltarPlacas(new Set(carteles.children.map(o => o.material)));
+  }
+  /** Libera las placas de los nombres que ya no lleva nadie. */
+  function soltarPlacas(puestas) {
+    for (const [clave, m] of placas) {
+      if (puestas.has(m)) continue;
+      m.map.dispose();
+      m.dispose();
+      placas.delete(clave);
+    }
   }
   /** «puentes» son los de piedra; «alzadas», las vías que pasan por encima de otras; y «trozosDeVia», los trozos rectos de todas: donde van juntas, sus puentes también. */
   async function montar(piezas, nombres = {}, puentes = [], alzadas = [], trozosDeVia = []) {
     const mia = ++version, modelos = new Map(await Promise.all([...new Set([...piezas.map(p => p[0]), ...puentes.map(p => p.modelo), ...alzadas.map(p => p.modelo)])].map(async r => [r, await cargar(r)]))); if (mia !== version) return;
     for (const l of lotes) for (const k of l.niveles) for (const im of k?.mallas ?? []) { via.remove(im); im.dispose() }
     for (const d of Object.values(desvios)) for (const x of d.partes) via.remove(x.raiz);
-    const antes = maquinas; for (const x of antes.values()) via.remove(x.raiz);
+    const antes = maquinas; for (const x of antes.values()) quitarMaquina(x);
     lotes = []; desvios = {}; edificios = []; maquinas = new Map();
     // Un cruce no se repite: cada uno se ajusta a sus dos vías. Los que siguen igual no se rehacen.
     const tenia = cruces; cruces = new Map();
@@ -210,6 +220,14 @@ export function crearEscena(lienzo) {
       x.manguera = new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a, medio, b), 14, .045, 7), new T.MeshStandardMaterial({ color: '#1b1b1c', roughness: .8 })); x.manguera.visible = false; raiz.add(x.manguera);
     }
     girarPuente(x); return x;
+  }
+  /** El modelo es compartido y se queda; el chorro y la manguera son solo suyos. */
+  function quitarMaquina(x) {
+    via.remove(x.raiz);
+    for (const o of [x.chorro, x.manguera]) {
+      o?.geometry.dispose();
+      o?.material.dispose();
+    }
   }
   function girarPuente(x) { for (const n of x.niveles) if (n?.puente && /Puente_Giratorio/.test(x.nombre)) n.puente.quaternion.setFromAxisAngle(Y, -(x.base + x.grados) * RAD).multiply(n.q) }
   const suave = u => { u = entre(u, 0, 1); return u * u * (3 - 2 * u) }, pico = (p, a, b) => p < a || p > b ? 0 : suave(1 - Math.abs(2 * (p - a) / (b - a) - 1));
@@ -302,6 +320,24 @@ export function crearEscena(lienzo) {
   const grano = manchas(['#e9e9e9', '#d2d2d2', '#ffffff', '#c4c4c4', '#dedede'], 2600, 11, 'g', 5), mSuelos = {};
   /** Un abeto de pocas caras, con su tronco. De ellos hay cientos. */
   const abeto = (() => { const p = []; const cono = (r, y0, y1, n) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI; p.push(r * Math.sin(a), y0, r * Math.cos(a), r * Math.sin(b), y0, r * Math.cos(b), 0, y1, 0) } }; cono(.025, 0, .9, 4); cono(.23, .14, .62, 8); cono(.17, .4, .84, 8); cono(.1, .66, 1, 7); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g })();
+  // Lo que comparten todos los árboles y las lomas. Se hace una sola vez: rehacerlo con cada terreno dejaría lo anterior ocupando memoria de la gráfica.
+  function geometriaDeCopa() {
+    const g = new T.IcosahedronGeometry(1, 2), { position: p, normal } = g.attributes, v = new T.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const bulto = 1 + .16 * Math.sin(p.getX(i) * 9 + p.getY(i) * 7) * Math.cos(p.getZ(i) * 8);
+      v.fromBufferAttribute(p, i).multiplyScalar(bulto);
+      p.setXYZ(i, v.x, v.y, v.z);
+      v.normalize();
+      normal.setXYZ(i, v.x, v.y, v.z);
+    }
+    return g;
+  }
+  const gCopa = geometriaDeCopa(), gTronco = new T.CylinderGeometry(.16, .28, 1, 6);
+  const hojas = manchas(['#8f9c70', '#5f6f42', '#c3cf9a', '#4c5a36', '#a9b880', '#738354'], 5200, .34, 'hojas', 7);
+  const mCopa = clima.vestir(new T.MeshStandardMaterial({ map: hojas, bumpMap: hojas, bumpScale: 2, roughness: 1 }));
+  const mTronco = new T.MeshStandardMaterial({ color: '#5b4a38', roughness: 1 });
+  const mPino = clima.vestir(new T.MeshStandardMaterial({ roughness: 1, flatShading: false, side: T.DoubleSide }));
+  const mLomas = clima.vestir(new T.MeshStandardMaterial({ color: '#7d8c56', roughness: 1 }));
   /** «mundo», si lo hay: cómo sube y baja el suelo, dónde está el mar (-1 arriba del plano, 1 abajo), los trozos de suelo [color, x0, z0, x1, z1, borde] y los árboles de sus bosques. */
   let relieve = null, montes = null, rio = null, cauce = null, mRio = null, tapaRio = null;
   const altura = (x, z) => relieve ? relieve.alto(x, z) : 0, mMonte = clima.vestir(new T.MeshStandardMaterial({ map: mHierba.map, vertexColors: true, roughness: 1 })), mPiedra = clima.vestir(new T.MeshStandardMaterial({ color: '#a59b89', map: grano, roughness: 1 })), mTecho = clima.vestir(new T.MeshStandardMaterial({ color: '#626b3c', roughness: 1 }));
@@ -317,7 +353,7 @@ export function crearEscena(lienzo) {
   /** El terreno que sube, con lo que le abren las vías. «fuera» y «dentro» son los trozos a la luz y los que van en túnel. */
   function levantar(fuera, dentro) { montes?.quitar(); montes = null; if (relieve) { montes = levantarMontes(T, relieve, fuera, dentro, mMonte, mPiedra, mTecho, inclinacion); escena.add(montes.grupo) } sucio = true }
   function terreno(t, celda, fosos, mundo) {   // el puente giratorio necesita un agujero en el suelo
-    for (const o of [...suelo.children]) { suelo.remove(o); o.geometry.dispose() }
+    for (const o of [...suelo.children]) { suelo.remove(o); if (o.isInstancedMesh) o.dispose(); else o.geometry.dispose() }      // los árboles comparten la geometría
     relieve = mundo?.relieve ?? null; rio = mundo?.rio ?? null; const cuestas = mundo?.cuestas ?? null; ponerSuelo(cuestas);
     const x0 = t.x_min * celda - 20, x1 = t.x_max * celda + 330, z0 = t.fila_min * FILA - 18, z1 = t.fila_max * FILA + 18, tender = (g, m, y) => { const o = new T.Mesh(g, m); o.rotation.x = Math.PI / 2; o.position.y = y; m.side = T.BackSide; o.receiveShadow = true; suelo.add(o) }, plano = (s, m, y) => tender(plegar(new T.ShapeGeometry(s, 40)), m, y);
     zona = { x0, z0, x1, z1 }; mascara.repeat.set(1 / (x1 - x0), 1 / (z1 - z0)); mascara.offset.set(-x0 / (x1 - x0), -z0 / (z1 - z0));
@@ -332,8 +368,8 @@ export function crearEscena(lienzo) {
     }
     correrRio(zona, mar ? { lado: mar, costa } : null);
     const enMundo = (x, z) => mundo && (rio?.dentro(x, z, 5) || (mar > 0 && z > costa - 6) || (mar < 0 && z < costa + 6) || mundo.suelos.some(([, a, b, d, e]) => x > a - 4 && x < d + 4 && z > b - 4 && z < e + 4));
-    const a = azar('arboles'), n = Math.round((tactil ? 200 : 520) * (mundo ? Math.min(1.5, Math.max(1, (x1 - x0) * (z1 - z0) / 4e6)) : 1)), copa = new T.IcosahedronGeometry(1, 2), pos = copa.attributes.position; for (let i = 0; i < pos.count; i++) { const k = 1 + .16 * Math.sin(pos.getX(i) * 9 + pos.getY(i) * 7) * Math.cos(pos.getZ(i) * 8); pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k) } for (let i = 0; i < pos.count; i++) { V3.fromBufferAttribute(pos, i).normalize(); copa.attributes.normal.setXYZ(i, V3.x, V3.y, V3.z) }
-    const hojas = manchas(['#8f9c70', '#5f6f42', '#c3cf9a', '#4c5a36', '#a9b880', '#738354'], 5200, .34, 'hojas', 7), col = new T.Color(); copas = new T.InstancedMesh(copa, clima.vestir(new T.MeshStandardMaterial({ map: hojas, bumpMap: hojas, bumpScale: 2, roughness: 1 })), n * 6); troncos = new T.InstancedMesh(new T.CylinderGeometry(.16, .28, 1, 6), new T.MeshStandardMaterial({ color: '#5b4a38', roughness: 1 }), n);
+    const a = azar('arboles'), n = Math.round((tactil ? 200 : 520) * (mundo ? Math.min(1.5, Math.max(1, (x1 - x0) * (z1 - z0) / 4e6)) : 1)), col = new T.Color();
+    copas = new T.InstancedMesh(gCopa, mCopa, n * 6); troncos = new T.InstancedMesh(gTronco, mTronco, n);
     // La mayoría están dentro del terreno, en bosquecillos, y se quitan donde se construye.
     const sotos = Array.from({ length: 26 }, () => [x0 + 30 + a() * (x1 - x0 - 60), z0 + a() * (z1 - z0)]); arboles = [];
     for (let i = 0; i < n; i++) {
@@ -345,12 +381,12 @@ export function crearEscena(lienzo) {
     copas.castShadow = troncos.castShadow = true; copas.frustumCulled = troncos.frustumCulled = false; suelo.add(copas, troncos);
     pinos = []; copasPino = null;
     if (mundo?.bosque.length) {
-      const l = mundo.bosque.filter((_, i) => !tactil || i % 2 === 0); copasPino = new T.InstancedMesh(abeto, clima.vestir(new T.MeshStandardMaterial({ roughness: 1, flatShading: false, side: T.DoubleSide })), l.length); copasPino.castShadow = true; copasPino.frustumCulled = false; suelo.add(copasPino);
+      const l = mundo.bosque.filter((_, i) => !tactil || i % 2 === 0); copasPino = new T.InstancedMesh(abeto, mPino, l.length); copasPino.castShadow = true; copasPino.frustumCulled = false; suelo.add(copasPino);
       l.forEach(([x, z], i) => { const H = 9 + a() * 9; pinos.push({ x, z, m: new T.Matrix4().compose(P.set(x, -.85 + altura(x, z), z), Q.setFromAxisAngle(Y, a() * 6), S.set(H * (.9 + a() * .3), H, H * (.9 + a() * .3))) }); copasPino.setColorAt(i, col.set(['#4f6b3a', '#5a7540', '#456034'][i % 3]).multiplyScalar(.85 + a() * .3)) });
     }
     // Lomas al fondo, para que el terreno no acabe en una raya.
     const g = new T.PlaneGeometry(5200, 500, 90, 6), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), v = (q.getY(i) + 250) / 500; q.setXYZ(i, x, Math.sin(v * Math.PI) * (24 + 12 * Math.sin(x / 310 + 1) + 7 * Math.sin(x / 127)), -v * 500) } g.computeVertexNormals();
-    const lomas = new T.Mesh(g, clima.vestir(new T.MeshStandardMaterial({ color: '#7d8c56', roughness: 1 }))); lomas.position.set((x0 + x1) / 2, -6, z0 - 620); if (mar >= 0) suelo.add(lomas); sucio = true;
+    const lomas = new T.Mesh(g, mLomas); lomas.position.set((x0 + x1) / 2, -6, z0 - 620); if (mar >= 0) suelo.add(lomas); sucio = true;
   }
 
   // ---- trenes
@@ -370,6 +406,17 @@ export function crearEscena(lienzo) {
     }
     return f;
   }
+  // Los materiales de los modelos, con otro color. Los comparten todos los que van del mismo: así no hay que liberarlos al irse cada vehículo.
+  const tenidos = new Map();
+  function tenido(material, color, liso = false) {
+    const clave = [material.uuid, color, liso].join();
+    if (tenidos.has(clave)) return tenidos.get(clave);
+    const m = material.clone();
+    m.color.set(color);
+    if (liso) m.map = null;
+    tenidos.set(clave, m);
+    return m;
+  }
   async function vestir(v, figura) {
     const modelos = await Promise.all([...figura.cuerpos.map(c => cargar(c.modelo)), ...(v.cerrado ? [] : figura.cargas.map(c => cargar(c.modelo)))]); if (v.fuera) return; const a = azar(v.id);
     v.cuerpos = figura.cuerpos.map((c, i) => {
@@ -380,10 +427,10 @@ export function crearEscena(lienzo) {
     if (!v.cerrado) figura.cargas.forEach((q, i) => {
       const m = modelos[figura.cuerpos.length + i], c = v.cuerpos[q.cuerpo]; if (!m) return; const nodo = c.niveles.find(n => n?.carga)?.carga, g = new T.Group(); g.position.set(0, (nodo ? nodo.position.y : 1.2) + q.altura, q.avance); if (q.girada) g.rotation.y = Math.PI;
       const color = ['#b5231f', '#e9e7df', '#2d5f9e', '#25282a', '#9aa1a5', '#3d6b4a', '#d8cfae'][Math.floor(a() * 7)];
-      g.niveles = m.niveles.map(e => { if (!e) return null; const o = e.clone(true); o.traverse(x => { if (x.isMesh && /M_Pintura/.test(x.material.name)) { x.material = x.material.clone(); x.material.color.set(color) } }); o.visible = false; g.add(o); return o }); c.raiz.add(g); c.cargas.push(g);
+      g.niveles = m.niveles.map(e => { if (!e) return null; const o = e.clone(true); o.traverse(x => { if (x.isMesh && /M_Pintura/.test(x.material.name)) x.material = tenido(x.material, color) }); o.visible = false; g.add(o); return o }); c.raiz.add(g); c.cargas.push(g);
     });
     // Tolvas y vagones abiertos llevan la mercancía en el modelo: la que se puede confundir cambia de color.
-    const tinte = { abono: '#d9d4c3', chatarra: '#8a5a44' }[v.mercancia]; if (tinte) for (const c of v.cuerpos) for (const n of c.niveles) n?.carga?.traverse(x => { if (x.isMesh) { x.material = x.material.clone(); x.material.color.set(tinte); if (v.mercancia === 'abono') x.material.map = null } });
+    const tinte = { abono: '#d9d4c3', chatarra: '#8a5a44' }[v.mercancia]; if (tinte) for (const c of v.cuerpos) for (const n of c.niveles) n?.carga?.traverse(x => { if (x.isMesh) x.material = tenido(x.material, tinte, v.mercancia === 'abono') });
     v.figura = figura; const u = v.lleno ?? 1; v.lleno = null; llenar(v, u);
     if (v.postura) aplicar(v, ...v.postura, 0); sucio = true;
   }
