@@ -64,7 +64,28 @@ namespace Trenes.Logica
         // ---- cargar y descargar
 
         /// <summary>Los edificios que cargan vagones y tienen la vía puesta en su sitio.</summary>
-        public IEnumerable<Trazado.Objeto> Cargaderos => Trazado.Objetos.Where(o => Trazado.Ficha(o).Carga != null && EnSuVia(o));
+        public IReadOnlyList<Trazado.Objeto> Cargaderos => ConEstasVias.Cargaderos;
+
+        /// <summary>
+        /// Lo que solo cambia al construir. Se pregunta por cada vagón y varias veces por segundo, y calcularlo recorre todas las vías: se guarda, y se
+        /// tira entero cuando hay otro trazado, que nunca se modifica, sino que se cambia por otro.
+        /// </summary>
+        sealed class SegunLasVias
+        {
+            public Trazado Trazado;
+            public List<Trazado.Objeto> Cargaderos;
+            public readonly Dictionary<FichaVagon, List<(string mercancia, string subtipo)>> SePodraCargar = new Dictionary<FichaVagon, List<(string, string)>>();
+        }
+        SegunLasVias segunLasVias;
+        SegunLasVias ConEstasVias
+        {
+            get
+            {
+                if (segunLasVias?.Trazado == Trazado) return segunLasVias;
+                var cargaderos = Trazado.Objetos.Where(o => Trazado.Ficha(o).Carga != null && EnSuVia(o)).ToList();
+                return segunLasVias = new SegunLasVias { Trazado = Trazado, Cargaderos = cargaderos };
+            }
+        }
 
         /// <summary>Las mercancías que un edificio puede cargar donde está. En un mundo, y si no se ha elegido otra cosa, solo las que da su zona.</summary>
         public IEnumerable<string> LoQueCarga(Trazado.Objeto o) => Trazado.Ficha(o).Carga.Mercancias.Where(m => Mundo == null || Mundo.Da(Catalogo, o.X, o.Fila, m));
@@ -78,7 +99,12 @@ namespace Trenes.Logica
         /// <summary>Lo que se le puede meter a un vagón con los edificios que hay en la playa.</summary>
         public IEnumerable<(string mercancia, string subtipo)> SePuedeCargar(FichaVagon v) => Cargaderos.SelectMany(o => Cabe(o, v)).Distinct();
         /// <summary>También lo que dan las zonas, aunque el jugador todavía no haya puesto en ellas con qué cargarlo: construir es gratis.</summary>
-        public IEnumerable<(string mercancia, string subtipo)> SePodraCargar(FichaVagon v) => SePuedeCargar(v).Union(Cabe(DeLasZonas(), v));
+        public IReadOnlyList<(string mercancia, string subtipo)> SePodraCargar(FichaVagon v)
+        {
+            var hechos = ConEstasVias.SePodraCargar;
+            if (hechos.TryGetValue(v, out var puede)) return puede;
+            return hechos[v] = SePuedeCargar(v).Union(Cabe(DeLasZonas(), v)).ToList();
+        }
 
         /// <summary>
         /// Los vagones a los que llega un edificio. Normalmente es solo el que está en su punto de carga. Una rampa está al final de

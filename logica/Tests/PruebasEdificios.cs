@@ -30,6 +30,27 @@ namespace Trenes.Logica.Pruebas
         }
 
         [Test]
+        public void Lo_que_se_puede_cargar_se_pone_al_dia_al_construir_y_al_derribar()
+        {
+            var p = Nueva();
+            var conCarbon = p.Trazado;
+            var tolva = Datos.Catalogo.Vagones["renfe_tt4"];
+            bool SeCarga() => p.SePodraCargar(tolva).Any(q => q.mercancia == "carbon");
+            Assert.That(p.Cargaderos.Count, Is.EqualTo(2));
+            Assert.That(SeCarga());
+
+            var obra = conCarbon.QuitarObjeto(conCarbon.Objetos.Single(o => o.Tipo == "cargadero_carbon"));
+            Assert.That(obra.Error, Is.Null);
+            Assert.That(p.Construir(obra.Resultado), Is.Null);
+            Assert.That(p.Cargaderos.Count, Is.EqualTo(1));
+            Assert.That(SeCarga(), Is.False);
+
+            Assert.That(p.Construir(conCarbon), Is.Null);
+            Assert.That(p.Cargaderos.Count, Is.EqualTo(2));
+            Assert.That(SeCarga());
+        }
+
+        [Test]
         public void Un_vagon_vacio_se_carga_debajo_del_silo()
         {
             var p = Nueva(); Assert.That(p.Cargaderos.Count(), Is.EqualTo(2)); var v = Vacio("x", "renfe_tt5"); double tara = v.MasaT;

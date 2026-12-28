@@ -20,6 +20,8 @@ El proyecto de Unity **todavía no está creado**: hace falta un ordenador con e
 
 Cuando se cree, hay que añadirle el paquete `com.unity.cloud.gltfast` (glTFast) para que Unity pueda leer los `.glb`.
 
+Cómo se escribe el código, para que no pierda memoria ni vaya lento: [código y rendimiento](docs/codigo_y_rendimiento.md).
+
 ## Estructura
 
 ```
@@ -38,7 +40,7 @@ modelos/vida/<grupo>/         personas y animales, con sus animaciones
 datos/                        ficha técnica de cada vehículo, carga y objeto del escenario, de la naturaleza, de la ciudad, del agua, personas y animales, mercancías y playas de vías (.json)
 logica/                       reglas del juego en C#, con sus pruebas
 prototipo/                    «Formar trenes» jugable en el navegador, para probar ideas
-docs/                         contrato que cumplen todos los modelos y diseño de los modos de juego
+docs/                         contrato que cumplen todos los modelos, normas de código y diseño de los modos de juego
 assets/, herramientas/        primera versión de la 252, sustituida por la de modelos/
 ```
 

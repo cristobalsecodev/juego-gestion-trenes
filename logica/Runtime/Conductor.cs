@@ -59,10 +59,12 @@ namespace Trenes.Logica
         /// <summary>El jugador ha metido él mismo su tren en el túnel de salida, y no puede irse así: lo que le falta. Se borra al leerlo. Null si no ha pasado.</summary>
         public List<string> Faltas;
 
+        // Si en este paso ya ha buscado camino algún tren.
+        bool yaHaBuscado;
         /// <summary>Hay que llamarlo antes de cada trozo de tiempo, que no debe pasar de 0,05 segundos.</summary>
         public void Mandar(Partida partida, double segundos = 0.05)
         {
-            this.partida = partida; var p = partida.Patio; Cede = null; AnteCruce = false;
+            this.partida = partida; var p = partida.Patio; Cede = null; AnteCruce = false; yaHaBuscado = false;
             foreach (var x in p.Marchas.Where(x => x.Viaje != null).ToList()) { x.PararAlEnganchar = true; Seguir(partida, x, segundos); }
             if (p.Conducida == null || p.Sola(p.CorteDe(p.Conducida)) != null) return;
             var m = p.Actual; m.PararAlEnganchar = false;
@@ -324,7 +326,11 @@ namespace Trenes.Logica
             {
                 if (m.VelocidadMs > 0) { Mandos(m, 0); return; }
                 Mandos(m, 0); if ((v.mirarS -= segundos) > 0) return;
-                v.mirarS = MirarS;
+                // Buscar camino es lo más caro de todo. Si esperan varios, uno en cada paso: todos en el mismo se notaría como un tirón. Y ninguno repite
+                // hasta que han tenido tiempo los demás, para que los últimos no se queden sin buscar.
+                if (yaHaBuscado && v.Espera != null) return;
+                yaHaBuscado = true;
+                v.mirarS = Math.Max(MirarS, p.Viajes.Count() * segundos);
                 if (partida.Giro?.Tren == tren || partida.Faenas.Any(f => tren.Vehiculos.Contains(f.Vagon))) { if (v.Trabajando) v.Espera = null; else Esperar(m, partida.Ocupado(tren) ?? "Espera a que acabe de girar el puente"); return; }
                 if (v.Trabajando) { Trabajar(partida, m, tren); return; }
                 if (v.Recorrido != null && v.Luego == AlLlegar.Enganchar && v.aparte == null && !p.Cortes.Any(c => c != tren && c.Vehiculos.All(x => !x.EsLocomotora) && c.Ocupacion().Any(o => o.tramo == v.Via))) { Aguardar(m, $"Espera a que haya vagones en «{v.Via.Nombre}»"); return; }
